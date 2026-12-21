@@ -357,7 +357,8 @@ export function buildCharacter(pose: Pose3, style: Style3, env: Env): THREE.Grou
     const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false }); trash.push(mat);
     // with the camera closer than ~1.2 D to the head the face layer sat <0.05 m from the lens and the near plane clipped it:
     //  the face vanished. Now the layer never comes closer than 0.2 D (0.1 m) to the camera, without going behind the front of the head (≈ kc·(dist − 0.52)); the size on screen does not change.
-    const AHEAD = 0.57, dCam = Math.max(dist - (BIAS + AHEAD), Math.min(0.2, 0.6 * kc * (dist - 0.52))), kf = dCam / dist;
+    const AHEAD = 0.57 * (sty.headSize ?? 1),   // the face layer sits in front of the (scaled) head ball, or the ball covers the eyes
+       dCam = Math.max(dist - (BIAS + AHEAD), Math.min(0.2, 0.6 * kc * (dist - 0.52))), kf = dCam / dist;
     const face = new THREE.Mesh(once("gFace", () => new THREE.PlaneGeometry(1.05, 1.05)), mat);
     face.position.copy(jt.head).addScaledVector(toCam, dist - dCam); face.scale.set(kf * (sty.headSize ?? 1) * sqw, kf * (sty.headSize ?? 1) * sq, 1);
     const yf = jt.headAxis.clone().addScaledVector(toCam, -jt.headAxis.dot(toCam)).normalize(), xf = new THREE.Vector3().crossVectors(yf, toCam);

@@ -33,7 +33,7 @@ export const TOWNSMAN2: CastMember = { id: "townsman2", face: FACE, style: { ...
   hat: { t: "cap", color: "#3A4A5A" } } };
 /** shopkeeper: blue shirt and a long white apron, sideburns */
 export const SHOPKEEPER: CastMember = { id: "shopkeeper", face: FACE, style: { ...BASE,
-  clothes: [{ t: "plain", color: "#4A6A9A" }, { t: "panel", s0: 0.0, s1: 0.95, a: 0.55, color: "#F4F0E6" }], hair: { color: "#4A3426", theta: 0.85, back: true, amp: 0.08, spikes: 9, tufts: 4 } } };
+  clothes: [{ t: "plain", color: "#4A6A9A" }, { t: "panel", s0: 0.0, s1: 0.95, a: 0.55, color: "#F4F0E6" }], hat: null, hair: { color: "#4A3426", theta: 0.8, back: true, amp: 0.06, spikes: 9 } } };
 /** editor of THE BULLETIN: white shirt, black vest, green eyeshade */
 export const EDITOR: CastMember = { id: "editor", face: FACE, style: { ...BASE,
   clothes: [{ t: "plain", color: "#26222A" }, { t: "open", s0: 0.35, s1: 1.28, a0: 0.14, a1: 0.3, inner: SHIRT }], hat: { t: "visor", color: "#3AAA5A" },

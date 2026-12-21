@@ -28,6 +28,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   const root = new THREE.Group(), L: Lights = mountLights(scene, gl), sea = new Sea(root);
   const street = buildStreet(), wharf = buildWharf(), bridge = buildBridge();
   root.add(street.g, wharf.g, bridge); bridge.visible = false;
+  const bridgeMats = new Set<THREE.Material>(); bridge.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) bridgeMats.add(m); });
   const ships = SHIPS_AT.map((s) => { const sh = buildShip(MERCHANT); sh.sides.forEach((m) => { m.castShadow = false; }); root.add(sh.g); return { ...s, sh }; });
   root.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).receiveShadow = true; });
   inkOutline(street.g, { width: 0.025, min: 4, max: 30 }); inkOutline(wharf.g, { width: 0.025, min: 4, max: 30 }); ships.forEach((s) => inkOutline(s.sh.g, { width: 0.02, min: 4, max: 30 }));
@@ -36,7 +37,13 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   const chars = new THREE.Group(); chars.position.set(0, STREET_Y, 0); chars.scale.setScalar(D_SCALE); root.add(chars);
   const nightOf = (h: HourMix) => (h.a === "night" ? 1 - (h.k ?? 0) : 0) + (h.b === "night" ? (h.k ?? 0) : 0);
 
-  return { root, L, sea, street, wharf, bridge, ships, chars,
+  /** props of the shot (newspaper, bank note, decree, coffin…): world-space objects, replaced every frame */
+  const props = new THREE.Group(); root.add(props);
+  return { root, L, sea, street, wharf, bridge, ships, chars, props,
+    /** the bridge: 0 = not built, 0-1 = a ghostly plan over the water (row 16), 1 = built (row 25) */
+    setBridge: (k: number) => { bridge.visible = k > 0; for (const m of bridgeMats) { m.transparent = k < 1; m.opacity = k; m.depthWrite = k >= 1; } },
+    /** move a ship (a ship sailing in) */
+    setShip: (i: number, x: number, z: number, ry: number) => { Object.assign(ships[i], { x, z, ry }); },
     load: async () => { await L.load(skyUrls(staticFile)); await texturesReady(); },
     /** everything that depends on the frame, the camera and the light; returns the light mix (e.character for the characters) */
     update: (F: number, cam: THREE.PerspectiveCamera, h: HourMix) => {

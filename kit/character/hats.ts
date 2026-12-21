@@ -97,9 +97,9 @@ export function makeHat(o: Hat, light: V3): THREE.Object3D {
     g.add(visorPeak(0.5, 0.22, 0.02, m, inner));
     g.position.y = 0.3; g.rotation.x = 0.1;
   } else if (o.t === "visor") {
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.505, 0.51, 0.07, 48, 1, true), painted("#2a3a2a", light)); g.add(band);
-    const peak = visorPeak(0.5, 0.36, 0.0, new THREE.MeshBasicMaterial({ color: o.color, transparent: true, opacity: 0.75, side: THREE.DoubleSide }), inner); peak.rotation.x = 0.35; g.add(peak);
-    g.position.y = 0.33; g.rotation.x = 0.05;   // on the forehead, the peak shading the eyes from above
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.4, 0.07, 48, 1, true), painted("#2a3a2a", light)); g.add(band);   // hugs the head at this height
+    const peak = visorPeak(0.39, 0.3, 0.0, new THREE.MeshBasicMaterial({ color: o.color, transparent: true, opacity: 0.75, side: THREE.DoubleSide }), inner); peak.rotation.x = 0.12; g.add(peak);
+    g.position.y = 0.3; g.rotation.x = 0.05;   // on the forehead, the peak shading the eyes from above
   } else {
     g.add(new THREE.Mesh(lathe(TRI, 72, modTri), painted(o.color, light, [0.66, 0.6, 0.78])), new THREE.Mesh(lathe(inflate(TRI, 0.04), 72, modTri), inner));
     const pts: THREE.Vector3[] = [];
