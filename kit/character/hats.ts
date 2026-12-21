@@ -11,7 +11,6 @@ export type Hat =
 /** Hair: a cap that reaches `theta` at the front (rad from the crown) with a spiky fringe and covers down to the nape at the back; `tufts` = spikes with volume; `fall` = long lock that drops over one eye. */
 export interface Hair { color: string; theta: number; amp?: number; spikes?: number; tufts?: number; vol?: number; fall?: { phi: number; width: number; length: number };
   sides?: { width: number; length: number };   // hair grows lower over both ears (rad around, rad down): sideburns under a bandana or a hat
-  long?: { length: number; teeth?: number };
   back?: boolean }                            // false: no cap at all, only the two `sides` patches over the ears (hair peeking out under a bandana or hat)  // hair that hangs from the head down over the shoulders (length in D below the head centre), jagged ends
 
 const cache = new Map<string, THREE.Object3D>();
@@ -73,18 +72,6 @@ export function makeHat(o: Hat, light: V3): THREE.Object3D {
     g.position.y = 0.225; g.rotation.x = -0.1;
   }
   cache.set(k, g); return g.clone();
-}
-/** Long hair: an open shell around the back and the sides of the head (the face stays free), hanging from the head's equator to y = −length, with jagged ends. */
-function longHair(color: string, length: number, teeth: number, light: V3, inner: THREE.Material): THREE.Object3D {
-  const SEG = 64, ROWS = 10, A = 1.7, pos: number[] = [], uv: number[] = [], idx: number[] = [], W = SEG + 1; // A = half-angle left open at the front
-  for (let i = 0; i <= ROWS; i++) for (let j = 0; j <= SEG; j++) {
-    const phi = A + (j / SEG) * (2 * Math.PI - 2 * A), u = j / SEG, zig = Math.abs(((u * teeth) % 1) * 2 - 1), v = i / ROWS;
-    const y = 0.05 - v * (length + 0.05 + 0.12 * zig * v), rx = 0.6 + 0.12 * Math.min(1, v * 2), rz = 0.5; // wider than deep: it frames the face from the front and stays beside the head when it turns
-    pos.push(rx * Math.sin(phi), y, rz * Math.cos(phi)); uv.push(u, 1 - v);
-  }
-  for (let i = 0; i < ROWS; i++) for (let j = 0; j < SEG; j++) { const a = i * W + j, b = a + W, c = a + 1, d = b + 1; idx.push(a, b, c, b, d, c); }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
-  const g = new THREE.Group(), shell = new THREE.Mesh(geo, inner); shell.scale.setScalar(1.06); g.add(new THREE.Mesh(geo, painted(color, light, [0.62, 0.64, 0.74])), shell); return g;
 }
 
 /** How much "behind" an angle is: 0 at the front and the sides (|phi| ≤ 90°), 1 from ~115° to the nape. Seen from the front nothing changes. */
@@ -149,7 +136,6 @@ export function makeHair(p: Hair, light: V3): THREE.Object3D {
     const m = new THREE.Group(); m.position.set(q[0], q[1], q[2]).addScaledVector(dir, 0.045); m.quaternion.setFromUnitVectors(Y, dir); m.scale.setScalar(0.85 + (0.3 * ((i * 5) % 4)) / 3);
     const h = new THREE.Mesh(coneInk, inner); h.position.y = 0.012; m.add(new THREE.Mesh(cone, spikeMat(phi)), h); g.add(m);
   }
-  if (p.long) g.add(longHair(p.color, p.long.length, p.long.teeth ?? 9, light, inner));
   cache.set(k, g); return g.clone();
 }
 

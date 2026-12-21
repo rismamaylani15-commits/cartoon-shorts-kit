@@ -15,11 +15,11 @@ const crewGear: Layer[] = [
   { t: "band", s0: 0.15, s1: 0.26, color: BROWN },
   { t: "buckle", s: 0.205, w: 0.14, h: 0.15, color: "#C99A2E" },
 ];
-const NEUTRAL: Face = { eyes: "lid", mouth: "lens", brows: null, eyesY: -0.02, mouthY: 0.07 };   // heavy lids right under the bandana or brim, small lens mouth low on the face, brows hidden under the headwear
+const NEUTRAL: Face = { eyes: "lid", mouth: "lens", brows: null, eyesY: -0.03, mouthY: 0.14 };   // heavy lids right under the bandana or brim, small lens mouth low on the face, brows hidden under the headwear
 
 export interface CastMember { id: string; style: Style3; face: Face }
 
-/** the CAPTAIN: long maroon coat with a black belt and a gold star buckle, gold hem line, long brown hair, wide black pirate hat with a small skull */
+/** the CAPTAIN: long maroon coat with a black belt and a gold star buckle, gold hem line, wide black pirate hat with a small skull */
 export const CAPTAIN: CastMember = {
   id: "captain",
   style: {
@@ -27,7 +27,6 @@ export const CAPTAIN: CastMember = {
     clothes: [{ t: "plain", color: MAROON }, { t: "band", s0: 0.06, s1: 0.1, color: GOLD }, { t: "band", s0: 0.42, s1: 0.53, color: "#1E1A22" },
       { t: "buckle", s: 0.475, w: 0.16, h: 0.16, color: GOLD, star: "#5A3A12" }, { t: "strap", from: [0.7, 1.12], to: [0.15, 0.53], width: 0.06, color: GOLD }],
     hat: { t: "pirate", color: BLACK_HAT, trim: GOLD, badge: "#F4ECE6" },
-    hair: { color: "#5A3A22", theta: 0.85, long: { length: 1.05 } },
   },
   face: NEUTRAL,
 };
