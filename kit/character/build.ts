@@ -154,7 +154,7 @@ function skinGeo(s: number, wob = 0): THREE.BufferGeometry {
   for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), m = headShape(Math.atan2(y, x), s, wob); q.setXYZ(i, x * m * DIM.headR, y * m * DIM.headR * DIM.headH, q.getZ(i) * DIM.headR); }
   g.computeVertexNormals(); return g;
 }
-/** Flat skin with a hard-edged cel shadow: a crescent on the right and along the chin, outside a circle (head units,
+/** Flat skin with a cel shadow (soft edge): a crescent on the right and along the chin, outside a circle (head units,
  *  centre (-0.2, 0.06), radius 0.8) fitted to the target style. The skin faces the camera, so the shadow stays put on screen. */
 function flatSkinMat(skin: string, shade: [number, number, number]): THREE.MeshBasicMaterial {
   const m = new THREE.MeshBasicMaterial({ color: skin, toneMapped: false });
@@ -162,7 +162,7 @@ function flatSkinMat(skin: string, shade: [number, number, number]): THREE.MeshB
     sh.uniforms.uShade = { value: new THREE.Vector3(...shade) };
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vHead;").replace("#include <begin_vertex>", `#include <begin_vertex>\nvHead = vec2(position.x / ${DIM.headR.toFixed(5)}, position.y / ${(DIM.headR * DIM.headH).toFixed(5)});`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vHead;\nuniform vec3 uShade;")
-      .replace("#include <map_fragment>", "#include <map_fragment>\nfloat dd = length(vHead - vec2(-0.2, 0.06)) - 0.8; diffuseColor.rgb *= mix(vec3(1.0), uShade, smoothstep(-0.006, 0.006, dd));");
+      .replace("#include <map_fragment>", "#include <map_fragment>\nfloat dd = length(vHead - vec2(-0.2, 0.06)) - 0.8; diffuseColor.rgb *= mix(vec3(1.0), uShade, smoothstep(-0.08, 0.08, dd));");
   };
   return m;
 }
