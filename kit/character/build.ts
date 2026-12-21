@@ -14,13 +14,13 @@ export interface Hanging { t: "sword"; sheath: string; grip: string; s: number; 
 export interface Style3 {
   stripeA: string; stripeB: string;    // shirt (sheet §8)
   bandana: string; dots: string;
-  dotScale?: number;                   // bandana dot size (1 = standard)
-  knot?: boolean;                      // false: no knot on the bandana
+  dotScale?: number;                   // bandana dot size (default 1.7; 1 = the old small dots)
+  knot?: boolean;                      // knot on the back of the bandana (default false)
   skin: string; skinShade: [number, number, number];
-  headWobble?: number;                 // 0..1: hand-drawn dents and bulges on the head outline, flatter chin (0 = the standard smooth ball)
-  headSize?: number;                   // head drawn bigger around its centre (1 = standard); the skeleton and the checkers keep the standard head
-  headInk?: number;                    // head outline thickness (1 = standard)
-  skinFlat?: boolean;                  // true: the head skin ignores the scene light (flat white, no shade, no tint)
+  headWobble?: number;                 // 0..1: hand-drawn dents and bulges on the head outline, flatter chin (default 1; 0 = a smooth ball)
+  headSize?: number;                   // head drawn bigger around its centre (default 1.2; 1 = the skeleton's head); the skeleton and the checkers keep 1
+  headInk?: number;                    // head outline thickness (default 1.1)
+  skinFlat?: boolean;                  // the head skin ignores the scene light: flat, no shade, no tint (default true)
   button?: string;                     // test mark for the turn strip
   width?: number;                      // bean width scale (1 = 0.73 D)
   clothes?: Layer[];                   // clothes in layers on the torso texture (when missing: striped shirt)
@@ -178,7 +178,11 @@ function stroke(g: THREE.Group, trash: THREE.BufferGeometry[], pts: THREE.Vector
 }
 
 void sphere;
-export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group {
+/** The kit's standard look; a cast style only needs to set what differs (set a value to get the old look back, e.g. headSize: 1). */
+export const STYLE_DEFAULTS: Partial<Style3> = { headSize: 1.2, headWobble: 1, headInk: 1.1, skinFlat: true, knot: false, dotScale: 1.7 };
+
+export function buildCharacter(pose: Pose3, style: Style3, env: Env): THREE.Group {
+  const sty: Style3 = { ...STYLE_DEFAULTS, ...style };
   const M = DIM, g = new THREE.Group(), trash: (THREE.BufferGeometry | THREE.Texture | THREE.Material)[] = [];
   const cam = new THREE.Vector3(...env.cam);
   const toCam0 = cam.clone().sub(new THREE.Vector3(pose.hips[0], pose.hips[1] + 1.5, pose.hips[2])).normalize();

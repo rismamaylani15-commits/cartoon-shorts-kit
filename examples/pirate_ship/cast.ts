@@ -6,7 +6,7 @@ import type { Layer } from "../../kit/character/paint";
 import type { Face } from "../../kit/character/skeleton";
 
 const SKIN = "#FFF3E3", SHIRT = "#F8EEDF";   // skin warmed by the afternoon light (the site light tints the whole character)
-const BASE = { stripeA: "#E54826", stripeB: "#F9F0E7", bandana: "#E13525", dots: "#FBEDE6", skin: SKIN, skinShade: [0.82, 0.78, 0.94] as [number, number, number], skinFlat: true, width: 0.86, headWobble: 1, headInk: 1.1, headSize: 1.2 };   // slimmer body: the round head reads bigger than the torso   // flat white face: no light or shade on the skin
+const BASE = { stripeA: "#E54826", stripeB: "#F9F0E7", bandana: "#E13525", dots: "#FBEDE6", skin: SKIN, skinShade: [0.82, 0.78, 0.94] as [number, number, number], width: 0.86 };   // slimmer body: the round head reads bigger than the torso (head look: STYLE_DEFAULTS in build.ts)
 const MAROON = "#8E1F26", GOLD = "#E2B44A", BROWN = "#7A4A2A", BLACK_HAT = "#231C22";
 /** belt + diagonal shoulder strap + V collar: the crew's shared outfit over any shirt */
 const crewGear: Layer[] = [
@@ -34,7 +34,7 @@ export const CAPTAIN: CastMember = {
 /** the DECKHAND ("pirate red"): red-and-white striped shirt with the crew's strap and belt, red polka-dot bandana, dark hair over the ears */
 export const DECKHAND: CastMember = {
   id: "deckhand",
-  style: { ...BASE, clothes: [{ t: "stripes", a: "#D23A30", b: "#FFFFFF" }, ...crewGear], bandana: "#D63A30", dots: "#F6C9C2", dotScale: 1.7, knot: false, hair: { color: "#2E2628", theta: 0.5, back: false, sides: { width: 0.38, length: 1.2 } } },
+  style: { ...BASE, clothes: [{ t: "stripes", a: "#D23A30", b: "#FFFFFF" }, ...crewGear], bandana: "#D63A30", dots: "#F6C9C2", hair: { color: "#2E2628", theta: 0.5, back: false, sides: { width: 0.38, length: 1.2 } } },
   face: NEUTRAL,
 };
 
