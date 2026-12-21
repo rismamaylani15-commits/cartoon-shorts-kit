@@ -7,7 +7,7 @@ import { breathing, mix, mix3, ramp, stepWalk, type StepPlan } from "../../kit/c
 import { type ExprKey } from "../../kit/character/expressions";
 import { faceRigAt, fromClassic, type FaceActing } from "../../kit/face/acting";
 import { bouncyHead } from "../../kit/headball/headball";
-import { cameraAt, kick, type Station } from "../../kit/camera/moves";
+import { pathAt, kick, type Station } from "../../kit/camera/moves";
 import { wobble } from "../../kit/noise";
 import { stance, D2, type Stance } from "./acting";
 import { NORTON_MERCHANT, NORTON_EMPEROR, TOWNSMAN, TOWNSMAN2, SHOPKEEPER, EDITOR, POLICEMAN, CHIEF, type CastMember } from "./cast";
@@ -233,9 +233,13 @@ export const shotAt = (f: number): { s: Shot; i: number } => { let i = 0; while 
 const SHAKES = [{ f: B.kaisar, px: 10 }, { f: B.anjlok, px: 12 }, { f: B.serius, px: 6 }, { f: B.pedang, px: 8 }, { f: B.frisco + 2, px: 8 }, { f: B.menangkapnya, px: 8 }, { f: B.jatuh, px: 10 }];
 const CREEP = 0.05;   // the rest is never frozen: a creep in just above what the eye reads as still
 const near = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 1.2;
+// ONE TAKE: the camera leaves a shot's last station HS[i] f before the switch and lands on the next shot's first HS[i] f after;
+// a longer way between the two places gets a longer whip (8-24 f each side), so no frame jumps
+const HS = SHOTS.map((s, i) => { const a = SHOTS[i - 1]?.cam.at(-1)?.pos ?? s.cam[0].pos, b = s.cam[0].pos;
+  return Math.round(Math.min(24, Math.max(8, 0.8 * Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])))); });
 const STATIONS: Station[][] = SHOTS.map((s, i) => {
-  const end = (SHOTS[i + 1]?.f0 ?? FRAMES) - 4, K = s.cam;
-  const st: Station[] = [{ ...K[0], f: s.f0, travel: 0, creep: K[0].creep ?? CREEP }];
+  const nx = SHOTS[i + 1], end = (nx?.f0 ?? FRAMES) - (nx && !nx.flash ? HS[i + 1] : 4), K = s.cam;   // a flash is a hidden cut under the white
+  const st: Station[] = [{ ...K[0], f: s.f0 + (i && !s.flash ? HS[i] : 0), travel: 0, creep: K[0].creep ?? CREEP }];
   // landings: each key's flight starts on its beat and lands `travel` later; packed back from the next cut so every landing keeps
   // ≥ 15 f after the one before it (a late key starts its flight earlier instead of jumping)
   const lands = K.map((k) => k.f + (k.travel ?? 30));
@@ -251,7 +255,11 @@ const STATIONS: Station[][] = SHOTS.map((s, i) => {
   }
   return st;
 });
-export const camAt = (f: number): { pos: V3; target: V3; fov: number; roll: number } => kick(cameraAt(STATIONS[shotAt(f).i], f), f, SHAKES);
+// the take runs unbroken from flash to flash (the time jumps): one path per stretch, a hidden cut under each white flash
+export const FLASH_CUTS = SHOTS.filter((s) => s.flash).map((s) => s.f0);
+const TAKES = [0, ...FLASH_CUTS].map((f0, k, a) => STATIONS.filter((_, i) => SHOTS[i].f0 >= f0 && SHOTS[i].f0 < (a[k + 1] ?? Infinity)).flat());
+export const camAt = (f: number): { pos: V3; target: V3; fov: number; roll: number } =>
+  kick(pathAt(TAKES[FLASH_CUTS.filter((c) => f >= c).length], f), f, SHAKES);
 /** world → characters' group (D, around the street) */
 export const toD = (p: V3): V3 => [m2D(p[0]), m2D(p[1] - Y), m2D(p[2])];
 export { THREE };

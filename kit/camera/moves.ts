@@ -44,6 +44,33 @@ export function cameraAt(st: Station[], f: number): Cam {
   return rested(cur, f - cur.f);
 }
 
+/** ONE TAKE: a smooth path through every station (no rests, no cuts). Monotone cubic Hermite on the frame
+ *  axis, so the camera passes each station exactly on its frame and only slows (never jumps) between them. The view is
+ *  interpolated as a direction (yaw, pitch, the short way round) and a look distance capped at `look` m, so it never flips
+ *  when a target crosses the camera, and a far target (a bridge across the bay) does not swing the path. */
+export function pathAt(st: Station[], f: number, look = 12): Cam {
+  const n = st.length, T = st.map((s) => s.f);
+  const V = st.map((s) => { const d = s.target.map((v, i) => v - s.pos[i]), l = Math.hypot(...d); return [Math.atan2(d[0], d[2]), Math.asin(d[1] / l), Math.min(l, look)]; });
+  for (let j = 1; j < n; j++) { while (V[j][0] - V[j - 1][0] > Math.PI) V[j][0] -= 2 * Math.PI; while (V[j - 1][0] - V[j][0] > Math.PI) V[j][0] += 2 * Math.PI; }
+  const aim = (p: number[], v: number[]): V3 => [p[0] + v[2] * Math.cos(v[1]) * Math.sin(v[0]), p[1] + v[2] * Math.sin(v[1]), p[2] + v[2] * Math.cos(v[1]) * Math.cos(v[0])];
+  const tgt = st.map((s, j) => aim(s.pos, V[j]));
+  const P = st.map((s) => s.pos), F = st.map((s) => [s.fov, s.roll ?? 0]);
+  let i = 0; while (i + 2 < n && f >= T[i + 1]) i++;
+  if (n === 1 || f <= T[0]) return { pos: [...st[0].pos] as V3, target: tgt[0], fov: st[0].fov, roll: st[0].roll ?? 0 };
+  if (f >= T[n - 1]) { const s = st[n - 1]; return { pos: [...s.pos] as V3, target: tgt[n - 1], fov: s.fov, roll: s.roll ?? 0 }; }
+  const h = T[i + 1] - T[i], u = (f - T[i]) / h, u2 = u * u, u3 = u2 * u;
+  // tangents (Fritsch-Carlson): the harmonic mean of the two slopes, 0 where they turn back. The slow side sets the speed at a
+  // station, so a whip into a shot settles on its framing instead of carrying the whip's speed through it (and nothing overshoots)
+  const tan = (A: number[][], j: number) => A[j].map((_, c) => {
+    const d0 = j > 0 ? (A[j][c] - A[j - 1][c]) / (T[j] - T[j - 1]) : NaN, d1 = j < n - 1 ? (A[j + 1][c] - A[j][c]) / (T[j + 1] - T[j]) : NaN;
+    if (Number.isNaN(d0)) return d1; if (Number.isNaN(d1)) return d0;
+    return d0 * d1 <= 0 ? 0 : 2 / (1 / d0 + 1 / d1); });
+  const herm = (A: number[][]) => { const m0 = tan(A, i), m1 = tan(A, i + 1);
+    return A[i].map((p0, c) => (2 * u3 - 3 * u2 + 1) * p0 + (u3 - 2 * u2 + u) * h * m0[c] + (-2 * u3 + 3 * u2) * A[i + 1][c] + (u3 - u2) * h * m1[c]); };
+  const fr = herm(F), pos = herm(P);
+  return { pos: pos as V3, target: aim(pos, herm(V)), fov: Math.min(80, Math.max(20, fr[0])), roll: fr[1] };
+}
+
 /** impact kick: a short shake on a hit, decaying over `n` frames (px = size on a 1920-px-tall frame) */
 export function kick(c: Cam, f: number, hits: { f: number; px: number; n?: number }[]): Cam {
   const t = [...c.target] as V3, dist = Math.hypot(c.pos[0] - t[0], c.pos[1] - t[1], c.pos[2] - t[2]), rad = (c.fov * Math.PI / 180) / 1920;
