@@ -38,7 +38,7 @@ export function drawRigFace(x: Ctx, face: Face, r: FaceRig, dx: number, dy: numb
     // brows (hidden under a hat or bandana when the face has none)
     if (face.brows) {
       x.save(); x.translate(0, -0.118 - face.brows.height - (L ? face.brows.lift ?? 0 : 0) - 0.05 * raise + 0.012 * Math.max(0, up)); x.rotate(s * (face.brows.ang + 0.32 * inner));
-      pen(x, -0.08, 0.002, 0, -0.006 - 0.022 * Math.max(0, raise), 0.08, 0, 0.04); x.restore();
+      pen(x, -0.07, 0.006, 0, -0.012 - 0.022 * Math.max(0, raise), 0.07, 0, 0.048); x.restore();   // short, thick, arched (target style)
     }
     // the lids tilt with the inner brow (anger: inner end down; worry: outer end down)
     const tilt = s * 0.2 * inner, [uy, uc] = upperLid(up), ly = mixN(0.085, 0.055, lo), lc = mixN(0.115, 0.03, lo);
@@ -46,14 +46,12 @@ export function drawRigFace(x: Ctx, face: Face, r: FaceRig, dx: number, dy: numb
     if (up < 0.9 && q(uy, uc, uy) < q(ly, lc, ly) - 0.006) {
       // the eye opening: under the upper lid and over the lower lid; the pupil and its catch-light live inside it
       x.save(); x.beginPath(); x.moveTo(-0.095, uy - 0.01); x.quadraticCurveTo(0, uc, 0.095, uy - 0.01); x.lineTo(0.095, ly); x.quadraticCurveTo(0, lc, -0.095, ly); x.closePath(); x.clip();
-      const px = 0.035 * r.gazeX - s * 0.014 * r.focus, py = 0.03 + 0.03 * r.gazeY, k = 1 + 0.18 * r.pupil;
-      x.beginPath(); x.ellipse(px, py, 0.048 * k, 0.062 * k, 0, 0, Math.PI * 2); x.fill();
-      x.fillStyle = "#ffffff"; x.beginPath(); x.arc(px - 0.014, py - 0.008, 0.013, 0, Math.PI * 2); x.fill();
+      // the target style's eye: a dark half-oval hanging from the lid (its top half under the lid), no catch-light
+      const px = 0.03 * r.gazeX - s * 0.012 * r.focus, py = q(uy, uc, uy) + 0.004 + 0.022 * r.gazeY, k = 1 + 0.18 * r.pupil;
+      x.beginPath(); x.ellipse(px, py, 0.052 * k, 0.078 * k, 0, 0, Math.PI * 2); x.fill();
       x.restore();
     }
-    pen(x, -0.09, uy - 0.002, 0, uc, 0.09, uy + 0.002, 0.032);   // the thick upper lid (a closed eye = the same lid bowed down)
-    const la = Math.max(smooth01((lo - 0.12) / 0.4), 0.55 * smooth01(-up / 0.6));   // a squint, or a wide-open eye, shows the lower lid
-    if (la > 0.01) { x.save(); x.globalAlpha = la; x.lineWidth = 0.012; x.beginPath(); x.moveTo(-0.07, ly); x.quadraticCurveTo(0, lc, 0.07, ly); x.stroke(); x.restore(); }
+    pen(x, -0.078, uy - 0.002, 0, uc, 0.078, uy + 0.002, 0.03);   // the thick upper lid (a closed eye = the same lid bowed down)
     x.restore();
     // cheek raise: a faint warm blush (no crease lines: the character sheet has no wrinkles)
     if (cheek > 0.05) {
