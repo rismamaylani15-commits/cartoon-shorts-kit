@@ -17,6 +17,9 @@ export interface Style3 {
   dotScale?: number;                   // bandana dot size (1 = standard)
   knot?: boolean;                      // false: no knot on the bandana
   skin: string; skinShade: [number, number, number];
+  headWobble?: number;                 // 0..1: hand-drawn dents and bulges on the head outline, flatter chin (0 = the standard smooth ball)
+  headSize?: number;                   // head drawn bigger around its centre (1 = standard); the skeleton and the checkers keep the standard head
+  headInk?: number;                    // head outline thickness (1 = standard)
   skinFlat?: boolean;                  // true: the head skin ignores the scene light (flat white, no shade, no tint)
   button?: string;                     // test mark for the turn strip
   width?: number;                      // bean width scale (1 = 0.73 D)
@@ -129,23 +132,30 @@ function seedOf(sty: Style3): number {
 }
 function randS(s: number, i: number): number { const v = Math.sin(s * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v); }
 /** Head shape seen from the camera (does not turn with the body): a slightly irregular oval, 0.973 to 1.007 of the radius. */
-const headShape = (a: number, s: number) => 0.99 + 0.01 * Math.cos(2 * a - 6.283 * randS(s, 1)) + 0.007 * Math.cos(3 * a - 6.283 * randS(s, 2));
+/** wob (0..1): hand-drawn dents and bulges on the sides and a flatter chin; the top (under hats and bandanas) stays round. */
+const headShape = (a: number, s: number, wob = 0) => {
+  const base = 0.99 + 0.01 * Math.cos(2 * a - 6.283 * randS(s, 1)) + 0.007 * Math.cos(3 * a - 6.283 * randS(s, 2));
+  if (!wob) return base;
+  const low = Math.min(1, Math.max(0, (0.35 - Math.sin(a)) / 0.6)), chin = Math.pow(Math.max(0, -Math.sin(a)), 6);
+  const lumps = 0.022 * Math.cos(3 * a + 0.9) + 0.014 * Math.cos(5 * a + 2.3) + 0.018 * Math.cos(a + 0.4); // a bulge low on the left, a flatter run on the right
+  return base * (1 + wob * (low * lumps - 0.05 * chin));
+};
 /** Head outline thickness as measured on the target style (in D): 0.055 on the right, 0.023 on the left and 0.075 at the chin. */
 const headInkWidth = (a: number, s: number) => {
   const below = Math.pow(Math.max(0, -Math.sin(a)), 1.3);
   return 0.039 + 0.016 * Math.cos(a - 0.3 * (randS(s, 3) - 0.5)) + 0.036 * below * (1 + 0.45 * Math.cos(a)) + 0.003 * Math.sin(3 * a + 0.7) + 0.002 * Math.sin(5 * a + 2.1);
 };
 /** Head skin: a ball with the irregular shape, facing the camera. */
-function skinGeo(s: number): THREE.BufferGeometry {
+function skinGeo(s: number, wob = 0): THREE.BufferGeometry {
   const g = new THREE.SphereGeometry(1, 48, 32), q = g.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), m = headShape(Math.atan2(y, x), s); q.setXYZ(i, x * m * DIM.headR, y * m * DIM.headR * DIM.headH, q.getZ(i) * DIM.headR); }
+  for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), m = headShape(Math.atan2(y, x), s, wob); q.setXYZ(i, x * m * DIM.headR, y * m * DIM.headR * DIM.headH, q.getZ(i) * DIM.headR); }
   g.computeVertexNormals(); return g;
 }
 /** Ink ring of the head: follows the irregular shape and its thickness is asymmetric (fatter on the right of the image and at the bottom). */
-function ringGeo(s = 0): THREE.BufferGeometry {
+function ringGeo(s = 0, wob = 0, ink = 1): THREE.BufferGeometry {
   const N = 96, pos: number[] = [0, 0, 0], idx: number[] = [];
   for (let i = 0; i <= N; i++) {
-    const a = (i / N) * Math.PI * 2, t = headInkWidth(a, s), f = headShape(a, s);
+    const a = (i / N) * Math.PI * 2, t = headInkWidth(a, s) * ink, f = headShape(a, s, wob);
     pos.push((DIM.headR * f + t) * Math.cos(a), (DIM.headR * DIM.headH * f + t) * Math.sin(a), 0);
     if (i > 0) idx.push(0, i, i + 1);
   }
@@ -239,7 +249,7 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   const toCam = cam.clone().sub(jt.head); const dist = toCam.length(); toCam.normalize();
   const BIAS = 0.42, kc = 1 - BIAS / dist;
   const head = new THREE.Group();
-  head.position.copy(jt.head).addScaledVector(toCam, BIAS); head.scale.setScalar(kc);
+  head.position.copy(jt.head).addScaledVector(toCam, BIAS); const kh = kc * (sty.headSize ?? 1); head.scale.setScalar(kh);
   const headTurn = pose.head?.turn ?? pose.turn;
   head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), jt.headAxis).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), headTurn));
   const skinMat: THREE.Material = sty.skinFlat ? once(`skinF|${sty.skin}`, () => new THREE.MeshBasicMaterial({ color: sty.skin, toneMapped: false }))
@@ -247,11 +257,11 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   // ink ring: a disc facing the camera in the plane of the head centre, in front of the torso (closed ring, sheet §1);
   // it sits 0.013 D lower: the line is 1.5 times thicker at the chin (sheet §3)
   const yf0 = jt.headAxis.clone().addScaledVector(toCam, -jt.headAxis.dot(toCam)).normalize(), xf0 = new THREE.Vector3().crossVectors(yf0, toCam);
-  const ring = new THREE.Mesh(once(`gRing3|${seed}`, () => ringGeo(seed)), ink);
-  ring.position.copy(head.position); ring.scale.setScalar(kc);
+  const ring = new THREE.Mesh(once(`gRing3|${seed}|${sty.headWobble ?? 0}|${sty.headInk ?? 1}`, () => ringGeo(seed, sty.headWobble ?? 0, sty.headInk ?? 1)), ink);
+  ring.position.copy(head.position); ring.scale.setScalar(kh);
   ring.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xf0, yf0, toCam)); g.add(ring);
   // skin: irregular ball facing the camera (the head outline does not turn with the body)
-  const skin = new THREE.Mesh(once(`gSkin|${seed}`, () => skinGeo(seed)), skinMat); skin.position.copy(head.position); skin.scale.setScalar(kc); skin.quaternion.copy(ring.quaternion); g.add(skin);
+  const skin = new THREE.Mesh(once(`gSkin|${seed}|${sty.headWobble ?? 0}`, () => skinGeo(seed, sty.headWobble ?? 0)), skinMat); skin.position.copy(head.position); skin.scale.setScalar(kh); skin.quaternion.copy(ring.quaternion); g.add(skin);
   // bandana: cap with polka dots, gradient and a sheen patch; ink edge; knot at the back
   if (sty.hair) head.add(makeHair(sty.hair, env.light));
   if (sty.hat) { const o = makeHat(sty.hat, env.light); o.position.y += pose.head?.hatY ?? 0; o.rotation.x += pose.head?.hatTilt ?? 0; head.add(o); }
@@ -302,7 +312,7 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
       const p = knot.clone().addScaledVector(lat, dx2).addScaledVector(h, 0.012).add(new THREE.Vector3(0, dy2, 0));
       const b = new THREE.Mesh(ballFine, bowMat); b.position.copy(p); b.scale.set(sx, sy, 0.022); b.lookAt(p.clone().add(h)); const hh = new THREE.Mesh(ballFine, inkInner); hh.position.copy(p); hh.scale.set(sx + 0.018, sy + 0.018, 0.04); hh.quaternion.copy(b.quaternion); head.add(b, hh);
     }
-    g.userData.ponytail = end.clone().multiplyScalar(kc).applyQuaternion(head.quaternion).add(head.position);   // tip of the ponytail in the world (to tie it)
+    g.userData.ponytail = end.clone().multiplyScalar(kh).applyQuaternion(head.quaternion).add(head.position);   // tip of the ponytail in the world (to tie it)
   }
   if (pose.face.patch) {   // the eye-patch strap at the back: an arc over the hair that continues the line of the face canvas
     const q = pose.face.patch, px = (q.p * 0.285) / 2, py = (pose.face.eyesY ?? 0) - (q.raise ?? 0) + 0.004, k = 0.64 * Math.max(-1, Math.min(1, q.p)), pts: THREE.Vector3[] = [];
@@ -330,7 +340,7 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
     //  the face vanished. Now the layer never comes closer than 0.2 D (0.1 m) to the camera, without going behind the front of the head (≈ kc·(dist − 0.52)); the size on screen does not change.
     const AHEAD = 0.57, dCam = Math.max(dist - (BIAS + AHEAD), Math.min(0.2, 0.6 * kc * (dist - 0.52))), kf = dCam / dist;
     const face = new THREE.Mesh(once("gFace", () => new THREE.PlaneGeometry(1.05, 1.05)), mat);
-    face.position.copy(jt.head).addScaledVector(toCam, dist - dCam); face.scale.setScalar(kf);
+    face.position.copy(jt.head).addScaledVector(toCam, dist - dCam); face.scale.setScalar(kf * (sty.headSize ?? 1));
     const yf = jt.headAxis.clone().addScaledVector(toCam, -jt.headAxis.dot(toCam)).normalize(), xf = new THREE.Vector3().crossVectors(yf, toCam);
     face.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xf, yf, toCam));
     face.renderOrder = 5; g.add(face);

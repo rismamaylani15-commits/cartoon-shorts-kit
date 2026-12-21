@@ -252,8 +252,8 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
     const ab = 1 - blink;
     if (m === "slashV") { slashEye(x, face, side); x.restore(); continue; }
     if (face.brows && m !== "slash") { // no brow over the slash: brow + lid + scar read as a double cross
-      x.save(); x.translate(0, -0.118 - face.brows.height); x.rotate(side * face.brows.ang);
-      penStroke(x, -0.085, 0.004, 0, -0.014, 0.085, 0.004, face.eyes === "lid" ? 0.042 : 0.027); x.restore();   // heavy-lid faces carry thick brows
+      x.save(); x.translate(0, -0.118 - face.brows.height - (side > 0 ? face.brows.lift ?? 0 : 0)); x.rotate(side * face.brows.ang);
+      if (face.eyes === "lid") penStroke(x, -0.08, 0.002, 0, -0.006, 0.08, 0.0, 0.04); else penStroke(x, -0.085, 0.004, 0, -0.014, 0.085, 0.004, 0.027); x.restore();   // heavy-lid faces carry thick, almost straight brows
     }
     const kind = m === "slash" ? "slash" : blink > 0.92 ? "line" : face.eyes;
     if (kind === "slash") {
@@ -263,7 +263,8 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
     } else if (kind === "lid") {
       // heavy lid: a solid dark oval pupil with a thick lid line across its top (sly, half-closed look)
       x.beginPath(); x.ellipse(0, 0.03 * ab, 0.048, 0.062 * ab, 0, 0, Math.PI * 2); x.fill();
-      penStroke(x, -0.085, 0.002, 0, -0.008, 0.085, 0.006, 0.03);
+      if (ab > 0.5) { x.save(); x.fillStyle = "#ffffff"; x.beginPath(); x.arc(-0.014, 0.022, 0.013, 0, Math.PI * 2); x.fill(); x.restore(); } // small catch-light high on the pupil
+      penStroke(x, -0.09, 0.002, 0, -0.008, 0.09, 0.006, 0.032);
     } else if (kind === "moon" || kind === "line") {
       penStroke(x, -0.096, 0, 0, -0.006, 0.096, 0, 0.033);
       if (kind === "moon") { x.beginPath(); x.ellipse(0, 0.004, 0.068, 0.1 * (face.lid ?? 0.75) * ab, 0, 0, Math.PI); x.fill(); }

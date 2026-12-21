@@ -23,7 +23,7 @@ export interface Face {
   eyeScale?: number;   // eye size (1 = standard)
   mouthY?: number;     // D, the mouth's own offset down (+) from its standard height
   mouthOpen?: number;  // 0..1
-  brows?: { ang: number; height: number } | null;
+  brows?: { ang: number; height: number; lift?: number } | null;   // lift: extra height of the brow on the character's left (+1 side), for a one-brow-up look
   eyesY?: number;      // D, + is down
   talk?: MouthShape;   // with mouth "talk"
   // --- optional face pieces; when missing the face is the standard one ---

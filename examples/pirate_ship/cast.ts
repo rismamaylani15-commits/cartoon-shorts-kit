@@ -6,7 +6,7 @@ import type { Layer } from "../../kit/character/paint";
 import type { Face } from "../../kit/character/skeleton";
 
 const SKIN = "#FFF3E3", SHIRT = "#F8EEDF";   // skin warmed by the afternoon light (the site light tints the whole character)
-const BASE = { stripeA: "#E54826", stripeB: "#F9F0E7", bandana: "#E13525", dots: "#FBEDE6", skin: SKIN, skinShade: [0.82, 0.78, 0.94] as [number, number, number], skinFlat: true, width: 0.86 };   // slimmer body: the round head reads bigger than the torso   // flat white face: no light or shade on the skin
+const BASE = { stripeA: "#E54826", stripeB: "#F9F0E7", bandana: "#E13525", dots: "#FBEDE6", skin: SKIN, skinShade: [0.82, 0.78, 0.94] as [number, number, number], skinFlat: true, width: 0.86, headWobble: 1, headInk: 1.1, headSize: 1.2 };   // slimmer body: the round head reads bigger than the torso   // flat white face: no light or shade on the skin
 const MAROON = "#8E1F26", GOLD = "#E2B44A", BROWN = "#7A4A2A", BLACK_HAT = "#231C22";
 /** belt + diagonal shoulder strap + V collar: the crew's shared outfit over any shirt */
 const crewGear: Layer[] = [
@@ -28,7 +28,7 @@ export const CAPTAIN: CastMember = {
       { t: "buckle", s: 0.475, w: 0.16, h: 0.16, color: GOLD, star: "#5A3A12" }, { t: "strap", from: [0.7, 1.12], to: [0.15, 0.53], width: 0.06, color: GOLD }],
     hat: { t: "pirate", color: BLACK_HAT, trim: GOLD, badge: "#F4ECE6" },
   },
-  face: { ...NEUTRAL, brows: { ang: 0.04, height: -0.01 }, eyesY: 0.0 },   // under the high brim the thick, almost flat brows show
+  face: { ...NEUTRAL, brows: { ang: -0.06, height: -0.01, lift: 0.04 }, eyesY: 0.0, mouth: "smile", mouthScale: 0.75, mouthTilt: -0.28, mouthX: 0.03 },   // thick brows under the high brim, one raised; a sly smirk
 };
 
 /** the DECKHAND ("pirate red"): red-and-white striped shirt with the crew's strap and belt, red polka-dot bandana, dark hair over the ears */
