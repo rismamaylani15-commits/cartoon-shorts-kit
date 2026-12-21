@@ -7,7 +7,11 @@ import type { V3 } from "./skeleton";
 export type Hat =
   | { t: "straw"; color: string; band: string }
   | { t: "tricorn"; color: string; trim: string }
-  | { t: "pirate"; color: string; trim: string; badge?: string };   // round crown with a wide brim that sweeps up at both sides; badge = small skull on the front
+  | { t: "pirate"; color: string; trim: string; badge?: string }    // round crown with a wide brim that sweeps up at both sides; badge = small skull on the front
+  | { t: "tophat"; color: string; band: string; feather?: string }   // tall stovepipe with a narrow curled brim; feather = a plume on the side
+  | { t: "kepi"; color: string; band: string; badge?: string }      // police/army cap: flat top tilted forward, a short visor, a badge on the front
+  | { t: "cap"; color: string }                                     // soft flat cap with a short peak
+  | { t: "visor"; color: string };                                  // an editor's eyeshade: a band and a translucent green peak
 /** Hair: a cap that reaches `theta` at the front (rad from the crown) with a spiky fringe and covers down to the nape at the back; `tufts` = spikes with volume; `fall` = long lock that drops over one eye. */
 export interface Hair { color: string; theta: number; amp?: number; spikes?: number; tufts?: number; vol?: number; fall?: { phi: number; width: number; length: number };
   sides?: { width: number; length: number };   // hair grows lower over both ears (rad around, rad down): sideburns under a bandana or a hat
@@ -45,6 +49,15 @@ const PIR: P2[] = [[0, 0.3], [0.2, 0.29], [0.34, 0.23], [0.42, 0.1], [0.44, 0.01
 /** Pirate brim: long at the sides and short at front and back, its tips sweep up (bicorne-like outline seen from the front). */
 const modPir: Mod = (r, y, phi) => { if (r <= 0.44) return [r, y]; const side = Math.pow(Math.sin(phi), 2), b = (r - 0.44) / 0.44; return [0.44 + (r - 0.44) * (0.35 + 1.1 * side), y + 0.36 * Math.pow(b, 2) * side - 0.04 * b * (1 - side)]; };
 
+const TOP: P2[] = [[0, 0.8], [0.36, 0.8], [0.4, 0.78], [0.39, 0.4], [0.37, 0.05], [0.5, 0.03], [0.62, 0.05], [0.64, 0.02], [0.6, -0.02], [0.37, -0.03], [0, -0.03]];
+const KEPI: P2[] = [[0, 0.32], [0.4, 0.32], [0.43, 0.3], [0.48, 0.0], [0, 0.0]];
+/** a half-disc peak at the front of the head (radius r at the forehead, reaching d forward), at height y */
+function visorPeak(r: number, d: number, y: number, m: THREE.Material, inner: THREE.Material): THREE.Object3D {
+  const s = new THREE.Shape(); s.moveTo(-r, 0); s.quadraticCurveTo(-r * 0.8, d, 0, d); s.quadraticCurveTo(r * 0.8, d, r, 0); s.lineTo(-r, 0);
+  const geo = new THREE.ExtrudeGeometry(s, { depth: 0.025, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, y, r * 0.88), g = new THREE.Group();
+  g.add(new THREE.Mesh(geo, m)); const sh = new THREE.Mesh(geo, inner); sh.scale.setScalar(1.04); g.add(sh); return g;
+}
+
 export function makeHat(o: Hat, light: V3): THREE.Object3D {
   const k = JSON.stringify([o, light]); const y = cache.get(k); if (y) return y.clone();
   const g = new THREE.Group(), inner = inkMat(INK, THREE.BackSide), ink = inkMat(INK);
@@ -64,6 +77,29 @@ export function makeHat(o: Hat, light: V3): THREE.Object3D {
       sk.add(ball, rim); for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 8), ink); e.position.set(sx * 0.03, 0.008, 0.03); sk.add(e); }
     }
     g.position.y = 0.215; g.rotation.x = -0.08;
+  } else if (o.t === "tophat") {
+    g.add(new THREE.Mesh(lathe(TOP, 64), painted(o.color, light, [0.6, 0.58, 0.76])), new THREE.Mesh(lathe(inflate(TOP, 0.04), 64), inner));
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.392, 0.385, 0.13, 48, 1, true), painted(o.band, light)); band.position.y = 0.11; g.add(band);
+    if (o.feather) { const fm = painted(o.feather, light, [0.6, 0.6, 0.8]);   // a plume: three long blades curving back over the brim
+      for (let i = 0; i < 3; i++) { const f = new THREE.Group(); f.position.set(0.3, 0.2, 0.2); f.rotation.set(-0.35 - i * 0.2, 0, -0.45 - i * 0.12);   // tucked in the band at the front-left, sweeping up and back
+        const blade = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 10).scale(1, 5.2 - i * 0.8, 0.35).translate(0, 0.3 - i * 0.04, 0), fm), shell = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 10).scale(1, 5.0 - i * 0.8, 0.34).translate(0, 0.3 - i * 0.04, 0), inner);
+        f.add(blade, shell); g.add(f); } }
+    g.position.y = 0.3; g.rotation.x = -0.06;
+  } else if (o.t === "kepi") {
+    g.add(new THREE.Mesh(lathe(KEPI, 56), painted(o.color, light, [0.6, 0.58, 0.76])), new THREE.Mesh(lathe(inflate(KEPI, 0.04), 56), inner));
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.475, 0.1, 48, 1, true), painted(o.band, light)); band.position.y = 0.06; g.add(band);
+    g.add(visorPeak(0.5, 0.28, 0.02, painted("#1c1c22", light, [0.7, 0.7, 0.8]), inner));
+    if (o.badge) { const b = new THREE.Mesh(new THREE.CircleGeometry(0.075, 5), painted(o.badge, light, [0.8, 0.62, 0.45])); b.position.set(0, 0.2, 0.47); b.rotation.x = -0.12; g.add(b); }
+    g.position.y = 0.27; g.rotation.x = 0.16;   // tilted forward: the top slopes down to the visor
+  } else if (o.t === "cap") {
+    const m = painted(o.color, light, [0.66, 0.6, 0.76]), crown = new THREE.Mesh(new THREE.SphereGeometry(0.56, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.38, 1.06).translate(0, 0, 0.04), m);
+    g.add(crown, new THREE.Mesh(new THREE.SphereGeometry(0.6, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.42, 1.08).translate(0, -0.01, 0.04), inner));
+    g.add(visorPeak(0.5, 0.22, 0.02, m, inner));
+    g.position.y = 0.3; g.rotation.x = 0.1;
+  } else if (o.t === "visor") {
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.505, 0.51, 0.07, 48, 1, true), painted("#2a3a2a", light)); g.add(band);
+    const peak = visorPeak(0.5, 0.36, 0.0, new THREE.MeshBasicMaterial({ color: o.color, transparent: true, opacity: 0.75, side: THREE.DoubleSide }), inner); peak.rotation.x = 0.35; g.add(peak);
+    g.position.y = 0.33; g.rotation.x = 0.05;   // on the forehead, the peak shading the eyes from above
   } else {
     g.add(new THREE.Mesh(lathe(TRI, 72, modTri), painted(o.color, light, [0.66, 0.6, 0.78])), new THREE.Mesh(lathe(inflate(TRI, 0.04), 72, modTri), inner));
     const pts: THREE.Vector3[] = [];

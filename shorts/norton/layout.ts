@@ -55,6 +55,8 @@ export const SET_STILLS: Record<string, Shot> = {
   street: { pos: [4.5, STREET_Y + 1.35, 2.6], target: [-8, STREET_Y + 2.4, -5.2], fov: 62, roll: 0 },
   wharf: { pos: [-17.5, STREET_Y + 2.0, 5.5], target: [-30, STREET_Y + 2.6, 17], fov: 66, roll: 0 },
   bulletin: { pos: [-6.4, STREET_Y + 1.4, -1.6], target: [-7.2, STREET_Y + 1.6, -7.5], fov: 56, roll: 0 },
+  cast0: { pos: [-6.8, STREET_Y + 1.0, 6.2], target: [-6.8, STREET_Y + 0.85, -1.2], fov: 50, roll: 0 },
+  cast1: { pos: [-2.2, STREET_Y + 1.0, 6.2], target: [-2.2, STREET_Y + 0.85, -1.2], fov: 50, roll: 0 },
   bay: { pos: [-10, STREET_Y + 3.5, 3.6], target: [50, 58, 380], fov: 52, roll: 0 },
 };
 

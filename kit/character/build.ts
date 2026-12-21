@@ -30,6 +30,7 @@ export interface Style3 {
   seed?: number;                       // "hand-drawn" shape of head and torso; when missing it comes from the style itself
                         // at most one mark on the face
   hangings?: Hanging[];
+  epaulettes?: { color: string };      // gold shoulder boards with a fringe (uniforms)
   // --- optional pieces; when missing, the character is the standard one ---
   furCollar?: { color: string; s?: number; thick?: number };              // fur collar with volume around the shoulders (fur coat)
   hook?: { color?: string };                                               // the left hand is a 3D hook (turns with pose.hook)
@@ -208,6 +209,19 @@ export function buildCharacter(pose: Pose3, style: Style3, env: Env): THREE.Grou
   for (const c of sty.hangings ?? []) {
     const { base, dir } = hangingAxis(jt, c, sty.width ?? 1), o = sword(c.sheath, c.grip, env.light);
     o.position.copy(base); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); g.add(o);
+  }
+  // epaulettes: a flat oval board on each shoulder, tilted down the slope of the shoulder, with a fringe hanging off its outer edge
+  if (sty.epaulettes) {
+    const mc = frame(jt, M.shoulderS), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(mc.e2, mc.tan, mc.e1));
+    const epM = once(`epa|${sty.epaulettes.color}|${kl}`, () => paintMat({ color: sty.epaulettes!.color, shade: [0.8, 0.62, 0.45], bright: 0.08, rim: 0.2, sheen: 0.6, paint: 1, light: env.light }));
+    const disc = once("epaD", () => new THREE.SphereGeometry(1, 20, 10).scale(0.17, 0.05, 0.13)), discI = once("epaDI", () => new THREE.SphereGeometry(1, 20, 10).scale(0.2, 0.075, 0.16));
+    const fr = once("epaF", () => new THREE.CylinderGeometry(0.016, 0.012, 0.13, 5).translate(0, -0.065, 0));
+    for (const sd of [-1, 1]) {
+      const e = new THREE.Group(); e.position.copy(mc.p).addScaledVector(mc.e2, sd * (M.rtop * (sty.width ?? 1) + 0.03)).addScaledVector(mc.tan, 0.03); e.quaternion.copy(q); e.rotateZ(-sd * 0.35);
+      e.add(new THREE.Mesh(disc, epM), new THREE.Mesh(discI, inkInner));
+      for (let i = 0; i < 7; i++) { const f = new THREE.Mesh(fr, epM); f.position.set(sd * 0.15, -0.02, (i / 6 - 0.5) * 0.22); e.add(f); }
+      g.add(e);
+    }
   }
   stroke(gt, bg, [jt.hipR, jt.kneeR, jt.ankleR], M.stroke, ink);
   stroke(gt, bg, [jt.hipL, jt.kneeL, jt.ankleL], M.stroke, ink);
