@@ -32,7 +32,7 @@ export function drawRigFace(x: Ctx, face: Face, r: FaceRig, dx: number, dy: numb
     // brows (hidden under a hat or bandana when the face has none)
     if (face.brows) {
       x.save(); x.translate(0, -0.118 - face.brows.height - (L ? face.brows.lift ?? 0 : 0) - 0.05 * raise + 0.012 * Math.max(0, up)); x.rotate(s * (face.brows.ang + 0.32 * inner));
-      x.lineWidth = 0.024; x.beginPath(); x.moveTo(-s * 0.074, 0.012); x.quadraticCurveTo(s * 0.02, -0.026 - 0.022 * Math.max(0, raise), s * 0.072, 0.008); x.stroke(); x.restore();   // an even arch, round ends, peak towards the outer end
+      x.lineWidth = 0.024; x.beginPath(); x.moveTo(-s * 0.074, 0.006); x.quadraticCurveTo(s * 0.02, -0.008 - 0.01 * Math.max(0, raise), s * 0.072, 0.004); x.stroke(); x.restore();   // an even arch, round ends, peak towards the outer end
     }
     // the lids tilt with the inner brow (anger: inner end down; worry: outer end down)
     const tilt = s * 0.2 * inner, [uy, uc] = upperLid(up), ly = mixN(0.085, 0.055, lo), lc = mixN(0.115, 0.03, lo);
