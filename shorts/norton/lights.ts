@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { palette, mountLight, skyBlend, paintedSky, type Light, type SkyBlend, type Preset } from "../../kit/light";
 import type { SeaColors } from "../../kit/sea";
 
-export type Hour = "afternoon" | "night" | "dawn";
+export type Hour = "afternoon" | "night" | "sunset";
 export type ShipPreset = Preset & { skyTint: string; skyCol: string; groundCol: string; sea: SeaColors; expo: number;
   /** PAINTED sky (kit/light paintedSky: gradient + sun halo + golden clouds) over the HDRI background; the HDRI still gives the environment light. paint 0-1 = how much */
   painted: { top: string; hor: string; paint: number; halo: number };
@@ -29,11 +29,12 @@ export const PRESETS: Record<Hour, ShipPreset> = {
     env: 0.25, bg: 0.5, blur: 0, fog: [60, 900], fogColor: "#2c4a96", shadow: "#18264a", satur: 0.1, skyTint: "#cfdcff", skyCol: "#4670ea", groundCol: "#263c8c", expo: 1.0,
     sea: { near: "#1450a8", far: "#1f5cb4", crest: "#3f8fe0", sky: "#3566c4", horizon: "#5c8ee0", foam: "#d6e6ff", stroke: 0.9, sunGlint: 1.3, fog: "#3a5eb0", fogD: [160, 1500], warm: 0.3 },
     character: { shadow: "#0a1026", strength: 0.55, length: 1.0, color: "#c6d2f6", ambient: "#7284c0" }, painted: { top: "#14267a", hor: "#4a7ad8", paint: 1, halo: 0 } },
-  /** dawn: a low clean cream-pink sun from the LEFT, light blue sky with a pinkish horizon as an accent */
-  dawn: { hdr: "sky/spruit_sunrise_2k.hdr", light: { sun: [-0.188, 0.36, 0.976], strength: 3.6, fill: 1.35, warm: "#ffe6cc", soft: 1.8 },
-    env: 0.25, bg: 1.0, blur: 0, fog: [120, 1400], fogColor: "#e4ecf6", shadow: "#43529e", satur: 0.3, skyTint: "#ffffff", skyCol: "#dce6fa", groundCol: "#f6e0d0", expo: 1.0,
-    sea: { near: "#12a2b4", far: "#3cc8cc", crest: "#7cf0e4", sky: "#62b4ea", horizon: "#c4ecee", foam: "#ffffff", stroke: 1, sunGlint: 0.6, fog: "#dcecf2", fogD: [260, 1800], warm: 0.15 },
-    character: { shadow: "#2e335c", strength: 0.5, length: 2.0, color: "#fff0e6", ambient: "#b0bce0" }, painted: { top: "#4f9ae8", hor: "#ffd9cc", paint: 1, halo: 0.8 } },
+  /** SUNSET (row 25, the bridge): a low orange sun over the bay (in front of the town, a little to the right), an orange-to-pink
+   *  painted sky, a warm glitter path on the water, cool violet shadows (warm lights against cool shadows) */
+  sunset: { hdr: "sky/spruit_sunrise_2k.hdr", light: { sun: [0.32, 0.13, 0.94], strength: 3.2, fill: 1.1, warm: "#ffb070", soft: 2.0 },
+    env: 0.22, bg: 0.6, blur: 0, fog: [160, 1600], fogColor: "#f0b49a", shadow: "#4a3a8a", satur: 0.3, skyTint: "#ffd2b0", skyCol: "#f4b8a0", groundCol: "#e8a878", expo: 1.0,
+    sea: { near: "#1f5a8a", far: "#e0906a", crest: "#ffb88a", sky: "#e88a6a", horizon: "#ffc890", foam: "#fff0e0", stroke: 1, sunGlint: 1.8, fog: "#f0b49a", fogD: [300, 1800], warm: 0.55 },
+    character: { shadow: "#3a2a6a", strength: 0.55, length: 2.4, color: "#ffd8b8", ambient: "#9a8ac8" }, painted: { top: "#6a6ad0", hor: "#ff9a5a", paint: 1, halo: 1.2 } },
 };
 
 export type PointLamp = { pos: [number, number, number]; color: string; strength: number; reach: number };
@@ -73,7 +74,7 @@ export const mountLights = (scene: THREE.Scene, gl: THREE.WebGLRenderer): Lights
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: "#ffb060", blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false, transparent: true }));
   halo.renderOrder = -8; halo.frustumCulled = false; scene.add(halo);
   const L: Lights = { light, sky: null, halo,
-    load: async (url) => { urlOf = url; const hs = ["afternoon", "night", "dawn"] as Hour[];
+    load: async (url) => { urlOf = url; const hs = ["afternoon", "night", "sunset"] as Hour[];
       L.sky = await skyBlend(scene, gl, hs.map(url), { envCap: 3 });
       // each hour has its OWN environment light: one PMREM per sky, without the sun disc
       const { RGBELoader } = await import("three/examples/jsm/loaders/RGBELoader.js");

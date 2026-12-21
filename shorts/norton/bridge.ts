@@ -7,7 +7,7 @@ import { BRIDGE, FAR_SHORE_Z } from "./layout";
 import { worldMat } from "../../kit/light";
 
 export const buildBridge = (): THREE.Group => {
-  const A = new Builder(), steel = paintedMetal("#b8c2cc", { rough: 0.5, metal: 0.2 }), dark = flatPaint("#6a7480"), conc = flatPaint("#9a968c");
+  const A = new Builder(), steel = paintedMetal("#8a96a4", { rough: 0.5, metal: 0.2 }), dark = flatPaint("#4a5260"), conc = flatPaint("#9a968c");
   const { z, x: [x0, x1], deckY, towerY, towers } = BRIDGE;
   A.box(x1 - x0, 5, 24, steel, (x0 + x1) / 2, deckY, z, 0);   // deck (a truss: the dark band under it)
   A.box(x1 - x0, 6, 22, dark, (x0 + x1) / 2, deckY - 5, z, 0);

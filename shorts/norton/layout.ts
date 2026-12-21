@@ -40,9 +40,9 @@ export const SHOPS = [
 /** the wharf: a pier into the bay at the west end of the street, the mountain of rice on it, ships along it */
 export const PIER = { x: [-33, -25] as [number, number], z: [QUAY_Z, 30] as [number, number], y: STREET_Y };
 export const RICE_AT: [number, number, number] = [-29, STREET_Y, 12];
-export const SHIPS_AT: { x: number; z: number; ry: number }[] = [{ x: -40, z: 20, ry: Math.PI / 2 }, { x: -18, z: 22, ry: -Math.PI / 2 }];
+export const SHIPS_AT: { x: number; z: number; ry: number }[] = [{ x: -39, z: 18, ry: Math.PI / 2 }, { x: -19.5, z: 20, ry: -Math.PI / 2 }, { x: -2, z: 60, ry: 2.6 }];
 /** the bridge across the bay (row 25 only), far out */
-export const BRIDGE = { z: 380, x: [-600, 800] as [number, number], deckY: 45, towerY: 130, towers: [-60, 200] };
+export const BRIDGE = { z: 380, x: [-600, 800] as [number, number], deckY: 40, towerY: 135, towers: [-25, 125] };
 /** the far shore across the bay (hills), seen behind the bridge */
 export const FAR_SHORE_Z = 900;
 /** Norton's crate (the soapbox of the hook) */
@@ -53,9 +53,9 @@ export type Shot = { pos: [number, number, number]; target: [number, number, num
 /** the set still (stop 3): the street from the quay edge, low, the bay and the wharf on the left */
 export const SET_STILLS: Record<string, Shot> = {
   street: { pos: [4.5, STREET_Y + 1.35, 2.6], target: [-8, STREET_Y + 2.4, -5.2], fov: 62, roll: 0 },
-  wharf: { pos: [-20, STREET_Y + 1.5, 6], target: [-29, STREET_Y + 2, 13], fov: 58, roll: 0 },
+  wharf: { pos: [-17.5, STREET_Y + 2.0, 5.5], target: [-30, STREET_Y + 2.6, 17], fov: 66, roll: 0 },
   bulletin: { pos: [-6.4, STREET_Y + 1.4, -1.6], target: [-7.2, STREET_Y + 1.6, -7.5], fov: 56, roll: 0 },
-  bay: { pos: [-10, STREET_Y + 3.5, 3.6], target: [70, 52, 380], fov: 48, roll: 0 },
+  bay: { pos: [-10, STREET_Y + 3.5, 3.6], target: [50, 58, 380], fov: 52, roll: 0 },
 };
 
 /** a standing barrel (props.ts deckBarrel): height H; profile radius at height y above its base */

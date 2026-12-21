@@ -37,12 +37,16 @@ export const buildWharf = (): Wharf => {
   const ws = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 1.0), new THREE.MeshStandardMaterial({ map: signTex("NORTON & CO.", { bg: "#2a2520", fg: "#f2d98a" }), roughness: 0.7 }));
   ws.position.set((x0 + x1) / 2 - 7.5, Y + 4.2, z0 - 0.44); g.add(ws);   // faces the bay (+z)
   // the mountain of rice: sacks in layers (each 0.75 × 0.4 × 0.5 m), a pyramid about 3.6 m high
-  const sacks = new THREE.Group(), S = new Builder(), sackM = worldMat("#e2d2a8"), sackDark = worldMat("#cdb98a");
-  const stampTex = signTex("RICE", { bg: "#e2d2a8", fg: "#8a3a2a", w: 512, h: 256, font: "Arial Black, Arial, sans-serif" });
+  const sacks = new THREE.Group(), S = new Builder(), sackM = worldMat("#c9a56e"), sackDark = worldMat("#b8945e"), sackLite = worldMat("#d6b47c"), tie = worldMat("#8a6a3e");   // burlap tan, ±5 % value
+  const stampTex = signTex("RICE", { bg: "#c9a56e", fg: "#7a2a1a", w: 512, h: 256, font: "Arial Black, Arial, sans-serif" });
   const stamp = new THREE.MeshStandardMaterial({ map: stampTex, roughness: 0.95 });
   for (let L = 0; L < 9; L++) { const n = 9 - L; for (let i = 0; i < n; i++) for (let j = 0; j < Math.max(1, n - 2); j++) {
     const x = (i - (n - 1) / 2) * 0.78 + 0.07 * Math.sin(i * 3 + L), z = (j - (Math.max(1, n - 2) - 1) / 2) * 0.55, rot = 0.12 * Math.sin(i * 1.7 + j + L);
-    S.box(0.76, 0.4, 0.52, (i + j + L) % 3 ? sackM : sackDark, x, 0.2 + L * 0.4, z, 0.14, [0, rot, 0.05 * Math.sin(i + L)]); } }
+    if (L > 1 && (i * 7 + j * 3 + L) % 11 === 0) continue;   // gaps: a lumpy outline, not a pyramid
+    const k = (i * 5 + j * 3 + L) % 3, sz = 1 + 0.08 * Math.sin(i * 2.3 + j + L * 1.7);
+    S.box(0.76 * sz, 0.4, 0.52 * sz, k === 0 ? sackDark : k === 1 ? sackM : sackLite, x, 0.2 + L * 0.4, z, 0.15, [0, rot, 0.05 * Math.sin(i + L)]);
+    S.cyl(0.07, 0.12, tie, x + 0.36 * Math.cos(rot), 0.22 + L * 0.4, z - 0.36 * Math.sin(rot), [0, rot, Math.PI / 2], 8, 0.04);   // tied end
+    S.box(0.02, 0.41, 0.53, sackDark, x + 0.1, 0.2 + L * 0.4, z, 0, [0, rot, 0]); } }   // stitch seam
   sacks.add(S.done());
   for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.25), stamp); m.position.set((i - 2.5) * 0.78, 0.22 + (i % 2) * 0.4, 1.93); sacks.add(m); }   // on the front face of the bottom layers
   sacks.position.set(...RICE_AT); g.add(sacks);

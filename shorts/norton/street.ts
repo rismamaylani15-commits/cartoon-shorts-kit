@@ -29,7 +29,14 @@ export const buildStreet = (): Street => {
   const g = new THREE.Group(), A = new Builder(), Y = STREET_Y;
   // --- materials (one per look: the builder merges everything that shares one)
   const stoneM = paintedStone({ base: "#9a8f80", metres: 3, cracks: 10, seed: 4 });
-  const mudM = worldMat("#a8875f");   // packed earth: a plain colour (painted stone draws strata bands, which read as stripes on the ground)
+  // packed muddy earth: a painted texture with wheel tracks, hoof marks and darker wet patches (no geometry: thin boxes would get ink lines)
+  const mudM = (() => { const c = document.createElement("canvas"); c.width = 2048; c.height = 512; const q = c.getContext("2d")!; q.fillStyle = "#a8875f"; q.fillRect(0, 0, 2048, 512);
+    let s = 7; const R = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+    for (let i = 0; i < 260; i++) { q.fillStyle = `rgba(${R() < 0.5 ? "90,64,40" : "200,170,120"},${0.08 + 0.12 * R()})`; q.beginPath(); q.ellipse(R() * 2048, R() * 512, 20 + 90 * R(), 8 + 30 * R(), 0, 0, 7); q.fill(); }
+    q.strokeStyle = "rgba(80,56,34,0.45)"; for (const y of [120, 165, 330, 372]) { q.lineWidth = 9; q.beginPath(); q.moveTo(0, y); for (let x = 0; x <= 2048; x += 64) q.lineTo(x, y + 6 * Math.sin(x / 180 + y)); q.stroke(); }
+    for (let i = 0; i < 120; i++) { q.fillStyle = "rgba(70,50,30,0.35)"; const x = R() * 2048, y = 220 + 60 * R(); q.beginPath(); q.ellipse(x, y, 9, 6, 0, 0, 7); q.fill(); }   // hoof marks down the middle
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.set(6, 1); t.anisotropy = 8;
+    return new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 }); })();
   const boardM = paintedWood({ base: "#a47648", width: 0.2, len: 2.4, metres: 2.4, grain: 1, nails: true, knots: 3, seed: 2 });
   const postM = paintedWood({ base: "#7a5232", width: 0.12, metres: 1, grain: 1, vertical: true, seed: 5 });
   const trimM = flatPaint("#efe6d2"), darkM = flatPaint("#3a2a20"), glassM = new THREE.MeshStandardMaterial({ color: "#2c3e5a", roughness: 0.12, metalness: 0.2, emissive: new THREE.Color("#0c1420") });
@@ -78,25 +85,43 @@ export const buildStreet = (): Street => {
     A.box(w, 0.1, bz1 - z + 0.4, roofM, fx, Y + bH + 3.25, (z + bz1) / 2 + 0.2, 0.02, [-0.08, 0, 0]);
     A.box(0.16, 3.2, 0.16, postM, fx - w / 2 + 0.3, Y + bH + 1.6, bz1 - 0.15, 0.02); A.box(0.16, 3.2, 0.16, postM, fx + w / 2 - 0.3, Y + bH + 1.6, bz1 - 0.15, 0.02);
   }
+  // flags on poles over the false fronts (stars and stripes, simplified), the wind from the bay
+  const flagTex = (() => { const c = document.createElement("canvas"); c.width = 380; c.height = 200; const q = c.getContext("2d")!;
+    for (let i = 0; i < 13; i++) { q.fillStyle = i % 2 ? "#f4efe4" : "#c23a32"; q.fillRect(0, (i * 200) / 13, 380, 200 / 13 + 1); }
+    q.fillStyle = "#2a3a7a"; q.fillRect(0, 0, 160, 108); q.fillStyle = "#f4efe4"; for (let i = 0; i < 20; i++) q.fillRect(14 + (i % 5) * 30, 12 + Math.floor(i / 5) * 24, 7, 7);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  for (const s of SHOPS.filter((_, i) => i % 2 === 1)) { A.cyl(0.04, 2.6, ironM, s.x, Y + bH + s.h + 1.3, FRONT_Z - 0.3, [0, 0, 0], 8);
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.8, 8, 1), new THREE.MeshStandardMaterial({ map: flagTex, roughness: 0.8, side: THREE.DoubleSide }));
+    const p = fl.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, 0.12 * Math.sin(p.getX(i) * 4)); fl.geometry.computeVertexNormals();
+    fl.position.set(s.x + 0.75, Y + bH + s.h + 2.2, FRONT_Z - 0.3); g.add(fl); }
   // --- THE BULLETIN inside (place C): floor, back wall with a window, the editor's desk with the letter, quill and candle, the printing press
-  const B = SHOPS.find((s) => s.kind === "bulletin")!, bx = B.x, iz = FRONT_Z - 2.2;
+  const B = SHOPS.find((s) => s.kind === "bulletin")!, bx = B.x, iz = FRONT_Z - 1.5;   // the desk stands well forward: the letter reads from the street
   A.box(B.w - 1.0, 0.05, 4.6, boardM, bx, Y + bH + 0.025, FRONT_Z - 2.3, 0);
   A.box(B.w - 1.0, 3.4, 0.1, flatPaint("#d8cdb4"), bx, Y + bH + 1.7, FRONT_Z - 4.6, 0);
-  A.box(1.2, 1.0, 0.05, glassM, bx + 1.6, Y + bH + 1.9, FRONT_Z - 4.53, 0);
+  A.box(2.2, 1.5, 0.05, glassM, bx - 1.2, Y + bH + 1.95, FRONT_Z - 4.53, 0); A.box(2.4, 0.12, 0.16, trimM, bx - 1.2, Y + bH + 1.16, FRONT_Z - 4.5, 0); A.box(0.08, 1.5, 0.1, trimM, bx - 1.2, Y + bH + 1.95, FRONT_Z - 4.5, 0);
+  { const wl = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.4), new THREE.MeshBasicMaterial({ map: signTex("THE BULLETIN", { bg: "#000000", fg: "#f2d98a" }), transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+    wl.scale.x = -1; wl.position.set(bx - 1.2, Y + bH + 2.45, FRONT_Z - 4.49); g.add(wl); }   // the window lettering, seen from inside (reversed)
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) A.box(0.42, 0.26, 0.3, postM, bx + 2.3 - j * 0.44, Y + bH + 0.5 + i * 0.28, FRONT_Z - 4.35, 0.01);   // type cases
+  for (let i = 0; i < 5; i++) { const pr = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.46), new THREE.MeshStandardMaterial({ color: i % 2 ? "#f2ecd8" : "#e8dfc6", roughness: 0.9, side: THREE.DoubleSide }));
+    pr.position.set(bx + 0.2 + i * 0.42, Y + bH + 2.75, FRONT_Z - 3.6); pr.rotation.y = 0.15 * Math.sin(i); g.add(pr); }   // proofs hanging on a line
+  A.cyl(0.008, 2.4, darkM, bx + 1.0, Y + bH + 3.0, FRONT_Z - 3.6, [0, 0, Math.PI / 2], 6);
+  A.cyl(0.28, 0.06, trimM, bx - 2.6, Y + bH + 2.6, FRONT_Z - 4.5, [Math.PI / 2, 0, 0], 24); A.cyl(0.31, 0.04, brassM, bx - 2.6, Y + bH + 2.6, FRONT_Z - 4.52, [Math.PI / 2, 0, 0], 24);   // clock
   A.box(2.0, 0.05, 0.42, postM, bx + 1.0, Y + bH + 0.97, FRONT_Z - 4.3, 0.01);   // shelf under the paper stacks
   for (let i = 0; i < 5; i++) A.box(0.5 + 0.1 * (i % 3), 0.04, 0.35, flatPaint(i % 2 ? "#f2ecd8" : "#e6dcc0"), bx + 1.6 - i * 0.3, Y + bH + 1.0 + i * 0.03, FRONT_Z - 4.3, 0);   // paper stacks on a shelf
   A.box(2.2, 0.08, 1.0, postM, bx - 1.0, Y + bH + 0.86, iz, 0.02);   // desk top
   for (const [dx, dz] of [[-1, -0.4], [1, -0.4], [-1, 0.4], [1, 0.4]]) A.box(0.08, 0.82, 0.08, postM, bx - 1.0 + dx, Y + bH + 0.41, iz + dz, 0.01);
   const deskTop = new THREE.Vector3(bx - 1.0, Y + bH + 0.9, iz);
   A.cyl(0.04, 0.1, brassM, bx - 0.25, Y + bH + 0.95, iz - 0.2); A.cyl(0.025, 0.16, trimM, bx - 0.25, Y + bH + 1.08, iz - 0.2);   // candle
-  A.cyl(0.05, 0.07, darkM, bx - 1.7, Y + bH + 0.94, iz - 0.25);   // ink pot
-  const letter = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.56), new THREE.MeshStandardMaterial({ color: "#f4ecd6", roughness: 0.9 }));
+  A.cyl(0.08, 0.1, darkM, bx - 1.75, Y + bH + 0.95, iz - 0.25);   // ink pot
+  const letter = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.8), new THREE.MeshStandardMaterial({ color: "#f4ecd6", roughness: 0.9 }));
   letter.rotation.x = -Math.PI / 2; letter.rotation.z = 0.15; letter.position.set(bx - 1.1, Y + bH + 0.905, iz); g.add(letter);
   const press = new THREE.Group(); { const P = new Builder();
     P.box(1.4, 0.15, 0.9, ironM, 0, 0.85, 0, 0.02); for (const sx of [-1, 1]) P.box(0.14, 1.9, 0.14, ironM, sx * 0.6, 0.95, 0, 0.02);
     P.box(1.4, 0.2, 0.3, ironM, 0, 1.9, 0, 0.02); P.cyl(0.06, 0.6, brassM, 0, 1.55, 0); P.box(0.9, 0.1, 0.7, ironM, 0, 1.2, 0, 0.02);
     P.cyl(0.03, 1.1, brassM, 0, 1.75, 0, [0, 0, Math.PI / 2]); press.add(P.done()); }
-  press.position.set(bx + 1.6, Y + bH, FRONT_Z - 3.2); g.add(press);
+  press.scale.setScalar(1.35); press.position.set(bx + 1.5, Y + bH, FRONT_Z - 3.0); g.add(press);
+  { const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.6), new THREE.MeshStandardMaterial({ color: "#f4eedc", roughness: 0.9, side: THREE.DoubleSide }));
+    sh.rotation.x = -1.2; sh.position.set(bx + 1.5, Y + bH + 1.25, FRONT_Z - 2.45); g.add(sh); }   // a fresh sheet coming out of the press
   // --- gas lamps along the boardwalk edge, hitching rails, barrels, crates, a hand cart
   const lamps: Lantern[] = [];
   for (let x = STREET_X[0] + 3; x <= STREET_X[1] - 2; x += 8.5) {
