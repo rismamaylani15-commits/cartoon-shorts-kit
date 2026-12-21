@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { Builder } from "../../kit/builder";
 import { paintedWood, paintedStone, flatPaint, paintedMetal } from "../../kit/painted_wood";
 import { worldMat } from "../../kit/light";
+import { noise, tileable, paintPixels } from "../../kit/noise";
 import { deckBarrel, lantern, type Lantern } from "./props";
 import { SHOPS, STREET_X, STREET_Y, FRONT_Z, BOARDWALK_Z, ROAD_Z, QUAY_Z, CRATE_AT } from "./layout";
 
@@ -23,7 +24,14 @@ export const signTex = (text: string, o: { bg?: string; fg?: string; w?: number;
 };
 const signMat = (text: string, o: Parameters<typeof signTex>[1] = {}) => new THREE.MeshStandardMaterial({ map: signTex(text, o), roughness: 0.7 });
 
-export type Street = { g: THREE.Group; lamps: Lantern[]; crate: THREE.Object3D; bulletin: { desk: THREE.Vector3; press: THREE.Object3D; letter: THREE.Mesh } };
+/** a hill: a flattened ball whose surface rises and falls with ridged noise (gullies, shoulders), flat underneath */
+export const hillGeo = (sx: number, sy: number, sz: number, seed: number) => {
+  const geo = new THREE.SphereGeometry(1, 64, 32), p = geo.attributes.position, n = noise({ seed: Math.round(seed) + 7, freq: 1.6, octaves: 4, fractal: "ridged", gain: 0.45 });
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.18 * n(x, y, z) * Math.max(0, y);   // the top gets rougher, the base stays round
+    p.setXYZ(i, x * sx * k, Math.max(y, -0.05) * sy * k, z * sz * k); }
+  geo.computeVertexNormals(); return geo;
+};
+export type Street = { g: THREE.Group; lamps: Lantern[]; crate: THREE.Object3D; flags: THREE.Mesh[]; bulletin: { desk: THREE.Vector3; press: THREE.Object3D; letter: THREE.Mesh } };
 
 export const buildStreet = (): Street => {
   const g = new THREE.Group(), A = new Builder(), Y = STREET_Y;
@@ -36,10 +44,12 @@ export const buildStreet = (): Street => {
     let s = 7; const R = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
     const wrap = (fn: (dx: number) => void) => { for (const dx of [-W, 0, W]) fn(dx); };   // draw across the seam so the repeat tiles
     // crown of the road: lighter and drier in the middle, darker and wetter along both edges
-    const gr = q.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#7e6040"); gr.addColorStop(0.18, "#a07c54"); gr.addColorStop(0.5, "#b8946a"); gr.addColorStop(0.82, "#a07c54"); gr.addColorStop(1, "#866646");
-    q.fillStyle = gr; q.fillRect(0, 0, W, H);
-    for (let i = 0; i < 220; i++) { const x = R() * W, y = R() * H, rx = 30 + 120 * R(), ry = 10 + 34 * R(), dark = R() < 0.55;   // soft patches: wet and dry earth
-      q.fillStyle = dark ? `rgba(92,66,40,${0.08 + 0.1 * R()})` : `rgba(214,184,136,${0.08 + 0.1 * R()})`; wrap((dx) => { q.beginPath(); q.ellipse(x + dx, y, rx, ry, 0, 0, 7); q.fill(); }); }
+    // wet and dry earth from noise (FastNoiseLite, tileable along the road): dark wet patches where the field is low, pale dry crust where it is high
+    const wet = tileable(noise({ seed: 41, freq: 0.006, octaves: 4, warp: 30 }), W, H), grit = tileable(noise({ seed: 42, freq: 0.09, octaves: 2 }), W, H);
+    const A0 = [126, 96, 64], A1 = [184, 148, 106];
+    paintPixels(c, (x, y) => { const crown = 1 - Math.abs(y / H - 0.5) * 2, k = Math.min(1, Math.max(0, 0.15 + 0.75 * crown + 0.35 * wet(x, y))), g = 1 + 0.06 * grit(x, y);
+      const wetk = Math.max(0, -wet(x, y) - 0.25) * 1.6;   // the wettest hollows go darker and a little cooler
+      return [(A0[0] + (A1[0] - A0[0]) * k) * g * (1 - 0.25 * wetk), (A0[1] + (A1[1] - A0[1]) * k) * g * (1 - 0.22 * wetk), (A0[2] + (A1[2] - A0[2]) * k) * g * (1 - 0.12 * wetk), 255]; });
     // two pairs of deep wheel ruts: a dark wet groove, a light lip of pushed-up earth on the outer side
     for (const y0 of [150, 205, 312, 367]) { const path = (dy: number) => { q.beginPath(); for (let x = -40; x <= W + 40; x += 32) { const y = y0 + dy + 7 * Math.sin((x / W) * 6.283 * 3 + y0); x < 0 ? q.moveTo(x, y) : q.lineTo(x, y); } };
       q.lineCap = "round"; q.strokeStyle = "rgba(232,206,160,0.55)"; q.lineWidth = 6; path(-11); q.stroke();
@@ -119,10 +129,11 @@ export const buildStreet = (): Street => {
     for (let i = 0; i < 13; i++) { q.fillStyle = i % 2 ? "#f4efe4" : "#c23a32"; q.fillRect(0, (i * 200) / 13, 380, 200 / 13 + 1); }
     q.fillStyle = "#2a3a7a"; q.fillRect(0, 0, 160, 108); q.fillStyle = "#f4efe4"; for (let i = 0; i < 20; i++) q.fillRect(14 + (i % 5) * 30, 12 + Math.floor(i / 5) * 24, 7, 7);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const flags: THREE.Mesh[] = [];
   for (const s of SHOPS.filter((_, i) => i % 2 === 1)) { A.cyl(0.04, 2.6, ironM, s.x, Y + bH + s.h + 1.3, FRONT_Z - 0.3, [0, 0, 0], 8);
-    const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.8, 8, 1), new THREE.MeshStandardMaterial({ map: flagTex, roughness: 0.8, side: THREE.DoubleSide }));
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.8, 16, 6), new THREE.MeshStandardMaterial({ map: flagTex, roughness: 0.8, side: THREE.DoubleSide }));
     const p = fl.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, 0.12 * Math.sin(p.getX(i) * 4)); fl.geometry.computeVertexNormals();
-    fl.position.set(s.x + 0.75, Y + bH + s.h + 2.2, FRONT_Z - 0.3); g.add(fl); }
+    fl.position.set(s.x + 0.75, Y + bH + s.h + 2.2, FRONT_Z - 0.3); g.add(fl); flags.push(fl); }
   // --- THE BULLETIN inside (place C): floor, back wall with a window, the editor's desk with the letter, quill and candle, the printing press
   const B = SHOPS.find((s) => s.kind === "bulletin")!, bx = B.x, iz = FRONT_Z - 1.5;   // the desk stands well forward: the letter reads from the street
   A.box(B.w - 1.0, 0.05, 4.6, boardM, bx, Y + bH + 0.025, FRONT_Z - 2.3, 0);
@@ -170,10 +181,10 @@ export const buildStreet = (): Street => {
     for (const [dx, dy] of [[-0.3, 0.86], [0.3, 0.86], [0, 1.08]]) A.box(0.55, 0.32, 0.45, worldMat("#d8c49a"), dx, dy, 0, 0.12); });
   // --- the town on the hills behind: rounded hills, rows of small houses with roofs
   const hillM = worldMat("#8fae72"), houseCols = ["#e8dcc4", "#c9a37a", "#9fb4c8", "#d4b48a", "#b88a6a"];
-  for (const [x, z, sx, sy] of [[-60, -110, 90, 38], [30, -120, 110, 46], [110, -100, 70, 30], [-140, -90, 70, 26]] as const) A.ball(1, hillM, x, Y - 4, z, [sx, sy, 40]);
+  for (const [x, z, sx, sy] of [[-60, -110, 90, 38], [30, -120, 110, 46], [110, -100, 70, 30], [-140, -90, 70, 26]] as const) A.put(hillGeo(sx, sy, 40, x), hillM, [x, Y - 4, z]);
   for (let i = 0; i < 70; i++) { const x = -120 + (i * 37) % 240, z = -36 - ((i * 53) % 70), yy = Y - 1 + Math.max(0, (-z - 30)) * 0.32, s = 2.4 + (i % 4) * 0.6;
     A.box(s * 1.6, s, s * 1.4, worldMat(houseCols[i % 5]), x, yy + s / 2, z, 0); A.box(s * 1.7, 0.2, s * 1.5, roofM, x, yy + s + 0.1, z, 0); }
   g.add(A.done());
   g.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).receiveShadow = true; });
-  return { g, lamps, crate, bulletin: { desk: deskTop, press, letter } };
+  return { g, lamps, crate, flags, bulletin: { desk: deskTop, press, letter } };
 };

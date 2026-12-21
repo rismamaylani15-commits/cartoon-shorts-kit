@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { Builder } from "../../kit/builder";
 import { paintedMetal, flatPaint } from "../../kit/painted_wood";
 import { BRIDGE, FAR_SHORE_Z } from "./layout";
+import { hillGeo } from "./street";
 import { worldMat } from "../../kit/light";
 
 export const buildBridge = (): THREE.Group => {
@@ -27,7 +28,7 @@ export const buildBridge = (): THREE.Group => {
     for (const q of p) if (Math.round(q.x) % 24 === 0 && q.y > deckY + 6) A.box(0.6, q.y - deckY, 0.6, steel, q.x, (q.y + deckY) / 2, q.z, 0); }
   // the far shore: long low hills with a haze of houses
   const hill = worldMat("#7f9a7a"), town = worldMat("#c8bca8");
-  for (const [x, w, h] of [[-600, 700, 90], [100, 900, 130], [900, 800, 100]] as const) A.ball(1, hill, x, -h * 0.2, FAR_SHORE_Z, [w / 2, h, 120]);
+  for (const [x, w, h] of [[-600, 700, 90], [100, 900, 130], [900, 800, 100]] as const) A.put(hillGeo(w / 2, h, 120, x), hill, [x, -h * 0.2, FAR_SHORE_Z]);
   for (let i = 0; i < 40; i++) A.box(14, 10, 10, town, -700 + i * 42, 12 + (i % 5) * 4, FAR_SHORE_Z - 130, 0);
   g.add(A.done(false));
   return g;

@@ -45,6 +45,15 @@ export const SHIPS_AT: { x: number; z: number; ry: number }[] = [{ x: -39, z: 18
 export const BRIDGE = { z: 380, x: [-600, 800] as [number, number], deckY: 40, towerY: 135, towers: [-25, 125] };
 /** the far shore across the bay (hills), seen behind the bridge */
 export const FAR_SHORE_Z = 900;
+/** trees and shrubs (ProcThreeTree GLBs in public/trees, built by tools/trees): [kind, x, z, scale] in world metres, on the ground they stand on */
+export const PLANTS: [kind: "cypress" | "oak" | "coyote_brush" | "elderberry", x: number, z: number, scale: number][] = [
+  // the hills behind the town (their foot rises from z ≈ -36): tall cypresses on the skyline
+  ["cypress", -58, -48, 1.6], ["cypress", -30, -44, 1.4], ["cypress", -6, -52, 1.7], ["cypress", 18, -46, 1.5], ["cypress", 44, -50, 1.6], ["oak", -42, -40, 1.4], ["oak", 30, -40, 1.3],
+  // the ends of the street and the quay
+  ["oak", -38.5, -1.0, 1.1], ["oak", 34.5, -2.0, 1.0], ["cypress", 37, 2.6, 0.9],
+  ["coyote_brush", -35.5, 2.8, 1.0], ["coyote_brush", -36.8, -3.5, 1.1], ["elderberry", -37.5, 0.6, 1.0], ["coyote_brush", 32.5, 3.2, 0.9], ["elderberry", 33.4, -4.6, 1.0],
+  ["coyote_brush", 31.6, 0.4, 0.8], ["coyote_brush", -24.2, 3.6, 0.7], ["coyote_brush", 12.5, 3.7, 0.6], ["elderberry", -40.5, 3.0, 0.9],
+];
 /** Norton's crate (the soapbox of the hook) */
 export const CRATE_AT: [number, number, number] = [-2.6, STREET_Y, -1.2];
 

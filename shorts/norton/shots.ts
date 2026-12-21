@@ -6,6 +6,7 @@ import { local, type Pose3, type V3 } from "../../kit/character/skeleton";
 import { breathing, mix, mix3, ramp, stepWalk, type StepPlan } from "../../kit/character/motion";
 import { expressionAt, type ExprKey } from "../../kit/character/expressions";
 import { bouncyHead } from "../../kit/headball/headball";
+import { wobble } from "../../kit/noise";
 import { stance, speaking, D2, type Stance } from "./acting";
 import { NORTON_MERCHANT, NORTON_EMPEROR, TOWNSMAN, TOWNSMAN2, SHOPKEEPER, EDITOR, POLICEMAN, CHIEF, type CastMember } from "./cast";
 import { at, FRAMES, WORDS_F, STREET_Y as Y, CRATE_AT, RICE_AT, FRONT_Z, SHOPS, m2D, type Word } from "./layout";
@@ -54,7 +55,10 @@ const perf = (m: CastMember, o: Perf, hold?: Actor["hold"]): Actor => {
     const s: Stance = { at: D2(pt), turn, weight: o.weight, floor: o.floor, handR: arms.R, handL: arms.L, face, lean: o.lean?.(f), hipsY: o.hipsY?.(f), head: o.head?.(f) };
     return stance(s);
   };
-  return { m: o.noHat ? { ...m, style: { ...m.style, hat: null } } : m, pose: bouncyHead(breathing(fn, (phase += 23) % 78), FRAMES, o.talk), hold };
+  // a living idle: a slow noise wander of the head and the upper body (FastNoiseLite), different for every performance
+  const id = (phase += 23), wh = wobble(id, 0.012), wl = wobble(id + 5, 0.008), live = (f: number): Pose3 => { const p = fn(f), l = p.lean ?? [0, 0];
+    return { ...p, lean: [l[0] + 0.018 * wl(f), l[1] + 0.012 * wl(f + 400)], head: { ...p.head, tilt: (p.head?.tilt ?? 0) + 0.035 * wh(f), turn: p.head?.turn !== undefined ? p.head.turn + 0.04 * wh(f + 900) : undefined } }; };
+  return { m: o.noHat ? { ...m, style: { ...m.style, hat: null } } : m, pose: bouncyHead(breathing(live, id % 78), FRAMES, o.talk), hold };
 };
 const faceTo = (from: [number, number], to: [number, number]) => Math.atan2(to[0] - from[0], to[1] - from[1]);
 

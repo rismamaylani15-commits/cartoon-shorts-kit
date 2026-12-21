@@ -7,6 +7,7 @@ import { paintedWood, flatPaint, paintedMetal } from "../../kit/painted_wood";
 import { worldMat } from "../../kit/light";
 import { Ropes, ropeMat } from "../../kit/rope";
 import { signTex } from "./street";
+import { noise, tileable, paintPixels } from "../../kit/noise";
 import { PIER, RICE_AT, STREET_Y } from "./layout";
 
 export type Wharf = { g: THREE.Group; sacks: THREE.Group; priceBoard: THREE.Mesh; setPrice: (crossed: number) => void };
@@ -37,7 +38,12 @@ export const buildWharf = (): Wharf => {
   const ws = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 1.0), new THREE.MeshStandardMaterial({ map: signTex("NORTON & CO.", { bg: "#2a2520", fg: "#f2d98a" }), roughness: 0.7 }));
   ws.position.set((x0 + x1) / 2 - 7.5, Y + 4.2, z0 - 0.44); g.add(ws);   // faces the bay (+z)
   // the mountain of rice: sacks in layers (each 0.75 × 0.4 × 0.5 m), a pyramid about 3.6 m high
-  const sacks = new THREE.Group(), S = new Builder(), sackM = worldMat("#c9a56e"), sackDark = worldMat("#b8945e"), sackLite = worldMat("#d6b47c"), tie = worldMat("#8a6a3e");   // burlap tan, ±5 % value
+  // burlap: a basket weave (threads over and under) with noise for slubs and dirt, as a grey map the sack colours tint
+  const burlap = (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const slub = tileable(noise({ seed: 51, freq: 0.08, octaves: 2 }), 256, 256), dirt = tileable(noise({ seed: 52, freq: 0.02, octaves: 3 }), 256, 256);
+    paintPixels(c, (x, y) => { const wx = Math.sin((x * Math.PI) / 4), wy = Math.sin((y * Math.PI) / 4), over = ((Math.floor(x / 8) + Math.floor(y / 8)) & 1) ? wx : wy;
+      const v = 205 + 32 * over * over + 18 * slub(x, y) - 30 * Math.max(0, dirt(x, y)); return [v, v, v, 255]; });
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); return t; })();
+  const sacks = new THREE.Group(), S = new Builder(), sackM = worldMat("#d6b47c", { map: burlap }), sackDark = worldMat("#c4a26a", { map: burlap }), sackLite = worldMat("#e2c088", { map: burlap }), tie = worldMat("#8a6a3e");   // burlap tan, ±5 % value
   const stampTex = signTex("RICE", { bg: "#c9a56e", fg: "#7a2a1a", w: 512, h: 256, font: "Arial Black, Arial, sans-serif" });
   const stamp = new THREE.MeshStandardMaterial({ map: stampTex, roughness: 0.95 });
   for (let L = 0; L < 9; L++) { const n = 9 - L; for (let i = 0; i < n; i++) for (let j = 0; j < Math.max(1, n - 2); j++) {

@@ -14,7 +14,9 @@
     "render": "remotion render examples/pirate_ship/index.ts PirateShip out/pirate_ship.mp4 --gl=angle --concurrency=2 --timeout=120000",
     "check": "esbuild examples/pirate_ship/checks.ts --bundle --platform=node --outfile=out/checks.cjs --log-level=error && node out/checks.cjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test:headball": "esbuild kit/headball/headball.test.ts --bundle --platform=node --outfile=out/headball.test.cjs --log-level=error && node out/headball.test.cjs"
+    "test:headball": "esbuild kit/headball/headball.test.ts --bundle --platform=node --outfile=out/headball.test.cjs --log-level=error && node out/headball.test.cjs",
+    "trees": "node tools/trees/build.mjs",
+    "test:noise": "esbuild kit/noise.test.ts --bundle --platform=node --outfile=out/noise.test.cjs --log-level=error && node out/noise.test.cjs"
   },
   "dependencies": {
     "@react-three/fiber": "8.17.10",
@@ -22,15 +24,17 @@
     "@remotion/cli": "4.0.539",
     "@remotion/renderer": "4.0.539",
     "@remotion/three": "4.0.539",
+    "fastnoise-lite": "^1.1.1",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "remotion": "4.0.539",
-    "three": "0.169.0"
+    "three": "0.187.0",
+    "threejs-tree-gen": "https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.21.0/threejs-tree-gen-2.21.0.tgz"
   },
   "devDependencies": {
     "@types/node": "26.6.6",
     "@types/react": "19.3.0",
-    "@types/three": "0.169.0",
+    "@types/three": "0.187.0",
     "esbuild": "0.28.1",
     "typescript": "7.0.2"
   }
