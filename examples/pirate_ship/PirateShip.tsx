@@ -10,9 +10,11 @@ import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { buildCharacter, disposeCharacter, type Env } from "../../kit/character/build";
 import { addSkeletonOverlay, skeletonDebugDefault } from "../../kit/character/debug";
+import { attachHeadBall } from "../../kit/headball/mesh";
+import { headBallAt } from "../../kit/headball/headball";
 import { mountWorld } from "./world";
 import { POSES } from "./acting";
-import { shipCam, WIDTH, HEIGHT, CAPTAIN_WORDS, DECKHAND_WORDS } from "./layout";
+import { shipCam, WIDTH, HEIGHT, FRAMES, CAPTAIN_WORDS, DECKHAND_WORDS } from "./layout";
 import type { Hour } from "./lights";
 
 export type PirateShipProps = { hour?: Hour; skeleton?: boolean; /** false = no captions (for checkers/flaw_scan.py: every word change would count as a pop) */ captions?: boolean };
@@ -40,7 +42,8 @@ const Inner: React.FC<{ hour: Hour; skeleton: boolean }> = ({ hour, skeleton }) 
   const keyD = new THREE.Vector3(...e.character.key.dir).applyQuaternion(qInv);
   const env: Env = { cam: [camD.x, camD.y, camD.z], light: [keyD.x, keyD.y, keyD.z], shadow: e.character.shadow, shadowStrength: e.character.shadowStrength, shadowLength: e.character.shadowLength };
   useLayoutEffect(() => {
-    const gs = POSES.map((c) => { const g = buildCharacter(c.pose(F), c.style, env); if (skeleton) addSkeletonOverlay(g); return g; });
+    const gs = POSES.map((c) => { const g = buildCharacter(c.pose(F), c.style, env); if (skeleton) addSkeletonOverlay(g);
+      if (c.headBall) attachHeadBall(g, headBallAt(c.pose, F, FRAMES, {}, c.headBall.words), c.headBall.color, env.light); return g; });
     gs.forEach((g) => W.chars.add(g));
     W.siteLight(W.chars, e);   // the site light tints the characters: lit side the colour of the sun, shaded side blue, lanterns at night
     invalidate();

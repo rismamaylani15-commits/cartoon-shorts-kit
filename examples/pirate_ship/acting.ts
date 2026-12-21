@@ -2,7 +2,7 @@
 // Same frame in → same pose out, so any frame renders on its own and the checkers can measure every frame without rendering.
 // Everything here is in D (head widths), in the space of the characters' group, which hangs from the deck (x bow, y up, z starboard).
 import { local, DIM, type Pose3, type V3, type Face } from "../../kit/character/skeleton";
-import { stepWalk, talk, blinkAt, faceChange, ramp, mix, mix3, type StepPlan } from "../../kit/character/motion";
+import { stepWalk, talk, blinkAt, faceChange, ramp, mix, mix3, type StepPlan, type Word } from "../../kit/character/motion";
 import { CAPTAIN, DECKHAND, DECKHAND_GRIN } from "./cast";
 import { BARREL, barrelLid, CAPTAIN_AT, DECKHAND_FROM, DECKHAND_TO, BEATS, CAPTAIN_WORDS, DECKHAND_WORDS, shipCam, m2D, D_SCALE } from "./layout";
 
@@ -81,4 +81,6 @@ export function deckhandPose(f: number): Pose3 {
     head: { turn: mix(0.1, 0.3, ramp(f, WALK_END, WALK_END + 12)), tilt: 0.05 * nod, dy: -0.06 * nod }, face };
 }
 
-export const POSES = [{ id: "captain", pose: captainPose, style: CAPTAIN.style }, { id: "deckhand", pose: deckhandPose, style: DECKHAND.style }];
+/** headBall: the deckhand carries a small ball above his head that reacts to his blinks, steps, head turns and syllables (kit/headball) */
+export const POSES: { id: string; pose: (f: number) => Pose3; style: typeof CAPTAIN.style; headBall?: { color: string; words?: Word[] } }[] = [
+  { id: "captain", pose: captainPose, style: CAPTAIN.style }, { id: "deckhand", pose: deckhandPose, style: DECKHAND.style, headBall: { color: "#F2B92E", words: DECKHAND_WORDS } }];

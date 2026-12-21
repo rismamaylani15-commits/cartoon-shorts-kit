@@ -95,7 +95,7 @@ export const MOUTHS: Record<string, MouthShape> = {
   A: { w: 0.2, h: 0.17, teeth: 1, tongue: 1 }, E: { w: 0.24, h: 0.09, teeth: 1 }, I: { w: 0.2, h: 0.055, teeth: 1 },
   O: { w: 0.12, h: 0.14, round: 1 }, U: { w: 0.075, h: 0.08, round: 1 }, L: { w: 0.16, h: 0.12, tongue: 1 }, F: { w: 0.15, h: 0.04, teeth: 1 },
 };
-function syllables(t: string): { vowel: string; close?: string }[] {
+export function syllables(t: string): { vowel: string; close?: string }[] {
   const out: { vowel: string; close?: string }[] = [], re = /([^aeiouy]*)([aeiouy]+)/g, w = t.toLowerCase();
   let m: RegExpExecArray | null;
   while ((m = re.exec(w))) {

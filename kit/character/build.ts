@@ -250,6 +250,8 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   const BIAS = 0.42, kc = 1 - BIAS / dist;
   const head = new THREE.Group();
   head.position.copy(jt.head).addScaledVector(toCam, BIAS); const kh = kc * (sty.headSize ?? 1); head.scale.setScalar(kh);
+  // where the drawn head sits, for things that ride on it (kit/headball): centre, head axis, the camera direction, scale and the head top (D)
+  g.userData.head = { pos: head.position.clone(), axis: jt.headAxis.clone(), toCam: toCam.clone(), scale: kh, top: M.headR * M.headH };
   const headTurn = pose.head?.turn ?? pose.turn;
   head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), jt.headAxis).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), headTurn));
   const skinMat: THREE.Material = sty.skinFlat ? once(`skinF|${sty.skin}`, () => new THREE.MeshBasicMaterial({ color: sty.skin, toneMapped: false }))
