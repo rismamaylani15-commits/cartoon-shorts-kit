@@ -39,15 +39,43 @@ export const CAPTAIN_WORDS = [
 ];
 export const DECKHAND_WORDS = [{ t: "Aye,", f0: 196, f1: 208 }, { t: "aye,", f0: 208, f1: 218 }, { t: "captain!", f0: 218, f1: 236 }];
 
-// ---------- the camera: ONE continuous move, mounted on the ship (it pitches and rolls with the deck) ----------
+// ---------- the camera: one continuous take, mounted on the ship (it pitches and rolls with the deck) ----------
+// Like the target style (measured, references/camera_and_cuts.md): low (≈ 0.8 × the characters' height), moving on ~2/3 of the frames,
+// symmetric ease-in-out glides of 23 f between framings (~6 moves per 10 s), a slow push-in while it holds, a stronger push on the
+// emphasis word, a dutch tilt on the order, and short impact shakes that flip side every frame. Always on the same side of the
+// line between the two characters (screen direction never flips). No cuts.
 export type Shot = { pos: [number, number, number]; target: [number, number, number]; fov: number; roll: number };
-const lerp3 = (a: number[], b: number[], t: number) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t] as [number, number, number];
-/** deck-local camera at frame F: starts wide from the bow quarter and pushes in on the two characters while arcing a little to the left.
- *  It moves from the first frame and slows down a little towards the end, but never stops (the checker fails a camera that stands still). */
+type V3m = [number, number, number];
+const lerp3 = (a: number[], b: number[], t: number) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t] as V3m;
+const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 0.5 - 0.5 * Math.cos(Math.PI * t));   // symmetric: as long to speed up as to slow down
+const GLIDE = 23, PUSH = 0.0014;   // frames per glide; push-in while holding (fraction of the field per frame)
+/** framings (deck m): the glide to each one starts at f */
+const FRAMINGS: { f: number; pos: V3m; target: V3m; fov: number }[] = [
+  { f: 0, pos: [4.9, 1.3, 1.25], target: [1.4, 1.0, -0.6], fov: 52 },      // wide and low: the captain at his barrel, the sea; the deckhand walks in
+  { f: 62, pos: [3.7, 1.3, 0.75], target: [1.95, 1.22, -0.8], fov: 46 },   // medium on the captain as he turns to the deckhand
+  { f: 128, pos: [2.75, 1.3, 1.45], target: [0.95, 1.18, -0.02], fov: 44 }, // the deckhand's reaction to the point, the captain at the frame edge
+  { f: 172, pos: [2.5, 1.28, 1.25], target: [0.95, 1.2, -0.02], fov: 46 }, // close on the deckhand's grin and his answer
+  { f: 238, pos: [4.6, 1.35, 1.7], target: [1.5, 1.0, -0.45], fov: 52 },  // two-shot for the salute and the laugh
+];
+/** stronger push-ins on emphasis (fraction of the field per frame, over n frames) */
+const EMPHASIS = [{ f: 110, n: 35, rate: 0.006 }, { f: 196, n: 30, rate: 0.002 }];
+/** impact shakes: px at 1920 high, flipping side every frame, gone in 7 f */
+const SHAKES = [{ f: 144, px: 9 }, { f: 252, px: 6 }];
+const framingAt = (F: number): { pos: V3m; target: V3m; fov: number } => {
+  let i = 0; while (i + 1 < FRAMINGS.length && F >= FRAMINGS[i + 1].f) i++;
+  const k = FRAMINGS[i], hold = (fr: { pos: V3m; target: V3m; fov: number }, f0: number) => ({ ...fr, fov: fr.fov * Math.pow(1 - PUSH, F - f0) });
+  if (i === 0) return hold(k, k.f);
+  const from = framingAt(k.f - 1e-6), u = ease((F - k.f) / GLIDE), to = hold(k, k.f + GLIDE);
+  return { pos: lerp3(from.pos, k.pos, u), target: lerp3(from.target, k.target, u), fov: from.fov + (to.fov - from.fov) * u };
+};
+/** deck-local camera at frame F (fractional frames allowed: 60 fps renders) */
 export const shipCam = (F: number): Shot => {
-  const k = Math.min(1, Math.max(0, F / (FRAMES - 1))), e = k * (1.2 - 0.2 * k);
-  // from the bow quarter (just over the starboard rail, 2 m above the deck) to 1.8 m from the barrel; a small sideways arc (sin) keeps parallax alive
-  const pos = lerp3([5.7, 2.05, 1.45], [3.9, 1.7, 1.25], e); pos[2] += 0.3 * Math.sin(Math.PI * e);
-  const target = lerp3([0.9, 0.75, -1.0], [1.35, 0.85, -0.6], e);
-  return { pos, target, fov: 50 - 6 * e, roll: 1.2 * Math.sin(k * Math.PI) };
+  const s = framingAt(F);
+  let fov = s.fov; for (const e of EMPHASIS) fov *= Math.pow(1 - e.rate, Math.min(e.n, Math.max(0, F - e.f)));
+  // dutch tilt on the captain's order ("Hoist the sail!"), back to level for the deckhand's close-up
+  const r = (a: number, b: number) => ease((F - a) / (b - a)), roll = 3.6 * r(144, 162) * (1 - r(176, 194));
+  // impact shakes: sideways and up, opposite sign every frame, decaying
+  const target = [...s.target] as V3m, dist = Math.hypot(...s.pos.map((v, j) => v - s.target[j])), radPerPx = ((fov * Math.PI) / 180) / 1920;
+  for (const k of SHAKES) { const d = F - k.f; if (d >= 0 && d < 7) { const a = k.px * radPerPx * dist * (1 - d / 7) * (Math.floor(d) % 2 ? -1 : 1); target[2] += a; target[1] += 0.5 * a; } }
+  return { pos: s.pos, target, fov, roll };
 };

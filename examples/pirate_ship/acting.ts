@@ -6,13 +6,13 @@ import { stepWalk, talk, blinkAt, breathing, ramp, mix, mix3, type StepPlan } fr
 import { CAPTAIN, DECKHAND } from "./cast";
 import { expressionAt, type ExprKey } from "../../kit/character/expressions";
 import { bouncyHead } from "../../kit/headball/headball";
-import { BARREL, barrelLid, CAPTAIN_AT, DECKHAND_FROM, DECKHAND_TO, BEATS, CAPTAIN_WORDS, DECKHAND_WORDS, FRAMES, shipCam, m2D, D_SCALE } from "./layout";
+import { BARREL, barrelLid, CAPTAIN_AT, DECKHAND_FROM, DECKHAND_TO, BEATS, CAPTAIN_WORDS, DECKHAND_WORDS, FRAMES, m2D, D_SCALE } from "./layout";
 
 /** radius of the hand ball in metres (DIM.hand 0.08 D × D_SCALE) */
 export const HAND_R = 0.08 * D_SCALE;
 const D2 = (p: [number, number]): [number, number] => [m2D(p[0]), m2D(p[1])];
-/** where the characters face: the camera in the middle of the shot (a fixed point, so bodies don't spin with the moving camera) */
-const CAM_MID = shipCam(150).pos.map(m2D) as V3;
+/** where the characters face: a fixed point in front of them (where the camera stood mid-shot in the first cut), so bodies don't spin with the moving camera */
+const CAM_MID = ([4.707, 1.857, 1.636] as const).map(m2D) as V3;
 const towards = (p: [number, number], q: [number, number]) => Math.atan2(q[0] - p[0], q[1] - p[1]);
 /** offset in the character's own frame (right, up, front) → group space, around the origin */
 const dl = (turn: number, right: number, up: number, front: number): V3 => local([0, 0, 0], turn, right, up, front);
