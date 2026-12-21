@@ -2,9 +2,11 @@
 // Same frame in → same pose out, so any frame renders on its own and the checkers can measure every frame without rendering.
 // Everything here is in D (head widths), in the space of the characters' group, which hangs from the deck (x bow, y up, z starboard).
 import { local, DIM, type Pose3, type V3, type Face } from "../../kit/character/skeleton";
-import { stepWalk, talk, blinkAt, faceChange, ramp, mix, mix3, type StepPlan, type Word } from "../../kit/character/motion";
-import { CAPTAIN, DECKHAND, DECKHAND_GRIN } from "./cast";
-import { BARREL, barrelLid, CAPTAIN_AT, DECKHAND_FROM, DECKHAND_TO, BEATS, CAPTAIN_WORDS, DECKHAND_WORDS, shipCam, m2D, D_SCALE } from "./layout";
+import { stepWalk, talk, blinkAt, breathing, ramp, mix, mix3, type StepPlan } from "../../kit/character/motion";
+import { CAPTAIN, DECKHAND } from "./cast";
+import { expressionAt, type ExprKey } from "../../kit/character/expressions";
+import { bouncyHead } from "../../kit/headball/headball";
+import { BARREL, barrelLid, CAPTAIN_AT, DECKHAND_FROM, DECKHAND_TO, BEATS, CAPTAIN_WORDS, DECKHAND_WORDS, FRAMES, shipCam, m2D, D_SCALE } from "./layout";
 
 /** radius of the hand ball in metres (DIM.hand 0.08 D × D_SCALE) */
 export const HAND_R = 0.08 * D_SCALE;
@@ -34,6 +36,14 @@ export function stance(o: Stance): Pose3 {
 const speaking = (base: Face, f: number, words: { t: string; f0: number; f1: number }[]): Face => {
   const s = talk(f, words); return s.talking ? { ...base, mouth: "talk", talk: s.mouth } : base; };
 
+// ---------- expressions: what each character feels, beat by beat (kit/character/expressions.ts) ----------
+/** captain: sly while he looks at the sea, thinks as he turns, proud of his wind, a commanding glare on the order, then a laugh at the answer */
+const CAPTAIN_EXPR: ExprKey[] = [{ f: 0, expr: "smug" }, { f: BEATS.captainTurns, expr: "thinking" }, { f: BEATS.captainTalks[0], expr: "proud" },
+  { f: 126, expr: "happy" }, { f: 144, expr: "angry" }, { f: 170, expr: "smug" }, { f: BEATS.deckhandTalks[1], expr: "laugh" }, { f: 268, expr: "proud" }];
+/** deckhand: cheerful walk, surprised when the captain points, puzzled at the order, then a grin, keen answer, proud salute */
+const DECKHAND_EXPR: ExprKey[] = [{ f: 0, expr: "happy" }, { f: 60, expr: "neutral" }, { f: BEATS.point[0], expr: "surprised" },
+  { f: 140, expr: "confused" }, { f: BEATS.deckhandGrins, expr: "laugh" }, { f: BEATS.deckhandTalks[0], expr: "happy" }, { f: BEATS.salute[0], expr: "proud" }, { f: 266, expr: "laugh" }];
+
 // ---------- the captain: leans his left hand on the barrel, turns to the deckhand, points at the sea and gives the order ----------
 const CAP = D2(CAPTAIN_AT), CAP_TURN = towards(CAP, [CAM_MID[0], CAM_MID[2]]) + 0.25;
 /** where his left hand rests: on the barrel lid, 12 cm in from the centre towards him, the ball just touching the lid */
@@ -47,7 +57,7 @@ export function captainPose(f: number): Pose3 {
   const a = ramp(f, B.point[0] - 8, B.point[0]), s = ramp(f, B.point[0], B.point[1]), r = ramp(f, B.captainTalks[1] - 6, B.captainTalks[1] + 10);
   const handR = mix3(mix3(mix3(rest, back, a), out, s), rest, r);
   const talking = f >= B.captainTalks[0] && f < B.captainTalks[1];
-  const face = speaking({ ...CAPTAIN.face, blink: blinkAt(f, [40, 86, 178, 262]) }, f, CAPTAIN_WORDS);
+  const face = speaking({ ...expressionAt(f, CAPTAIN_EXPR, CAPTAIN.face, CAPTAIN_WORDS), blink: blinkAt(f, [40, 86, 178, 262]) }, f, CAPTAIN_WORDS);
   return stance({ at: CAP, turn: CAP_TURN, weight: 1, open: 0.1, lean: [-0.03, -0.04 + 0.03 * s * (1 - r)], bend: [0.03, -0.02],
     head: { turn: mix(0.2, -0.35, look), tilt: -0.05 + 0.06 * look, dy: talking ? 0.015 * Math.sin(f * 0.9) : 0 },
     handR, handL: [-0.52, 0.36, 0.1], handLAt: CAPTAIN_HAND_ON_LID,
@@ -70,9 +80,8 @@ export function deckhandPose(f: number): Pose3 {
   // salute: right hand up to the brow, hold, and down
   const up = ramp(f, B.salute[0], B.salute[1]), down = ramp(f, B.salute[1] + 22, B.salute[1] + 36), sal = up * (1 - down);
   handR = mix3(handR, local(w.hips, turn, 0.32, 1.78, 0.34), sal);
-  // face: smile → grin (face change inside a blink) → talks with the grin; a nod when the order lands
-  const q = ramp(f, B.deckhandGrins, B.deckhandGrins + 10);
-  let face = faceChange(DECKHAND.face, DECKHAND_GRIN, q);
+  // face: follows the expression track (DECKHAND_EXPR); talks with it; a nod when the order lands
+  let face = expressionAt(f, DECKHAND_EXPR, DECKHAND.face, DECKHAND_WORDS);
   face = { ...face, blink: Math.max(face.blink ?? 0, blinkAt(f, [8, 128, 268])) };
   face = speaking(face, f, DECKHAND_WORDS);
   const nod = Math.sin(Math.PI * ramp(f, B.deckhandGrins + 4, B.deckhandGrins + 18));
@@ -81,6 +90,6 @@ export function deckhandPose(f: number): Pose3 {
     head: { turn: mix(0.1, 0.3, ramp(f, WALK_END, WALK_END + 12)), tilt: 0.05 * nod, dy: -0.06 * nod }, face };
 }
 
-/** headBall: the deckhand carries a small ball above his head that reacts to his blinks, steps, head turns and syllables (kit/headball) */
-export const POSES: { id: string; pose: (f: number) => Pose3; style: typeof CAPTAIN.style; headBall?: { color: string; words?: Word[] } }[] = [
-  { id: "captain", pose: captainPose, style: CAPTAIN.style }, { id: "deckhand", pose: deckhandPose, style: DECKHAND.style, headBall: { color: "#F2B92E", words: DECKHAND_WORDS } }];
+/** both heads bounce like a ball on blinks, steps, head turns and syllables (kit/headball: bouncyHead) */
+export const POSES = [{ id: "captain", pose: bouncyHead(breathing(captainPose, 0), FRAMES, CAPTAIN_WORDS), style: CAPTAIN.style },
+  { id: "deckhand", pose: bouncyHead(breathing(deckhandPose, 31), FRAMES, DECKHAND_WORDS), style: DECKHAND.style }];

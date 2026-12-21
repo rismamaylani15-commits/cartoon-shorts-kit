@@ -249,9 +249,8 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   const toCam = cam.clone().sub(jt.head); const dist = toCam.length(); toCam.normalize();
   const BIAS = 0.42, kc = 1 - BIAS / dist;
   const head = new THREE.Group();
-  head.position.copy(jt.head).addScaledVector(toCam, BIAS); const kh = kc * (sty.headSize ?? 1); head.scale.setScalar(kh);
-  // where the drawn head sits, for things that ride on it (kit/headball): centre, head axis, the camera direction, scale and the head top (D)
-  g.userData.head = { pos: head.position.clone(), axis: jt.headAxis.clone(), toCam: toCam.clone(), scale: kh, top: M.headR * M.headH };
+  const sq = pose.head?.squash ?? 1, sqw = 1 / Math.sqrt(sq);   // squash and stretch of the whole head (taller = narrower)
+  head.position.copy(jt.head).addScaledVector(toCam, BIAS); const kh = kc * (sty.headSize ?? 1); head.scale.set(kh * sqw, kh * sq, kh * sqw);
   const headTurn = pose.head?.turn ?? pose.turn;
   head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), jt.headAxis).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), headTurn));
   const skinMat: THREE.Material = sty.skinFlat ? once(`skinF|${sty.skin}`, () => new THREE.MeshBasicMaterial({ color: sty.skin, toneMapped: false }))
@@ -260,10 +259,10 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   // it sits 0.013 D lower: the line is 1.5 times thicker at the chin (sheet §3)
   const yf0 = jt.headAxis.clone().addScaledVector(toCam, -jt.headAxis.dot(toCam)).normalize(), xf0 = new THREE.Vector3().crossVectors(yf0, toCam);
   const ring = new THREE.Mesh(once(`gRing3|${seed}|${sty.headWobble ?? 0}|${sty.headInk ?? 1}`, () => ringGeo(seed, sty.headWobble ?? 0, sty.headInk ?? 1)), ink);
-  ring.position.copy(head.position); ring.scale.setScalar(kh);
+  ring.position.copy(head.position); ring.scale.set(kh * sqw, kh * sq, kh);
   ring.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xf0, yf0, toCam)); g.add(ring);
   // skin: irregular ball facing the camera (the head outline does not turn with the body)
-  const skin = new THREE.Mesh(once(`gSkin|${seed}|${sty.headWobble ?? 0}`, () => skinGeo(seed, sty.headWobble ?? 0)), skinMat); skin.position.copy(head.position); skin.scale.setScalar(kh); skin.quaternion.copy(ring.quaternion); g.add(skin);
+  const skin = new THREE.Mesh(once(`gSkin|${seed}|${sty.headWobble ?? 0}`, () => skinGeo(seed, sty.headWobble ?? 0)), skinMat); skin.position.copy(head.position); skin.scale.set(kh * sqw, kh * sq, kh); skin.quaternion.copy(ring.quaternion); g.add(skin);
   // bandana: cap with polka dots, gradient and a sheen patch; ink edge; knot at the back
   if (sty.hair) head.add(makeHair(sty.hair, env.light));
   if (sty.hat) { const o = makeHat(sty.hat, env.light); o.position.y += pose.head?.hatY ?? 0; o.rotation.x += pose.head?.hatTilt ?? 0; head.add(o); }
@@ -342,7 +341,7 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
     //  the face vanished. Now the layer never comes closer than 0.2 D (0.1 m) to the camera, without going behind the front of the head (≈ kc·(dist − 0.52)); the size on screen does not change.
     const AHEAD = 0.57, dCam = Math.max(dist - (BIAS + AHEAD), Math.min(0.2, 0.6 * kc * (dist - 0.52))), kf = dCam / dist;
     const face = new THREE.Mesh(once("gFace", () => new THREE.PlaneGeometry(1.05, 1.05)), mat);
-    face.position.copy(jt.head).addScaledVector(toCam, dist - dCam); face.scale.setScalar(kf * (sty.headSize ?? 1));
+    face.position.copy(jt.head).addScaledVector(toCam, dist - dCam); face.scale.set(kf * (sty.headSize ?? 1) * sqw, kf * (sty.headSize ?? 1) * sq, 1);
     const yf = jt.headAxis.clone().addScaledVector(toCam, -jt.headAxis.dot(toCam)).normalize(), xf = new THREE.Vector3().crossVectors(yf, toCam);
     face.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xf, yf, toCam));
     face.renderOrder = 5; g.add(face);

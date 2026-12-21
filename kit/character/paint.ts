@@ -331,7 +331,7 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
     x.restore();
   }
   // mouth: slides 1.43 times as far as the eyes
-  const w0: Record<string, number> = { lens: 0.105, smirk: 0.07, line: 0.1, wavy: 0.2, teeth: 0.25, o: 0.07, laugh: 0.24, smile: 0.2, talk: 1 };
+  const w0: Record<string, number> = { frown: 0.16, lens: 0.105, smirk: 0.07, line: 0.1, wavy: 0.2, teeth: 0.25, o: 0.07, laugh: 0.24, smile: 0.2, talk: 1 };
   const w = w0[face.mouth] * (face.mouthScale ?? 1), open = face.mouthOpen ?? 1;
   x.save(); x.translate(1.43 * dx + (face.mouthX ?? 0) * comp, 0.158 + (face.mouthY ?? 0) + dy * 1.1); x.rotate(face.mouthTilt ?? 0); x.scale(comp, 1);
   if (mark && mark.t === "mustache") for (const sg of [-1, 1]) { // handlebar mustache: works as the nose (sheet §6)
@@ -339,6 +339,7 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
   }
   x.fillStyle = "#5C2027"; x.lineWidth = 0.024;
   if (face.mouth === "smirk") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, 0.008, 0, -0.018, w / 2, 0.01, 0.028); }
+  else if (face.mouth === "frown") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, 0.02, 0, -0.045, w / 2, 0.02, 0.026); }   // the smile turned over
   else if (face.mouth === "lens") { x.fillStyle = FACE_INK; x.beginPath(); const hh = 0.022 * (w / 0.105); x.moveTo(-w / 2, 0.004); x.quadraticCurveTo(0, -hh, w / 2, 0.004); x.quadraticCurveTo(0, hh * 1.1, -w / 2, 0.004); x.closePath(); x.fill(); }
   else if (face.mouth === "line") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, 0, 0, 0.003, w / 2, 0, 0.026); }
   else if (face.mouth === "smile") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, -0.01, 0, 0.07, w / 2, -0.02, 0.026); }

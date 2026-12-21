@@ -1,5 +1,5 @@
-// headball · a small ball that rides above a character's head and reacts to what the character does (blinks, head turns,
-// footfalls, syllables, jumps). Pure and deterministic: the ball at frame f comes from integrating a damped spring from frame 0
+// headball · a bouncy head: the head itself springs like a ball when the character blinks, turns, steps, talks or jumps
+// (bouncyHead below). The spring is the same one that could drive a ball riding above the head. Pure and deterministic: the ball at frame f comes from integrating a damped spring from frame 0
 // with impulses read off the poses themselves, so any frame renders on its own and always gives the same ball. No randomness.
 // Units: D (head widths) and seconds; the ball lives in head-local space: `up` along the head axis, `side` across it (screen right).
 import type { Pose3 } from "../character/skeleton";
@@ -92,4 +92,16 @@ export function headBallAt(poseAt: (f: number) => Pose3, f: number, frames: numb
   const key = JSON.stringify([frames, o]); let c = tracks.get(poseAt);
   if (!c || c.key !== key) { c = { key, t: simulateHeadBall(Array.from({ length: frames }, (_, i) => signalsOf(poseAt(i), i, words)), o) }; tracks.set(poseAt, c); }
   return c.t[Math.max(0, Math.min(c.t.length - 1, Math.round(f)))];
+}
+
+/** Head-sized spring: the head may sink only a little into the collar and never leaves the body. */
+export const HEAD_BOUNCE: Partial<HeadBallParams> = { rest: 0.1, radius: 0.04, gap: 0.02, maxUp: 0.12, maxSide: 0.08, bounceAmplitude: 1.2 };
+
+/** Wraps a pose function: same body, but the head bounces (dy), squashes and stretches (squash) and wobbles and lags on turns (tilt). */
+export function bouncyHead(poseAt: (f: number) => Pose3, frames: number, words?: Word[], o: Partial<HeadBallParams> = {}): (f: number) => Pose3 {
+  const P = { ...HEAD_BOUNCE, ...o };
+  return (f) => {
+    const p = poseAt(f), b = headBallAt(poseAt, f, frames, P, words), h = p.head ?? {};
+    return { ...p, head: { ...h, dy: (h.dy ?? 0) + b.up, tilt: (h.tilt ?? 0) + 0.35 * b.rot - 0.8 * b.side, squash: (h.squash ?? 1) * Math.min(1.08, Math.max(0.92, 1 + 0.5 * (b.squash - 1) + 1.6 * b.up)) } };   // stretched on the way up, squashed below rest (like a landing ball)
+  };
 }

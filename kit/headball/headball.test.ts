@@ -1,6 +1,6 @@
 // headball tests: synthetic signals for each behaviour, then the real deckhand from the pirate ship example.
 //   npm run test:headball      → prints PASS/FAIL per test and exits 1 on any failure
-import { simulateHeadBall, signalsOf, HEAD_BALL_DEFAULTS as P, type HeadBallSignals, type HeadBallFrame } from "./headball";
+import { simulateHeadBall, signalsOf, bouncyHead, HEAD_BALL_DEFAULTS as P, type HeadBallSignals, type HeadBallFrame } from "./headball";
 import { deckhandPose } from "../../examples/pirate_ship/acting";
 import { FRAMES, DECKHAND_WORDS } from "../../examples/pirate_ship/layout";
 
@@ -62,6 +62,13 @@ const dh = simulateHeadBall(Array.from({ length: FRAMES }, (_, f) => signalsOf(d
 const count = (e: string) => dh.filter((x) => x.events.includes(e as never)).length;
 test("deckhand: steps, blinks and syllables all fire", count("step") >= 4 && count("blink") >= 2 && count("syllable") === 4, `steps ${count("step")}, blinks ${count("blink")}, syllables ${count("syllable")}`);
 test("deckhand: ball stays safe on every frame", safe(dh));
+
+// the bouncy head on the real deckhand: only the head changes, and it stays on the body
+const bh = bouncyHead(deckhandPose, FRAMES, DECKHAND_WORDS), all = Array.from({ length: FRAMES }, (_, f) => [deckhandPose(f), bh(f)] as const);
+test("bouncy head: body untouched (hips, feet, hands, face)", all.every(([a, b]) => JSON.stringify({ ...a, head: 0 }) === JSON.stringify({ ...b, head: 0 })));
+const dys = all.map(([a, b]) => (b.head!.dy ?? 0) - (a.head?.dy ?? 0)), sqs = all.map(([, b]) => b.head!.squash ?? 1);
+test("bouncy head: stays on the body (-0.04..0.12 D)", dys.every((d) => d >= -0.0401 && d <= 0.1201), `dy ${Math.min(...dys).toFixed(4)}..${Math.max(...dys).toFixed(4)}`);
+test("bouncy head: visible bounce and squash", Math.max(...dys) > 0.01 && sqs.some((s) => s > 1.01) && sqs.some((s) => s < 0.99), `max dy ${Math.max(...dys).toFixed(4)}, squash ${Math.min(...sqs).toFixed(3)}..${Math.max(...sqs).toFixed(3)}`);
 
 console.log(`\nRESULT: ${fails ? "FAIL" : "PASS"} (${fails} failed)`);
 if (fails) process.exit(1);

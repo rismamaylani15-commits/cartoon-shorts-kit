@@ -1,5 +1,5 @@
 // character · motion: walking with planted feet, blinks and face changes. Everything is a pure function of the frame (sheet §11).
-import type { Face, MouthShape, Foot, V3 } from "./skeleton";
+import type { Face, MouthShape, Foot, V3, Pose3 } from "./skeleton";
 
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const smooth = (x: number) => { const t = clamp(x); return t * t * (3 - 2 * t); };
@@ -113,4 +113,12 @@ export function talk(f: number, words: Word[]): { shape: string; mouth: MouthSha
     return { shape, mouth: MOUTHS[shape], talking: true };
   }
   return { shape: "closed", mouth: MOUTHS.closed, talking: false };
+}
+
+/** Idle breathing: the body rises and falls a few mm every 2.6 s; feet and hands stay where they are (they may be holding or touching things). `phase` in frames keeps two characters out of step. */
+export function breathing(poseAt: (f: number) => Pose3, phase = 0): (f: number) => Pose3 {
+  return (f) => {
+    const p = poseAt(f), b = Math.sin((2 * Math.PI * (f + phase)) / 78), up = (v: V3, k: number): V3 => [v[0], v[1] + k * b, v[2]];
+    return { ...p, hips: up(p.hips, 0.008), head: { ...p.head, dy: (p.head?.dy ?? 0) + 0.006 * b } };
+  };
 }

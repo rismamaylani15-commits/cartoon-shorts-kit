@@ -60,8 +60,8 @@ flowchart LR
 |---|---|---|
 | 1 | Environment engine (HDRI, PBR, shadows, multiple locations) | partial: the pirate ship set exists; no generic builder yet |
 | 2 | Movement: walk with planted feet, turn, look, reach | exists in `kit/character` (walk, turn, IK); run, jump, crouch, sit: planned |
-| 3 | Facial controller: blink, brows, eye direction, speech mouths | blink, brows, 9 speech mouths exist; MediaPipe blendshape mapping: planned |
-| 4 | **HeadBallController** | **done (vertical slice)**: `kit/headball/` |
+| 3 | Facial controller: blink, brows, eye direction, speech mouths | 11 named expressions with timed transitions and brow beats on words (`kit/character/expressions.ts`); MediaPipe blendshape mapping: planned |
+| 4 | **Bouncy head** (the head-ball spring applied to the head itself) | **done (vertical slice)**: `kit/headball/` (`bouncyHead`) |
 | 5 | Object interaction with grip sockets (hammer test scene) | planned next |
 | 6 | VFX and postprocessing | planned |
 | 7 | Motion director | planned |
@@ -69,24 +69,25 @@ flowchart LR
 | 9 | 1080x1920 30 fps render | exists (Remotion) |
 | 10 | QC tests | kit checks exist; head-ball tests added |
 
-## 5. Vertical slice: the head ball
+## 5. Vertical slice: the bouncy head
 
-`kit/headball/headball.ts` integrates a damped spring per frame (4 sub-steps, semi-implicit Euler) from frame 0, so the
-ball at any frame is the same every time. It reads the poses the scene already makes, never random numbers:
+The head itself behaves like a bouncing ball (no extra object on the head). `kit/headball/headball.ts` integrates a damped
+spring per frame (4 sub-steps, semi-implicit Euler) from frame 0, so every frame renders the same each time. It reads the
+poses the scene already makes, never random numbers. `bouncyHead(poseAt, frames, words)` wraps a pose function and only
+changes the head: `dy` (bounce), `squash` (squash and stretch; new `Pose3.head.squash`, drawn in `build.ts`) and `tilt`
+(wobble and lag on turns).
 
 | Event | Read from | Effect |
 |---|---|---|
 | blink | `face.blink` crossing 0.5 | `blinkImpulse` up, a wobble that alternates side per blink |
-| head turn | second difference of body + head yaw | sideways lag against the acceleration (`turnLag`), overshoot, return |
+| head turn | second difference of body + head yaw | lag against the acceleration (`turnLag`), overshoot, return |
 | step | a foot reaching the lowest foot height of the run | `walkImpulse` up, alternating sideways push; ×`runBoost` above `runSpeed` |
-| syllable | word timing (`syllables()` from `motion.ts`), else a new open mouth shape | `speechImpulse`, stronger for wider mouths; holding a shape adds nothing |
+| syllable | word timing (`syllables()` from `motion.ts`), else a new open mouth shape | `speechImpulse`, stronger for wider mouths |
 | jump | both feet up / both feet back down | lag down on take-off, `landingImpulse` on landing |
 | stop | no events | the spring damps out |
 
-Safety: the ball's bottom never comes closer than `gap` to the head top (soft rebound, event `bump`), and its offset is
-clamped (`maxUp`, `maxSide`), so it never detaches. `kit/headball/mesh.ts` draws it in the character's group from
-`g.userData.head` (centre, head axis, camera direction, scale), which `buildCharacter` now records.
+The head never sinks more than 0.04 D into the collar and never rises more than 0.12 D (`HEAD_BOUNCE`).
+`breathing(poseAt, phase)` in `motion.ts` adds a slow idle rise and fall (feet and hands stay put).
 
-Example: the deckhand in `examples/pirate_ship` carries a ball (`POSES[].headBall` in `acting.ts`).
-
-Tests: `npm run test:headball` (behaviour per event, collision, determinism, and the real deckhand over all 300 frames).
+Tests: `npm run test:headball` (each event, collision limits, determinism, the real deckhand over 300 frames, and that
+the bouncy head changes nothing but the head).

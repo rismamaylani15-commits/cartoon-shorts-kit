@@ -9,7 +9,7 @@ export type V3 = [number, number, number];
 export interface Foot { p: V3; heading: number; toe?: number }
 
 export type Eyes = "lid" | "moon" | "line" | "chevron" | "O" | "arc" | "blank" | "ring" | "big";   // big: huge shiny eyes (creature)   // blank / ring: the "power glare" gag
-export type Mouth = "lens" | "smirk" | "line" | "wavy" | "teeth" | "o" | "laugh" | "smile" | "talk";
+export type Mouth = "frown" | "lens" | "smirk" | "line" | "wavy" | "teeth" | "o" | "laugh" | "smile" | "talk";
 /** Mouth shape while talking (sheet §6): width and height in D; teeth, tongue, round = flags. */
 export interface MouthShape { w: number; h: number; teeth?: number; tongue?: number; round?: number }
 export interface Face {
@@ -41,7 +41,7 @@ export interface Pose3 {
   turn: number;               // body turn (rad); 0 = faces +z
   lean?: [number, number];    // rad, torso lean towards world +x and towards world +z
   bend?: [number, number];    // D, spine bend (world x, z)
-  head?: { turn?: number; tilt?: number; dx?: number; dy?: number; faceY?: number; hatY?: number; hatTilt?: number; swing?: number }; // hatY/hatTilt: the bandana is redrawn higher or pushed back
+  head?: { turn?: number; tilt?: number; dx?: number; dy?: number; faceY?: number; hatY?: number; hatTilt?: number; swing?: number; squash?: number }; // squash: head height scale (width 1/sqrt), for bouncy heads (kit/headball) // hatY/hatTilt: the bandana is redrawn higher or pushed back
   footR: Foot; footL: Foot;   // R = the character's right, L = left
   handR: V3; handL: V3;
   coat?: number;              // −1..1: sideways swing of the coat tail and fur collar (what the motion drags)

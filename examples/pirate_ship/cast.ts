@@ -38,5 +38,3 @@ export const DECKHAND: CastMember = {
   face: NEUTRAL,
 };
 
-/** the deckhand's face when he hears the order: a wide grin with raised brows */
-export const DECKHAND_GRIN: Face = { eyes: "arc", mouth: "laugh", mouthOpen: 0.8, brows: { ang: 0.16, height: 0.05 }, eyesY: 0.02 };
