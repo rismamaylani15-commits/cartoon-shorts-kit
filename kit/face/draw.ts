@@ -7,12 +7,6 @@ import { smooth01, type FaceRig } from "./rig";
 
 type Ctx = CanvasRenderingContext2D;
 const INK = "#2B1820", TONGUE = "#E69A9C";
-/** tapered brush stroke along a quadratic curve (same as the kit's face pen) */
-function pen(x: Ctx, ax: number, ay: number, cx: number, cy: number, bx: number, by: number, w: number) {
-  let nx = -(by - ay), ny = bx - ax; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
-  x.beginPath(); x.moveTo(ax, ay); x.quadraticCurveTo(cx + nx * w, cy + ny * w, bx, by); x.quadraticCurveTo(cx - nx * w, cy - ny * w, ax, ay); x.closePath(); x.fill();
-  x.save(); x.lineWidth = w * 0.45; x.beginPath(); x.moveTo(ax, ay); x.quadraticCurveTo(cx, cy, bx, by); x.stroke(); x.restore();
-}
 const mixN = (a: number, b: number, t: number) => a + (b - a) * t;
 const q = (y0: number, yc: number, y1: number) => 0.25 * y0 + 0.5 * yc + 0.25 * y1;   // mid point of a quadratic
 
@@ -38,7 +32,7 @@ export function drawRigFace(x: Ctx, face: Face, r: FaceRig, dx: number, dy: numb
     // brows (hidden under a hat or bandana when the face has none)
     if (face.brows) {
       x.save(); x.translate(0, -0.118 - face.brows.height - (L ? face.brows.lift ?? 0 : 0) - 0.05 * raise + 0.012 * Math.max(0, up)); x.rotate(s * (face.brows.ang + 0.32 * inner));
-      pen(x, -s * 0.074, 0.012, s * 0.02, -0.026 - 0.022 * Math.max(0, raise), s * 0.072, 0.008, 0.042); x.restore();   // target style: an arch, pointed at both ends, peak towards the outer end
+      x.lineWidth = 0.024; x.beginPath(); x.moveTo(-s * 0.074, 0.012); x.quadraticCurveTo(s * 0.02, -0.026 - 0.022 * Math.max(0, raise), s * 0.072, 0.008); x.stroke(); x.restore();   // an even arch, round ends, peak towards the outer end
     }
     // the lids tilt with the inner brow (anger: inner end down; worry: outer end down)
     const tilt = s * 0.2 * inner, [uy, uc] = upperLid(up), ly = mixN(0.085, 0.055, lo), lc = mixN(0.115, 0.03, lo);
