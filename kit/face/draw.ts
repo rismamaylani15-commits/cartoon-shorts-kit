@@ -18,7 +18,7 @@ const q = (y0: number, yc: number, y1: number) => 0.25 * y0 + 0.5 * yc + 0.25 * 
 
 /** upper lid curve (ends y, control y) for u = −1 wide … 0 rest … 1 closed */
 function upperLid(u: number): [number, number] {
-  return u >= 0 ? [mixN(0.004, 0.05, u), mixN(-0.008, 0.095, u)] : [mixN(0.004, -0.05, -u), mixN(-0.008, -0.1, -u)];
+  return u >= 0 ? [mixN(0.004, 0.05, u), mixN(0.002, 0.095, u)] : [mixN(0.004, -0.05, -u), mixN(0.002, -0.1, -u)];
 }
 
 /** half width of the mouth (D); a small resting mouth (mouthScale < 1.1) still opens to a readable width when it talks */
@@ -29,7 +29,7 @@ export const mouthCentre = (face: Face, r: FaceRig, dx: number, dy: number, comp
   [1.43 * dx + ((face.mouthX ?? 0) + 0.045 * r.mouthX) * comp, 0.158 + (face.mouthY ?? 0) + dy * 1.1 + 0.004];
 
 export function drawRigFace(x: Ctx, face: Face, r: FaceRig, dx: number, dy: number, comp: number, skin: string, mustache = false) {
-  const e = face.eyeScale ?? 1, sep = 0.285 * comp, ey = (face.eyesY ?? 0) + dy, blinkIn = Math.min(1, Math.max(0, face.blink ?? 0));
+  const e = face.eyeScale ?? 1, sep = 0.235 * e * comp, ey = (face.eyesY ?? 0) + dy, blinkIn = Math.min(1, Math.max(0, face.blink ?? 0));
   x.lineCap = "round"; x.lineJoin = "round"; x.strokeStyle = INK; x.fillStyle = INK;
   for (const s of [-1, 1]) {
     const L = s > 0, up = Math.max(L ? r.eyeL_upper : r.eyeR_upper, blinkIn), cheek = L ? r.cheekL : r.cheekR;
@@ -38,7 +38,7 @@ export function drawRigFace(x: Ctx, face: Face, r: FaceRig, dx: number, dy: numb
     // brows (hidden under a hat or bandana when the face has none)
     if (face.brows) {
       x.save(); x.translate(0, -0.118 - face.brows.height - (L ? face.brows.lift ?? 0 : 0) - 0.05 * raise + 0.012 * Math.max(0, up)); x.rotate(s * (face.brows.ang + 0.32 * inner));
-      pen(x, -0.07, 0.006, 0, -0.012 - 0.022 * Math.max(0, raise), 0.07, 0, 0.048); x.restore();   // short, thick, arched (target style)
+      pen(x, -s * 0.074, 0.012, s * 0.02, -0.026 - 0.022 * Math.max(0, raise), s * 0.072, 0.008, 0.042); x.restore();   // target style: an arch, pointed at both ends, peak towards the outer end
     }
     // the lids tilt with the inner brow (anger: inner end down; worry: outer end down)
     const tilt = s * 0.2 * inner, [uy, uc] = upperLid(up), ly = mixN(0.085, 0.055, lo), lc = mixN(0.115, 0.03, lo);
@@ -47,11 +47,12 @@ export function drawRigFace(x: Ctx, face: Face, r: FaceRig, dx: number, dy: numb
       // the eye opening: under the upper lid and over the lower lid; the pupil and its catch-light live inside it
       x.save(); x.beginPath(); x.moveTo(-0.095, uy - 0.01); x.quadraticCurveTo(0, uc, 0.095, uy - 0.01); x.lineTo(0.095, ly); x.quadraticCurveTo(0, lc, -0.095, ly); x.closePath(); x.clip();
       // the target style's eye: a dark half-oval hanging from the lid (its top half under the lid), no catch-light
-      const px = 0.03 * r.gazeX - s * 0.012 * r.focus, py = q(uy, uc, uy) + 0.004 + 0.022 * r.gazeY, k = 1 + 0.18 * r.pupil;
-      x.beginPath(); x.ellipse(px, py, 0.052 * k, 0.078 * k, 0, 0, Math.PI * 2); x.fill();
+      const lid = q(uy, uc, uy), px = 0.03 * r.gazeX - s * 0.012 * r.focus, py = lid + 0.03 + 0.02 * r.gazeY, k = 1 + 0.18 * r.pupil;
+      x.beginPath(); x.ellipse(px, py, 0.039 * k, 0.052 * k, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = "#ffffff"; x.beginPath(); x.arc(px - 0.006, lid + 0.019, 0.0095, 0, Math.PI * 2); x.fill();   // small catch-light just under the lid
       x.restore();
     }
-    pen(x, -0.078, uy - 0.002, 0, uc, 0.078, uy + 0.002, 0.03);   // the thick upper lid (a closed eye = the same lid bowed down)
+    x.save(); x.lineWidth = 0.021; x.beginPath(); x.moveTo(-0.078, uy); x.quadraticCurveTo(0, uc, 0.078, uy); x.stroke(); x.restore();   // the lid: one even line, round ends   // the thick upper lid (a closed eye = the same lid bowed down)
     x.restore();
     // cheek raise: a faint warm blush (no crease lines: the character sheet has no wrinkles)
     if (cheek > 0.05) {
