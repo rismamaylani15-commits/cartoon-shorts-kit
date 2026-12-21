@@ -6,6 +6,8 @@ import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { buildCharacter, disposeCharacter, type Env } from "../../kit/character/build";
 import { CAPTAIN } from "../pirate_ship/cast";
+import { setFaceMeshDebug } from "../../kit/face/deform";
+import type { FaceRig } from "../../kit/face/rig";
 import { POSE, segmentAt, WIDTH, HEIGHT, type Dist } from "./timeline";
 
 const CAMS: Record<Dist, { pos: [number, number, number]; target: [number, number, number]; fov: number }> = {
@@ -14,7 +16,8 @@ const CAMS: Record<Dist, { pos: [number, number, number]; target: [number, numbe
   wide: { pos: [0.8, 2.2, 13], target: [0, 1.6, 0], fov: 38 },
 };
 
-const Inner: React.FC<{ dist?: Dist }> = ({ dist }) => {
+const Inner: React.FC<{ dist?: Dist; mesh?: boolean; rig?: FaceRig }> = ({ dist, mesh, rig }) => {
+  setFaceMeshDebug(!!mesh);
   const f = useCurrentFrame(), { camera, scene, invalidate } = useThree(), cam = camera as THREE.PerspectiveCamera;
   const stage = useMemo(() => {
     scene.background = new THREE.Color("#cfe0ec");
@@ -32,18 +35,19 @@ const Inner: React.FC<{ dist?: Dist }> = ({ dist }) => {
   cam.position.set(...c.pos); cam.lookAt(...c.target); cam.fov = c.fov; cam.near = 0.05; cam.far = 200; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   const env: Env = { cam: c.pos, light: [0.45, 0.75, 0.5] };
   useLayoutEffect(() => {
-    const ch = buildCharacter(POSE(f), CAPTAIN.style, env); stage.chars.add(ch); invalidate();
+    const p = POSE(f); if (rig) p.face = { ...p.face, rig };   // rig prop: a fixed face (e.g. a retargeted MediaPipe frame)
+    const ch = buildCharacter(p, CAPTAIN.style, env); stage.chars.add(ch); invalidate();
     return () => { stage.chars.remove(ch); disposeCharacter(ch); };
   });
   return null;
 };
 
-export const FaceTest: React.FC<{ dist?: Dist; labels?: boolean }> = ({ dist, labels = true }) => {
+export const FaceTest: React.FC<{ dist?: Dist; labels?: boolean; mesh?: boolean; rig?: FaceRig }> = ({ dist, labels = true, mesh, rig }) => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill>
       <ThreeCanvas width={WIDTH} height={HEIGHT} gl={{ antialias: true, stencil: false }} camera={{ fov: 30, near: 0.05, far: 200 }}>
-        <Inner dist={dist} />
+        <Inner dist={dist} mesh={mesh} rig={rig} />
       </ThreeCanvas>
       {labels && <div style={{ position: "absolute", top: 90, width: "100%", textAlign: "center", fontFamily: "Arial, sans-serif", fontWeight: 700, fontSize: 54, color: "#1d2630" }}>{segmentAt(f).label}</div>}
     </AbsoluteFill>

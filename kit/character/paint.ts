@@ -241,7 +241,8 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
   x.translate(N / 2, N / 2); x.scale(k, k);
   x.save(); x.beginPath(); x.ellipse(0, 0, 0.488, 0.488 * 0.93, 0, 0, Math.PI * 2); x.clip();
   x.lineCap = "round"; x.lineJoin = "round"; x.strokeStyle = FACE_INK; x.fillStyle = FACE_INK;
-  if (face.rig) { drawRigFace(x, face, face.rig, dx, dy, comp, skin); x.restore(); return c; }   // kit/face: the rigged face
+  // kit/face: the rigged face (it draws the mustache mark; a face with another mark keeps the classic drawing)
+  if (face.rig && (!mark || mark.t === "mustache")) { drawRigFace(x, face, face.rig, dx, dy, comp, skin, mark?.t === "mustache"); x.restore(); return c; }
   const ey = (face.eyesY ?? 0.0) + dy, sep = 0.285 * comp, blink = Math.min(1, Math.max(0, face.blink ?? 0));
   if (mark && mark.t === "patch") { // the patch strap crosses the head
     const ex = dx + (mark.side * sep) / 2; x.lineWidth = 0.02; x.beginPath(); x.moveTo(ex - mark.side * 0.8, ey - 0.3); x.lineTo(ex + mark.side * 0.4, ey + 0.15); x.stroke();

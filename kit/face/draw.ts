@@ -21,7 +21,14 @@ function upperLid(u: number): [number, number] {
   return u >= 0 ? [mixN(0.004, 0.05, u), mixN(-0.008, 0.095, u)] : [mixN(0.004, -0.05, -u), mixN(-0.008, -0.1, -u)];
 }
 
-export function drawRigFace(x: Ctx, face: Face, r: FaceRig, dx: number, dy: number, comp: number, skin: string) {
+/** half width of the mouth (D); a small resting mouth (mouthScale < 1.1) still opens to a readable width when it talks */
+export const mouthHalfWidth = (face: Face, r: FaceRig) =>
+  (0.105 * Math.max(1.1, face.mouthScale ?? 1) / 2) * (1 + 0.3 * r.wide - 0.28 * r.round + 0.14 * Math.max(0, (r.smileL + r.smileR) / 2) + 0.3 * r.jaw);
+/** mouth centre on the face canvas (D, y down) */
+export const mouthCentre = (face: Face, r: FaceRig, dx: number, dy: number, comp: number): [number, number] =>
+  [1.43 * dx + ((face.mouthX ?? 0) + 0.045 * r.mouthX) * comp, 0.158 + (face.mouthY ?? 0) + dy * 1.1 + 0.004];
+
+export function drawRigFace(x: Ctx, face: Face, r: FaceRig, dx: number, dy: number, comp: number, skin: string, mustache = false) {
   const e = face.eyeScale ?? 1, sep = 0.285 * comp, ey = (face.eyesY ?? 0) + dy, blinkIn = Math.min(1, Math.max(0, face.blink ?? 0));
   x.lineCap = "round"; x.lineJoin = "round"; x.strokeStyle = INK; x.fillStyle = INK;
   for (const s of [-1, 1]) {
@@ -70,16 +77,18 @@ export function drawRigFace(x: Ctx, face: Face, r: FaceRig, dx: number, dy: numb
     if (a > 0.05) { x.save(); x.globalAlpha = Math.min(0.85, a); x.lineWidth = 0.009; x.beginPath(); x.moveTo(dx + s * 0.03 * comp, ey + 0.085); x.lineTo(dx + s * 0.055 * comp, ey + 0.105); x.moveTo(dx + s * 0.028 * comp, ey + 0.11); x.lineTo(dx + s * 0.05 * comp, ey + 0.125); x.stroke(); x.restore(); }
   }
   // mouth: the lens mouth, opened by the jaw, bent by the corners, narrowed by the rounding, thinned by the press
-  const S = Math.max(0.8, (face.mouthScale ?? 1) / 1.5), smAvg = (r.smileL + r.smileR) / 2;
-  // a small resting mouth (mouthScale < 1.1) still opens to a readable width when it talks
-  const hw = (0.105 * Math.max(1.1, face.mouthScale ?? 1) / 2) * (1 + 0.3 * r.wide - 0.28 * r.round + 0.14 * Math.max(0, smAvg) + 0.3 * r.jaw);
+  const S = Math.max(0.8, (face.mouthScale ?? 1) / 1.5), smAvg = (r.smileL + r.smileR) / 2, hw = mouthHalfWidth(face, r);
   const yl = (-0.036 * r.smileR - 0.014 * r.sneerR) * S, yr = (-0.036 * r.smileL - 0.014 * r.sneerL) * S;
   const hh = 0.033 * S * (1 - 0.78 * r.press), lift = (r.upperLip * 0.03 + r.round * 0.018) * S;
   const yu = -hh - lift + 0.03 * S * Math.max(0, smAvg), yd = hh * 1.1 + 2 * (r.jaw * 0.17 + r.lowerLip * 0.03 + r.round * r.jaw * 0.05) * S + 0.03 * S * Math.max(0, smAvg);
-  x.save(); x.translate(1.43 * dx + ((face.mouthX ?? 0) + 0.045 * r.mouthX) * comp, 0.158 + (face.mouthY ?? 0) + dy * 1.1 + 0.004); x.rotate((face.mouthTilt ?? 0) * (1 - 0.7 * Math.min(1, r.jaw * 2))); x.scale(comp, 1);   // an open mouth straightens the resting tilt
+  x.save(); x.translate(...mouthCentre(face, r, dx, dy, comp)); x.rotate((face.mouthTilt ?? 0) * (1 - 0.7 * Math.min(1, r.jaw * 2))); x.scale(comp, 1);   // an open mouth straightens the resting tilt
   // lower lip = a cubic with the same middle depth as the lens' quadratic, so a deep open mouth is a round U, never a spike
   // the upper lip rounds too (an O is an oval, not a teardrop): its control points spread out with r.round
   const cd = (q(yl, yd, yr) - 0.125 * (yl + yr)) / 0.75, cu = (q(yl, yu, yr) - 0.125 * (yl + yr)) / 0.75, ku = 0.3 + 0.62 * r.round;
+  if (mustache) for (const sg of [-1, 1]) {   // handlebar mustache (the kit's mark): rides the upper lip, its tips follow the smile corners
+    const up = -0.4 * lift, tip = -0.022 * (sg > 0 ? r.smileL : r.smileR) * S;
+    x.beginPath(); x.moveTo(0, -0.08 + up); x.bezierCurveTo(sg * 0.06, -0.105 + up, sg * 0.15, -0.06 + up + tip, sg * 0.2, -0.112 + up + tip); x.bezierCurveTo(sg * 0.19, -0.03 + up + tip, sg * 0.08, -0.022 + up, 0, -0.048 + up); x.closePath(); x.fill();
+  }
   const shape = () => { x.beginPath(); x.moveTo(-hw, yl); x.bezierCurveTo(-hw * ku, cu, hw * ku, cu, hw, yr); x.bezierCurveTo(hw * 0.92, cd, -hw * 0.92, cd, -hw, yl); x.closePath(); };
   shape(); x.fill();
   const open = smooth01((q(yl, yd, yr) - q(yl, yu, yr) - 0.05 * S) / (0.05 * S));

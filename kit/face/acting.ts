@@ -1,7 +1,7 @@
 // kit/face · FACIAL ACTING: one call per frame puts together expression, speech, blinks, gaze and the reactions to the body
 // (head turns, steps, runs, jumps, landings, tool impacts, listening). Pure function of the frame.
 import { sumRig, smooth01, type FaceRig, type RigDelta } from "./rig";
-import { expressionRig, type ExprBeat } from "./presets";
+import { expressionRig, type ExprBeat, type FacePreset } from "./presets";
 import { blinkAt, saccade, gazeAt, type LookKey } from "./eyes";
 import { lipSyncAt, type Word } from "./lipsync";
 
@@ -19,6 +19,10 @@ export type FaceActing = {
 
 /** a short bump: 0 before f0, up in `up` frames, back down over `down` frames */
 const bump = (f: number, f0: number, up: number, down: number) => f < f0 ? 0 : f < f0 + up ? smooth01((f - f0) / up) : 1 - smooth01((f - f0 - up) / down);
+
+/** the kit's classic expression names (kit/character/expressions.ts) as rig presets, so an existing expression track drives the rig */
+const CLASSIC: Record<string, FacePreset> = { laugh: "laughing" };
+export const fromClassic = (keys: { f: number; expr: string }[]): ExprBeat[] => keys.map((k) => ({ f: k.f, expr: (CLASSIC[k.expr] ?? k.expr) as FacePreset }));
 
 export function faceRigAt(f: number, o: FaceActing): FaceRig {
   const parts: { d: RigDelta; w: number }[] = [];

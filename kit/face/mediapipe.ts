@@ -8,19 +8,24 @@ export type CaptureFrame = { t: number; blendshapes: Blendshapes | null; matrix:
 export type CaptureTrack = { fps: number; frames: CaptureFrame[] };
 
 /** gain > 1 exaggerates (cartoon acting reads bigger than a human face); mirror = the performer faces the camera like a mirror (their left = image left) */
-export function retargetBlendshapes(bs: Blendshapes, o: { gain?: number; mirror?: boolean } = {}): FaceRig {
-  const g = o.gain ?? 1.3, v = (k: string) => (bs[k] ?? 0) * g;
+export type RetargetOpts = { gain?: number; mirror?: boolean; /** the performer's neutral face (one captured frame): subtracted first, so their resting brows/squint do not read as an expression */ neutral?: Blendshapes };
+export function retargetBlendshapes(bs: Blendshapes, o: RetargetOpts = {}): FaceRig {
+  const g = o.gain ?? 1.3, v = (k: string) => Math.max(0, (bs[k] ?? 0) - (o.neutral?.[k] ?? 0)) * g;
   // MediaPipe "Left" = the performer's left. The rig's L = the character's left. A mirrored take swaps them.
   const [A, B] = o.mirror ? ["Right", "Left"] : ["Left", "Right"];
   const r: FaceRig = { ...NEUTRAL_RIG };
+  // a broad smile pushes the cheeks into the brows and MediaPipe reports it as browDown + eyeSquint (measured on a real smiling face:
+  // browDown 0.77, eyeSquint 0.7): gate browDown by the smile and move the squint into the cheeks, or every smile reads as anger
+  const smile = Math.min(1, ((bs["mouthSmileLeft"] ?? 0) + (bs["mouthSmileRight"] ?? 0)) / 2), gate = 1 - 0.85 * smile;
+  const down = (side: string) => v("browDown" + side) * gate;
   r.eyeL_upper = v("eyeBlink" + A) - v("eyeWide" + A); r.eyeR_upper = v("eyeBlink" + B) - v("eyeWide" + B);
-  r.eyeL_lower = v("eyeSquint" + A) * 0.8 + v("cheekSquint" + A) * 0.4; r.eyeR_lower = v("eyeSquint" + B) * 0.8 + v("cheekSquint" + B) * 0.4;
+  r.eyeL_lower = v("eyeSquint" + A) * (0.8 - 0.4 * smile) + v("cheekSquint" + A) * 0.4; r.eyeR_lower = v("eyeSquint" + B) * (0.8 - 0.4 * smile) + v("cheekSquint" + B) * 0.4;
   // gaze: both eyes' in/out averaged into one image-space direction
   const right = (v("eyeLookOutRight") + v("eyeLookInLeft")) / 2, left = (v("eyeLookOutLeft") + v("eyeLookInRight")) / 2;
   r.gazeX = (o.mirror ? -1 : 1) * (left - right) / g; r.gazeY = ((v("eyeLookDownLeft") + v("eyeLookDownRight")) - (v("eyeLookUpLeft") + v("eyeLookUpRight"))) / 2 / g;
-  r.browL_raise = v("browOuterUp" + A) * 0.7 + v("browInnerUp") * 0.4 - v("browDown" + A); r.browR_raise = v("browOuterUp" + B) * 0.7 + v("browInnerUp") * 0.4 - v("browDown" + B);
-  r.browL_inner = v("browInnerUp") - v("browDown" + A); r.browR_inner = v("browInnerUp") - v("browDown" + B);
-  r.cheekL = v("cheekSquint" + A); r.cheekR = v("cheekSquint" + B);
+  r.browL_raise = v("browOuterUp" + A) * 0.7 + v("browInnerUp") * 0.4 - down(A); r.browR_raise = v("browOuterUp" + B) * 0.7 + v("browInnerUp") * 0.4 - down(B);
+  r.browL_inner = v("browInnerUp") - down(A); r.browR_inner = v("browInnerUp") - down(B);
+  r.cheekL = Math.max(v("cheekSquint" + A), v("eyeSquint" + A) * smile * 0.8); r.cheekR = Math.max(v("cheekSquint" + B), v("eyeSquint" + B) * smile * 0.8);
   r.jaw = v("jawOpen") - v("mouthClose") * 0.5;
   r.smileL = v("mouthSmile" + A) - v("mouthFrown" + A); r.smileR = v("mouthSmile" + B) - v("mouthFrown" + B);
   r.wide = (v("mouthStretchLeft") + v("mouthStretchRight")) / 2 - v("mouthPucker") * 0.6;
@@ -41,7 +46,7 @@ export function headFromMatrix(m: number[]): { yaw: number; pitch: number; roll:
 
 /** cleaned copy of a raw track at the film's fps: nearest capture frames blended, gaps held, then a light 3-tap smoothing.
  *  The raw track is never changed. */
-export function retargetTrack(track: CaptureTrack, fps: number, frames: number, o: { gain?: number; mirror?: boolean } = {}): FaceRig[] {
+export function retargetTrack(track: CaptureTrack, fps: number, frames: number, o: RetargetOpts = {}): FaceRig[] {
   const raw = track.frames.map((c) => (c.blendshapes ? retargetBlendshapes(c.blendshapes, o) : null));
   const out: FaceRig[] = [];
   let last = NEUTRAL_RIG;

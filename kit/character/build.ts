@@ -3,6 +3,7 @@
 // (the outline does not change when turning and the drawing slides); arms and legs = curved ink strokes through the IK joints;
 // hands = small dark balls; feet = a hook of the same stroke; bandana and knot = volumes; face = a layer that slides inside the circle (k = 0.5).
 import * as THREE from "three";
+import { deformedFaceGeometry, faceMeshDebug } from "../face/deform";
 import { DIM, solvePose, type Joints, type Pose3, type V3 } from "./skeleton";
 import { HAND_INK, applySiteLight, paintMat, inkMat, cigarTip, faceTex, bandanaTex, stripesTex, clothesTex, blobTex, INK, type Layer, type SiteLight, type Mark } from "./paint";
 import { backness, edgeGeo, capGeo, makeHat, makeHair, type Hat, type Hair } from "./hats";
@@ -268,7 +269,7 @@ export function buildCharacter(pose: Pose3, style: Style3, env: Env): THREE.Grou
   const toCam = cam.clone().sub(jt.head); const dist = toCam.length(); toCam.normalize();
   const BIAS = 0.42, kc = 1 - BIAS / dist;
   const head = new THREE.Group();
-  const sq = pose.head?.squash ?? 1, sqw = 1 / Math.sqrt(sq);   // squash and stretch of the whole head (taller = narrower)
+  const sq = (pose.head?.squash ?? 1) * (1 + 0.03 * (pose.face.rig?.jaw ?? 0)), sqw = 1 / Math.sqrt(sq);   // kit/face: an open jaw lengthens the head a little   // squash and stretch of the whole head (taller = narrower)
   head.position.copy(jt.head).addScaledVector(toCam, BIAS); const kh = kc * (sty.headSize ?? 1); head.scale.set(kh * sqw, kh * sq, kh * sqw);
   const headTurn = pose.head?.turn ?? pose.turn;
   head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), jt.headAxis).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), headTurn));
@@ -360,11 +361,15 @@ export function buildCharacter(pose: Pose3, style: Style3, env: Env): THREE.Grou
     //  the face vanished. Now the layer never comes closer than 0.2 D (0.1 m) to the camera, without going behind the front of the head (≈ kc·(dist − 0.52)); the size on screen does not change.
     const AHEAD = 0.57 * (sty.headSize ?? 1),   // the face layer sits in front of the (scaled) head ball, or the ball covers the eyes
        dCam = Math.max(dist - (BIAS + AHEAD), Math.min(0.2, 0.6 * kc * (dist - 0.52))), kf = dCam / dist;
-    const face = new THREE.Mesh(once("gFace", () => new THREE.PlaneGeometry(1.05, 1.05)), mat);
+    // kit/face: a rigged face is a deformed grid (soft muscles bend the artwork); otherwise the shared flat plane
+    const fGeo = pose.face.rig ? deformedFaceGeometry(pose.face, pose.face.rig, (sg * slide) / 2, pose.head?.faceY ?? 0, comp) : once("gFace", () => new THREE.PlaneGeometry(1.05, 1.05));
+    if (pose.face.rig) trash.push(fGeo);
+    const face = new THREE.Mesh(fGeo, mat);
     face.position.copy(jt.head).addScaledVector(toCam, dist - dCam); face.scale.set(kf * (sty.headSize ?? 1) * sqw, kf * (sty.headSize ?? 1) * sq, 1);
     const yf = jt.headAxis.clone().addScaledVector(toCam, -jt.headAxis.dot(toCam)).normalize(), xf = new THREE.Vector3().crossVectors(yf, toCam);
     face.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xf, yf, toCam));
     face.renderOrder = 5; g.add(face);
+    if (pose.face.rig && faceMeshDebug()) { const wm = new THREE.MeshBasicMaterial({ color: "#1d7fd6", wireframe: true, transparent: true, opacity: 0.35, depthWrite: false }); trash.push(wm); const w = new THREE.Mesh(fGeo, wm); w.position.copy(face.position); w.quaternion.copy(face.quaternion); w.scale.copy(face.scale); w.renderOrder = 6; g.add(w); }
     if (pose.face.cigar && (pose.face.cigar.nose ?? 0) > 0.01) {   // smoke out of the nose: two jets that drop and open out
       const pu = pose.face.cigar, nz = pu.nose!, th = once("blobTex", () => blobTex()), b0 = face.position.clone().addScaledVector(xf, ((sg * slide) / 2) * kf).addScaledVector(yf, -((pose.face.eyesY ?? 0) + (pose.head?.faceY ?? 0) + 0.125) * kf);
       for (const l of [-1, 1]) for (let i = 0; i < 4; i++) {

@@ -4,10 +4,11 @@
 import * as THREE from "three";
 import { local, type Pose3, type V3 } from "../../kit/character/skeleton";
 import { breathing, mix, mix3, ramp, stepWalk, type StepPlan } from "../../kit/character/motion";
-import { expressionAt, type ExprKey } from "../../kit/character/expressions";
+import { type ExprKey } from "../../kit/character/expressions";
+import { faceRigAt, fromClassic, type FaceActing } from "../../kit/face/acting";
 import { bouncyHead } from "../../kit/headball/headball";
 import { wobble } from "../../kit/noise";
-import { stance, speaking, D2, type Stance } from "./acting";
+import { stance, D2, type Stance } from "./acting";
 import { NORTON_MERCHANT, NORTON_EMPEROR, TOWNSMAN, TOWNSMAN2, SHOPKEEPER, EDITOR, POLICEMAN, CHIEF, type CastMember } from "./cast";
 import { at, FRAMES, WORDS_F, STREET_Y as Y, CRATE_AT, RICE_AT, FRONT_Z, SHOPS, m2D, type Word } from "./layout";
 import type { HourMix } from "./world";
@@ -38,12 +39,14 @@ const armsAt = (f: number, keys: [number, Arms][]): Arms => {
 // ---------- a performance: where, which way, arms and face over time; optional walk; wrapped with breathing and the bouncy head ----------
 type Perf = { at: [number, number] | ((f: number) => [number, number]); turn: number | ((f: number) => number); floor?: number; weight?: 1 | -1;
   arms: [number, Arms][]; expr: ExprKey[]; talk?: Word[]; walk?: StepPlan; lean?: (f: number) => [number, number]; hipsY?: (f: number) => number; head?: (f: number) => Pose3["head"]; noHat?: boolean };
-let phase = 0;
+let phase = 0, actorSeed = 0;
 export type Actor = { m: CastMember; pose: (f: number) => Pose3; hold?: (f: number) => Held | null };
 export type Held = { what: "sword" | "note" | "letter" | "bread" | "hat" | "decree" | "gold"; hand: "R" | "L"; dir?: V3 };
 const perf = (m: CastMember, o: Perf, hold?: Actor["hold"]): Actor => {
+  // kit/face: the rigged face (expression track, lip sync, blinks, gaze, the eyes leading head turns), seeded per actor
+  const acting: FaceActing = { seed: ++actorSeed, expr: fromClassic(o.expr), words: o.talk, headYaw: o.head ? (g) => o.head!(g)?.turn ?? 0 : undefined };
   const fn = (f: number): Pose3 => {
-    const arms = armsAt(f, o.arms), face0 = expressionAt(f, o.expr, m.face, o.talk), face = o.talk ? speaking(face0, f, o.talk) : face0;
+    const arms = armsAt(f, o.arms), face = { ...m.face, rig: faceRigAt(f, acting) };
     const turn = typeof o.turn === "number" ? o.turn : o.turn(f);
     if (o.walk) {   // walking: planted feet, hips drop on each step, arms swing against the legs (unless the arms are keyed away from rest)
       const w = stepWalk(o.walk, f), sw = 0.28 * w.forwardR, g = o.walk.heading;

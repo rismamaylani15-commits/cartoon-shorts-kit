@@ -2,6 +2,7 @@
 //   npm run test:headball      → prints PASS/FAIL per test and exits 1 on any failure
 import { simulateHeadBall, signalsOf, bouncyHead, headBallAt, HEAD_BALL_DEFAULTS as P, type HeadBallSignals, type HeadBallFrame } from "./headball";
 import { deckhandPose } from "../../examples/pirate_ship/acting";
+import { faceRigAt } from "../face/acting";
 import { FRAMES, DECKHAND_WORDS } from "../../examples/pirate_ship/layout";
 
 const rest = (n: number): HeadBallSignals[] => Array.from({ length: n }, () => ({ blink: 0, yaw: 0, footY: [0, 0], mouth: 0, hips: [0, 1.2, 0] }));
@@ -74,5 +75,10 @@ test("bouncy head: visible bounce and squash", Math.max(...dys) > 0.01 && sqs.so
 const h0 = headBallAt(deckhandPose, 40, FRAMES, {}, DECKHAND_WORDS), h1 = headBallAt(deckhandPose, 41, FRAMES, {}, DECKHAND_WORDS), hh = headBallAt(deckhandPose, 40.5, FRAMES, {}, DECKHAND_WORDS);
 test("60 fps: half frames interpolate", Math.abs(hh.up - (h0.up + h1.up) / 2) < 1e-12 && Math.abs(hh.squash - (h0.squash + h1.squash) / 2) < 1e-12);
 
+// a rigged face (kit/face) drives the bounce too: its lid blinks and its jaw on the syllables
+const rigged = (f: number) => { const p = deckhandPose(f); return { ...p, face: { ...p.face, rig: faceRigAt(f, { seed: 4, words: DECKHAND_WORDS, blinkEvery: 60 }) } }; };
+const rg = simulateHeadBall(Array.from({ length: FRAMES }, (_, f) => signalsOf(rigged(f), f, DECKHAND_WORDS)));
+const rc = (e: string) => rg.filter((x) => x.events.includes(e as never)).length;
+test("rigged face: the head bounces on its blinks, syllables and steps", rc("blink") >= 3 && rc("syllable") >= 3 && rc("step") >= 3, `blinks ${rc("blink")}, syllables ${rc("syllable")}, steps ${rc("step")}`);
 console.log(`\nRESULT: ${fails ? "FAIL" : "PASS"} (${fails} failed)`);
 if (fails) process.exit(1);

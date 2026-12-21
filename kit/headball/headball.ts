@@ -30,8 +30,10 @@ export const HEAD_BALL_DEFAULTS: HeadBallParams = {
 /** What the ball reads from one pose. */
 export interface HeadBallSignals { blink: number; yaw: number; footY: [number, number]; mouth: number; hips: [number, number, number]; syl?: number }   // syl: index of the syllable being said (from word timing), when known
 export function signalsOf(p: Pose3, f = 0, words?: Word[]): HeadBallSignals {
-  const talking = p.face?.mouth === "talk";
-  return { blink: p.face?.blink ?? 0, yaw: p.turn + (p.head?.turn ?? 0), footY: [p.footR.p[1], p.footL.p[1]], mouth: talking ? p.face?.talk?.h ?? 0 : 0, hips: p.hips,
+  const talking = p.face?.mouth === "talk", rig = p.face?.rig;
+  // a rigged face (kit/face) blinks with its lids and talks with its jaw: read those (jaw 0.75 ≈ the talking mouth's widest 0.17 D)
+  const blink = Math.max(p.face?.blink ?? 0, rig ? (rig.eyeL_upper + rig.eyeR_upper) / 2 : 0), mouth = rig ? rig.jaw * 0.22 : talking ? p.face?.talk?.h ?? 0 : 0;
+  return { blink, yaw: p.turn + (p.head?.turn ?? 0), footY: [p.footR.p[1], p.footL.p[1]], mouth, hips: p.hips,
     syl: words ? syllableIndex(f, words) : undefined };
 }
 /** Running count of syllable onsets up to frame f (same split as the kit's talking mouth: talk() in motion.ts); −1 before the first word. */

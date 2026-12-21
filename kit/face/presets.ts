@@ -17,6 +17,9 @@ export const FACE_PRESETS = {
   laughing: { ...both("smileL", "smileR", 1), ...both("cheekL", "cheekR", 0.9), ...eyes(0.45, 0.7), ...brows(0.3, 0.25), jaw: 0.7, wide: 0.5, teeth: 1, tongue: 0.45 },
   thinking: { ...brows(0.45, 0.1, -0.15, -0.3), ...eyes(0.12, 0.15), gazeX: 0.55, gazeY: -0.6, press: 0.35, mouthX: 0.4, smileL: -0.1, smileR: 0.15 },
   suspicious: { ...eyes(0.5, 0.4), ...brows(0.2, -0.3, -0.4, -0.35), gazeX: 0.55, smileL: 0.25, smileR: -0.1, press: 0.3 },
+  // two extras for the kit's existing expression names (kit/character/expressions.ts): smug and proud
+  smug: { ...eyes(0.35, 0.25), ...brows(0.05, -0.15, 0.35, 0.05), smileL: 0.55, smileR: -0.05, mouthX: 0.25, press: 0.2, gazeX: 0.2 },
+  proud: { ...eyes(0.25, 0.15), ...brows(0.2, -0.05), ...both("smileL", "smileR", 0.45), ...both("cheekL", "cheekR", 0.25), gazeY: -0.2, press: 0.25 },
   exhausted: { ...eyes(0.6, 0.05), ...brows(-0.2, 0.45), ...both("smileL", "smileR", -0.2), jaw: 0.15, gazeY: 0.35, shade: 0.85, pupil: -0.1 },
 } satisfies Record<string, RigDelta>;
 export type FacePreset = keyof typeof FACE_PRESETS;

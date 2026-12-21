@@ -44,7 +44,7 @@ export const ACTING: FaceActing = {
 /** the captain of the pirate example, standing, his face driven entirely by the rig */
 export function testPose(f: number): Pose3 {
   const face = { ...CAPTAIN.face, rig: faceRigAt(f, ACTING) };
-  return stance({ at: [0, 0], turn: 0, weight: 1, open: 0.1, head: { turn: headYaw(f), tilt: 0.04 * Math.sin(f / 40) },
+  return stance({ at: [0, 0], turn: 0, weight: 1, open: 0.1, head: { turn: headYaw(f), tilt: 0.04 * Math.sin(f / 40), hatY: 0.1 },   // hat pushed back a little so the brows show
     handR: [0.55, 0.4, 0.15], handL: [-0.52, 0.38, 0.12], face });
 }
 export const POSE = bouncyHead(breathing(testPose, 0), FRAMES, WORDS);
