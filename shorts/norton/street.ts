@@ -30,12 +30,34 @@ export const buildStreet = (): Street => {
   // --- materials (one per look: the builder merges everything that shares one)
   const stoneM = paintedStone({ base: "#9a8f80", metres: 3, cracks: 10, seed: 4 });
   // packed muddy earth: a painted texture with wheel tracks, hoof marks and darker wet patches (no geometry: thin boxes would get ink lines)
-  const mudM = (() => { const c = document.createElement("canvas"); c.width = 2048; c.height = 512; const q = c.getContext("2d")!; q.fillStyle = "#a8875f"; q.fillRect(0, 0, 2048, 512);
+  // packed muddy earth, painted (no geometry: thin boxes would get ink lines). One repeat = 24 m of road × its full width;
+  // canvas top = the boardwalk side, bottom = the quay side.
+  const mudM = (() => { const W = 2048, H = 512, c = document.createElement("canvas"); c.width = W; c.height = H; const q = c.getContext("2d")!;
     let s = 7; const R = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
-    for (let i = 0; i < 260; i++) { q.fillStyle = `rgba(${R() < 0.5 ? "90,64,40" : "200,170,120"},${0.08 + 0.12 * R()})`; q.beginPath(); q.ellipse(R() * 2048, R() * 512, 20 + 90 * R(), 8 + 30 * R(), 0, 0, 7); q.fill(); }
-    q.strokeStyle = "rgba(80,56,34,0.45)"; for (const y of [120, 165, 330, 372]) { q.lineWidth = 9; q.beginPath(); q.moveTo(0, y); for (let x = 0; x <= 2048; x += 64) q.lineTo(x, y + 6 * Math.sin(x / 180 + y)); q.stroke(); }
-    for (let i = 0; i < 120; i++) { q.fillStyle = "rgba(70,50,30,0.35)"; const x = R() * 2048, y = 220 + 60 * R(); q.beginPath(); q.ellipse(x, y, 9, 6, 0, 0, 7); q.fill(); }   // hoof marks down the middle
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.set(6, 1); t.anisotropy = 8;
+    const wrap = (fn: (dx: number) => void) => { for (const dx of [-W, 0, W]) fn(dx); };   // draw across the seam so the repeat tiles
+    // crown of the road: lighter and drier in the middle, darker and wetter along both edges
+    const gr = q.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#7e6040"); gr.addColorStop(0.18, "#a07c54"); gr.addColorStop(0.5, "#b8946a"); gr.addColorStop(0.82, "#a07c54"); gr.addColorStop(1, "#866646");
+    q.fillStyle = gr; q.fillRect(0, 0, W, H);
+    for (let i = 0; i < 220; i++) { const x = R() * W, y = R() * H, rx = 30 + 120 * R(), ry = 10 + 34 * R(), dark = R() < 0.55;   // soft patches: wet and dry earth
+      q.fillStyle = dark ? `rgba(92,66,40,${0.08 + 0.1 * R()})` : `rgba(214,184,136,${0.08 + 0.1 * R()})`; wrap((dx) => { q.beginPath(); q.ellipse(x + dx, y, rx, ry, 0, 0, 7); q.fill(); }); }
+    // two pairs of deep wheel ruts: a dark wet groove, a light lip of pushed-up earth on the outer side
+    for (const y0 of [150, 205, 312, 367]) { const path = (dy: number) => { q.beginPath(); for (let x = -40; x <= W + 40; x += 32) { const y = y0 + dy + 7 * Math.sin((x / W) * 6.283 * 3 + y0); x < 0 ? q.moveTo(x, y) : q.lineTo(x, y); } };
+      q.lineCap = "round"; q.strokeStyle = "rgba(232,206,160,0.55)"; q.lineWidth = 6; path(-11); q.stroke();
+      q.strokeStyle = "rgba(70,48,28,0.7)"; q.lineWidth = 15; path(0); q.stroke();
+      q.strokeStyle = "rgba(120,140,160,0.35)"; q.lineWidth = 4; path(1); q.stroke(); }   // a thin line of water in the groove
+    // horseshoe prints down the middle: small Us in a loose walking line
+    q.strokeStyle = "rgba(72,50,30,0.32)"; q.lineWidth = 2.5;
+    for (let i = 0; i < 48; i++) { const x = (i / 70) * W + 10 * R(), y = 245 + (i % 2 ? 18 : -18) + 8 * R(), a = R() * 0.6 - 0.3;
+      wrap((dx) => { q.beginPath(); q.arc(x + dx, y, 5, a + 0.5, a + Math.PI * 2 - 0.5); q.stroke(); }); }
+    // pebbles: small rounded stones with an ink edge and a light top (the cartoon look of the set)
+    for (let i = 0; i < 300; i++) { const x = R() * W, y = R() * H, r = 1.8 + 3.6 * R() * R(), tone = 130 + 60 * R();
+      wrap((dx) => { q.beginPath(); q.ellipse(x + dx, y, r * 1.3, r, R() * 3, 0, 7); q.fillStyle = `rgb(${tone},${tone - 12},${tone - 30})`; q.fill();
+        q.lineWidth = 1.1; q.strokeStyle = "rgba(46,26,16,0.55)"; q.stroke(); q.fillStyle = "rgba(255,240,210,0.5)"; q.beginPath(); q.ellipse(x + dx - r * 0.3, y - r * 0.35, r * 0.45, r * 0.3, 0, 0, 7); q.fill(); }); }
+    // straw blown off the carts: short yellow strokes in clusters
+    q.lineWidth = 2.2; q.lineCap = "round";
+    for (let k = 0; k < 26; k++) { const cx = R() * W, cy = R() * H; for (let i = 0; i < 9; i++) { const x = cx + 30 * (R() - 0.5), y = cy + 14 * (R() - 0.5), a = R() * 3.14, L = 8 + 10 * R();
+      q.strokeStyle = R() < 0.5 ? "rgba(232,200,110,0.85)" : "rgba(196,160,80,0.85)"; wrap((dx) => { q.beginPath(); q.moveTo(x + dx, y); q.lineTo(x + dx + L * Math.cos(a), y + L * 0.5 * Math.sin(a)); q.stroke(); }); } }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.set(6, 1); t.anisotropy = 16;
     return new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 }); })();
   const boardM = paintedWood({ base: "#a47648", width: 0.2, len: 2.4, metres: 2.4, grain: 1, nails: true, knots: 3, seed: 2 });
   const postM = paintedWood({ base: "#7a5232", width: 0.12, metres: 1, grain: 1, vertical: true, seed: 5 });
@@ -45,8 +67,15 @@ export const buildStreet = (): Street => {
   const X0 = STREET_X[0] - 40, X1 = STREET_X[1] + 40;
   A.box(X1 - X0, Y, 120, stoneM, (X0 + X1) / 2, Y / 2, QUAY_Z - 60, 0);
   const mud = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0, ROAD_Z[1] - ROAD_Z[0]), mudM); mud.rotation.x = -Math.PI / 2; mud.position.set((X0 + X1) / 2, Y + 0.004, (ROAD_Z[0] + ROAD_Z[1]) / 2); g.add(mud);
-  for (const [x, z, r] of [[-9, 0.4, 0.8], [3, -1.8, 0.6], [12, 1.5, 1.0], [-22, -0.6, 0.7]] as const)   // puddles reflect the sky
-    { const p = new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshStandardMaterial({ color: "#7d93a8", roughness: 0.08, metalness: 0.3 })); p.rotation.x = -Math.PI / 2; p.scale.set(1.6, 1, 1); p.position.set(x, Y + 0.012, z); g.add(p); }
+  // puddles reflect the sky: a dark wet rim (painted ring) around a glassy middle
+  const puddleM = new THREE.MeshStandardMaterial({ color: "#8fa8c0", roughness: 0.06, metalness: 0.35 }), rimM = new THREE.MeshStandardMaterial({ color: "#8a6a48", roughness: 0.9 });
+  for (const [x, z, r, ry] of [[-9, 0.4, 0.8, 0.2], [3, -1.8, 0.6, -0.4], [12, 1.5, 1.0, 0.1], [-22, -0.6, 0.7, 0.5], [-0.8, 0.2, 0.4, 0.7], [-4.6, 1.6, 0.35, -0.3]] as const) {
+    const rim = new THREE.Mesh(new THREE.CircleGeometry(r * 1.08, 28), rimM), p = new THREE.Mesh(new THREE.CircleGeometry(r, 28), puddleM);
+    for (const [m, h] of [[rim, 0.01], [p, 0.014]] as const) { m.rotation.set(-Math.PI / 2, 0, ry); m.scale.set(1.7, 1, 1); m.position.set(x, Y + h, z); g.add(m); } }
+  // a plank crossing over the mud in front of THE BULLETIN (planks across, two runners under them)
+  { const B0 = SHOPS.find((q) => q.kind === "bulletin")!, cx = B0.x + 1.2;
+    for (let z = ROAD_Z[0] + 0.1; z < ROAD_Z[1] - 0.1; z += 0.3) A.box(1.5, 0.05, 0.26, boardM, cx + 0.04 * Math.sin(z * 7), Y + 0.04, z, 0.01, [0, 0.03 * Math.sin(z * 5), 0.01 * Math.sin(z * 3)]);
+    for (const sx of [-1, 1]) A.box(0.12, 0.04, ROAD_Z[1] - ROAD_Z[0], postM, cx + sx * 0.6, Y + 0.012, (ROAD_Z[0] + ROAD_Z[1]) / 2, 0); }
   // quay edge: stone coping and bollards
   A.box(X1 - X0, 0.18, 0.6, stoneM, (X0 + X1) / 2, Y + 0.09, QUAY_Z - 0.3, 0.03);
   for (let x = STREET_X[0]; x <= STREET_X[1]; x += 7) A.cyl(0.16, 0.5, ironM, x, Y + 0.25, QUAY_Z - 0.4, [0, 0, 0], 12, 0.12);
