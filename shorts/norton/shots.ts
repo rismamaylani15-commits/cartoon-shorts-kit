@@ -124,7 +124,7 @@ export const SHOTS: Shot[] = [
     actors: [perf(NORTON_MERCHANT, { at: [0, 0], turn: Math.PI / 2, walk: { f0: B.san, origin: D2([-15, -0.5]), heading: Math.PI / 2, L: 1.05, width: 0.17, steps: 8, height: 1.21, drop: 0.12 },
       arms: [[0, ARMS.rest]], expr: [{ f: 0, expr: "happy" }] }), ...crowd(-6, 1.6, [{ f: 0, expr: "neutral" }], [[0, ARMS.rest]], [-10, -0.5], 3, 2.2)] },
   // 4 · "Joshua Norton… beras": on the pier, he points at the mountain of rice and pays a bag of gold; the seller gapes
-  { f0: B.joshua - 6, hour: day, cam: [around(B.joshua - 6, body(-27.2, 9.2), 0.55, 4.2, 0.4, 52), { f: B.joshua + 14, travel: 104, pos: [-24.2, Y + 2.2, 10.4], target: [RICE_AT[0], Y + 1.8, RICE_AT[2]], fov: 54 }],   // long flight: from him to the rice, over the whole line
+  { f0: B.joshua - 6, hour: day, cam: [around(B.joshua - 6, body(-27.2, 9.2), 0.55, 4.2, 0.4, 52), { f: B.joshua + 2, travel: 124, pos: [-24.2, Y + 2.2, 10.4], target: [RICE_AT[0], Y + 1.8, RICE_AT[2]], fov: 54 }],   // long flight: from him to the rice, over the whole line
     actors: [perf(NORTON_MERCHANT, { at: [-27.2, 9.2], turn: faceTo([-27.2, 9.2], [RICE_AT[0], RICE_AT[2]]), arms: [[0, ARMS.rest], [B.joshua + 20, ARMS.point], [B.beras - 30, ARMS.offer]],
       expr: [{ f: 0, expr: "smug" }, { f: B.beras - 30, expr: "happy" }] }, (f) => f >= B.beras - 30 ? { what: "gold", hand: "R" } : null),
     perf(TOWNSMAN2, { at: [-28.6, 9.9], turn: faceTo([-28.6, 9.9], [-27.2, 9.2]), weight: -1, arms: [[0, ARMS.rest], [B.beras - 24, ARMS.offer]], expr: [{ f: 0, expr: "neutral" }, { f: B.beras - 26, expr: "surprised" }] })] },
@@ -141,7 +141,7 @@ export const SHOTS: Shot[] = [
       lean: () => [-0.05, -0.18], expr: [{ f: 0, expr: "scared" }, { f: B.segalanya, expr: "sad" }] }, () => ({ what: "hat", hand: "R" }))],
     world: { price: () => 1 } },
   // 8 · "Beberapa tahun kemudian… surat ke koran": years later, in THE BULLETIN: he writes the letter (flash)
-  { f0: B.beberapa, flash: true, hour: day, cam: [{ f: B.beberapa, pos: [bul.x - 1.0, Y + 1.75, FRONT_Z - 0.6], target: [bul.x - 1.1, Y + 1.15, FRONT_Z - 1.5], fov: 44 }, { ...around(B.beberapa + 12, head(bul.x - 1.0, FRONT_Z - 2.3, 0.22), 0.25, 2.6, -0.15, 46), travel: 112 }],   // long flight: the pen, then up and round to his face
+  { f0: B.beberapa, flash: true, hour: day, cam: [{ f: B.beberapa, pos: [bul.x - 1.0, Y + 1.75, FRONT_Z - 0.6], target: [bul.x - 1.1, Y + 1.15, FRONT_Z - 1.5], fov: 44 }, { ...around(B.beberapa + 12, head(bul.x - 1.0, FRONT_Z - 2.3, 0.22), 0.25, 2.6, -0.15, 46), travel: 132 }],   // long flight: the pen, then up and round to his face
     actors: [perf(NORTON_EMPEROR, { at: [bul.x - 1.0, FRONT_Z - 2.3], turn: 0, floor: BW, arms: [[0, ARMS.write]], expr: [{ f: 0, expr: "thinking" }, { f: B.surat - 10, expr: "smug" }],
       head: (f) => ({ tilt: 0.12 * Math.sin(f / 7) * (1 - ramp(f, B.surat - 12, B.surat)) }) }),
     perf(EDITOR, { at: [bul.x + 0.8, FRONT_Z - 2.0], turn: -0.7, floor: BW, weight: -1, arms: [[0, ARMS.hips]], expr: [{ f: 0, expr: "confused" }] })],
@@ -231,7 +231,7 @@ export const shotAt = (f: number): { s: Shot; i: number } => { let i = 0; while 
 // A one-key shot gets a short push in (it lands closer on what the voice names); keys round the same subject fly in an orbit.
 // Long flights (≥ 3 s, `travel`) carry the set-up and the big acting stretches. Shakes are short decaying kicks on the hits.
 const SHAKES = [{ f: B.kaisar, px: 10 }, { f: B.anjlok, px: 12 }, { f: B.serius, px: 6 }, { f: B.pedang, px: 8 }, { f: B.frisco + 2, px: 8 }, { f: B.menangkapnya, px: 8 }, { f: B.jatuh, px: 10 }];
-const CREEP = 0.035;
+const CREEP = 0.05;   // the rest is never frozen: a creep in just above what the eye reads as still
 const near = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 1.2;
 const STATIONS: Station[][] = SHOTS.map((s, i) => {
   const end = (SHOTS[i + 1]?.f0 ?? FRAMES) - 4, K = s.cam;
