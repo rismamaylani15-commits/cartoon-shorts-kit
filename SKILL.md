@@ -53,7 +53,9 @@ Between stops, decide with the references and keep going.
 | `references/camera_and_cuts.md` | lens, movement, hook, transitions, loop |
 | `references/sound_and_subtitles.md` | voice, word timings, sound, subtitles, languages, delivery |
 | `references/known_errors.md` | symptom → cause → fix |
-| `kit/character/` | the character system (`build.ts`, `skeleton.ts`, `motion.ts`, `paint.ts`, `hats.ts`, `props3.ts`, `debug.ts`) |
+| `kit/character/` | the character system (`build.ts`, `skeleton.ts`, `motion.ts`, `paint.ts`, `hats.ts`, `props3.ts`, `debug.ts`, `expressions.ts`) |
+| `kit/headball/` | the bouncy head: the head springs like a ball on steps, syllables, blinks and turns (`headball.ts`, tests in `headball.test.ts`) |
+| `docs/HYBRID_ENGINE.md` | audit, architecture and status of the hybrid engine work (what is done, what is only planned) |
 | `kit/` | set toolkit: `light.ts`, `sea.ts`, `ink.ts`, `painted_wood.ts`, `materials.ts`, `builder.ts`, `rope.ts`, `cloth.ts` |
 | `examples/pirate_ship/` | a complete 10 s shot to copy: set, lights, cast, acting, camera, checks |
 | `checkers/` | `camera_check.ts`, `contacts.ts` (no render needed); `flaw_scan.py`, `hit_scan.py`, `cam_dump.cjs` (on renders) |
@@ -96,11 +98,17 @@ Between stops, decide with the references and keep going.
 - `cast.ts` is data only: a `Style3` (clothes in layers, hat or hair, at most one mark on the face) and a resting `Face`. 2-4 big saturated shapes per character; invented designs, never another series' characters.
 - Unit: D = one head width. The characters hang from the set in a group scaled to `D_SCALE` (0.5 m per D in the example).
 - Built in: face shade that follows the site light (`applySiteLight`), clothes painted on an invisible cylinder, a skeleton with two-bone IK and planted feet, staged face changes (`faceChange`).
+- Head and face options in `Style3` (all optional, off by default): `headSize` (bigger head around its centre), `headWobble` (hand-drawn dents, flatter chin), `headInk` (outline thickness), `skinFlat` (no light on the face skin), `knot` and `dotScale` (bandana). Checkers measure the standard head size: with `headSize` > 1, look at the head near masts and props yourself.
+- Face options: eyes `lid` (heavy lid over an oval pupil with a catch-light, thick straight brows), mouths `lens` and `frown`, `eyeScale`, `mouthY`, and `brows.lift` (one brow up).
+- Clothes layers: `vneck`, `strap` (diagonal shoulder strap), `buckle` (with an optional star); hats: `pirate` (wide brim, optional skull `badge`); hair: `sides` with `back: false` (sideburns only, under a bandana or hat).
 - To see the skeleton: the `PirateShipSkeleton` composition, the `skeleton` prop, or `setSkeletonDebug(true)` from `kit/character/debug.ts`.
 
 ### Step 5. Animation → `references/acting_and_poses.md`
 - A pose is a pure function of the frame (`examples/pirate_ship/acting.ts`): same frame in, same pose out.
 - Tools: `stance()` (weight on one leg), `stepWalk()` (planted feet, 10.6 f per step), `talk()` (one mouth shape per syllable from the word times), `blinkAt()`, `faceChange()`, `ramp()`/`mix3()` for gestures.
+- **Expressions** (`kit/character/expressions.ts`): 11 named faces (`neutral`, `happy`, `laugh`, `smug`, `sad`, `angry`, `surprised`, `scared`, `confused`, `thinking`, `proud`). Give each character an expression track, one key per beat of the production sheet: `expressionAt(f, keys, cast.face, words)`. Brows glide between keys, eyes and mouth swap inside a blink, the brows lift a little on each word. Then `speaking()` puts the talking mouth on top.
+- **Bouncy head** (`kit/headball`): wrap each pose function with `bouncyHead(poseAt, FRAMES, words)`. The head bounces, squashes and stretches on footfalls, syllables, blinks and head turns, from a damped spring integrated per frame (deterministic, no random). It changes only the head (`dy`, `tilt`, `head.squash`). Tune with `bounceAmplitude`, `springStiffness`, `damping`, `blinkImpulse`, `walkImpulse`, `speechImpulse`, `turnLag`, `landingImpulse`.
+- **Breathing**: wrap with `breathing(poseAt, phase)` (motion.ts) so nobody stands frozen; give each character a different `phase`. Feet and hands stay put. Order: `bouncyHead(breathing(pose, phase), FRAMES, words)` (see `POSES` in `examples/pirate_ship/acting.ts`).
 - Every action: anticipation, strike, settle. Chain reactions: body, then head, then arm, then the object. Breathing and a blink every few seconds: nobody freezes.
 - Hands on things: compute the contact point from the object's real shape (a function in `layout.ts`), never by eye.
 - The big gag: silence, charge, hit, a wave, and the world reacting. The hero faces the camera; the people it hits are framed at their own height.
@@ -112,6 +120,7 @@ Between stops, decide with the references and keep going.
 
 ### Step 7. Checkers, before any long render → `references/known_errors.md`
 - `npm run check` measures the camera (cuts, still frames, roll, field, pace) and every contact (hand ≤ 1 cm from its object and never 3 mm inside, planted feet that do not slide, ≥ 3 cm of air between bodies and props). Fix the numbers and run it again until every line says PASS.
+- `npm run test:headball` tests the bouncy head (each event, limits, determinism, and that only the head changes). Run it after changing `kit/headball` or a pose function wrapped by `bouncyHead`.
 - Every character is placed in every section where its place is on screen. Nothing vanishes: it leaves, falls or flies out of frame. Anything laid over a surface sits ≥ 4 cm above it (or it flickers). Marks on faces are checked on 1080 crops.
 - After a test render WITHOUT captions (they change on every word and would count as pops; see the `PirateShipNoCaptions`
   composition): `python checkers/flaw_scan.py video.mp4 outdir --meta flaw_meta.json` (flicker and pops). Look at every
