@@ -2,6 +2,7 @@
 // Built from the measured character sheet (references/character_sheet.md). Unit: D = head width = 1.
 // Everything is a pure function of the pose: no state between frames.
 import * as THREE from "three";
+import type { FaceRig } from "../face/rig";
 
 export type V3 = [number, number, number];
 
@@ -33,6 +34,7 @@ export interface Face {
   // eye of the "slashV" mark: open 0-1, red glow 0-1, scale = size
   cigar?: { t: number; side?: 1 | -1; ang?: number; smoke?: number; ember?: number; nose?: number; kind?: "cigar" | "cigarette"; unlit?: boolean };   // ember 0-1 = glows (a puff); nose 0-1 = smoke out of the nose
   // cigar in the corner of the mouth: t = frame (moves the smoke), ang = pitch (rad), smoke = 0-1
+  rig?: FaceRig;       // kit/face: continuous facial rig; when set, the face is drawn by kit/face/draw.ts from these controls (identity fields above still apply)
   look?: [number, number];                                    // "big" eyes: pupil offset (−1..1)
 }
 

@@ -2,6 +2,7 @@
 // Colours from the character sheet §8. Colours are computed and written in sRGB as they are (no tone mapping).
 import * as THREE from "three";
 import type { Face } from "./skeleton";
+import { drawRigFace } from "../face/draw";
 
 export const INK = "#321D26"; // sheet §3
 export const HAND_INK = "#2E1415";  // sheet §5
@@ -240,6 +241,7 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
   x.translate(N / 2, N / 2); x.scale(k, k);
   x.save(); x.beginPath(); x.ellipse(0, 0, 0.488, 0.488 * 0.93, 0, 0, Math.PI * 2); x.clip();
   x.lineCap = "round"; x.lineJoin = "round"; x.strokeStyle = FACE_INK; x.fillStyle = FACE_INK;
+  if (face.rig) { drawRigFace(x, face, face.rig, dx, dy, comp, skin); x.restore(); return c; }   // kit/face: the rigged face
   const ey = (face.eyesY ?? 0.0) + dy, sep = 0.285 * comp, blink = Math.min(1, Math.max(0, face.blink ?? 0));
   if (mark && mark.t === "patch") { // the patch strap crosses the head
     const ex = dx + (mark.side * sep) / 2; x.lineWidth = 0.02; x.beginPath(); x.moveTo(ex - mark.side * 0.8, ey - 0.3); x.lineTo(ex + mark.side * 0.4, ey + 0.15); x.stroke();

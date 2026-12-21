@@ -60,7 +60,7 @@ flowchart LR
 |---|---|---|
 | 1 | Environment engine (HDRI, PBR, shadows, multiple locations) | partial: the pirate ship set exists; no generic builder yet |
 | 2 | Movement: walk with planted feet, turn, look, reach | exists in `kit/character` (walk, turn, IK); run, jump, crouch, sit: planned |
-| 3 | Facial controller: blink, brows, eye direction, speech mouths | 11 named expressions with timed transitions and brow beats on words (`kit/character/expressions.ts`); MediaPipe blendshape mapping: planned |
+| 3 | Facial controller: blink, brows, eye direction, speech mouths | 11 named expressions with timed transitions and brow beats on words (`kit/character/expressions.ts`); **rigged face `kit/face`**: per-eye lids, gaze, pupils, brows, cheeks, jaw, lips, nose creases, shade layer; 12 blended expressions; seeded blinks and saccades; viseme lip sync; reactions to turns, steps, jumps, landings, impacts, listening; MediaPipe 52-blendshape retarget + `tools/face_capture/extract.py` (no human take tested yet). Test scene `examples/face_test` |
 | 4 | **Bouncy head** (the head-ball spring applied to the head itself) | **done (vertical slice)**: `kit/headball/` (`bouncyHead`) |
 | 5 | Object interaction with grip sockets (hammer test scene) | planned next |
 | 6 | VFX and postprocessing | planned |
