@@ -91,11 +91,14 @@ export function makeHat(o: Hat, light: V3): THREE.Object3D {
     g.add(visorPeak(0.5, 0.28, 0.02, painted("#1c1c22", light, [0.7, 0.7, 0.8]), inner));
     if (o.badge) { const b = new THREE.Mesh(new THREE.CircleGeometry(0.075, 5), painted(o.badge, light, [0.8, 0.62, 0.45])); b.position.set(0, 0.2, 0.47); b.rotation.x = -0.12; g.add(b); }
     g.position.y = 0.27; g.rotation.x = 0.16;   // tilted forward: the top slopes down to the visor
-  } else if (o.t === "cap") {
-    const m = painted(o.color, light, [0.66, 0.6, 0.76]), crown = new THREE.Mesh(new THREE.SphereGeometry(0.56, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.38, 1.06).translate(0, 0, 0.04), m);
-    g.add(crown, new THREE.Mesh(new THREE.SphereGeometry(0.6, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.42, 1.08).translate(0, -0.01, 0.04), inner));
-    g.add(visorPeak(0.5, 0.22, 0.02, m, inner));
-    g.position.y = 0.3; g.rotation.x = 0.1;
+  } else if (o.t === "cap") {   // a soft cap that hugs the head down to the forehead (a dome over the skull, puffed a little), with a short peak
+    const T = 1.12, m = painted(o.color, light, [0.66, 0.6, 0.76]);
+    const dome = (r: number, ry: number) => new THREE.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, T).scale(r * 1.04, ry, r * 1.08);
+    g.add(new THREE.Mesh(dome(0.53, 0.52), m), new THREE.Mesh(dome(0.57, 0.56), inner));
+    const brimY = 0.52 * Math.cos(T);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.53 * Math.sin(T) * 1.06, 0.022, 6, 48).rotateX(Math.PI / 2), ink); ring.position.y = brimY; g.add(ring);
+    g.add(visorPeak(0.5, 0.24, brimY, m, inner));
+    g.position.y = 0.02; g.rotation.x = 0.12;   // sits on the head (origin = head centre), tipped forward
   } else if (o.t === "visor") {
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.4, 0.07, 48, 1, true), painted("#2a3a2a", light)); g.add(band);   // hugs the head at this height
     const peak = visorPeak(0.39, 0.3, 0.0, new THREE.MeshBasicMaterial({ color: o.color, transparent: true, opacity: 0.75, side: THREE.DoubleSide }), inner); peak.rotation.x = 0.12; g.add(peak);

@@ -53,7 +53,7 @@ export const buildWharf = (): Wharf => {
   // price board on a post beside the rice (row 6 crosses it out)
   const pc = priceCanvas(); drawPrice(pc, 0); const pt = new THREE.CanvasTexture(pc); pt.colorSpace = THREE.SRGBColorSpace;
   const priceBoard = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.05, 0.08), [trimM, trimM, trimM, trimM, new THREE.MeshStandardMaterial({ map: pt, roughness: 0.75 }), trimM]);
-  priceBoard.position.set(RICE_AT[0] + 3.2, Y + 1.9, RICE_AT[2] + 1.2); priceBoard.rotation.y = Math.PI - 0.5;   // its painted face (+z of the box) turned to the street g.add(priceBoard);
+  priceBoard.position.set(RICE_AT[0] + 3.2, Y + 1.9, RICE_AT[2] + 1.2); priceBoard.rotation.y = Math.PI - 0.5; g.add(priceBoard);   // its painted face (+z of the box) turned to the street
   A.box(0.12, 1.5, 0.12, pileM, RICE_AT[0] + 3.2, Y + 0.75, RICE_AT[2] + 1.15, 0.01);
   const sg = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.6), new THREE.MeshStandardMaterial({ map: signTex("RICE", { bg: "#3a2a1e" }), roughness: 0.7 }));
   sg.position.set(RICE_AT[0], Y + 4.4, RICE_AT[2] - 1.97); sg.rotation.y = Math.PI; g.add(sg);   // faces the street A.box(0.1, 4.6, 0.1, pileM, RICE_AT[0] - 1.25, Y + 2.3, RICE_AT[2] - 1.92, 0.01); A.box(0.1, 4.6, 0.1, pileM, RICE_AT[0] + 1.25, Y + 2.3, RICE_AT[2] - 1.92, 0.01);

@@ -47,7 +47,8 @@ const perf = (m: CastMember, o: Perf, hold?: Actor["hold"]): Actor => {
     if (o.walk) {   // walking: planted feet, hips drop on each step, arms swing against the legs (unless the arms are keyed away from rest)
       const w = stepWalk(o.walk, f), sw = 0.28 * w.forwardR, g = o.walk.heading;
       const handR = arms.R === ARMS.rest.R ? local(w.hips, g, 0.5, 0.3, 0.12 - sw) : local(w.hips, g, ...arms.R), handL = arms.L === ARMS.rest.L ? local(w.hips, g, -0.5, 0.3, 0.12 + sw) : local(w.hips, g, ...arms.L);
-      return { hips: w.hips, turn: g, lean: [0.06 * Math.sin(g) * w.env, 0.06 * Math.cos(g) * w.env], footR: w.footR, footL: w.footL, handR, handL, head: o.head?.(f), face };
+      const hips: V3 = o.hipsY ? [w.hips[0], Math.min(w.hips[1], o.hipsY(f)), w.hips[2]] : w.hips;   // a walk can end in a collapse (hipsY, lean)
+      return { hips, turn: g, lean: o.lean?.(f) ?? [0.06 * Math.sin(g) * w.env, 0.06 * Math.cos(g) * w.env], footR: w.footR, footL: w.footL, handR, handL, head: o.head?.(f), face };
     }
     const pt = typeof o.at === "function" ? o.at(f) : o.at;
     const s: Stance = { at: D2(pt), turn, weight: o.weight, floor: o.floor, handR: arms.R, handL: arms.L, face, lean: o.lean?.(f), hipsY: o.hipsY?.(f), head: o.head?.(f) };
@@ -74,7 +75,7 @@ const B = {
   jembatan: at("jembatan"), teluk: at("teluk"), bahkan: at("bahkan"), uangnya: at("uangnya"), sebagian: at("sebagian"), menerimanya: at("menerimanya"),
   suatu: at("suatu"), menangkapnya: at("menangkapnya"), gila: at("gila"), warga: at("warga"), kepala: at("kepala"), membebaskannya: at("membebaskannya"),
   sejak: at("sejak"), hormat: at("hormat"), tahun2: at("tahun", 2), jatuh: at("jatuh"), meninggal: at("meninggal"), puluhan: at("puluhan"), pemakamannya: at("pemakamannya"),
-  jembatan2: at("jembatan", 2), dibangun: at("dibangun"),
+  jembatan2: at("jembatan", 2), dibangun: at("dibangun", 2),   // "dibangun" #1 is the order (row 16), #2 the ending
 };
 export const BEATS = B;
 const speech = (from: string, to: string, n0 = 1, n1 = 1): Word[] => { const a = at(from, n0), b = at(to, n1); return WORDS_F.filter((w) => w.f0 >= a && w.f0 <= b); };
@@ -107,27 +108,28 @@ export const SHOTS: Shot[] = [
   // 1c-2 · "kaisar": wide low angle, the crowd below; on "kota" they bow and play along
   { f0: B.kaisar - 6, hour: day, cam: [around(B.kaisar - 6, [CR[0], Y + 1.2, CR[1]], 0.3, 5.0, -0.6, 56), around(B.kota - 12, [CR[0] - 0.5, Y + 1.0, CR[1] + 1], -0.35, 4.2, -0.2, 52)],
     actors: [emperorOnCrate(B.kaisar - 6, 200, [{ f: B.kota, expr: "proud" }]),
-      ...crowd(CR[0], CR[1] + 2.4, [{ f: 0, expr: "laugh" }, { f: B.kota, expr: "happy" }], [[0, ARMS.rest], [B.kota, ARMS.hips]], CR)] },
+      ...crowd(CR[0] - 1.5, CR[1] + 0.5, [{ f: 0, expr: "laugh" }, { f: B.kota, expr: "happy" }], [[0, ARMS.rest], [B.kota, ARMS.hips]], CR, 2, 1.1),
+      ...crowd(CR[0] + 1.5, CR[1] + 0.4, [{ f: 0, expr: "laugh" }, { f: B.kota, expr: "happy" }], [[0, ARMS.rest], [B.kota, ARMS.hips]], CR, 2, 1.1)] },
   // 3 · "San Francisco, 1850-an": the busy waterfront, the rich merchant walks in (jump back in time: flash)
   { f0: B.san, flash: true, hour: day, cam: [{ f: B.san, pos: [-3, Y + 7, 15], target: [-11, Y + 2, -2], fov: 62 }, { f: B.san + 40, pos: [-5, Y + 4.5, 10], target: [-10, Y + 1.6, -1], fov: 58 }],
     actors: [perf(NORTON_MERCHANT, { at: [0, 0], turn: Math.PI / 2, walk: { f0: B.san, origin: D2([-15, -0.5]), heading: Math.PI / 2, L: 1.05, width: 0.17, steps: 8, height: 1.21, drop: 0.12 },
       arms: [[0, ARMS.rest]], expr: [{ f: 0, expr: "happy" }] }), ...crowd(-6, 1.6, [{ f: 0, expr: "neutral" }], [[0, ARMS.rest]], [-10, -0.5], 3, 2.2)] },
   // 4 · "Joshua Norton… beras": on the pier, he points at the mountain of rice and pays a bag of gold; the seller gapes
-  { f0: B.joshua - 6, hour: day, cam: [around(B.joshua - 6, body(-27.2, 9.2), 0.55, 4.2, 0.4, 52), { f: B.beras - 40, pos: [-26.2, Y + 1.6, 9.6], target: [RICE_AT[0], Y + 1.6, RICE_AT[2]], fov: 50 }],
+  { f0: B.joshua - 6, hour: day, cam: [around(B.joshua - 6, body(-27.2, 9.2), 0.55, 4.2, 0.4, 52), { f: B.beras - 40, pos: [-24.2, Y + 2.2, 10.4], target: [RICE_AT[0], Y + 1.8, RICE_AT[2]], fov: 54 }],
     actors: [perf(NORTON_MERCHANT, { at: [-27.2, 9.2], turn: faceTo([-27.2, 9.2], [RICE_AT[0], RICE_AT[2]]), arms: [[0, ARMS.rest], [B.joshua + 20, ARMS.point], [B.beras - 30, ARMS.offer]],
       expr: [{ f: 0, expr: "smug" }, { f: B.beras - 30, expr: "happy" }] }, (f) => f >= B.beras - 30 ? { what: "gold", hand: "R" } : null),
-    perf(TOWNSMAN2, { at: [-25.9, 10.6], turn: faceTo([-25.9, 10.6], [-27.2, 9.2]), weight: -1, arms: [[0, ARMS.rest], [B.beras - 24, ARMS.offer]], expr: [{ f: 0, expr: "neutral" }, { f: B.beras - 26, expr: "surprised" }] })] },
+    perf(TOWNSMAN2, { at: [-28.6, 9.9], turn: faceTo([-28.6, 9.9], [-27.2, 9.2]), weight: -1, arms: [[0, ARMS.rest], [B.beras - 24, ARMS.offer]], expr: [{ f: 0, expr: "neutral" }, { f: B.beras - 26, expr: "surprised" }] })] },
   // 5 · "kapal-kapal beras lain tiba": whip to the bay over his shoulder: a line of rice ships sails in
-  { f0: B.lalu2 - 3, hour: day, cam: [{ f: B.lalu2 - 3, pos: [-26.2, Y + 1.9, 7.2], target: [-36, Y + 1.5, 40], fov: 54 }],
+  { f0: B.lalu2 - 3, hour: day, cam: [{ f: B.lalu2 - 3, pos: [-25.6, Y + 2.2, 6.4], target: [-36, Y + 1.5, 40], fov: 56 }],
     actors: [perf(NORTON_MERCHANT, { at: [-27.2, 9.0], turn: 0.2, arms: [[0, ARMS.rest], [B.tiba, ARMS.cower]], expr: [{ f: 0, expr: "smug" }, { f: B.tiba, expr: "surprised" }] })],
     world: { ship: (f) => { const u = ramp(f, B.lalu2 - 3, B.tiba + 25); return [mix(-80, -42, u), mix(110, 46, u), 2.8]; } } },
   // 6 · "Harga anjlok": the price board, close: $36 crossed out to $3, a shake
   { f0: B.harga - 2, hour: day, cam: [{ f: B.harga - 2, pos: [RICE_AT[0] + 3.2 + 0.77, Y + 2.1, RICE_AT[2] + 1.2 - 1.45], target: [RICE_AT[0] + 3.2, Y + 1.9, RICE_AT[2] + 1.2], fov: 46 }], actors: [],
     world: { price: (f) => ramp(f, B.anjlok - 2, B.anjlok + 14) } },
   // 7 · "Dia kehilangan segalanya": he sinks onto a sack, hat in his hands, looks at us
-  { f0: B.kehilangan - 6, hour: day, cam: [around(B.kehilangan - 6, body(-27.4, 9.2), 0.4, 2.4, 0.2, 46), around(B.segalanya, body(-27.4, 9.2), 0.4, 3.6, 0.5, 50)],
-    actors: [perf(NORTON_MERCHANT, { at: [-27.4, 9.2], turn: 0.35, noHat: true, arms: [[0, ARMS.hold]], hipsY: (f) => mix(1.21, 0.86, ramp(f, B.kehilangan - 6, B.kehilangan + 10)),
-      lean: () => [0.05, 0.18], expr: [{ f: 0, expr: "scared" }, { f: B.segalanya, expr: "sad" }] }, () => ({ what: "hat", hand: "R" }))],
+  { f0: B.kehilangan - 6, hour: day, cam: [around(B.kehilangan - 6, body(-27.4, 9.4), Math.PI - 0.3, 2.4, 0.2, 46), around(B.segalanya, body(-27.4, 9.4), Math.PI - 0.3, 3.8, 0.6, 52)],
+    actors: [perf(NORTON_MERCHANT, { at: [-27.4, 9.4], turn: Math.PI - 0.3, noHat: true, arms: [[0, { R: [0.24, 0.72, 0.55], L: [-0.24, 0.72, 0.55] }]],   // the hat held in his lap hipsY: (f) => mix(1.21, 0.86, ramp(f, B.kehilangan - 6, B.kehilangan + 10)),
+      lean: () => [-0.05, -0.18], expr: [{ f: 0, expr: "scared" }, { f: B.segalanya, expr: "sad" }] }, () => ({ what: "hat", hand: "R" }))],
     world: { price: () => 1 } },
   // 8 · "Beberapa tahun kemudian… surat ke koran": years later, in THE BULLETIN: he writes the letter (flash)
   { f0: B.beberapa, flash: true, hour: day, cam: [{ f: B.beberapa, pos: [bul.x - 1.0, Y + 1.75, FRONT_Z - 0.6], target: [bul.x - 1.1, Y + 1.15, FRONT_Z - 1.5], fov: 44 }, around(B.surat - 30, head(bul.x - 1.0, FRONT_Z - 2.3, 0.22), 0.25, 2.6, -0.15, 46)],
@@ -136,7 +138,7 @@ export const SHOTS: Shot[] = [
     perf(EDITOR, { at: [bul.x + 0.8, FRONT_Z - 2.0], turn: -0.7, floor: BW, weight: -1, arms: [[0, ARMS.hips]], expr: [{ f: 0, expr: "confused" }] })],
     world: { paper: "letter" } },
   // 9 · "Mulai hari ini, saya Norton Pertama, Kaisar Amerika Serikat": he reads it out, close on his face on "Kaisar", dutch tilt; the editor's jaw drops
-  { f0: B.mulai - 2, hour: day, cam: [around(B.mulai - 2, head(bul.x - 1.0, FRONT_Z - 2.3, 0.22), 0.2, 2.2, 0, 44), { ...around(B.kaisar2 - 10, head(bul.x - 1.0, FRONT_Z - 2.3, 0.22), 0.1, 1.5, 0.05, 40), roll: 4 }],
+  { f0: B.mulai - 2, hour: day, cam: [around(B.mulai - 2, head(bul.x - 1.0, FRONT_Z - 2.3, 0.22), -0.55, 2.4, -0.3, 46), around(B.mulai + 50, head(bul.x - 1.0, FRONT_Z - 2.3, 0.22), 0.15, 2.0, 0.1, 44), { ...around(B.kaisar2 - 10, head(bul.x - 1.0, FRONT_Z - 2.3, 0.22), 0.1, 1.5, 0.05, 40), roll: 4 }],
     actors: [perf(NORTON_EMPEROR, { at: [bul.x - 1.0, FRONT_Z - 2.3], turn: 0, floor: BW, arms: [[0, ARMS.hold], [B.kaisar2, ARMS.swordUp]], talk: speech("mulai", "serikat"),
       expr: [{ f: 0, expr: "proud" }, { f: B.kaisar2, expr: "smug" }] }, (f) => f < B.kaisar2 ? { what: "letter", hand: "R" } : { what: "sword", hand: "R", dir: [0.1, 1, 0.15] }),
     perf(EDITOR, { at: [bul.x + 0.8, FRONT_Z - 2.0], turn: -0.7, floor: BW, weight: -1, arms: [[0, ARMS.hips], [B.kaisar2 + 3, ARMS.cower]], expr: [{ f: 0, expr: "confused" }, { f: B.kaisar2 + 3, expr: "surprised" }] })] },
@@ -163,7 +165,7 @@ export const SHOTS: Shot[] = [
     perf(TOWNSMAN2, { at: [-3.6, 0.2], turn: faceTo([-3.6, 0.2], [-5.2, -0.8]), weight: -1, arms: [[0, ARMS.rest], [B.frisco + 6, ARMS.cower]], expr: [{ f: 0, expr: "smug" }, { f: B.frisco + 6, expr: "scared" }],
       lean: (f) => [0.25 * ramp(f, B.frisco + 6, B.frisco + 14), 0.1 * ramp(f, B.frisco + 6, B.frisco + 14)] })] },
   // 16 · "Memerintahkan jembatan… teluk": at the quay edge he points across the bay; a ghostly bridge appears over the water
-  { f0: B.memerintahkan - 3, hour: day, cam: [{ f: B.memerintahkan - 3, pos: [-12.6, Y + 1.7, 1.6], target: [-11.5, Y + 1.6, 4], fov: 50 }, { f: B.jembatan + 4, pos: [-13.2, Y + 2.6, 0.6], target: [40, 45, 380], fov: 56 }],
+  { f0: B.memerintahkan - 3, hour: day, cam: [{ f: B.memerintahkan - 3, pos: [-12.6, Y + 1.7, 1.6], target: [-11.5, Y + 1.6, 4], fov: 50 }, { f: B.jembatan + 4, pos: [-10.6, Y + 1.6, 1.6], target: [-40, 12, 380], fov: 60 }],   // beside his shoulder: his face and arm, the ghost bridge beyond
     actors: [perf(NORTON_EMPEROR, { at: [-12, 3.4], turn: 0.1, arms: [[0, ARMS.rest], [B.jembatan - 4, ARMS.point]], expr: [{ f: 0, expr: "thinking" }, { f: B.jembatan, expr: "proud" }] }, (f) => f >= B.jembatan - 4 ? { what: "sword", hand: "R", dir: [0.15, 0.35, 1] } : null)],
     world: { bridge: 0.35 } },
   // 17 · "mencetak uangnya sendiri": the press stamps a bank note with his face
@@ -193,16 +195,20 @@ export const SHOTS: Shot[] = [
     perf(POLICEMAN, { at: [-13.6, -1.2], turn: 0.6, weight: -1, arms: [[0, ARMS.rest], [B.hormat - 2, ARMS.salute]], expr: [{ f: 0, expr: "neutral" }, { f: B.hormat + 3, expr: "proud" }] })] },
   // 23 · "Tahun 1880, Norton jatuh di jalan dan meninggal": dusk; he walks, falls; then his hat in the mud (flash)
   { f0: B.tahun2, flash: true, hour: (f) => ({ a: "afternoon", b: "night", k: 0.45 + 0.25 * ramp(f, B.tahun2, B.meninggal) }),
-    cam: [{ f: B.tahun2, pos: [-1, Y + 1.4, 4.4], target: [-3.5, Y + 1.1, 0.8], fov: 52 }, { f: B.meninggal - 18, pos: [-2.6, Y + 0.5, 1.9], target: [-3.0, Y + 0.05, 1.2], fov: 42 }],
-    actors: [perf(NORTON_EMPEROR, { at: [0, 0], turn: Math.PI / 2, walk: { f0: B.tahun2, origin: D2([-7, 0.8]), heading: Math.PI / 2, L: 0.8, width: 0.17, steps: 5, height: 1.21, drop: 0.12 },
-      arms: [[0, ARMS.rest], [B.jatuh, ARMS.cower]], expr: [{ f: 0, expr: "neutral" }, { f: B.jatuh - 4, expr: "scared" }], noHat: true })],
-    world: { hatOnGround: (f) => f < B.jatuh ? null : [-3.0 + 0.5 * ramp(f, B.jatuh, B.jatuh + 20), 0.0, 1.2] } },
+    cam: [{ f: B.tahun2, pos: [-2.0, Y + 1.3, 4.6], target: [-4.4, Y + 1.0, 0.8], fov: 54 }, { f: B.jatuh - 6, pos: [0.6, Y + 1.0, 2.6], target: [-2.6, Y + 0.6, 0.8], fov: 52 }, { f: B.meninggal - 14, pos: [-2.0, Y + 0.6, 2.2], target: [-2.6, Y + 0.05, 1.2], fov: 42 }],
+    actors: [perf(NORTON_EMPEROR, { at: [0, 0], turn: Math.PI / 2, walk: { f0: B.tahun2, origin: D2([-6.6, 0.8]), heading: Math.PI / 2, L: 0.75, width: 0.17, steps: 5, height: 1.21, drop: 0.12 },
+      arms: [[0, ARMS.rest], [B.jatuh, ARMS.cower]], expr: [{ f: 0, expr: "neutral" }, { f: B.jatuh - 4, expr: "scared" }], noHat: true,
+      hipsY: (f) => mix(1.3, 0.55, ramp(f, B.jatuh, B.jatuh + 10)), lean: (f) => [0.85 * ramp(f, B.jatuh, B.jatuh + 12), 0.1 * ramp(f, B.jatuh, B.jatuh + 12)] })],
+    world: { hatOnGround: (f) => f < B.jatuh ? null : [-3.0 + 0.5 * ramp(f, B.jatuh, B.jatuh + 20), 0.0, 1.4] } },
   // 24 · "Puluhan ribu orang datang ke pemakamannya": dusk, the street full of people, the coffin; crane up
-  { f0: B.puluhan - 2, hour: { a: "afternoon", b: "night", k: 0.7 }, cam: [{ f: B.puluhan - 2, pos: [-2, Y + 1.6, 5], target: [-2, Y + 1.0, -1], fov: 56 }, { f: B.pemakamannya - 10, pos: [-1, Y + 9, 9], target: [-4, Y, -2], fov: 64 }],
+  { f0: B.puluhan - 2, hour: { a: "afternoon", b: "night", k: 0.7 }, cam: [{ f: B.puluhan - 2, pos: [-2, Y + 1.5, 4.2], target: [-2, Y + 1.0, 0], fov: 60 }, { f: B.pemakamannya - 10, pos: [-1.5, Y + 5.5, 7], target: [-2.5, Y + 0.6, -0.5], fov: 64 }],
     actors: [...crowd(-6, -1.6, [{ f: 0, expr: "sad" }], [[0, ARMS.rest]], [-2, 0.4], 6, 1.2), ...crowd(1.6, -1.4, [{ f: 0, expr: "sad" }], [[0, ARMS.rest]], [-2, 0.4], 6, 1.2),
       ...crowd(-2.6, 2.4, [{ f: 0, expr: "sad" }], [[0, ARMS.rest]], [-2, 0.4], 4, 1.3)], world: { coffin: true } },
   // 25 · "Dan jembatan… benar-benar dibangun": sunset, the bridge across the bay; the Emperor's ghost on his crate turns to us: smug (loops to f0)
-  { f0: B.jembatan2 - 3, flash: true, hour: { a: "sunset" }, cam: [{ f: B.jembatan2 - 3, pos: [-10, Y + 3.5, 3.6], target: [50, 58, 380], fov: 52 }, { f: B.dibangun - 45, pos: [CR[0] + 2.0, Y + 1.6, 6.2], target: [CR[0] + 2.0, Y + 1.8, 2.6], fov: 50 },
+  { f0: B.jembatan2 - 3, flash: true, hour: { a: "sunset" }, cam: [{ f: B.jembatan2 - 3, pos: [-10, Y + 3.5, 3.6], target: [50, 58, 380], fov: 52 }, { f: B.jembatan2 + 30, pos: [-14, Y + 6, 4], target: [60, 50, 380], fov: 56 }],
+    actors: [], world: { bridge: 1 } },
+  // 25b · the Emperor's ghost on his crate at the quay turns to us, smug, sword up: the same close-up as f0 (the loop)
+  { f0: B.dibangun - 45, hour: { a: "sunset" }, cam: [{ f: B.dibangun - 45, pos: [CR[0] + 2.0, Y + 1.6, 6.2], target: [CR[0] + 2.0, Y + 1.8, 2.6], fov: 50 },
       { f: B.dibangun, pos: [CR[0] + 2.5, Y + 2.0, 3.0 + 2.6], target: [CR[0] + 2.0, Y + 2.05, 3.0], fov: 42 }],
     actors: [perf(NORTON_EMPEROR, { at: [CR[0] + 2.0, 3.0], turn: (f) => mix(0.6, 0.15, ramp(f, B.dibangun - 20, B.dibangun - 6)), floor: CRATE_H, arms: [[0, ARMS.point], [B.dibangun - 10, ARMS.swordUp]],
       expr: [{ f: 0, expr: "proud" }, { f: B.dibangun - 12, expr: "smug" }] }, () => ({ what: "sword", hand: "R", dir: [0.1, 1, 0.15] }))],
