@@ -4,7 +4,7 @@
 // Order inside every frame: the ship floats → the camera rides on it → light, sea and sails with that camera → the characters.
 // World in metres; the characters (in D) hang from the deck in a group scaled to D_SCALE (world.ts `chars`).
 import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
-import { AbsoluteFill, continueRender, delayRender, useCurrentFrame } from "remotion";
+import { AbsoluteFill, continueRender, delayRender, useCurrentFrame, useVideoConfig } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -12,13 +12,16 @@ import { buildCharacter, disposeCharacter, type Env } from "../../kit/character/
 import { addSkeletonOverlay, skeletonDebugDefault } from "../../kit/character/debug";
 import { mountWorld } from "./world";
 import { POSES } from "./acting";
-import { shipCam, WIDTH, HEIGHT, CAPTAIN_WORDS, DECKHAND_WORDS } from "./layout";
+import { shipCam, WIDTH, HEIGHT, FPS, CAPTAIN_WORDS, DECKHAND_WORDS } from "./layout";
 import type { Hour } from "./lights";
+
+/** The performance is written in 30 fps frames (FPS); a 60 fps composition plays it at half-frame steps (fractional frames). */
+const useActingFrame = () => (useCurrentFrame() * FPS) / useVideoConfig().fps;
 
 export type PirateShipProps = { hour?: Hour; skeleton?: boolean; /** false = no captions (for checkers/flaw_scan.py: every word change would count as a pop) */ captions?: boolean };
 
 const Inner: React.FC<{ hour: Hour; skeleton: boolean }> = ({ hour, skeleton }) => {
-  const F = useCurrentFrame();
+  const F = useActingFrame();
   const { camera, scene, gl, advance, invalidate } = useThree(), cam = camera as THREE.PerspectiveCamera;
   const W = useMemo(() => mountWorld(scene, gl), [scene, gl]);
   // hold the render until the skies (HDRI) and the textures are loaded
@@ -52,7 +55,7 @@ const Inner: React.FC<{ hour: Hour; skeleton: boolean }> = ({ hour, skeleton }) 
 /** word-by-word captions: the line being said, with the current word highlighted (always on, like every short) */
 const LINES = [CAPTAIN_WORDS, DECKHAND_WORDS];
 const Captions: React.FC = () => {
-  const F = useCurrentFrame(), line = LINES.find((l) => F >= l[0].f0 - 2 && F < l[l.length - 1].f1 + 8);
+  const F = useActingFrame(), line = LINES.find((l) => F >= l[0].f0 - 2 && F < l[l.length - 1].f1 + 8);
   if (!line) return null;
   return (
     <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 520, pointerEvents: "none" }}>

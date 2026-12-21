@@ -1,6 +1,6 @@
 // headball tests: synthetic signals for each behaviour, then the real deckhand from the pirate ship example.
 //   npm run test:headball      → prints PASS/FAIL per test and exits 1 on any failure
-import { simulateHeadBall, signalsOf, bouncyHead, HEAD_BALL_DEFAULTS as P, type HeadBallSignals, type HeadBallFrame } from "./headball";
+import { simulateHeadBall, signalsOf, bouncyHead, headBallAt, HEAD_BALL_DEFAULTS as P, type HeadBallSignals, type HeadBallFrame } from "./headball";
 import { deckhandPose } from "../../examples/pirate_ship/acting";
 import { FRAMES, DECKHAND_WORDS } from "../../examples/pirate_ship/layout";
 
@@ -69,6 +69,10 @@ test("bouncy head: body untouched (hips, feet, hands, face)", all.every(([a, b])
 const dys = all.map(([a, b]) => (b.head!.dy ?? 0) - (a.head?.dy ?? 0)), sqs = all.map(([, b]) => b.head!.squash ?? 1);
 test("bouncy head: stays on the body (-0.04..0.12 D)", dys.every((d) => d >= -0.0401 && d <= 0.1201), `dy ${Math.min(...dys).toFixed(4)}..${Math.max(...dys).toFixed(4)}`);
 test("bouncy head: visible bounce and squash", Math.max(...dys) > 0.01 && sqs.some((s) => s > 1.01) && sqs.some((s) => s < 0.99), `max dy ${Math.max(...dys).toFixed(4)}, squash ${Math.min(...sqs).toFixed(3)}..${Math.max(...sqs).toFixed(3)}`);
+
+// fractional frames (60 fps renders): halfway between two frames is halfway between their values
+const h0 = headBallAt(deckhandPose, 40, FRAMES, {}, DECKHAND_WORDS), h1 = headBallAt(deckhandPose, 41, FRAMES, {}, DECKHAND_WORDS), hh = headBallAt(deckhandPose, 40.5, FRAMES, {}, DECKHAND_WORDS);
+test("60 fps: half frames interpolate", Math.abs(hh.up - (h0.up + h1.up) / 2) < 1e-12 && Math.abs(hh.squash - (h0.squash + h1.squash) / 2) < 1e-12);
 
 console.log(`\nRESULT: ${fails ? "FAIL" : "PASS"} (${fails} failed)`);
 if (fails) process.exit(1);

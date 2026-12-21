@@ -8,6 +8,8 @@ export const Root: React.FC = () => (
   <>
     <Composition id="PirateShip" component={PirateShip} durationInFrames={FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ hour: "afternoon" as const, skeleton: false }} />
     <Composition id="PirateShipNight" component={PirateShip} durationInFrames={FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ hour: "night" as const, skeleton: false }} />
+    {/* the same shot at 60 fps: twice the frames, the performance sampled at half-frame steps */}
+    <Composition id="PirateShip60" component={PirateShip} durationInFrames={FRAMES * 2} fps={FPS * 2} width={WIDTH} height={HEIGHT} defaultProps={{ hour: "afternoon" as const, skeleton: false }} />
     {/* the same shot without captions, to scan the render with checkers/flaw_scan.py */}
     <Composition id="PirateShipNoCaptions" component={PirateShip} durationInFrames={FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ hour: "afternoon" as const, skeleton: false, captions: false }} />
     {/* debug: the solved skeleton (joints and bones) over the characters, to check feet, knees and hands */}

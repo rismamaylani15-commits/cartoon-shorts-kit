@@ -91,7 +91,11 @@ const tracks = new WeakMap<object, { key: string; t: HeadBallFrame[] }>();
 export function headBallAt(poseAt: (f: number) => Pose3, f: number, frames: number, o: Partial<HeadBallParams> = {}, words?: Word[]): HeadBallFrame {
   const key = JSON.stringify([frames, o]); let c = tracks.get(poseAt);
   if (!c || c.key !== key) { c = { key, t: simulateHeadBall(Array.from({ length: frames }, (_, i) => signalsOf(poseAt(i), i, words)), o) }; tracks.set(poseAt, c); }
-  return c.t[Math.max(0, Math.min(c.t.length - 1, Math.round(f)))];
+  // between two frames (e.g. a 60 fps render of a 30 fps performance) the spring is interpolated; events belong to whole frames
+  const t = c.t, x = Math.max(0, Math.min(t.length - 1, f)), i = Math.floor(x), j = Math.min(t.length - 1, i + 1), u = x - i, A = t[i], B = t[j];
+  if (u === 0) return A;
+  const m = (a: number, b: number) => a + (b - a) * u;
+  return { up: m(A.up, B.up), side: m(A.side, B.side), rot: m(A.rot, B.rot), squash: m(A.squash, B.squash), events: [] };
 }
 
 /** Head-sized spring: the head may sink only a little into the collar and never leaves the body. */
