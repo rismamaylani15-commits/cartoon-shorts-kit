@@ -17,7 +17,8 @@
     "test:headball": "esbuild kit/headball/headball.test.ts --bundle --platform=node --outfile=out/headball.test.cjs --log-level=error && node out/headball.test.cjs",
     "trees": "node tools/trees/build.mjs",
     "test:noise": "esbuild kit/noise.test.ts --bundle --platform=node --outfile=out/noise.test.cjs --log-level=error && node out/noise.test.cjs",
-    "test:face": "esbuild kit/face/face.test.ts --bundle --platform=node --outfile=out/face.test.cjs --log-level=error && node out/face.test.cjs"
+    "test:face": "esbuild kit/face/face.test.ts --bundle --platform=node --outfile=out/face.test.cjs --log-level=error && node out/face.test.cjs",
+    "test:camera": "esbuild kit/camera/moves.test.ts --bundle --platform=node --outfile=out/camera.test.cjs --log-level=error && node out/camera.test.cjs"
   },
   "dependencies": {
     "@react-three/fiber": "8.17.10",

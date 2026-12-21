@@ -7,6 +7,7 @@ import { breathing, mix, mix3, ramp, stepWalk, type StepPlan } from "../../kit/c
 import { type ExprKey } from "../../kit/character/expressions";
 import { faceRigAt, fromClassic, type FaceActing } from "../../kit/face/acting";
 import { bouncyHead } from "../../kit/headball/headball";
+import { cameraAt, kick, type Station } from "../../kit/camera/moves";
 import { wobble } from "../../kit/noise";
 import { stance, D2, type Stance } from "./acting";
 import { NORTON_MERCHANT, NORTON_EMPEROR, TOWNSMAN, TOWNSMAN2, SHOPKEEPER, EDITOR, POLICEMAN, CHIEF, type CastMember } from "./cast";
@@ -66,7 +67,8 @@ const perf = (m: CastMember, o: Perf, hold?: Actor["hold"]): Actor => {
 const faceTo = (from: [number, number], to: [number, number]) => Math.atan2(to[0] - from[0], to[1] - from[1]);
 
 // ---------- camera keys ----------
-export type CamKey = { f: number; pos: V3; target: V3; fov: number; roll?: number };
+/** a camera key: f = where its flight STARTS (the beat); travel = flight frames (default 30); the camera lands at f + travel */
+export type CamKey = { f: number; pos: V3; target: V3; fov: number; roll?: number; travel?: number; orbit?: boolean; creep?: number };
 /** a framing around a subject point: the camera `dist` m away in direction yaw (0 = towards the bay, +z), `up` m above the subject */
 const around = (f: number, s: V3, yaw: number, dist: number, up: number, fov: number, roll = 0): CamKey =>
   ({ f, pos: [s[0] + Math.sin(yaw) * dist, s[1] + up, s[2] + Math.cos(yaw) * dist], target: s, fov, roll });
@@ -122,7 +124,7 @@ export const SHOTS: Shot[] = [
     actors: [perf(NORTON_MERCHANT, { at: [0, 0], turn: Math.PI / 2, walk: { f0: B.san, origin: D2([-15, -0.5]), heading: Math.PI / 2, L: 1.05, width: 0.17, steps: 8, height: 1.21, drop: 0.12 },
       arms: [[0, ARMS.rest]], expr: [{ f: 0, expr: "happy" }] }), ...crowd(-6, 1.6, [{ f: 0, expr: "neutral" }], [[0, ARMS.rest]], [-10, -0.5], 3, 2.2)] },
   // 4 · "Joshua Norton… beras": on the pier, he points at the mountain of rice and pays a bag of gold; the seller gapes
-  { f0: B.joshua - 6, hour: day, cam: [around(B.joshua - 6, body(-27.2, 9.2), 0.55, 4.2, 0.4, 52), { f: B.beras - 40, pos: [-24.2, Y + 2.2, 10.4], target: [RICE_AT[0], Y + 1.8, RICE_AT[2]], fov: 54 }],
+  { f0: B.joshua - 6, hour: day, cam: [around(B.joshua - 6, body(-27.2, 9.2), 0.55, 4.2, 0.4, 52), { f: B.joshua + 14, travel: 104, pos: [-24.2, Y + 2.2, 10.4], target: [RICE_AT[0], Y + 1.8, RICE_AT[2]], fov: 54 }],   // long flight: from him to the rice, over the whole line
     actors: [perf(NORTON_MERCHANT, { at: [-27.2, 9.2], turn: faceTo([-27.2, 9.2], [RICE_AT[0], RICE_AT[2]]), arms: [[0, ARMS.rest], [B.joshua + 20, ARMS.point], [B.beras - 30, ARMS.offer]],
       expr: [{ f: 0, expr: "smug" }, { f: B.beras - 30, expr: "happy" }] }, (f) => f >= B.beras - 30 ? { what: "gold", hand: "R" } : null),
     perf(TOWNSMAN2, { at: [-28.6, 9.9], turn: faceTo([-28.6, 9.9], [-27.2, 9.2]), weight: -1, arms: [[0, ARMS.rest], [B.beras - 24, ARMS.offer]], expr: [{ f: 0, expr: "neutral" }, { f: B.beras - 26, expr: "surprised" }] })] },
@@ -139,7 +141,7 @@ export const SHOTS: Shot[] = [
       lean: () => [-0.05, -0.18], expr: [{ f: 0, expr: "scared" }, { f: B.segalanya, expr: "sad" }] }, () => ({ what: "hat", hand: "R" }))],
     world: { price: () => 1 } },
   // 8 · "Beberapa tahun kemudian… surat ke koran": years later, in THE BULLETIN: he writes the letter (flash)
-  { f0: B.beberapa, flash: true, hour: day, cam: [{ f: B.beberapa, pos: [bul.x - 1.0, Y + 1.75, FRONT_Z - 0.6], target: [bul.x - 1.1, Y + 1.15, FRONT_Z - 1.5], fov: 44 }, around(B.surat - 30, head(bul.x - 1.0, FRONT_Z - 2.3, 0.22), 0.25, 2.6, -0.15, 46)],
+  { f0: B.beberapa, flash: true, hour: day, cam: [{ f: B.beberapa, pos: [bul.x - 1.0, Y + 1.75, FRONT_Z - 0.6], target: [bul.x - 1.1, Y + 1.15, FRONT_Z - 1.5], fov: 44 }, { ...around(B.beberapa + 12, head(bul.x - 1.0, FRONT_Z - 2.3, 0.22), 0.25, 2.6, -0.15, 46), travel: 112 }],   // long flight: the pen, then up and round to his face
     actors: [perf(NORTON_EMPEROR, { at: [bul.x - 1.0, FRONT_Z - 2.3], turn: 0, floor: BW, arms: [[0, ARMS.write]], expr: [{ f: 0, expr: "thinking" }, { f: B.surat - 10, expr: "smug" }],
       head: (f) => ({ tilt: 0.12 * Math.sin(f / 7) * (1 - ramp(f, B.surat - 12, B.surat)) }) }),
     perf(EDITOR, { at: [bul.x + 0.8, FRONT_Z - 2.0], turn: -0.7, floor: BW, weight: -1, arms: [[0, ARMS.hips]], expr: [{ f: 0, expr: "confused" }] })],
@@ -225,18 +227,31 @@ export const SHOTS: Shot[] = [
 /** the shot at frame f and the frames since its cut */
 export const shotAt = (f: number): { s: Shot; i: number } => { let i = 0; while (i + 1 < SHOTS.length && f >= SHOTS[i + 1].f0) i++; return { s: SHOTS[i], i }; };
 
-// ---------- the camera: keys glide 18 f with a symmetric ease; a slow push-in all the time; shakes on hits ----------
-const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 0.5 - 0.5 * Math.cos(Math.PI * t));
+// ---------- the camera (kit/camera): each shot is a take of stations. Cut in, rest with a slow creep, FLY (S-curve) and land on the beat.
+// A one-key shot gets a short push in (it lands closer on what the voice names); keys round the same subject fly in an orbit.
+// Long flights (≥ 3 s, `travel`) carry the set-up and the big acting stretches. Shakes are short decaying kicks on the hits.
 const SHAKES = [{ f: B.kaisar, px: 10 }, { f: B.anjlok, px: 12 }, { f: B.serius, px: 6 }, { f: B.pedang, px: 8 }, { f: B.frisco + 2, px: 8 }, { f: B.menangkapnya, px: 8 }, { f: B.jatuh, px: 10 }];
-export const camAt = (f: number): { pos: V3; target: V3; fov: number; roll: number } => {
-  const { s } = shotAt(f), K = s.cam;
-  let i = 0; while (i + 1 < K.length && f >= K[i + 1].f) i++;
-  const k = K[i], a = K[Math.max(0, i - 1)], u = i === 0 ? 1 : ease((f - k.f) / 18);
-  const pos = mix3(a.pos, k.pos, u), target = mix3(a.target, k.target, u), fov0 = mix(a.fov, k.fov, u) * Math.pow(1 - 0.0016, f - s.f0), roll = mix(a.roll ?? 0, k.roll ?? 0, u);
-  const t = [...target] as V3, dist = Math.hypot(pos[0] - t[0], pos[1] - t[1], pos[2] - t[2]), rad = ((fov0 * Math.PI) / 180) / 1920;
-  for (const sh of SHAKES) { const d = f - sh.f; if (d >= 0 && d < 7) { const am = sh.px * rad * dist * (1 - d / 7) * (Math.floor(d) % 2 ? -1 : 1); t[0] += am; t[1] += 0.5 * am; } }
-  return { pos, target: t, fov: fov0, roll };
-};
+const CREEP = 0.035;
+const near = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 1.2;
+const STATIONS: Station[][] = SHOTS.map((s, i) => {
+  const end = (SHOTS[i + 1]?.f0 ?? FRAMES) - 4, K = s.cam;
+  const st: Station[] = [{ ...K[0], f: s.f0, travel: 0, creep: K[0].creep ?? CREEP }];
+  // landings: each key's flight starts on its beat and lands `travel` later; packed back from the next cut so every landing keeps
+  // ≥ 15 f after the one before it (a late key starts its flight earlier instead of jumping)
+  const lands = K.map((k) => k.f + (k.travel ?? 30));
+  lands[K.length - 1] = Math.min(lands[K.length - 1], end);
+  for (let k = K.length - 2; k >= 1; k--) lands[k] = Math.min(lands[k], lands[k + 1] - 15);
+  for (let k = 1; k < K.length; k++) {
+    const t = K[k].travel ?? 30, land = Math.max(lands[k], st[st.length - 1].f + 10);
+    st.push({ ...K[k], f: land, travel: Math.min(t, land - st[st.length - 1].f), creep: K[k].creep ?? CREEP, orbit: K[k].orbit ?? near(K[k].target, K[k - 1].target) });
+  }
+  if (K.length === 1) {   // push in to land (one key): 25 % closer over most of the shot, landing just before the next cut
+    const land = end, k0 = K[0];
+    st.push({ ...k0, f: land, travel: Math.max(8, land - s.f0 - 8), pos: mix3(k0.pos, k0.target, 0.42), fov: k0.fov * 0.9, creep: CREEP });
+  }
+  return st;
+});
+export const camAt = (f: number): { pos: V3; target: V3; fov: number; roll: number } => kick(cameraAt(STATIONS[shotAt(f).i], f), f, SHAKES);
 /** world → characters' group (D, around the street) */
 export const toD = (p: V3): V3 => [m2D(p[0]), m2D(p[1] - Y), m2D(p[2])];
 export { THREE };

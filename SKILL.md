@@ -57,6 +57,7 @@ Between stops, decide with the references and keep going.
 | `kit/headball/` | the bouncy head: the head springs like a ball on steps, syllables, blinks and turns (`headball.ts`, tests in `headball.test.ts`) |
 | `docs/HYBRID_ENGINE.md` | audit, architecture and status of the hybrid engine work (what is done, what is only planned) |
 | `kit/` | set toolkit: `light.ts`, `sea.ts`, `ink.ts`, `painted_wood.ts`, `materials.ts`, `builder.ts`, `rope.ts`, `cloth.ts` |
+| `kit/camera/moves.ts` | camera stations: rest with a creep, FLY (S-curve) and land on the beat, orbit, impact kick; `cameraStats()` measures flying %, flights, first flight, cuts/min (`npm run test:camera`). `tools/camera_ref/measure.py` measures the same on a reference video |
 | `kit/face/` | rigged face (optional): continuous controls for each eye, lid, brow, cheek, jaw and lip; 12 blended expressions; blinks, saccades and gaze; viseme lip sync; reactions to head turns and body events; MediaPipe retarget (`npm run test:face`, test scene `examples/face_test`) |
 | `kit/noise.ts` | FastNoiseLite helpers (`noise`, `tileable`, `wobble`, `paintPixels`): textures, terrain, living motion; deterministic (`npm run test:noise`) |
 | `tools/trees/` | trees and shrubs from ProcThreeTree (recipes by species) exported as GLB into `public/trees/` (`npm run trees`), loaded with `GLTFLoader` |
@@ -125,6 +126,7 @@ Between stops, decide with the references and keep going.
 
 ### Step 7. Checkers, before any long render → `references/known_errors.md`
 - `npm run check` measures the camera (cuts, still frames, roll, field, pace) and every contact (hand ≤ 1 cm from its object and never 3 mm inside, planted feet that do not slide, ≥ 3 cm of air between bodies and props). Fix the numbers and run it again until every line says PASS.
+- Camera pace: compare `cameraStats()` of your path with `python tools/camera_ref/measure.py <reference.mp4>`. A reference short measured 57 % of the time moving, flights median 0.7 s, two of 3 s or longer, moving from frame 0. Aim near it: every shot is a take of stations (cut in, rest, fly, land on the word), long flights for the set-up and the big acting stretch.
 - `npm run test:face` tests the rigged face (ranges, smooth blends, blink rhythm, lip closures, turn blinks, MediaPipe mapping). Run it after changing `kit/face`.
 - `npm run test:headball` tests the bouncy head (each event, limits, determinism, and that only the head changes). Run it after changing `kit/headball` or a pose function wrapped by `bouncyHead`.
 - Every character is placed in every section where its place is on screen. Nothing vanishes: it leaves, falls or flies out of frame. Anything laid over a surface sits ≥ 4 cm above it (or it flickers). Marks on faces are checked on 1080 crops.
