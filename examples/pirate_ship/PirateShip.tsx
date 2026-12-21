@@ -4,7 +4,7 @@
 // Order inside every frame: the ship floats → the camera rides on it → light, sea and sails with that camera → the characters.
 // World in metres; the characters (in D) hang from the deck in a group scaled to D_SCALE (world.ts `chars`).
 import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
-import { AbsoluteFill, continueRender, delayRender, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -52,18 +52,34 @@ const Inner: React.FC<{ hour: Hour; skeleton: boolean }> = ({ hour, skeleton }) 
   return null;
 };
 
-/** word-by-word captions: the line being said, with the current word highlighted (always on, like every short) */
-const LINES = [CAPTAIN_WORDS, DECKHAND_WORDS];
+/** captions, one or two words at a time: white bold, thin dark outline and a soft shadow, as spoken (no capitals, no highlight),
+ *  a hard swap on each chunk, centred at 70 % of the height (references/sound_and_subtitles.md §5). A short word (≤ 4 letters, no punctuation) takes the next one with it. */
+type Chunk = { t: string; f0: number; f1: number };
+export function chunkWords(words: { t: string; f0: number; f1: number }[]): Chunk[] {
+  const out: Chunk[] = [];
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i], n = words[i + 1];
+    if (n && w.t.replace(/[^A-Za-z']/g, "").length <= 4 && !/[,.!?;:]$/.test(w.t)) { out.push({ t: `${w.t} ${n.t}`, f0: w.f0, f1: n.f1 }); i++; }
+    else out.push({ ...w });
+  }
+  return out;
+}
+const CHUNKS = [CAPTAIN_WORDS, DECKHAND_WORDS].flatMap(chunkWords);
+// Montserrat ExtraBold (OFL), references/sound_and_subtitles.md §5: a local file from `npm run fetch-assets`, so renders need no network
 const Captions: React.FC = () => {
-  const F = useActingFrame(), line = LINES.find((l) => F >= l[0].f0 - 2 && F < l[l.length - 1].f1 + 8);
-  if (!line) return null;
+  // hold the render until the font is in, so no frame shows the fallback font (if it cannot load, the system font is used and a warning is logged)
+  const [handle] = useState(() => delayRender("caption font"));
+  useEffect(() => {
+    const font = new FontFace("Montserrat", `url(${staticFile("fonts/Montserrat.ttf")})`, { weight: "100 900" });
+    font.load().then((f) => { document.fonts.add(f); continueRender(handle); },
+      () => { console.warn("public/fonts/Montserrat.ttf missing (run npm run fetch-assets): captions use the system font"); continueRender(handle); });
+  }, [handle]);
+  const F = useActingFrame(), c = CHUNKS.find((k, i) => F >= k.f0 && F < Math.min(k.f1 + 6, CHUNKS[i + 1]?.f0 ?? Infinity));
+  if (!c) return null;
   return (
-    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 520, pointerEvents: "none" }}>
-      <div style={{ maxWidth: 900, textAlign: "center", fontFamily: "Arial Black, Arial, sans-serif", fontSize: 76, lineHeight: 1.15, fontWeight: 900, textTransform: "uppercase" }}>
-        {line.map((w, i) => { const on = F >= w.f0 && F < w.f1 + 2, shown = F >= w.f0;
-          return <span key={i} style={{ color: on ? "#ffd23a" : "#ffffff", opacity: shown ? 1 : 0, WebkitTextStroke: "10px #1a1010", paintOrder: "stroke", marginRight: 22,
-            display: "inline-block", transform: `scale(${on ? 1.08 : 1})` }}>{w.t}</span>; })}
-      </div>
+    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 526, pointerEvents: "none" }}>   {/* centre of the text at y = 1344 (70 % of 1920) */}
+      <div style={{ fontFamily: '"Montserrat", Arial, sans-serif', fontWeight: 800, fontSize: 92, lineHeight: 1.1, color: "#ffffff", textAlign: "center",
+        WebkitTextStroke: "7px #141010", paintOrder: "stroke", textShadow: "0 6px 10px rgba(0,0,0,0.55)", letterSpacing: -1 }}>{c.t}</div>
     </AbsoluteFill>
   );
 };

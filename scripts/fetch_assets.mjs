@@ -2,7 +2,7 @@
 // They are not shipped inside the kit: run this once after `npm install`.
 //   node scripts/fetch_assets.mjs            (skips files that are already there)
 //   node scripts/fetch_assets.mjs --help
-// Total download: about 20 MB (three 2k HDRI skies + one 1k cloth texture set).
+// Total download: about 21 MB (three 2k HDRI skies + one 1k cloth texture set + the caption font).
 import { mkdir, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,6 +16,8 @@ const sky = (name) => ({ url: `${PH}/HDRIs/hdr/2k/${name}_2k.hdr`, to: `sky/${na
 const ASSETS = [
   tex("rough_linen", "diff", "col"), tex("rough_linen", "nor_gl", "nor"), tex("rough_linen", "rough", "rough"),
   sky("kloppenheim_06_puresky"), sky("rogland_moonlit_night"), sky("spruit_sunrise"),
+  // caption font: Montserrat (variable weight, SIL Open Font Licence) from the Google Fonts repository
+  { url: "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf", to: "fonts/Montserrat.ttf" },
 ];
 
 if (process.argv.includes("--help") || process.argv.includes("-h")) {

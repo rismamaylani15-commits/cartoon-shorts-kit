@@ -76,7 +76,7 @@ What each line does and what you should see:
 | Command | What it does | What you see when it works |
 |---|---|---|
 | `install` | downloads the software the kit uses (~80 MB download, ~300 MB on disk, under a minute) | `added 278 packages`. Warnings about "vulnerabilities" or "install scripts" are normal: **do not** run `npm audit fix --force`, it changes the versions the kit was tested with. |
-| `run fetch-assets` | downloads 6 free CC0 files from Poly Haven (~20 MB) into `public/` | six lines starting with `downloaded` |
+| `run fetch-assets` | downloads 6 free CC0 files from Poly Haven (~20 MB) and the caption font (Montserrat, OFL) into `public/` | seven lines starting with `downloaded` |
 | `run typecheck` | checks the code | two lines with the command and nothing else (= 0 errors) |
 | `run check` | measures the example's camera and contacts | a list of checks and, last, `RESULT: PASS` |
 | `run still` | renders one test frame. **The first time it also downloads Remotion's browser (~125 MB)**: let it finish | `out/test.png`: two cartoon sailors on a ship's deck at sea, with a caption |

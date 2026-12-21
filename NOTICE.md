@@ -21,6 +21,7 @@ The script downloads them from Poly Haven's own file server, `https://dl.polyhav
 
 | Asset | Poly Haven page | Saved as |
 |---|---|---|
+| Montserrat (caption font, variable weight; SIL Open Font Licence 1.1, Copyright 2011 The Montserrat Project Authors) | https://github.com/google/fonts/tree/main/ofl/montserrat | `public/fonts/Montserrat.ttf` |
 | Rough Linen (texture: diffuse, normal GL, roughness, 1k) | https://polyhaven.com/a/rough_linen | `public/tex/rough_linen_{col,nor,rough}_1k.jpg` |
 | Kloppenheim 06 (Pure Sky) (HDRI, 2k) | https://polyhaven.com/a/kloppenheim_06_puresky | `public/sky/kloppenheim_06_puresky_2k.hdr` |
 | Rogland Moonlit Night (HDRI, 2k) | https://polyhaven.com/a/rogland_moonlit_night | `public/sky/rogland_moonlit_night_2k.hdr` |
