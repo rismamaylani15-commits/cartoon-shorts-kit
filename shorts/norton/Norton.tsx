@@ -97,6 +97,7 @@ const FilmInner: React.FC = () => {
     // props of the shot, in world metres
     const P = W.props; P.clear();
     const sheet = new THREE.Vector3(bul.x + 1.5, STREET_Y + 0.22 + 1.27, FRONT_Z - 2.42);
+    if (wd.paper === "letter") { const L0 = W.street.bulletin.letter, m = paperMesh("letter", 0.6, 0.8); m.position.copy(L0.position).add(new THREE.Vector3(0, 0.003, 0)); m.rotation.copy(L0.rotation); P.add(m); }   // the written letter on the desk (the macro of row 8)
     if (wd.paper === "news" || wd.paper === "note") { const m = wd.paper === "news" ? paperMesh("news", 0.62, 0.8) : paperMesh("note", 0.7, 0.33); m.position.copy(sheet); m.rotation.x = -1.2; P.add(m); }
     if (wd.decree) { const k = wd.decree(F); if (k > 0) { const m = paperMesh("decree", 0.5, 0.68); m.position.set(-5.5, STREET_Y + 1.55, -3.0); (m.material as THREE.MeshStandardMaterial).transparent = true; (m.material as THREE.MeshStandardMaterial).opacity = k; P.add(m); } }
     if (wd.coffin) { const k = coffin(); k.position.set(-2, STREET_Y, 0.4); k.rotation.y = 0.3; P.add(k); }
