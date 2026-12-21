@@ -3,6 +3,7 @@
 // brows give a small lift on each word while talking. Pure functions of the frame.
 import type { Face } from "./skeleton";
 import { faceChange, mix, ramp, type Word } from "./motion";
+import { faceRigAt, fromClassic } from "../face/acting";
 
 export type Expression = "neutral" | "happy" | "laugh" | "smug" | "sad" | "angry" | "surprised" | "scared" | "confused" | "thinking" | "proud";
 type Brows = NonNullable<Face["brows"]>;
@@ -36,5 +37,7 @@ export function expressionAt(f: number, keys: ExprKey[], base: Face, words?: Wor
   if (words) for (const w of words) if (f >= w.f0 && f < w.f0 + 8) brows.height += 0.018 * Math.sin((Math.PI * (f - w.f0)) / 8);
   // faceChange shrinks and regrows the mouth around the swap: keep each expression's own mouth size on top of that
   const ms = q > 0 && q < 1 ? (q < 0.68 ? face(a).mouthScale : face(b).mouthScale) ?? 1 : 1;
-  return { ...out, mouthScale: (out.mouthScale ?? 1) * ms, brows };
+  // every character draws with the rigged face (kit/face): same eyes, brows and expressions as the rig presets; a face that already has a rig keeps it
+  const rig = base.rig ?? faceRigAt(f, { seed: Math.round(keys[0]?.f ?? 0) + keys.length, expr: fromClassic(keys), words });
+  return { ...out, mouthScale: (out.mouthScale ?? 1) * ms, brows, rig };
 }
