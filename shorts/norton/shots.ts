@@ -33,7 +33,8 @@ export const ARMS = {
 } satisfies Record<string, Arms>;
 const armsAt = (f: number, keys: [number, Arms][]): Arms => {
   let i = 0; while (i + 1 < keys.length && f >= keys[i + 1][0]) i++;
-  const [f1, b] = keys[i], a = keys[Math.max(0, i - 1)][1], u = i === 0 ? 1 : ramp(f, f1, f1 + 8);
+  // ease-out-back: the arm lands a little past its key and settles (follow-through), 10 f
+  const [f1, b] = keys[i], a = keys[Math.max(0, i - 1)][1], s = Math.min(1, Math.max(0, (f - f1) / 10)) - 1, u = i === 0 ? 1 : 1 + 2.2 * s ** 3 + 1.2 * s * s;
   return { R: mix3(a.R, b.R, u), L: mix3(a.L, b.L, u) };
 };
 
@@ -60,10 +61,19 @@ const perf = (m: CastMember, o: Perf, hold?: Actor["hold"]): Actor => {
     return stance(s);
   };
   // a living idle: a slow noise wander of the head and the upper body (FastNoiseLite), different for every performance
-  const id = (phase += 23), wh = wobble(id, 0.012), wl = wobble(id + 5, 0.008), live = (f: number): Pose3 => { const p = fn(f), l = p.lean ?? [0, 0];
-    return { ...p, lean: [l[0] + 0.018 * wl(f), l[1] + 0.012 * wl(f + 400)], head: { ...p.head, tilt: (p.head?.tilt ?? 0) + 0.035 * wh(f), turn: p.head?.turn !== undefined ? p.head.turn + 0.04 * wh(f + 900) : undefined } }; };
+  // + a weight shift of the hips over planted feet, and a beat on every spoken word: the torso dips forward, the right hand pumps
+  const id = (phase += 23), wh = wobble(id, 0.012), wl = wobble(id + 5, 0.008), ws = wobble(id + 9, 0.006), live = (f: number): Pose3 => { const p = fn(f), l = p.lean ?? [0, 0];
+    const b = beat(f, o.talk), g = p.turn, fx = Math.sin(g), fz = Math.cos(g), sh = o.walk ? 0 : 0.05 * ws(f), hand = (v: V3, k: number): V3 => [v[0] + 0.06 * k * b * fx, v[1] + 0.13 * k * b, v[2] + 0.06 * k * b * fz];
+    return { ...p, hips: [p.hips[0] + sh * fz, p.hips[1], p.hips[2] - sh * fx], handR: hand(p.handR, 1), handL: hand(p.handL, 0.35),
+      lean: [l[0] + 0.018 * wl(f) + 0.05 * b * fx, l[1] + 0.012 * wl(f + 400) + 0.05 * b * fz], head: { ...p.head, tilt: (p.head?.tilt ?? 0) + 0.035 * wh(f), turn: p.head?.turn !== undefined ? p.head.turn + 0.04 * wh(f + 900) : undefined } }; };
   return { m: o.noHat ? { ...m, style: { ...m.style, hat: null } } : m, pose: bouncyHead(breathing(live, id % 78), FRAMES, o.talk), hold };
 };
+/** 0..1 bump starting on each word (rise 4 f, fall 10 f); longer words hit harder */
+export function beat(f: number, words?: Word[]): number {
+  let b = 0;
+  for (const w of words ?? []) { const t = f - w.f0; if (t >= 0 && t < 14) b = Math.max(b, (t < 4 ? t / 4 : 1 - (t - 4) / 10) * (w.t.length > 5 ? 1 : 0.55)); }
+  return b;
+}
 const faceTo = (from: [number, number], to: [number, number]) => Math.atan2(to[0] - from[0], to[1] - from[1]);
 
 // ---------- camera keys ----------

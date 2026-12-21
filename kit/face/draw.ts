@@ -55,26 +55,12 @@ export function drawRigFace(x: Ctx, face: Face, r: FaceRig, dx: number, dy: numb
     const la = Math.max(smooth01((lo - 0.12) / 0.4), 0.55 * smooth01(-up / 0.6));   // a squint, or a wide-open eye, shows the lower lid
     if (la > 0.01) { x.save(); x.globalAlpha = la; x.lineWidth = 0.012; x.beginPath(); x.moveTo(-0.07, ly); x.quadraticCurveTo(0, lc, 0.07, ly); x.stroke(); x.restore(); }
     x.restore();
-    // cheek raise: a short cheek line and a faint warm blush; eye bags on the shade layer
+    // cheek raise: a faint warm blush (no crease lines: the character sheet has no wrinkles)
     if (cheek > 0.05) {
-      x.save(); x.globalAlpha = Math.min(1, cheek * 0.9); x.lineWidth = 0.012; x.beginPath(); x.moveTo(s * 0.03, 0.175); x.quadraticCurveTo(s * 0.105, 0.17 - 0.02 * cheek, s * 0.125, 0.125); x.stroke();
+      x.save();
       x.globalAlpha = 0.2 * cheek; x.fillStyle = "#F08A84"; x.beginPath(); x.ellipse(s * 0.05, 0.2, 0.075, 0.04, 0, 0, Math.PI * 2); x.fill(); x.restore();
     }
-    if (r.shade > 0.05) { x.save(); x.globalAlpha = 0.45 * r.shade; x.lineWidth = 0.01; x.beginPath(); x.moveTo(-0.06, 0.125); x.quadraticCurveTo(0, 0.16, 0.065, 0.12); x.stroke(); x.restore(); }
     x.restore();
-  }
-  // shade layer between and over the brows: frown lines (angry) and forehead lines (brows high)
-  const innerAvg = (r.browL_inner + r.browR_inner) / 2, raiseAvg = (r.browL_raise + r.browR_raise) / 2;
-  if (face.brows) {
-    const fr = Math.max(0, -innerAvg - 0.35) * (0.6 + 0.6 * r.shade);
-    if (fr > 0.01) { x.save(); x.globalAlpha = Math.min(0.8, fr); x.lineWidth = 0.009; for (const l of [-1, 1]) { x.beginPath(); x.moveTo(dx + l * 0.022 * comp, ey - 0.15); x.quadraticCurveTo(dx + l * 0.012 * comp, ey - 0.12, dx + l * 0.026 * comp, ey - 0.09); x.stroke(); } x.restore(); }
-    const fh = Math.max(0, raiseAvg - 0.55) * 1.2;
-    if (fh > 0.01) { x.save(); x.globalAlpha = Math.min(0.45, fh); x.lineWidth = 0.008; for (const h of [0.27, 0.31]) { x.beginPath(); x.moveTo(dx - 0.12 * comp, ey - h); x.quadraticCurveTo(dx, ey - h - 0.02, dx + 0.12 * comp, ey - h); x.stroke(); } x.restore(); }
-  }
-  // nose: the face has no drawn nose at rest; a wrinkle or a sneer shows as short creases over the bridge
-  for (const s of [-1, 1]) {
-    const a = Math.max(r.nose * 0.8, s > 0 ? r.sneerL : r.sneerR);
-    if (a > 0.05) { x.save(); x.globalAlpha = Math.min(0.85, a); x.lineWidth = 0.009; x.beginPath(); x.moveTo(dx + s * 0.03 * comp, ey + 0.085); x.lineTo(dx + s * 0.055 * comp, ey + 0.105); x.moveTo(dx + s * 0.028 * comp, ey + 0.11); x.lineTo(dx + s * 0.05 * comp, ey + 0.125); x.stroke(); x.restore(); }
   }
   // mouth: the lens mouth, opened by the jaw, bent by the corners, narrowed by the rounding, thinned by the press
   const S = Math.max(0.8, (face.mouthScale ?? 1) / 1.5), smAvg = (r.smileL + r.smileR) / 2, hw = mouthHalfWidth(face, r);
@@ -99,12 +85,5 @@ export function drawRigFace(x: Ctx, face: Face, r: FaceRig, dx: number, dy: numb
     x.restore();
   }
   x.lineWidth = 0.014; shape(); x.stroke();
-  // smile creases out of the corners, and small press dimples
-  const cr = Math.max(0, smAvg - 0.4) * 1.1, pd = Math.max(0, r.press - 0.45) * 1.4;
-  for (const s of [-1, 1]) {
-    const cx = s * hw, cy = s > 0 ? yr : yl;
-    if (cr > 0.01) { x.save(); x.globalAlpha = Math.min(0.7, cr); x.lineWidth = 0.01; x.beginPath(); x.moveTo(cx + s * 0.012, cy - 0.055 * S); x.quadraticCurveTo(cx + s * 0.04, cy - 0.01, cx + s * 0.018, cy + 0.03 * S); x.stroke(); x.restore(); }
-    if (pd > 0.01) { x.save(); x.globalAlpha = Math.min(0.7, pd); x.lineWidth = 0.009; x.beginPath(); x.moveTo(cx + s * 0.008, cy - 0.012); x.lineTo(cx + s * 0.016, cy + 0.012); x.stroke(); x.restore(); }
-  }
   x.restore();
 }
