@@ -2,7 +2,7 @@
 // the characters, the shot list, captions and sound come with steps 4-8.
 //   npx remotion still shorts/norton/index.ts NortonSet out/norton_street.png --props='{"still":"street"}' --scale=0.5
 import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
-import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import * as THREE from "three";
@@ -133,8 +133,10 @@ const Captions: React.FC = () => {
 const Flash: React.FC = () => { const F = useActingFrame(), { s } = shotAt(F), d = F - s.f0, k = s.flash && d < 4 ? [1, 0.75, 0.4, 0.15][Math.floor(d)] : 0;
   return k ? <AbsoluteFill style={{ backgroundColor: "#fffdf4", opacity: k }} /> : null; };
 
-export const NortonFilm: React.FC<{ captions?: boolean }> = ({ captions = true }) => (
+export const NortonFilm: React.FC<{ captions?: boolean; sound?: boolean }> = ({ captions = true, sound = true }) => (
   <AbsoluteFill style={{ backgroundColor: "#cfe3f2" }}>
+    {/* voice + effects + score: python -I shorts/norton/sound_norton.py writes it */}
+    {sound && <Audio src={staticFile("norton/mix.wav")} />}
     <ThreeCanvas width={WIDTH} height={HEIGHT} shadows gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 50, near: 0.05, far: 3000 }}>
       <FilmInner />
     </ThreeCanvas>
