@@ -154,7 +154,7 @@ function skinGeo(s: number, wob = 0, shade?: [number, number, number]): THREE.Bu
   const g = new THREE.SphereGeometry(1, 48, 32), q = g.attributes.position as THREE.BufferAttribute, col: number[] = [];
   for (let i = 0; i < q.count; i++) {
     const x = q.getX(i), y = q.getY(i), a = Math.atan2(y, x), m = headShape(a, s, wob); q.setXYZ(i, x * m * DIM.headR, y * m * DIM.headR * DIM.headH, q.getZ(i) * DIM.headR);
-    const r = Math.hypot(x, y), e = Math.min(1, Math.max(0, (r - 0.3) / 0.7)), t = e * e * (3 - 2 * e) * (0.55 + 0.45 * Math.min(1, headInkWidth(a, s) / 0.09));
+    const r = Math.hypot(x, y), e = Math.min(1, Math.max(0, (r - 0.15) / 0.85)), t = e * e * (3 - 2 * e) * (0.55 + 0.45 * Math.min(1, headInkWidth(a, s) / 0.09));
     if (shade) col.push(...shade.map((c) => 1 - (1 - c) * t));
   }
   if (shade) g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
