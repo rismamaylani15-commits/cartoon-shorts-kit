@@ -20,6 +20,7 @@ export interface Face {
   mouthScale?: number; // mouth width scale (in-between drawing of a change)
   mouthTilt?: number;  // rad
   mouthX?: number;     // D, the mouth's own sideways offset
+  eyeScale?: number;   // eye size (1 = standard)
   mouthY?: number;     // D, the mouth's own offset down (+) from its standard height
   mouthOpen?: number;  // 0..1
   brows?: { ang: number; height: number } | null;

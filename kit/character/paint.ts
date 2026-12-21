@@ -247,7 +247,7 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
   for (const side of [-1, 1]) {
     const ex = dx + (side * sep) / 2, m = mark && mark.t !== "mustache" && mark.t !== "stitched" && mark.side === side ? mark.t : null;
     if (m === "noEye") continue;
-    x.save(); x.translate(ex, ey); x.scale(comp, 1);
+    x.save(); x.translate(ex, ey); x.scale(comp * (face.eyeScale ?? 1), face.eyeScale ?? 1);
     if (m === "patch") { x.beginPath(); x.ellipse(0, 0.005, 0.1, 0.09, 0, 0, Math.PI * 2); x.fill(); x.restore(); continue; }
     const ab = 1 - blink;
     if (m === "slashV") { slashEye(x, face, side); x.restore(); continue; }
@@ -338,7 +338,7 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
   }
   x.fillStyle = "#5C2027"; x.lineWidth = 0.024;
   if (face.mouth === "smirk") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, 0.008, 0, -0.018, w / 2, 0.01, 0.028); }
-  else if (face.mouth === "lens") { x.fillStyle = FACE_INK; x.beginPath(); x.moveTo(-w / 2, 0.004); x.quadraticCurveTo(0, -0.022, w / 2, 0.004); x.quadraticCurveTo(0, 0.024, -w / 2, 0.004); x.closePath(); x.fill(); }
+  else if (face.mouth === "lens") { x.fillStyle = FACE_INK; x.beginPath(); const hh = 0.022 * (w / 0.105); x.moveTo(-w / 2, 0.004); x.quadraticCurveTo(0, -hh, w / 2, 0.004); x.quadraticCurveTo(0, hh * 1.1, -w / 2, 0.004); x.closePath(); x.fill(); }
   else if (face.mouth === "line") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, 0, 0, 0.003, w / 2, 0, 0.026); }
   else if (face.mouth === "smile") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, -0.01, 0, 0.07, w / 2, -0.02, 0.026); }
   else if (face.mouth === "wavy") {

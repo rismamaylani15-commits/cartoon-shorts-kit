@@ -6,7 +6,7 @@ import type { Layer } from "../../kit/character/paint";
 import type { Face } from "../../kit/character/skeleton";
 
 const SKIN = "#FFF3E3", SHIRT = "#F8EEDF";   // skin warmed by the afternoon light (the site light tints the whole character)
-const BASE = { stripeA: "#E54826", stripeB: "#F9F0E7", bandana: "#E13525", dots: "#FBEDE6", skin: SKIN, skinShade: [0.82, 0.78, 0.94] as [number, number, number], skinFlat: true };   // flat white face: no light or shade on the skin
+const BASE = { stripeA: "#E54826", stripeB: "#F9F0E7", bandana: "#E13525", dots: "#FBEDE6", skin: SKIN, skinShade: [0.82, 0.78, 0.94] as [number, number, number], skinFlat: true, jaw: 0.8 };   // flat white face: no light or shade on the skin
 const MAROON = "#8E1F26", GOLD = "#E2B44A", BROWN = "#7A4A2A", BLACK_HAT = "#231C22";
 /** belt + diagonal shoulder strap + V collar: the crew's shared outfit over any shirt */
 const crewGear: Layer[] = [
@@ -15,7 +15,7 @@ const crewGear: Layer[] = [
   { t: "band", s0: 0.15, s1: 0.26, color: BROWN },
   { t: "buckle", s: 0.205, w: 0.14, h: 0.15, color: "#C99A2E" },
 ];
-const NEUTRAL: Face = { eyes: "lid", mouth: "lens", brows: null, eyesY: -0.03, mouthY: 0.14 };   // heavy lids right under the bandana or brim, small lens mouth low on the face, brows hidden under the headwear
+const NEUTRAL: Face = { eyes: "lid", eyeScale: 1.35, mouth: "lens", mouthScale: 1.5, brows: null, eyesY: -0.03, mouthY: 0.14 };   // heavy lids right under the bandana or brim, small lens mouth low on the face, brows hidden under the headwear
 
 export interface CastMember { id: string; style: Style3; face: Face }
 
