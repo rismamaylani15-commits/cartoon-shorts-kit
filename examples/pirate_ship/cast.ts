@@ -2,33 +2,41 @@
 // Rule (references/character_sheet.md): 2-4 big saturated shapes per character, readable by the hat or the hair and one or two garments; at most ONE mark on the face.
 // Invented designs: no names, logos or symbols from any existing series.
 import type { Style3 } from "../../kit/character/build";
+import type { Layer } from "../../kit/character/paint";
 import type { Face } from "../../kit/character/skeleton";
 
 const SKIN = "#FFF3E3", SHIRT = "#F8EEDF";   // skin warmed by the afternoon light (the site light tints the whole character)
 const BASE = { stripeA: "#E54826", stripeB: "#F9F0E7", bandana: "#E13525", dots: "#FBEDE6", skin: SKIN, skinShade: [0.82, 0.78, 0.94] as [number, number, number] };
-const RED = "#E3352B", BLUE = "#2F62C9", NAVY = "#27409A", GOLD = "#F2B92E";
+const MAROON = "#8E1F26", GOLD = "#E2B44A", BROWN = "#7A4A2A", BLACK_HAT = "#231C22";
+/** belt + diagonal shoulder strap + V collar: the crew's shared outfit over any shirt */
+const crewGear: Layer[] = [
+  { t: "vneck", s: 0.5, a: 0.34, color: "#F9F3EC" },
+  { t: "strap", from: [0.75, 1.12], to: [-0.8, 0.24], width: 0.1, color: BROWN },
+  { t: "band", s0: 0.15, s1: 0.26, color: BROWN },
+  { t: "buckle", s: 0.205, w: 0.14, h: 0.15, color: "#C99A2E" },
+];
+const NEUTRAL: Face = { eyes: "moon", lid: 0.5, mouth: "line", brows: { ang: 0, height: 0 }, eyesY: 0.03 };
 
 export interface CastMember { id: string; style: Style3; face: Face }
 
-/** the CAPTAIN: navy coat open over a light shirt, gold buttons, red sash, tricorn with a gold trim and a big mustache */
+/** the CAPTAIN: long maroon coat with a black belt and a gold star buckle, gold hem line, long brown hair, wide black pirate hat with a small skull */
 export const CAPTAIN: CastMember = {
   id: "captain",
   style: {
-    ...BASE, width: 1.14,
-    clothes: [{ t: "plain", color: NAVY }, { t: "open", s0: 0.46, s1: 1.28, a0: 0.1, a1: 0.3, inner: SHIRT }, { t: "buttons", ang: 0.5, s0: 0.62, s1: 0.94, n: 3, r: 0.04, color: GOLD },
-      { t: "buttons", ang: -0.5, s0: 0.62, s1: 0.94, n: 3, r: 0.04, color: GOLD }, { t: "band", s0: 0.28, s1: 0.46, color: RED }],
-    hat: { t: "tricorn", color: "#22306B", trim: GOLD },
-    hair: { color: "#3B2A26", theta: 0.75 },   // from the front it stays inside the tricorn; from behind it covers the head down to the nape
-    mark: { t: "mustache" },
+    ...BASE,
+    clothes: [{ t: "plain", color: MAROON }, { t: "band", s0: 0.06, s1: 0.1, color: GOLD }, { t: "band", s0: 0.42, s1: 0.53, color: "#1E1A22" },
+      { t: "buckle", s: 0.475, w: 0.16, h: 0.16, color: GOLD, star: "#5A3A12" }, { t: "strap", from: [0.7, 1.12], to: [0.15, 0.53], width: 0.06, color: GOLD }],
+    hat: { t: "pirate", color: BLACK_HAT, trim: GOLD, badge: "#F4ECE6" },
+    hair: { color: "#5A3A22", theta: 0.85, long: { length: 1.05 } },
   },
-  face: { eyes: "moon", lid: 0.42, mouth: "teeth", mouthTilt: -0.12, mouthScale: 1.05, brows: { ang: -0.14, height: 0 }, eyesY: 0.035 },
+  face: { ...NEUTRAL, mouth: "smirk", mouthTilt: -0.1 },
 };
 
-/** the DECKHAND: the kit's standard striped shirt in blue, a yellow polka-dot bandana, round eyes and a smile */
+/** the DECKHAND ("pirate red"): red-and-white striped shirt with the crew's strap and belt, red polka-dot bandana, dark hair over the ears */
 export const DECKHAND: CastMember = {
   id: "deckhand",
-  style: { ...BASE, stripeA: BLUE, stripeB: "#F7F0E8", bandana: "#F5B72A", dots: "#FFF6E2" },
-  face: { eyes: "O", mouth: "smile", eyesY: 0.02 },
+  style: { ...BASE, clothes: [{ t: "stripes", a: "#D23A30", b: "#FFFFFF" }, ...crewGear], bandana: "#D63A30", dots: "#F6C9C2", hair: { color: "#3A3030", theta: 0.5, sides: { width: 0.32, length: 1.15 } } },
+  face: NEUTRAL,
 };
 
 /** the deckhand's face when he hears the order: a wide grin with raised brows */

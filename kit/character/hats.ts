@@ -6,9 +6,12 @@ import type { V3 } from "./skeleton";
 
 export type Hat =
   | { t: "straw"; color: string; band: string }
-  | { t: "tricorn"; color: string; trim: string };
+  | { t: "tricorn"; color: string; trim: string }
+  | { t: "pirate"; color: string; trim: string; badge?: string };   // round crown with a wide brim that sweeps up at both sides; badge = small skull on the front
 /** Hair: a cap that reaches `theta` at the front (rad from the crown) with a spiky fringe and covers down to the nape at the back; `tufts` = spikes with volume; `fall` = long lock that drops over one eye. */
-export interface Hair { color: string; theta: number; amp?: number; spikes?: number; tufts?: number; vol?: number; fall?: { phi: number; width: number; length: number } }
+export interface Hair { color: string; theta: number; amp?: number; spikes?: number; tufts?: number; vol?: number; fall?: { phi: number; width: number; length: number };
+  sides?: { width: number; length: number };   // hair grows lower over both ears (rad around, rad down): sideburns under a bandana or a hat
+  long?: { length: number; teeth?: number } }  // hair that hangs from the head down over the shoulders (length in D below the head centre), jagged ends
 
 const cache = new Map<string, THREE.Object3D>();
 type P2 = [number, number];
@@ -38,6 +41,10 @@ const TRI: P2[] = [[0, 0.25], [0.2, 0.24], [0.33, 0.19], [0.4, 0.08], [0.42, 0.0
 /** Tricorn: the brim turns up on three sides (front and ±120°) and leaves three points. */
 const modTri: Mod = (r, y, phi) => { const b = Math.min(1, Math.max(0, (r - 0.42) / 0.43)), l = 0.5 + 0.5 * Math.cos(3 * phi); return [r <= 0.42 ? r : 0.42 + (r - 0.42) * (1 - 0.42 * l), y + 0.34 * Math.pow(b, 1.3) * l]; };
 
+const PIR: P2[] = [[0, 0.3], [0.2, 0.29], [0.34, 0.23], [0.42, 0.1], [0.44, 0.01], [0.55, 0.0], [0.7, 0.0], [0.84, -0.005], [0.88, -0.02], [0.84, -0.034], [0.6, -0.034], [0.44, -0.034], [0, -0.034]];
+/** Pirate brim: long at the sides and short at front and back, its tips sweep up (bicorne-like outline seen from the front). */
+const modPir: Mod = (r, y, phi) => { if (r <= 0.44) return [r, y]; const side = Math.pow(Math.sin(phi), 2), b = (r - 0.44) / 0.44; return [0.44 + (r - 0.44) * (0.35 + 1.1 * side), y + 0.36 * Math.pow(b, 2) * side - 0.04 * b * (1 - side)]; };
+
 export function makeHat(o: Hat, light: V3): THREE.Object3D {
   const k = JSON.stringify([o, light]); const y = cache.get(k); if (y) return y.clone();
   const g = new THREE.Group(), inner = inkMat(INK, THREE.BackSide), ink = inkMat(INK);
@@ -46,6 +53,17 @@ export function makeHat(o: Hat, light: V3): THREE.Object3D {
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.428, 0.445, 0.11, 48, 1, true), painted(o.band, light)); band.position.y = 0.13; g.add(band);
     for (const [yy, rr] of [[0.185, 0.426], [0.075, 0.448]]) { const a = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.012, 6, 56).rotateX(Math.PI / 2), ink); a.position.y = yy; g.add(a); }
     g.position.y = 0.235; g.rotation.x = -0.13;
+  } else if (o.t === "pirate") {
+    g.add(new THREE.Mesh(lathe(PIR, 96, modPir), painted(o.color, light, [0.66, 0.6, 0.78])), new THREE.Mesh(lathe(inflate(PIR, 0.04), 96, modPir), inner));
+    const pts: THREE.Vector3[] = [];
+    for (let i = 0; i < 96; i++) { const phi = (i / 96) * Math.PI * 2, [r, yy] = modPir(0.875, -0.012, phi); pts.push(new THREE.Vector3(r * Math.sin(phi), yy, r * Math.cos(phi))); }
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 192, 0.024, 6, true), painted(o.trim, light, [0.8, 0.62, 0.45])));
+    if (o.badge) { // small skull: white flattened ball with two dark eye dots, on the front of the crown
+      const sk = new THREE.Group(); sk.position.set(0, 0.17, 0.4); sk.rotation.x = -0.35; g.add(sk);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.075, 24, 16).scale(1, 0.9, 0.45), painted(o.badge, light, [0.85, 0.8, 0.85])), rim = new THREE.Mesh(new THREE.SphereGeometry(0.093, 24, 16).scale(1, 0.92, 0.4), inner);
+      sk.add(ball, rim); for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 8), ink); e.position.set(sx * 0.03, 0.008, 0.03); sk.add(e); }
+    }
+    g.position.y = 0.215; g.rotation.x = -0.08;
   } else {
     g.add(new THREE.Mesh(lathe(TRI, 72, modTri), painted(o.color, light, [0.66, 0.6, 0.78])), new THREE.Mesh(lathe(inflate(TRI, 0.04), 72, modTri), inner));
     const pts: THREE.Vector3[] = [];
@@ -54,6 +72,18 @@ export function makeHat(o: Hat, light: V3): THREE.Object3D {
     g.position.y = 0.225; g.rotation.x = -0.1;
   }
   cache.set(k, g); return g.clone();
+}
+/** Long hair: an open shell around the back and the sides of the head (the face stays free), hanging from the head's equator to y = −length, with jagged ends. */
+function longHair(color: string, length: number, teeth: number, light: V3, inner: THREE.Material): THREE.Object3D {
+  const SEG = 64, ROWS = 10, A = 1.85, pos: number[] = [], uv: number[] = [], idx: number[] = [], W = SEG + 1; // A = half-angle left open at the front
+  for (let i = 0; i <= ROWS; i++) for (let j = 0; j <= SEG; j++) {
+    const phi = A + (j / SEG) * (2 * Math.PI - 2 * A), u = j / SEG, zig = Math.abs(((u * teeth) % 1) * 2 - 1), v = i / ROWS;
+    const y = 0.05 - v * (length + 0.05 + 0.12 * zig * v), r = 0.56 + 0.1 * Math.min(1, v * 2);
+    pos.push(r * Math.sin(phi), y, r * Math.cos(phi)); uv.push(u, 1 - v);
+  }
+  for (let i = 0; i < ROWS; i++) for (let j = 0; j < SEG; j++) { const a = i * W + j, b = a + W, c = a + 1, d = b + 1; idx.push(a, b, c, b, d, c); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  const g = new THREE.Group(), shell = new THREE.Mesh(geo, inner); shell.scale.setScalar(1.06); g.add(new THREE.Mesh(geo, painted(color, light, [0.62, 0.64, 0.74])), shell); return g;
 }
 
 /** How much "behind" an angle is: 0 at the front and the sides (|phi| ≤ 90°), 1 from ~115° to the nape. Seen from the front nothing changes. */
@@ -100,6 +130,7 @@ export function makeHair(p: Hair, light: V3): THREE.Object3D {
   const lim = (phi: number) => {
     const s = backness(phi), u = ((((phi / (2 * Math.PI)) * (p.spikes ?? 0)) % 1) + 1) % 1, zig = Math.abs(u * 2 - 1) * 2 - 1;
     let t = p.theta + (p.amp ?? 0) * zig * (1 - s);
+    if (p.sides) { const d = Math.abs(Math.abs(phi) - Math.PI / 2); if (d < p.sides.width) t += p.sides.length * (0.5 + 0.5 * Math.cos((Math.PI * d) / p.sides.width)); }
     if (p.fall) { let d = Math.abs(phi - p.fall.phi); if (d > Math.PI) d = 2 * Math.PI - d; if (d < p.fall.width) t += p.fall.length * (0.5 + 0.5 * Math.cos((Math.PI * d) / p.fall.width)); }
     return t + (HAIR_NAPE - p.theta) * s;
   };
@@ -116,5 +147,6 @@ export function makeHair(p: Hair, light: V3): THREE.Object3D {
     const m = new THREE.Group(); m.position.set(q[0], q[1], q[2]).addScaledVector(dir, 0.045); m.quaternion.setFromUnitVectors(Y, dir); m.scale.setScalar(0.85 + (0.3 * ((i * 5) % 4)) / 3);
     const h = new THREE.Mesh(coneInk, inner); h.position.y = 0.012; m.add(new THREE.Mesh(cone, spikeMat(phi)), h); g.add(m);
   }
+  if (p.long) g.add(longHair(p.color, p.long.length, p.long.teeth ?? 9, light, inner));
   cache.set(k, g); return g.clone();
 }

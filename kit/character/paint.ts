@@ -147,7 +147,10 @@ export type Layer =
   | { t: "panel"; s0: number; s1: number; a: number; color: string }                   // cloth panel at the front (apron)
   | { t: "tail"; ang: number; s0: number; s1: number; width: number; color: string }   // hanging end of a sash
   | { t: "buttons"; ang: number; s0: number; s1: number; n: number; r: number; color: string }
-  | { t: "ribs"; s0: number; s1: number; n: number; color: string };              // small curved lines on the sides (skinny body)
+  | { t: "ribs"; s0: number; s1: number; n: number; color: string }               // small curved lines on the sides (skinny body)
+  | { t: "vneck"; s: number; a: number; color: string }                                 // V collar at the front: from the neck (top) down to height s, half-width a at the top
+  | { t: "strap"; from: [number, number]; to: [number, number]; width: number; color: string }   // diagonal shoulder strap: [ang, s] at both ends, width in D
+  | { t: "buckle"; s: number; w: number; h: number; color: string; star?: string };    // belt buckle at the front, centred at height s (w, h in D)
 export function clothesTex(layers: Layer[], len: number): THREE.Texture {
   const W = 1024, H = 640, c = canvas2d(W, H), x = c.getContext("2d")!;
   const X = (a: number) => W * (a / (2 * Math.PI) + 0.5), Y = (s: number) => H * (1 - s / len), T = (0.027 * H) / len, PX = W / (2 * Math.PI * 0.35);
@@ -176,6 +179,17 @@ export function clothesTex(layers: Layer[], len: number): THREE.Texture {
       x.save(); x.strokeStyle = k.color; x.lineWidth = T * 0.7;
       for (let i = 0; i < k.n; i++) { const s = k.s0 + ((k.s1 - k.s0) * i) / Math.max(1, k.n - 1); for (const sg of [-1, 1]) { x.beginPath(); x.moveTo(X(sg * 0.12), Y(s)); x.quadraticCurveTo(X(sg * 0.5), Y(s - 0.05), X(sg * 0.95), Y(s + 0.01)); x.stroke(); } }
       x.restore();
+    } else if (k.t === "vneck") {
+      x.fillStyle = k.color; x.beginPath(); x.moveTo(X(-k.a), Y(len) - 4); x.lineTo(X(k.a), Y(len) - 4); x.lineTo(X(0), Y(k.s)); x.closePath(); x.fill(); x.stroke();
+    } else if (k.t === "strap") {
+      const [a0, s0] = k.from, [a1, s1] = k.to, w = (k.width * H) / len, ax = X(a0), ay = Y(s0), bx = X(a1), by = Y(s1);
+      x.save(); x.lineCap = "butt"; x.lineWidth = w + 2 * T; x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke();
+      x.strokeStyle = k.color; x.lineWidth = w; x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke(); x.restore();
+    } else if (k.t === "buckle") {
+      const w = k.w * PX, h = (k.h * H) / len, cx = X(0), cy = Y(k.s);
+      x.fillStyle = k.color; x.fillRect(cx - w / 2, cy - h / 2, w, h); x.strokeRect(cx - w / 2, cy - h / 2, w, h);
+      if (k.star) { x.fillStyle = k.star; x.beginPath(); for (let i = 0; i < 10; i++) { const r = (i % 2 ? 0.2 : 0.42) * Math.min(w, h), a = (i * Math.PI) / 5 - Math.PI / 2; x.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); } x.closePath(); x.fill(); }
+      else { x.lineWidth = T * 0.7; x.strokeRect(cx - w * 0.22, cy - h * 0.3, w * 0.44, h * 0.6); x.lineWidth = T; }
     }
   }
   return canvasTex(c);
