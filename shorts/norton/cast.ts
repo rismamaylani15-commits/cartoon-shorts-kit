@@ -3,7 +3,7 @@
 import type { Style3 } from "../../kit/character/build";
 import type { Face } from "../../kit/character/skeleton";
 
-const SKIN = "#FFF3E3", SHIRT = "#F8EEDF", GOLD = "#E2B44A";
+const SKIN = "#FDFCFA", SHIRT = "#F8EEDF", GOLD = "#E2B44A";   // white heads, like the reference sheet
 /** stripe fields are required by Style3 but unused when `clothes` is set; the head look comes from STYLE_DEFAULTS (build.ts) */
 const BASE = { stripeA: "#888", stripeB: "#fff", bandana: "#888", dots: "#fff", skin: SKIN, skinShade: [0.82, 0.78, 0.94] as [number, number, number], width: 0.86 };
 /** faces: heavy lids, a lens mouth low on the face; brows only where the hat leaves room */
@@ -29,13 +29,13 @@ export const TOWNSMAN: CastMember = { id: "townsman", face: FACE, style: { ...BA
   clothes: [{ t: "plain", color: "#7A4A2A" }, { t: "open", s0: 0.4, s1: 1.28, a0: 0.15, a1: 0.35, inner: SHIRT }, { t: "buttons", ang: 0.12, s0: 0.5, s1: 0.85, n: 3, r: 0.025, color: "#3A2A1E" }],
   hat: { t: "cap", color: "#6A6A5A" } } };
 /** a second townsman (the "Frisco" man): checked-looking red shirt, cap */
-export const TOWNSMAN2: CastMember = { id: "townsman2", face: FACE, style: { ...BASE, width: 0.95, clothes: [{ t: "stripes", a: "#B8402E", b: "#8A2A22" }, { t: "band", s0: 0.15, s1: 0.24, color: "#3A2A1E" }],
+export const TOWNSMAN2: CastMember = { id: "townsman2", face: FACE, style: { ...BASE, width: 1.45, /* the big one of the sheet */ clothes: [{ t: "stripes", a: "#B8402E", b: "#8A2A22" }, { t: "band", s0: 0.15, s1: 0.24, color: "#3A2A1E" }],
   hat: { t: "cap", color: "#3A4A5A" } } };
 /** shopkeeper: blue shirt and a long white apron, sideburns */
 export const SHOPKEEPER: CastMember = { id: "shopkeeper", face: FACE, style: { ...BASE,
   clothes: [{ t: "plain", color: "#4A6A9A" }, { t: "panel", s0: 0.0, s1: 0.95, a: 0.55, color: "#F4F0E6" }], hat: null, hair: { color: "#4A3426", theta: 0.8, back: true, amp: 0.06, spikes: 9 } } };
 /** editor of THE BULLETIN: white shirt, black vest, green eyeshade */
-export const EDITOR: CastMember = { id: "editor", face: FACE, style: { ...BASE,
+export const EDITOR: CastMember = { id: "editor", face: FACE, style: { ...BASE, width: 0.68,   // the thin one
   clothes: [{ t: "plain", color: "#26222A" }, { t: "open", s0: 0.35, s1: 1.28, a0: 0.14, a1: 0.3, inner: SHIRT }], hat: { t: "visor", color: "#3AAA5A" },
   hair: { color: "#B0A090", theta: 0.6, back: true } } };
 /** policeman: navy coat with brass buttons, kepi with a star badge */

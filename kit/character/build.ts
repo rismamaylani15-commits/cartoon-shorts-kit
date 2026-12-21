@@ -20,6 +20,7 @@ export interface Style3 {
   headWobble?: number;                 // 0..1: hand-drawn dents and bulges on the head outline, flatter chin (default 1; 0 = a smooth ball)
   headSize?: number;                   // head drawn bigger around its centre (default 1.2; 1 = the skeleton's head); the skeleton and the checkers keep 1
   headInk?: number;                    // head outline thickness (default 1.1)
+  gloss?: number;                      // 0..1: glossy clothes (a soft light streak and a brighter rim, like vinyl toys); default 0.6
   skinFlat?: boolean;                  // the head skin ignores the scene light: flat, no shade, no tint (default true)
   button?: string;                     // test mark for the turn strip
   width?: number;                      // bean width scale (1 = 0.73 D)
@@ -180,7 +181,7 @@ function stroke(g: THREE.Group, trash: THREE.BufferGeometry[], pts: THREE.Vector
 
 void sphere;
 /** The kit's standard look; a cast style only needs to set what differs (set a value to get the old look back, e.g. headSize: 1). */
-export const STYLE_DEFAULTS: Partial<Style3> = { headSize: 1.2, headWobble: 1, headInk: 1.1, skinFlat: true, knot: false, dotScale: 1.7 };
+export const STYLE_DEFAULTS: Partial<Style3> = { headSize: 1.2, headWobble: 1, headInk: 1.1, skinFlat: true, knot: false, dotScale: 1.7, gloss: 0.6 };
 
 export function buildCharacter(pose: Pose3, style: Style3, env: Env): THREE.Group {
   const sty: Style3 = { ...STYLE_DEFAULTS, ...style };
@@ -193,8 +194,8 @@ export function buildCharacter(pose: Pose3, style: Style3, env: Env): THREE.Grou
 
   // --- torso: bean with the shirt around it ---
   const clothesMat = sty.clothes
-    ? once(`clothes3|${JSON.stringify(sty.clothes)}|${kl}`, () => paintMat({ map: clothesTex(sty.clothes!, M.spineLen), shade: [0.64, 0.56, 0.76], bright: 0.06, rim: 0.14, paint: 0.6, light: env.light }))
-    : once(`clothes|${sty.stripeA}|${sty.stripeB}|${sty.button}|${kl}`, () => paintMat({ map: stripesTex(sty.stripeA, sty.stripeB, M.spineLen, sty.button), shade: [0.84, 0.78, 0.88], bright: 0.04, rim: 0.1, paint: 0.5, light: env.light }));
+    ? once(`clothes3|${JSON.stringify(sty.clothes)}|${sty.gloss ?? 0}|${kl}`, () => paintMat({ map: clothesTex(sty.clothes!, M.spineLen), shade: [0.64, 0.56, 0.76], bright: 0.06, rim: 0.14 + 0.16 * (sty.gloss ?? 0), sheen: 0.7 * (sty.gloss ?? 0), paint: 0.6, light: env.light }))
+    : once(`clothes|${sty.stripeA}|${sty.stripeB}|${sty.button}|${sty.gloss ?? 0}|${kl}`, () => paintMat({ map: stripesTex(sty.stripeA, sty.stripeB, M.spineLen, sty.button), shade: [0.84, 0.78, 0.88], bright: 0.04, rim: 0.1 + 0.16 * (sty.gloss ?? 0), sheen: 0.7 * (sty.gloss ?? 0), paint: 0.5, light: env.light }));
   const gT = beanGeo(jt, 0, sty.width ?? 1, toCam0, seed), gTh = beanGeo(jt, M.inkTorso, sty.width ?? 1, toCam0, seed); trash.push(gT, gTh);
   g.add(new THREE.Mesh(gT, clothesMat), new THREE.Mesh(gTh, inkInner));
 
