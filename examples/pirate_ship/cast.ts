@@ -6,7 +6,7 @@ import type { Layer } from "../../kit/character/paint";
 import type { Face } from "../../kit/character/skeleton";
 
 const SKIN = "#FFF3E3", SHIRT = "#F8EEDF";   // skin warmed by the afternoon light (the site light tints the whole character)
-const BASE = { stripeA: "#E54826", stripeB: "#F9F0E7", bandana: "#E13525", dots: "#FBEDE6", skin: SKIN, skinShade: [0.82, 0.78, 0.94] as [number, number, number] };
+const BASE = { stripeA: "#E54826", stripeB: "#F9F0E7", bandana: "#E13525", dots: "#FBEDE6", skin: SKIN, skinShade: [0.82, 0.78, 0.94] as [number, number, number], skinFlat: true };   // flat white face: no light or shade on the skin
 const MAROON = "#8E1F26", GOLD = "#E2B44A", BROWN = "#7A4A2A", BLACK_HAT = "#231C22";
 /** belt + diagonal shoulder strap + V collar: the crew's shared outfit over any shirt */
 const crewGear: Layer[] = [
@@ -15,7 +15,7 @@ const crewGear: Layer[] = [
   { t: "band", s0: 0.15, s1: 0.26, color: BROWN },
   { t: "buckle", s: 0.205, w: 0.14, h: 0.15, color: "#C99A2E" },
 ];
-const NEUTRAL: Face = { eyes: "moon", lid: 0.5, mouth: "line", brows: { ang: 0, height: 0 }, eyesY: 0.03 };
+const NEUTRAL: Face = { eyes: "lid", mouth: "lens", brows: null, eyesY: -0.02, mouthY: 0.07 };   // heavy lids right under the bandana or brim, small lens mouth low on the face, brows hidden under the headwear
 
 export interface CastMember { id: string; style: Style3; face: Face }
 
@@ -29,13 +29,13 @@ export const CAPTAIN: CastMember = {
     hat: { t: "pirate", color: BLACK_HAT, trim: GOLD, badge: "#F4ECE6" },
     hair: { color: "#5A3A22", theta: 0.85, long: { length: 1.05 } },
   },
-  face: { ...NEUTRAL, mouth: "smirk", mouthTilt: -0.1 },
+  face: NEUTRAL,
 };
 
 /** the DECKHAND ("pirate red"): red-and-white striped shirt with the crew's strap and belt, red polka-dot bandana, dark hair over the ears */
 export const DECKHAND: CastMember = {
   id: "deckhand",
-  style: { ...BASE, clothes: [{ t: "stripes", a: "#D23A30", b: "#FFFFFF" }, ...crewGear], bandana: "#D63A30", dots: "#F6C9C2", hair: { color: "#3A3030", theta: 0.5, sides: { width: 0.32, length: 1.15 } } },
+  style: { ...BASE, clothes: [{ t: "stripes", a: "#D23A30", b: "#FFFFFF" }, ...crewGear], bandana: "#D63A30", dots: "#F6C9C2", dotScale: 1.7, knot: false, hair: { color: "#2E2628", theta: 0.5, back: false, sides: { width: 0.38, length: 1.2 } } },
   face: NEUTRAL,
 };
 

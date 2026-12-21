@@ -14,7 +14,10 @@ export interface Hanging { t: "sword"; sheath: string; grip: string; s: number; 
 export interface Style3 {
   stripeA: string; stripeB: string;    // shirt (sheet §8)
   bandana: string; dots: string;
+  dotScale?: number;                   // bandana dot size (1 = standard)
+  knot?: boolean;                      // false: no knot on the bandana
   skin: string; skinShade: [number, number, number];
+  skinFlat?: boolean;                  // true: the head skin ignores the scene light (flat white, no shade, no tint)
   button?: string;                     // test mark for the turn strip
   width?: number;                      // bean width scale (1 = 0.73 D)
   clothes?: Layer[];                   // clothes in layers on the torso texture (when missing: striped shirt)
@@ -239,7 +242,8 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   head.position.copy(jt.head).addScaledVector(toCam, BIAS); head.scale.setScalar(kc);
   const headTurn = pose.head?.turn ?? pose.turn;
   head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), jt.headAxis).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), headTurn));
-  const skinMat = once(`skin|${sty.skin}|${kl}`, () => paintMat({ color: sty.skin, shade: sty.skinShade, bright: 0.012, rim: 0.0, paint: 0.3, light: env.light }));
+  const skinMat: THREE.Material = sty.skinFlat ? once(`skinF|${sty.skin}`, () => new THREE.MeshBasicMaterial({ color: sty.skin, toneMapped: false }))
+    : once(`skin|${sty.skin}|${kl}`, () => paintMat({ color: sty.skin, shade: sty.skinShade, bright: 0.012, rim: 0.0, paint: 0.3, light: env.light }));
   // ink ring: a disc facing the camera in the plane of the head centre, in front of the torso (closed ring, sheet §1);
   // it sits 0.013 D lower: the line is 1.5 times thicker at the chin (sheet §3)
   const yf0 = jt.headAxis.clone().addScaledVector(toCam, -jt.headAxis.dot(toCam)).normalize(), xf0 = new THREE.Vector3().crossVectors(yf0, toCam);
@@ -252,7 +256,7 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
   if (sty.hair) head.add(makeHair(sty.hair, env.light));
   if (sty.hat) { const o = makeHat(sty.hat, env.light); o.position.y += pose.head?.hatY ?? 0; o.rotation.x += pose.head?.hatTilt ?? 0; head.add(o); }
   if (sty.hat === undefined) {
-    const bandanaMat = once(`band|${sty.bandana}|${kl}`, () => paintMat({ map: bandanaTex(sty.bandana, sty.dots, CAP_R, CAP_THETA, limBandanaU), shade: [0.72, 0.56, 0.62], bright: 0.04, rim: 0.1, sheen: 0.5, paint: 1, light: env.light }));
+    const bandanaMat = once(`band|${sty.bandana}|${sty.dots}|${sty.dotScale ?? 1}|${kl}`, () => paintMat({ map: bandanaTex(sty.bandana, sty.dots, CAP_R, CAP_THETA, limBandanaU, sty.dotScale ?? 1), shade: [0.72, 0.56, 0.62], bright: 0.04, rim: 0.1, sheen: 0.5, paint: 1, light: env.light }));
     const bandanaPlainMat = once(`bandP|${sty.bandana}|${kl}`, () => paintMat({ color: sty.bandana, shade: [0.72, 0.56, 0.62], bright: 0.04, rim: 0.1, paint: 1, light: env.light }));
     const bandana = new THREE.Group(); bandana.position.y = CAP_Y + (pose.head?.hatY ?? 0); bandana.rotation.x = CAP_TILT + (pose.head?.hatTilt ?? 0); head.add(bandana);
     bandana.add(new THREE.Mesh(once("gCap3", () => bandanaCapGeo(0)), bandanaMat), new THREE.Mesh(once("gCapH3", () => bandanaCapGeo(0.042)), inkInner));
@@ -265,9 +269,11 @@ export function buildCharacter(pose: Pose3, sty: Style3, env: Env): THREE.Group 
       const b = new THREE.Mesh(ballFine, inkInner); b.scale.set(sx + 0.03, sy + 0.03, sz + 0.03);
       grp.add(a, b); bandana.add(grp);
     };
+    if (sty.knot !== false) {
     piece(nx, yb + 0.0, nz, 0.062, 0.062, 0.06, 0);
     piece(nx + 0.09, yb - 0.12, nz - 0.05, 0.05, 0.14, 0.022, 0.65); // flat loops of the knot
     piece(nx - 0.03, yb - 0.15, nz - 0.08, 0.046, 0.13, 0.022, -0.2);
+    }
   }
   // --- loose hairs, ponytail and the eye-patch strap: they hang from the head and turn with it ---
   const swing = pose.head?.swing ?? 0;

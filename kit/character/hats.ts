@@ -11,7 +11,8 @@ export type Hat =
 /** Hair: a cap that reaches `theta` at the front (rad from the crown) with a spiky fringe and covers down to the nape at the back; `tufts` = spikes with volume; `fall` = long lock that drops over one eye. */
 export interface Hair { color: string; theta: number; amp?: number; spikes?: number; tufts?: number; vol?: number; fall?: { phi: number; width: number; length: number };
   sides?: { width: number; length: number };   // hair grows lower over both ears (rad around, rad down): sideburns under a bandana or a hat
-  long?: { length: number; teeth?: number } }  // hair that hangs from the head down over the shoulders (length in D below the head centre), jagged ends
+  long?: { length: number; teeth?: number };
+  back?: boolean }                            // false: no cap at all, only the two `sides` patches over the ears (hair peeking out under a bandana or hat)  // hair that hangs from the head down over the shoulders (length in D below the head centre), jagged ends
 
 const cache = new Map<string, THREE.Object3D>();
 type P2 = [number, number];
@@ -75,11 +76,11 @@ export function makeHat(o: Hat, light: V3): THREE.Object3D {
 }
 /** Long hair: an open shell around the back and the sides of the head (the face stays free), hanging from the head's equator to y = −length, with jagged ends. */
 function longHair(color: string, length: number, teeth: number, light: V3, inner: THREE.Material): THREE.Object3D {
-  const SEG = 64, ROWS = 10, A = 1.85, pos: number[] = [], uv: number[] = [], idx: number[] = [], W = SEG + 1; // A = half-angle left open at the front
+  const SEG = 64, ROWS = 10, A = 1.7, pos: number[] = [], uv: number[] = [], idx: number[] = [], W = SEG + 1; // A = half-angle left open at the front
   for (let i = 0; i <= ROWS; i++) for (let j = 0; j <= SEG; j++) {
     const phi = A + (j / SEG) * (2 * Math.PI - 2 * A), u = j / SEG, zig = Math.abs(((u * teeth) % 1) * 2 - 1), v = i / ROWS;
-    const y = 0.05 - v * (length + 0.05 + 0.12 * zig * v), r = 0.56 + 0.1 * Math.min(1, v * 2);
-    pos.push(r * Math.sin(phi), y, r * Math.cos(phi)); uv.push(u, 1 - v);
+    const y = 0.05 - v * (length + 0.05 + 0.12 * zig * v), rx = 0.6 + 0.12 * Math.min(1, v * 2), rz = 0.5; // wider than deep: it frames the face from the front and stays beside the head when it turns
+    pos.push(rx * Math.sin(phi), y, rz * Math.cos(phi)); uv.push(u, 1 - v);
   }
   for (let i = 0; i < ROWS; i++) for (let j = 0; j < SEG; j++) { const a = i * W + j, b = a + W, c = a + 1, d = b + 1; idx.push(a, b, c, b, d, c); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
@@ -127,12 +128,13 @@ const HAIR_R = 0.513, HAIR_RY = 0.479, HAIR_NAPE = 2.9;
 export function makeHair(p: Hair, light: V3): THREE.Object3D {
   const k = JSON.stringify([p, light]); const y = cache.get(k); if (y) return y.clone();
   const vol = p.vol ?? 0, g = new THREE.Group();
+  if (p.back === false) { g.add(sideburns(p, light)); cache.set(k, g); return g.clone(); }
   const lim = (phi: number) => {
     const s = backness(phi), u = ((((phi / (2 * Math.PI)) * (p.spikes ?? 0)) % 1) + 1) % 1, zig = Math.abs(u * 2 - 1) * 2 - 1;
     let t = p.theta + (p.amp ?? 0) * zig * (1 - s);
     if (p.sides) { const d = Math.abs(Math.abs(phi) - Math.PI / 2); if (d < p.sides.width) t += p.sides.length * (0.5 + 0.5 * Math.cos((Math.PI * d) / p.sides.width)); }
     if (p.fall) { let d = Math.abs(phi - p.fall.phi); if (d > Math.PI) d = 2 * Math.PI - d; if (d < p.fall.width) t += p.fall.length * (0.5 + 0.5 * Math.cos((Math.PI * d) / p.fall.width)); }
-    return t + (HAIR_NAPE - p.theta) * s;
+    return t + (HAIR_NAPE - p.theta) * s * (p.back === false ? 0 : 1);
   };
   // sheenBack: seen from behind, the cap's sheen is the same soft narrow patch that shows from the front (not a huge light patch on the nape)
   const mat = paintMat({ color: p.color, shade: [0.62, 0.64, 0.74], bright: 0.05, rim: 0.1, sheen: 0.45, sheenBack: 1, paint: 1, light, side: THREE.DoubleSide }), inner = inkMat(INK, THREE.BackSide);
@@ -149,4 +151,31 @@ export function makeHair(p: Hair, light: V3): THREE.Object3D {
   }
   if (p.long) g.add(longHair(p.color, p.long.length, p.long.teeth ?? 9, light, inner));
   cache.set(k, g); return g.clone();
+}
+
+/** Two hair patches over the ears, from just under the bandana edge down the side of the head (no cap over the crown). */
+function sideburns(p: Hair, light: V3): THREE.Object3D {
+  const w = p.sides?.width ?? 0.35, t0 = 1.25, t1 = p.theta + (p.sides?.length ?? 1.3), g = new THREE.Group(), SEG = 24, ROWS = 12;
+  const geo = (R: number, RY: number, grow: number, sg: number) => {
+    const pos: number[] = [], idx: number[] = [], W = SEG + 1;
+    for (let i = 0; i <= ROWS; i++) for (let j = 0; j <= SEG; j++) {
+      const a = (j / SEG) * 2 - 1, phi = sg * (Math.PI / 2 + 0.22) + a * (w + grow), bot = t1 + grow - 0.25 * a * a * (t1 - t0); // rounded bottom
+      const t = t0 + ((bot - t0) * i) / ROWS; pos.push(R * Math.sin(t) * Math.sin(phi), RY * Math.cos(t), R * Math.sin(t) * Math.cos(phi));
+    }
+    for (let i = 0; i < ROWS; i++) for (let j = 0; j < SEG; j++) { const a = i * W + j, b = a + W, c = a + 1, d = b + 1; idx.push(a, b, c, b, d, c); }
+    const q = new THREE.BufferGeometry(); q.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); q.setIndex(idx); q.computeVertexNormals(); return q;
+  };
+  const at = (a: number, v: number, sg: number) => { // point on the patch edge: a = −1..1 across, v = 0..1 down
+    const phi = sg * (Math.PI / 2 + 0.22) + a * w, bot = t1 - 0.25 * a * a * (t1 - t0), t = t0 + (bot - t0) * v, R = 0.509, RY = 0.475;
+    return new THREE.Vector3(R * Math.sin(t) * Math.sin(phi), RY * Math.cos(t), R * Math.sin(t) * Math.cos(phi));
+  };
+  for (const sg of [-1, 1]) {
+    g.add(new THREE.Mesh(geo(0.506, 0.472, 0, sg), painted(p.color, light, [0.62, 0.64, 0.74])), new THREE.Mesh(geo(0.512, 0.478, 0.05, sg), inkMat(INK, THREE.BackSide)));
+    const edge: THREE.Vector3[] = []; // ink line down one side, across the bottom and up the other (the top is under the bandana)
+    for (let i = 0; i <= 8; i++) edge.push(at(-1, i / 8, sg));
+    for (let j = 1; j < 16; j++) edge.push(at(-1 + (2 * j) / 16, 1, sg));
+    for (let i = 8; i >= 0; i--) edge.push(at(1, i / 8, sg));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge), 64, 0.013, 6, false), inkMat(INK)));
+  }
+  return g;
 }

@@ -108,7 +108,7 @@ export function stripesTex(a: string, b: string, len: number, button?: string): 
 const rand = (i: number) => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
 
 /** Polka-dot bandana over the skull cap: u = around, v = 1 at the top and 0 at the edge. Painted: darker towards the edge, tone patches and uneven dots. */
-export function bandanaTex(color: string, dotColor: string, radius: number, thetaMax: number, edge?: (u: number) => number): THREE.Texture {
+export function bandanaTex(color: string, dotColor: string, radius: number, thetaMax: number, edge?: (u: number) => number, dotScale = 1): THREE.Texture {
   // with `edge` (edge theta per u) the bandana drops at the back: the canvas covers 2·thetaMax and its top half is the same as always
   const W = 1024, H = 512, HT = edge ? 2 * H : H, c = canvas2d(W, HT), x = c.getContext("2d")!;
   x.fillStyle = color; x.fillRect(0, 0, W, HT);
@@ -128,7 +128,7 @@ export function bandanaTex(color: string, dotColor: string, radius: number, thet
   for (const [theta0, n, offset] of rows) {
     for (let i = 0; i < n; i++) {
       q++;
-      const theta = theta0 + 0.07 * (rand(q) - 0.5), r = 0.029 * (0.75 + 0.55 * rand(q + 50)); // D: ~0.06 D dot, uneven
+      const theta = theta0 + 0.07 * (rand(q) - 0.5), r = 0.029 * dotScale * (0.75 + 0.55 * rand(q + 50)); // D: ~0.06 D dot, uneven
       const u = ((i + offset + 0.37 + 0.25 * (rand(q + 80) - 0.5)) / n) % 1;
       if (theta > (edge ? edge(u) : thetaMax) - 0.08) continue;
       const y = H * (theta / thetaMax), ry = (r / (radius * thetaMax)) * H, rx = (r / (2 * Math.PI * radius * Math.sin(theta))) * W;
@@ -260,6 +260,10 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
       // closed eye of the slash: lid curved downwards and the long scar, thin and slightly tilted, pushed outwards (a line + a line read as a cross)
       penStroke(x, -0.092, -0.012, 0, 0.034, 0.092, -0.004, 0.03);
       x.save(); x.lineWidth = 0.008; penStroke(x, side * 0.085, -0.25, side * 0.045, -0.02, side * 0.035, 0.215, 0.011); x.restore();
+    } else if (kind === "lid") {
+      // heavy lid: a thick straight lid line with a half-round pupil hanging right under it (bored, half-closed look)
+      x.beginPath(); x.ellipse(0, 0.006, 0.05, 0.07 * ab, 0, 0, Math.PI); x.fill();
+      penStroke(x, -0.092, 0.004, 0, -0.004, 0.092, 0.004, 0.034);
     } else if (kind === "moon" || kind === "line") {
       penStroke(x, -0.096, 0, 0, -0.006, 0.096, 0, 0.033);
       if (kind === "moon") { x.beginPath(); x.ellipse(0, 0.004, 0.068, 0.1 * (face.lid ?? 0.75) * ab, 0, 0, Math.PI); x.fill(); }
@@ -326,14 +330,15 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
     x.restore();
   }
   // mouth: slides 1.43 times as far as the eyes
-  const w0: Record<string, number> = { smirk: 0.07, line: 0.1, wavy: 0.2, teeth: 0.25, o: 0.07, laugh: 0.24, smile: 0.2, talk: 1 };
+  const w0: Record<string, number> = { lens: 0.105, smirk: 0.07, line: 0.1, wavy: 0.2, teeth: 0.25, o: 0.07, laugh: 0.24, smile: 0.2, talk: 1 };
   const w = w0[face.mouth] * (face.mouthScale ?? 1), open = face.mouthOpen ?? 1;
-  x.save(); x.translate(1.43 * dx + (face.mouthX ?? 0) * comp, 0.158 + dy * 1.1); x.rotate(face.mouthTilt ?? 0); x.scale(comp, 1);
+  x.save(); x.translate(1.43 * dx + (face.mouthX ?? 0) * comp, 0.158 + (face.mouthY ?? 0) + dy * 1.1); x.rotate(face.mouthTilt ?? 0); x.scale(comp, 1);
   if (mark && mark.t === "mustache") for (const sg of [-1, 1]) { // handlebar mustache: works as the nose (sheet §6)
     x.beginPath(); x.moveTo(0, -0.08); x.bezierCurveTo(sg * 0.06, -0.105, sg * 0.15, -0.06, sg * 0.2, -0.112); x.bezierCurveTo(sg * 0.19, -0.03, sg * 0.08, -0.022, 0, -0.048); x.closePath(); x.fill();
   }
   x.fillStyle = "#5C2027"; x.lineWidth = 0.024;
   if (face.mouth === "smirk") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, 0.008, 0, -0.018, w / 2, 0.01, 0.028); }
+  else if (face.mouth === "lens") { x.fillStyle = FACE_INK; x.beginPath(); x.moveTo(-w / 2, 0.004); x.quadraticCurveTo(0, -0.022, w / 2, 0.004); x.quadraticCurveTo(0, 0.024, -w / 2, 0.004); x.closePath(); x.fill(); }
   else if (face.mouth === "line") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, 0, 0, 0.003, w / 2, 0, 0.026); }
   else if (face.mouth === "smile") { x.fillStyle = FACE_INK; penStroke(x, -w / 2, -0.01, 0, 0.07, w / 2, -0.02, 0.026); }
   else if (face.mouth === "wavy") {

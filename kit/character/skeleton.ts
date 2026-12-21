@@ -8,8 +8,8 @@ export type V3 = [number, number, number];
 /** Foot: p = ankle (end of the leg stroke), heading = where the hook points (rad, 0 = +z), toe = hook pitch (rad, + = toe down). */
 export interface Foot { p: V3; heading: number; toe?: number }
 
-export type Eyes = "moon" | "line" | "chevron" | "O" | "arc" | "blank" | "ring" | "big";   // big: huge shiny eyes (creature)   // blank / ring: the "power glare" gag
-export type Mouth = "smirk" | "line" | "wavy" | "teeth" | "o" | "laugh" | "smile" | "talk";
+export type Eyes = "lid" | "moon" | "line" | "chevron" | "O" | "arc" | "blank" | "ring" | "big";   // big: huge shiny eyes (creature)   // blank / ring: the "power glare" gag
+export type Mouth = "lens" | "smirk" | "line" | "wavy" | "teeth" | "o" | "laugh" | "smile" | "talk";
 /** Mouth shape while talking (sheet §6): width and height in D; teeth, tongue, round = flags. */
 export interface MouthShape { w: number; h: number; teeth?: number; tongue?: number; round?: number }
 export interface Face {
@@ -20,6 +20,7 @@ export interface Face {
   mouthScale?: number; // mouth width scale (in-between drawing of a change)
   mouthTilt?: number;  // rad
   mouthX?: number;     // D, the mouth's own sideways offset
+  mouthY?: number;     // D, the mouth's own offset down (+) from its standard height
   mouthOpen?: number;  // 0..1
   brows?: { ang: number; height: number } | null;
   eyesY?: number;      // D, + is down
