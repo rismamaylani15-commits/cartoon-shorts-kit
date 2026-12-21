@@ -148,17 +148,23 @@ const headInkWidth = (a: number, s: number) => {
   const below = Math.pow(Math.max(0, -Math.sin(a)), 1.3);
   return 0.039 + 0.016 * Math.cos(a - 0.3 * (randS(s, 3) - 0.5)) + 0.036 * below * (1 + 0.45 * Math.cos(a)) + 0.003 * Math.sin(3 * a + 0.7) + 0.002 * Math.sin(5 * a + 2.1);
 };
-/** Head skin: a ball with the irregular shape, facing the camera. With `shade`, vertex colours darken the skin towards
- *  the outline, more where the ink is thick (right and chin): the soft inner gradient of the target style. */
-function skinGeo(s: number, wob = 0, shade?: [number, number, number]): THREE.BufferGeometry {
-  const g = new THREE.SphereGeometry(1, 48, 32), q = g.attributes.position as THREE.BufferAttribute, col: number[] = [];
-  for (let i = 0; i < q.count; i++) {
-    const x = q.getX(i), y = q.getY(i), a = Math.atan2(y, x), m = headShape(a, s, wob); q.setXYZ(i, x * m * DIM.headR, y * m * DIM.headR * DIM.headH, q.getZ(i) * DIM.headR);
-    const r = Math.hypot(x, y), e = Math.min(1, Math.max(0, (r - 0.15) / 0.85)), t = e * e * (3 - 2 * e) * (0.55 + 0.45 * Math.min(1, headInkWidth(a, s) / 0.09));
-    if (shade) col.push(...shade.map((c) => 1 - (1 - c) * t));
-  }
-  if (shade) g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+/** Head skin: a ball with the irregular shape, facing the camera. */
+function skinGeo(s: number, wob = 0): THREE.BufferGeometry {
+  const g = new THREE.SphereGeometry(1, 48, 32), q = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), m = headShape(Math.atan2(y, x), s, wob); q.setXYZ(i, x * m * DIM.headR, y * m * DIM.headR * DIM.headH, q.getZ(i) * DIM.headR); }
   g.computeVertexNormals(); return g;
+}
+/** Flat skin with a hard-edged cel shadow: a crescent on the right and along the chin, outside a circle (head units,
+ *  centre (-0.2, 0.06), radius 0.8) fitted to the target style. The skin faces the camera, so the shadow stays put on screen. */
+function flatSkinMat(skin: string, shade: [number, number, number]): THREE.MeshBasicMaterial {
+  const m = new THREE.MeshBasicMaterial({ color: skin, toneMapped: false });
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uShade = { value: new THREE.Vector3(...shade) };
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vHead;").replace("#include <begin_vertex>", `#include <begin_vertex>\nvHead = vec2(position.x / ${DIM.headR.toFixed(5)}, position.y / ${(DIM.headR * DIM.headH).toFixed(5)});`);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vHead;\nuniform vec3 uShade;")
+      .replace("#include <map_fragment>", "#include <map_fragment>\nfloat dd = length(vHead - vec2(-0.2, 0.06)) - 0.8; diffuseColor.rgb *= mix(vec3(1.0), uShade, smoothstep(-0.006, 0.006, dd));");
+  };
+  return m;
 }
 /** Ink ring of the head: follows the irregular shape and its thickness is asymmetric (fatter on the right of the image and at the bottom). */
 function ringGeo(s = 0, wob = 0, ink = 1): THREE.BufferGeometry {
@@ -279,7 +285,7 @@ export function buildCharacter(pose: Pose3, style: Style3, env: Env): THREE.Grou
   head.position.copy(jt.head).addScaledVector(toCam, BIAS); const kh = kc * (sty.headSize ?? 1); head.scale.set(kh * sqw, kh * sq, kh * sqw);
   const headTurn = pose.head?.turn ?? pose.turn;
   head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), jt.headAxis).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), headTurn));
-  const skinMat: THREE.Material = sty.skinFlat ? once(`skinF|${sty.skin}`, () => new THREE.MeshBasicMaterial({ color: sty.skin, vertexColors: true, toneMapped: false }))
+  const skinMat: THREE.Material = sty.skinFlat ? once(`skinF|${sty.skin}|${sty.skinShade}`, () => flatSkinMat(sty.skin, sty.skinShade))
     : once(`skin|${sty.skin}|${kl}`, () => paintMat({ color: sty.skin, shade: sty.skinShade, bright: 0.012, rim: 0.0, paint: 0.3, light: env.light }));
   // ink ring: a disc facing the camera in the plane of the head centre, in front of the torso (closed ring, sheet §1);
   // it sits 0.013 D lower: the line is 1.5 times thicker at the chin (sheet §3)
@@ -288,7 +294,7 @@ export function buildCharacter(pose: Pose3, style: Style3, env: Env): THREE.Grou
   ring.position.copy(head.position); ring.scale.set(kh * sqw, kh * sq, kh);
   ring.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xf0, yf0, toCam)); g.add(ring);
   // skin: irregular ball facing the camera (the head outline does not turn with the body)
-  const skin = new THREE.Mesh(once(`gSkin|${seed}|${sty.headWobble ?? 0}|${sty.skinFlat ? sty.skinShade : ""}`, () => skinGeo(seed, sty.headWobble ?? 0, sty.skinFlat ? sty.skinShade : undefined)), skinMat); skin.position.copy(head.position); skin.scale.set(kh * sqw, kh * sq, kh); skin.quaternion.copy(ring.quaternion); g.add(skin);
+  const skin = new THREE.Mesh(once(`gSkin|${seed}|${sty.headWobble ?? 0}`, () => skinGeo(seed, sty.headWobble ?? 0)), skinMat); skin.position.copy(head.position); skin.scale.set(kh * sqw, kh * sq, kh); skin.quaternion.copy(ring.quaternion); g.add(skin);
   // bandana: cap with polka dots, gradient and a sheen patch; ink edge; knot at the back
   if (sty.hair) head.add(makeHair(sty.hair, env.light));
   if (sty.hat) { const o = makeHat(sty.hat, env.light); o.position.y += pose.head?.hatY ?? 0; o.rotation.x += pose.head?.hatTilt ?? 0; head.add(o); }

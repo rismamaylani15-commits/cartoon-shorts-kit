@@ -5,7 +5,7 @@ import type { Face } from "../../kit/character/skeleton";
 
 const SKIN = "#FDFCFA", SHIRT = "#F8EEDF", GOLD = "#E2B44A";   // white heads, like the reference sheet
 /** stripe fields are required by Style3 but unused when `clothes` is set; the head look comes from STYLE_DEFAULTS (build.ts) */
-const BASE = { stripeA: "#888", stripeB: "#fff", bandana: "#888", dots: "#fff", skin: SKIN, skinShade: [0.64, 0.5, 0.54] as [number, number, number], width: 0.86 };
+const BASE = { stripeA: "#888", stripeB: "#fff", bandana: "#888", dots: "#fff", skin: SKIN, skinShade: [0.82, 0.71, 0.73] as [number, number, number], width: 0.86 };
 /** faces: heavy lids, a lens mouth low on the face; brows only where the hat leaves room */
 const FACE: Face = { eyes: "lid", eyeScale: 1.35, mouth: "lens", mouthScale: 1.5, brows: { ang: 0, height: 0 }, eyesY: -0.03, mouthY: 0.14 };
 
