@@ -383,7 +383,7 @@ export const flag = (kind: "us" | "pirate", w = 0.95, pole = 2.6) => {
 };
 
 /** a sailing ship seen from far away, L m long, bow at +X. stripe = colour of the gun band */
-export const farShip = (o: { L?: number; stripe?: string; hull?: string; flag?: "us" | "pirate"; furled?: boolean } = {}) => {
+export const farShip = (o: { L?: number; stripe?: string; hull?: string; flag?: "us" | "pirate" | "none"; furled?: boolean } = {}) => {
   const L = o.L ?? 26,
     H = L * 0.1,
     b = model("ship", {
@@ -433,7 +433,7 @@ export const farShip = (o: { L?: number; stripe?: string; hull?: string; flag?: 
     { belly: 0, wave: L * 0.006, tex: o.flag === "us" ? usFlag() : pirateFlag() },
   );
   f.position.set(0, H + L * 0.56, 0);
-  g.add(f);
+  if (o.flag !== "none") g.add(f);
   inkAll(g, { px: 1.9 });
   g.add(b);
   return g;

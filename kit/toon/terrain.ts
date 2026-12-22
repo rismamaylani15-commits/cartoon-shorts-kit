@@ -3,6 +3,7 @@
 //   rock([x, y, z], [w, h, d], 3)      a boulder     mesa([x, y, z], radius, height, 5)      a table of rock, far away
 import * as THREE from "three";
 import { noise, roughen } from "../noise";
+import { groundGrid } from "./grass";
 import { toon, type V3 } from "./look";
 import { paint } from "./tex";
 import { mesh } from "./props";
@@ -13,11 +14,9 @@ export const hills = ({ seed = 11, at = [0, 0] as [number, number], flat = 17, r
   return (x: number, z: number) => Math.min(1, Math.max(0, Math.hypot(x - at[0], z - at[1]) - flat) / rise) ** 1.5 * h * (0.85 + ridge(x, z) + 0.3 * swell(x, z));
 };
 export const land = (o: { paint?: string; color?: string; shade?: string; size?: number; cells?: number; height?: (x: number, z: number) => number } = {}) => {
-  const size = o.size ?? 520, n = o.cells ?? 130, tex = paint(o.paint ?? "desert"), geo = new THREE.PlaneGeometry(size, size, n, n).rotateX(-Math.PI / 2), P = geo.attributes.position, U = geo.attributes.uv;
+  const size = o.size ?? 520, n = o.cells ?? 130, tex = paint(o.paint ?? "desert"), geo = groundGrid(size, n, o.height), P = geo.attributes.position, U = geo.attributes.uv;
   for (let i = 0; i < P.count; i++) {
-    const x = P.getX(i), z = P.getZ(i);
-    P.setY(i, o.height?.(x, z) ?? 0);
-    U.setXY(i, x / tex.size[0], z / tex.size[1]);
+    U.setXY(i, P.getX(i) / tex.size[0], P.getZ(i) / tex.size[1]);
   }
   geo.computeVertexNormals();
   const m = mesh(geo, toon({ map: tex.map, color: o.color, shade: o.shade }));

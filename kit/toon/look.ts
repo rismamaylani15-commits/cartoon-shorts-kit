@@ -201,6 +201,8 @@ export const U = {
   uFogC: { value: rgb(DAY.fog) },
   uFogD: { value: new THREE.Vector2(...DAY.fogD) },
   uTime: { value: 0 },
+  /** 1 = look for holes: whatever the set leaves open is drawn magenta, also the sky seen where there should be ground (`npm run holes`) */
+  uHoles: { value: (globalThis as { process?: { env?: Record<string, string> } }).process?.env?.REMOTION_HOLES ? 1 : 0 },
   uSkyC: { value: Array.from({ length: 8 }, () => new THREE.Vector3()) },
   uSkyH: { value: new Array(8).fill(1) as number[] },
   uSeaFar: { value: rgb(DAY.sea.far) },
@@ -433,7 +435,7 @@ export const mountSun = (scene: THREE.Scene, gl: THREE.WebGLRenderer, map = 2048
   gl.shadowMap.type = THREE.PCFShadowMap;
   gl.toneMapping = THREE.NoToneMapping;
   scene.environment = null;
-  gl.setClearColor("#ff00ff", 1); // magenta = a hole in the world: a set must close on every side (checkers/world_holes.py looks for it)
+  gl.setClearColor(U.uHoles.value ? "#ff00ff" : "#2b1a20", 1); // a crack a set leaves open is a dark ink line, never a bright hole; `npm run holes` draws it magenta
 
   const sun = new THREE.DirectionalLight("#fff1da", 3.4), sky = new THREE.HemisphereLight("#cfe2ff", "#e0b088", 2.1); // the toon look only takes the shadow; the light itself is for the realistic animals
   sun.castShadow = true;

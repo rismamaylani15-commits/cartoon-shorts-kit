@@ -1,7 +1,7 @@
 // The grass: npm run test:grass   thick near the people, thinner far out, off the paths, the same every time, and still fitting the toon shader
 import assert from "node:assert/strict";
 import * as THREE from "three";
-import { GRASS, blade, blooms, grass, lawn, meadow, type GrassName } from "./grass";
+import { GRASS, blade, blooms, grass, groundGrid, lawn, meadow, type GrassName } from "./grass";
 
 const at = [4, -3] as [number, number],
   roots = (m: THREE.Mesh) => m.geometry.attributes.aO.array as Float32Array;
@@ -25,6 +25,8 @@ for (const n of Object.keys(GRASS) as GrassName[]) {
   assert(per[0] / 16 > (1.5 * per[1]) / 96, `${n}: as thick far out as near the people`);
 }
 assert(roots(grass(10, 1, () => ({ p: [0, 0, 0], h: 0.3 }), "autumnHaze")).length === 360, "nine blades a tuft");
+{ const p = groundGrid(100, 10, (x) => x / 10).attributes.position, X = Array.from({ length: p.count }, (_, i) => p.getX(i)); // no camera sees the ground stop
+  assert(Math.max(...X) >= 1300 && Math.min(...X) <= -1300 && Math.abs(p.getY(10) - 5) < 1e-6 && X.filter((x) => Math.abs(x) <= 40).length === 99, "the rim goes out to the horizon at its own height, the rest stays"); }
 assert(lawn({ r: 4 }).children.length === 3, "ground, blades, flowers"); // throws when the toon shader no longer fits
 const beds = blooms({ at, r: 16, bare: (x) => Math.abs(x - 4) < 1 }).children as THREE.Mesh[];
 assert(beds.length === 2, "daisies and spikes");

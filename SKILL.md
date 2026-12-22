@@ -29,7 +29,7 @@ procedural-animals (real fur and eyes: `realAnimal`), every village, town and ci
 floor) and the next place is already alive inside it. A cut is an exception that needs a reason from the story (step 6).
 
 **In both: no world may be cut off.** The set closes on every side the camera can see (`references/toon_look.md`, section 3), and in the toon look
-`python checkers/world_holes.py <video>` must say PASS.
+`npm run holes -- <entry> <composition>` must say PASS before the full render.
 
 ## Working rules (they save usage and rounds)
 1. Read only the reference for the step you are in. Never read the whole kit or the same file twice.
@@ -98,7 +98,7 @@ Between stops, decide with the references and keep going.
 | `examples/town/` | **toon look**: one take of 12 s through the default living world: a village with a cow, a horse and a tractor, in through a front door, a town street with traffic and a dog |
 | `examples/acting/` | **toon look**: one take of 16 s with the small acts of the references: money stuffed into a shirt, noodles, talking, a doughnut, coffee |
 | `examples/pirate_ship/` | PBR look: a complete 10 s shot to copy: set, lights, cast, acting, camera, checks |
-| `checkers/` | `camera_check.ts`, `contacts.ts` (no render needed); `flaw_scan.py`, `hit_scan.py`, `cam_dump.cjs`, `world_holes.py` (on renders) |
+| `checkers/` | `camera_check.ts`, `contacts.ts` (no render needed); `flaw_scan.py`, `hit_scan.py`, `cam_dump.cjs`, `world_holes.py` (on renders); `holes.mjs` = `npm run holes`: draws a film small with every hole in magenta and counts them |
 | `audio/film_sound.mjs` | toon look: makes and mixes the sound of a film from its `SOUND` list (earshot and sfx-tool), on the seconds of the picture |
 | `audio/` | `voice_prep.py`, `sound.py`, `sfxlib.py`, `loudness.py` |
 

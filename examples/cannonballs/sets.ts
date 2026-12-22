@@ -108,15 +108,16 @@ export const bay = () => {
   return g;
 };
 
-/** the whole ship: straight sides from the stern to x = 7, then the bow; quarterdeck and cabin aft, hull down to the water. It closes on every side */
-export const pirateDeck = () => {
+/** the whole ship: straight sides from the stern to x = 7, then the bow; quarterdeck and cabin aft, hull down to the water. It closes on every side.
+ *  merchant: the same ship without guns, gun ports and black flag, her sails furled for a storm */
+export const pirateDeck = (o: { merchant?: boolean } = {}) => {
   const g = new THREE.Group(),
     L = 15,
     x0 = -8,
     x1 = x0 + L,
     tip = 12.4,
     dt = paint("deck"),
-    ports = [3.6, 6.4, 9.2, 12],
+    ports = o.merchant ? [] : [3.6, 6.4, 9.2, 12],
     red = paint("hull_red"),
     dark = paint("hull_dark"),
     deckM = toon({ map: dt.map, flat: true });
@@ -242,17 +243,17 @@ export const pirateDeck = () => {
   for (let z = -1.7; z <= 1.71; z += 0.34) g.add(mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.6, 10), beam, [x0 + 0.06, H + 0.38, z]));
   g.add(board(0.12, 0.08, 3.7, beam, bt, [x0 + 0.06, H + 0.71, 0]));
   inkAll(g, { px: 2.2 });
-  const guns = [-4.4, 1.2].map((x) => {
+  const guns = (o.merchant ? [] : [-4.4, 1.2]).map((x) => {
     const c = shipCannon();
     c.position.set(x, 0, -1.72);
     c.rotation.y = PI / 2;
     g.add(c, contact(x, -1.55, 0.85, 0.007, 0.3, 0.95));
     return c;
   });
-  const others = [
+  const others = (o.merchant ? [] : [
     [-1.6, 1.72],
     [4, 1.72],
-  ].map(([x, z]) => {
+  ]).map(([x, z]) => {
     const c = shipCannon();
     c.position.set(x, 0, z);
     c.rotation.y = -PI / 2;
@@ -261,7 +262,7 @@ export const pirateDeck = () => {
   });
   void others;
   const barrels: [number, number, number, number, string?, boolean?][] = [
-    [2.55, -1.95, 0.95, 0, "LANGRAGE", true],
+    [2.55, -1.95, 0.95, 0, o.merchant ? undefined : "LANGRAGE", !o.merchant],
     [3.35, -2.15, 0.95, 1],
     [4.12, -2.02, 0.95, 2],
     [3.7, -2.1, 0.92, 3],
@@ -300,11 +301,15 @@ export const pirateDeck = () => {
   );
   s2.position.set(2.2, 3.1, -0.9);
   s2.rotation.y = 0.35;
-  g.add(s1, s2);
+  if (o.merchant) for (const [x, y] of [[-2.4, 5.6], [6.2, 5.6], [-2.4, 9]] as const) {
+    const w = new THREE.Group().add(spar(7, 0.1, [0, 0, -3.5], [PI / 2, 0, 0], 0.8), mesh(new THREE.CapsuleGeometry(0.2, 5.6, 6, 14).rotateX(PI / 2), toon({ color: "#e9dcc6" }), [0, -0.14, 0]));
+    inkAll(w, { px: 2.2, edges: false });
+    g.add(put(w, [x, y, -0.1], 0.12));
+  }
+  else g.add(s1, s2);
   g.add(put(ropeCoil(0.34), [0.3, 0, 1.6]), contact(0.3, 1.6, 0.5));
   g.add(put(bucket(), [-3.3, 0, -1.7]), contact(-3.3, -1.7, 0.33));
-  g.add(put(ballPile(4, 0.085), [-5.9, 0, -2.2]), contact(-5.9, -2.15, 0.5));
-  g.add(put(flag("pirate", 1.3, 3.4), [-12.2, 1.9, 0]));
+  if (!o.merchant) g.add(put(ballPile(4, 0.085), [-5.9, 0, -2.2]), contact(-5.9, -2.15, 0.5), put(flag("pirate", 1.3, 3.4), [-12.2, 1.9, 0]));
   return Object.assign(g, { guns });
 };
 

@@ -73,7 +73,10 @@ Compare by measuring: put your frame beside a reference frame at 540x960 and rea
 **No world may be cut off.** A character, a prop or a set that ends in nothing breaks the picture at once.
 - Build every set so the camera can turn 360°: a ship has a bow, a stern, both rails and a hull below; a room has four walls and a ceiling; an island
   slopes into the sea all round; the sky dome and the sea go everywhere.
-- `mountSun()` clears the picture with magenta. **Magenta on screen = a hole.** Run `python checkers/world_holes.py video.mp4`: it must say PASS.
+- The kit closes a world by itself: `land()` and `lawn()` draw their rim out to the end of the picture, the sky under the horizon is the haze the ground melts into, and a crack in a wall is a dark
+  line, never a bright hole. That hides a fault, it does not mend it: **before every full render run `npm run holes -- <entry> <composition>`**: it draws the film small with every hole in magenta (a
+  crack in a set, sky where there should be ground) and must say PASS. A finished video shows no magenta any more, so `world_holes.py` on it proves nothing.
+- A sea that rocks around a ship takes the sky with it: `sky.rotation.copy(out.rotation)` (see `kapal` in `shorts/minyak_laut/sets.ts`), or a strip opens at the horizon.
 - Before animating, look at the set once in every direction (8 stills, 45° apart, from the camera's place).
 - Whatever leaves the frame leaves on purpose. Heads, hats and hands stay clear of the frame edge; if they do not, move the camera back or open the lens
   (`fov` 60 to 70, vertical), do not shrink the character.
@@ -148,7 +151,7 @@ actors: [acted(CAST.guard, { seed: 3, keys: [...] }, BITE, SIP)]                
    `toonFilm(sets, shots)` (`kit/toon/player.ts`) plays it: a shot is only data, and `look`, `fix` and `build` may change with the time.
 2. Build the sets in `sets.ts`, closed on every side. One still per set, beside a reference frame.
 3. Write the actors' keys on the word times of the voice. Then effects and camera kicks on the same seconds.
-4. Render without captions at `--scale=0.5`, run `world_holes.py` and `flaw_scan.py` (cuts and hits go in the meta file), look at one contact sheet.
+4. Run `npm run holes`, render without captions at `--scale=0.5`, run `flaw_scan.py` (cuts and hits go in the meta file), look at one contact sheet.
 5. Write `SOUND` in `film.ts` from the same seconds and run `audio/film_sound.mjs` (`references/sound_and_subtitles.md` §3).
 6. Final render with captions.
 

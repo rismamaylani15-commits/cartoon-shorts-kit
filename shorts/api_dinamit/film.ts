@@ -273,5 +273,5 @@ const tutup: Shot<"gurun"> = {
   },
 };
 
-export const SHOTS = ([sumur, jantung, tutup] as Shot[]).map((s) => ({ ...s, swoop: false /* made for dash and drift */ })), film = toonFilm({ gurun, inti } as Record<string, () => THREE.Group>, SHOTS), { draw, drawShot } = film, FRAMES = film.frames;
+export const SHOTS = ([sumur, jantung, tutup] as Shot[]), film = toonFilm({ gurun, inti } as Record<string, () => THREE.Group>, SHOTS), { draw, drawShot } = film, FRAMES = film.frames;
 export const init: typeof film.init = async (gl, url) => { await Promise.all([loadAnimals(url), loadVehicles(url, ["tractor", "tank_truck", "machine_truck", "pickup"])]); await film.init(gl, url); };

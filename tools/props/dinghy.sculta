@@ -1,0 +1,18 @@
+# A ship's dinghy, 5 m, bow to +X, the keel at z = 0: a lofted open hull, two strakes, a rail, three thwarts, a floor
+def B(u) = 0.86 * min(1, 0.72 + 0.9 * u) * sqrt(max(0.0012, 1 - pow(max(0, (u - 0.45) / 0.553), 2.2)))
+def S(u) = 0.62 + 0.12 * pow(1 - u, 2) + 0.34 * pow(u, 3)
+def K(u) = 0.42 * pow(max(0, (u - 0.72) / 0.28), 2.2)
+def X(u) = -2.5 + 5 * u
+_st = [(X(i / 20), B(i / 20), S(i / 20), K(i / 20)) for i in range(21)]
+_in = [(X(0.012 + 0.945 * i / 20), max(0.02, B(0.012 + 0.945 * i / 20) - 0.045), S(0.945 * i / 20) + 0.3, K(0.945 * i / 20) + 0.05) for i in range(21)]
+def U(b, t, k) = [(0 - (k + (t - k) * (1 - pow(sin(pi * j / 14), 0.6))), 0 - b * cos(pi * j / 14)) for j in range(15)]
+_out = loft([(x, U(b, t, k)) for (x, b, t, k) in _st]) | rot(0, 90, 0)
+_hole = loft([(x, U(b, t, k)) for (x, b, t, k) in _in]) | rot(0, 90, 0)
+hull = _out | cut(_hole) | mat("hull_boat", color=(0.95, 0.93, 0.88))
+def side(z, e) = tube([(X(i / 20), 0 - B(i / 20) * pow(max(0.02, 1 - pow(1 - z, 3.2)), 0.5) - e, K(i / 20) + (S(i / 20) - K(i / 20)) * z) for i in range(21)], r=0.022)
+strakes = side(0.62, 0.0) | add(side(0.36, 0.0)) | mirror(y) | mat("stripe_boat", color=(0.16, 0.42, 0.6))
+rail = tube([(X(i / 20), 0 - B(i / 20), S(i / 20) + 0.01) for i in range(21)], r=0.042) | mirror(y) | mat("rail", color=(0.72, 0.47, 0.24))
+thwarts = box(0.26, 1.5, 0.05, at=[(-0.35, 0, 0.42), (0.95, 0, 0.44)]) | add(box(0.5, 1.22, 0.05, at=(-2.05, 0, 0.44))) | mat("deck", color=(0.98, 0.8, 0.6))
+floor_ = box(3.6, 0.7, 0.03, at=(-0.35, 0, 0.13)) | mat("deck", color=(0.98, 0.8, 0.6))
+stem = tube([(2.5, 0, 0.44), (2.53, 0, 0.7), (2.5, 0, 1.04)], r=0.045) | mat("rail", color=(0.72, 0.47, 0.24))
+locks = tube([(-0.02 + 0.05 * cos(pi + k * pi / 8), -0.84, 0.76 + 0.05 * sin(pi + k * pi / 8)) for k in range(9)], r=0.012) | mirror(y) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
