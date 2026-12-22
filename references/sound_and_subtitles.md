@@ -33,7 +33,7 @@ Purpose: the numbers for the voice, the word clock, the mix, the word-by-word su
   node audio/film_sound.mjs examples/cannonballs out/cannonballs_silent.mp4 out/cannonballs.mp4
   ```
   makes every sound once with **earshot** (foley, blows, ambience; `earshot sounds` lists them), the small soft taps with **sfx-tool** (`"sfx:knock_01"`), adds a whoosh under every flight of the camera, mixes to
-  −16 LUFS and −1.5 dBTP, checks the mix and puts it under the video. Install: `pip install earshot`, and sfx-tool from github.com/OpenRootdev/sfx-tool; `EARSHOT` and `SFX_TOOL` give their paths.
+  −16 LUFS and −1.5 dBTP, checks the mix and puts it under the video. Install: `pip install git+https://github.com/Leonxlnx/earshot` (the `earshot` on PyPI is another program) and `npm install -g git+https://github.com/OpenRootdev/sfx-tool.git`; `EARSHOT` and `SFX_TOOL` give their paths.
   With a voice: mix that `mix.wav` under it with `audio/sound.py`.
 - Mix with `audio/sound.py`: voice + `cues.json` (one cue per effect, by frame or second) + optional music and ambience. It prints the loudness, the true peak, how far under the voice the music sits (raise `--music-lu` if it reads under 18), gaps over 4 s and a missing frame-0 hit.
   ```

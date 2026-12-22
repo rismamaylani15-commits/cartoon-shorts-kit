@@ -1,6 +1,7 @@
 // KIT · DRAWN · HATS AND HAIR of the references, painted in head space (D, y down, origin = centre of the head, radius 0.5 × 0.485).
 // s = where the face points on screen (−1 left … +1 right): fronts (visor, badge) go there, backs (knot, tail) the other way.
 import { mixHex } from "../toon/look";
+import { FACE, headPath } from "./head";
 import { LINE, disc, patch, poly, sheen, type Ctx, type P2 } from "./pen";
 
 export type Hat =
@@ -447,7 +448,7 @@ export const drawHat = (x: Ctx, o: Hat, s: number) => {
       if (o.hair) {
         x.save();
         x.beginPath();
-        x.ellipse(0, 0, 0.475, 0.462, 0, 0, 7);
+        headPath(x, FACE, -0.008);
         x.clip();
         x.fillStyle = o.hair;
         x.beginPath();
@@ -665,7 +666,7 @@ export const drawHat = (x: Ctx, o: Hat, s: number) => {
       if (o.style === "bald") {
         x.save();
         x.beginPath();
-        x.ellipse(0, 0, 0.475, 0.462, 0, 0, 7);
+        headPath(x, FACE, -0.008);
         x.clip();
         patch(
           x,
@@ -686,7 +687,7 @@ export const drawHat = (x: Ctx, o: Hat, s: number) => {
       if (o.style === "side") {
         x.save();
         x.beginPath();
-        x.ellipse(0, 0, 0.475, 0.462, 0, 0, 7);
+        headPath(x, FACE, -0.008);
         x.clip();
         x.fillStyle = c;
         x.beginPath();

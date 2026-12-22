@@ -461,6 +461,96 @@ def bark(base, line, rings=False):
     return g.finish(al, g.over(h, streak, None, 0.25), 1.2, 0.05, 8, 5)
 
 
+# ---- the coats: the same painting in near-white. A coat takes the colour of the thing it covers (look.ts divides it by its own average), so one coat
+# serves every colour. The grain runs along u. They stay quiet: the reference is made of few, big, clean shapes.
+def streaked(g, al, dark, light, fine=90, wide=30, a=0.3, b=0.4):
+    """bristle marks along the grain, dark and light"""
+    al = g.over(al, g.flat(dark), g.mask(g.hair(4, fine), 0.6, 0.92), a)
+    return g.over(al, g.flat(light), g.mask(g.hair(3, wide), 0.62, 0.95), b)
+
+
+def dots(g, n, r, rare=0.62):
+    """a few specks, in patches"""
+    v = g.add("voronoi2", scale_x=n, scale_y=n, stretch_x=1, stretch_y=1, intensity=1, randomness=1)
+    return g.times(g.mask(v, r, r * 0.7), g.mask(g.noise(14, 14, 3), rare, rare + 0.05))
+
+
+def coat_metal():
+    """worn metal: brushed lines, soft hammer marks, a few pale scratches and dark pits"""
+    g = G(31)
+    al = g.color(g.noise(4, 5, 4), (0.25, "#d6d7dc"), (0.5, "#e9e9ec"), (0.75, "#ffffff"))
+    al = streaked(g, al, "#a9abb6", "#ffffff", 140, 50, 0.3, 0.45)
+    cut = g.times(g.add("scratches", length=0.22, width=0.16, layers=4, waviness=0.3, angle=22, randomness=0.6), g.mask(g.noise(5, 5, 3), 0.5, 0.6))
+    al = g.over(al, g.flat("#ffffff"), g.mask(cut, 0.3, 0.8), 0.6)
+    pits = dots(g, 60, 0.13, 0.66)
+    al = g.over(al, g.flat("#77747e"), pits, 0.3)
+    dents = g.color(g.noise(9, 9, 2, 0.4), (0, "#303030"), (1, "#f0f0f0"))
+    return g.finish(al, g.over(dents, g.flat("#202020"), pits, 0.25), 0.16, 0.008)
+
+
+def coat_paint():
+    """enamel, lacquer, glazed china, painted board: broad brush patches, faint bristles, a rare chip"""
+    g = G(32)
+    al = g.color(g.noise(5, 5, 5), (0.2, "#e2e0e2"), (0.5, "#ecebec"), (0.8, "#f8f7f4"))
+    al = streaked(g, al, "#c6c1c6", "#ffffff", 120, 40, 0.18, 0.22)
+    al = g.over(al, g.flat("#b8b0b4"), g.mask(g.noise(13, 11, 4), 0.62, 0.7), 0.13)
+    chips = dots(g, 60, 0.12, 0.67)
+    al = g.over(al, g.flat("#8d8388"), chips, 0.3)
+    return g.finish(al, g.over(g.color(g.hair(3, 40), (0, "#808080"), (1, "#b4b4b4")), g.flat("#404040"), chips, 0.6), 0.22, 0.012)
+
+
+def coat_cloth():
+    """cloth, rope and leather: a fine weave, soft rumples"""
+    g = G(34)
+    al = g.color(g.noise(6, 6, 5), (0.2, "#dcd8dc"), (0.5, "#e8e5e6"), (0.8, "#f8f5f0"))
+    weave = g.add("weave2", columns=88, rows=88, width_x=0.88, width_y=0.88, stitch=1)
+    al = g.over(al, g.flat("#8c848c"), g.mask(weave, 0.55, 0.0), 0.34)
+    al = g.over(al, g.flat("#ffffff"), g.mask(g.hair(6, 60), 0.62, 0.9), 0.25)
+    rumple = g.color(g.noise(7, 6, 3, 0.45), (0, "#404040"), (1, "#d0d0d0"))
+    return g.finish(al, g.over(rumple, g.color(weave, (0, "#505050"), (1, "#ffffff")), None, 0.4), 0.35, 0.015)
+
+
+def coat_paper():
+    """paper and card: soft fibres, a few flecks"""
+    g = G(35)
+    al = g.color(g.noise(5, 6, 5, 0.6), (0.2, "#e2ded8"), (0.5, "#f0edea"), (0.8, "#ffffff"))
+    al = g.over(al, g.flat("#c3bab2"), g.mask(g.add("scratches", length=0.06, width=0.12, layers=6, waviness=0.8, angle=0, randomness=1), 0.35, 0.8), 0.3)
+    al = g.over(al, g.flat("#a89c94"), dots(g, 60, 0.12, 0.58), 0.3)
+    return g.finish(al, g.color(g.noise(24, 24, 4), (0.2, "#808080"), (0.8, "#c0c0c0")), 0.18, 0.01)
+
+
+def coat_food():
+    """dough, icing, foam, noodles: baked patches and small round pores"""
+    g = G(36)
+    al = g.color(g.noise(4, 4, 4), (0.25, "#d3c2b0"), (0.5, "#ecdfd0"), (0.75, "#fffaf0"))
+    pores = g.add("voronoi2", scale_x=26, scale_y=26, stretch_x=1, stretch_y=1, intensity=1, randomness=1)
+    hole = g.times(g.mask(pores, 0.24, 0.14), g.mask(g.noise(9, 9, 3), 0.44, 0.56))
+    al = g.over(al, g.flat("#a08468"), hole, 0.42)
+    al = g.over(al, g.flat("#ffffff"), g.mask(g.noise(10, 10, 4), 0.6, 0.72), 0.4)
+    return g.finish(al, g.over(g.color(g.noise(8, 8, 3), (0.2, "#707070"), (0.8, "#d8d8d8")), g.flat("#303030"), hole, 0.8), 0.6, 0.02)
+
+
+def coat_earth():
+    """soil, rubble and stone: soft lumps with darker hollows, crumbs"""
+    g = G(37)
+    lump = g.noise(8, 8, 4, 0.5)
+    al = g.color(lump, (0.25, "#c4b6b2"), (0.5, "#e2d9d3"), (0.72, "#fff9ef"))
+    al = g.over(al, g.flat("#8f7d7c"), g.mask(g.noise(12, 10, 5), 0.6, 0.68), 0.26)
+    al = g.over(al, g.flat("#fff8ee"), g.mask(g.noise(15, 13, 4), 0.6, 0.68), 0.4)
+    crumbs = dots(g, 64, 0.15, 0.6)
+    al = g.over(al, g.flat("#6a5a5c"), crumbs, 0.3)
+    return g.finish(al, g.over(lump, g.flat("#ffffff"), crumbs, 0.35), 1.1, 0.03, 11, 11)
+
+
+def coat_leaf():
+    """moss, vines, leaves, stems: short brush dabs of lighter and darker green (the thing gives the green)"""
+    g = G(38)
+    al = g.color(g.noise(5, 5, 4), (0.25, "#c6d2c0"), (0.5, "#e0e8d8"), (0.75, "#f8fbe8"))
+    a, b = [g.add("scratches", length=0.07, width=0.5, layers=9, waviness=0.6, angle=w, randomness=0.6) for w in (12, -20)]
+    al = g.over(al, g.flat("#7f9a80"), g.mask(a, 0.25, 0.7), 0.5)
+    al = g.over(al, g.flat("#ffffe6"), g.mask(b, 0.25, 0.7), 0.55)
+    return g.finish(al, g.add("math", a, b, op=14, default_in1=0, default_in2=0, clamp=True), 0.45, 0.02)
+
 
 # name: (graph, metres one repeat covers [u, v], level = its courses always lie flat)
 LIST = {
@@ -499,6 +589,17 @@ LIST = {
     "bark": (lambda: bark("#a9805a", "#4a2c1c"), [1.2, 1.8], 0),
     "palm_bark": (lambda: bark("#b5854a", "#5e3a1c", rings=True), [1, 1], 0),
 }
+COATS = {
+    "metal": (coat_metal, [0.6, 0.6], 0),
+    "paint": (coat_paint, [1.6, 1.6], 0),
+    "wood": (lambda: boards("#e9e1d9", "#85756c", rows=4, joints=False, streak=1.1, vary=0.03, line_w=0.008, seed=33), [1.6, 0.8], 0),
+    "cloth": (coat_cloth, [0.5, 0.5], 0),
+    "paper": (coat_paper, [0.24, 0.24], 0),
+    "food": (coat_food, [0.14, 0.14], 0),
+    "earth": (coat_earth, [0.7, 0.7], 0),
+    "leaf": (coat_leaf, [0.5, 0.5], 0),
+}
+LIST.update(COATS)
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
@@ -508,6 +609,6 @@ if __name__ == "__main__":
         if not want or name in want:
             json.dump(fn(), open(os.path.join(OUT, name + ".ptex"), "w"), indent=1)
     # row: the height of one board, so that a model can lay each of its pieces inside one
-    ROWS = {"beam": 2, "crate": 4, "deck": 8, "hull_red": 8, "hull_dark": 8, "cabin_wall": 8, "cabin_floor": 8, "mast": 8, "staves": 8}
-    json.dump({n: {"size": s, "level": bool(l), **({"row": s[1] / ROWS[n]} if n in ROWS else {})} for n, (_, s, l) in LIST.items()}, open(os.path.join(OUT, "index.json"), "w"), indent=1)
+    ROWS = {"beam": 2, "crate": 4, "deck": 8, "hull_red": 8, "hull_dark": 8, "cabin_wall": 8, "cabin_floor": 8, "mast": 8, "staves": 8, "wood": 4}
+    json.dump({n: {"size": s, "level": bool(l), **({"coat": True} if n in COATS else {}), **({"row": s[1] / ROWS[n]} if n in ROWS else {})} for n, (_, s, l) in LIST.items()}, open(os.path.join(OUT, "index.json"), "w"), indent=1)
     print(len(want or LIST), "graphs in tools/materials/ptex")

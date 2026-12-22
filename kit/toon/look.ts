@@ -10,7 +10,7 @@ export const rgb = (h: string) => {
   const c = parseInt(h.slice(1), 16);
   return new THREE.Vector3(((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255);
 };
-const hex = (v: THREE.Vector3) =>
+export const hex = (v: THREE.Vector3) =>
   "#" +
   [v.x, v.y, v.z]
     .map((n) =>
@@ -78,7 +78,7 @@ export const DUSK: Look = {
   sea: { far: "#a85a6a", mid: "#3b2a50", near: "#101540", stroke: "#8f7fae", dark: "#241c46" },
   cloud: { top: "#f0b0a8", low: "#a86a94" },
   ink: "#25101a",
-  character: { light: "#d9adb0", shade: "#ab88ac", rim: "#f58a1c", ink: "#2b1216" },
+  character: { light: "#dd9888", shade: "#ae746d", rim: "#f58a1c", ink: "#2b1216" },
 };
 /** below deck: warm lamp light, no sky */
 export const CABIN: Look = { ...DAY, sun: [-0.35, 0.85, 0.5], lit: "#fff2e4", shade: "#a8806e", cast: "#b48a84", fog: "#7d4a28", fogD: [9, 30] };
@@ -247,6 +247,9 @@ export const setLook = (l: Look, o: { t?: number; glows?: Glow[] } = {}) => {
 };
 
 const VERT = /* glsl */ `varying vec2 vUv; varying vec3 vWp; varying vec3 vWn; varying vec3 vCol;
+#if COAT > 0
+  uniform sampler2D uMap; varying vec3 vCp, vCn, vEven;
+#endif
 #include <common>
 #include <shadowmap_pars_vertex>
 void main(){
@@ -267,6 +270,17 @@ void main(){
   #ifdef USE_INSTANCING
     wp = instanceMatrix * wp;
   #endif
+  #if COAT > 0   // it sticks to the thing: its own axes, in metres whatever its scale; every instance gets another piece of it
+    mat4 M = modelMatrix;
+    #ifdef USE_INSTANCING
+      M = M * instanceMatrix;
+    #endif
+    vec3 size = vec3(length(M[0].xyz), length(M[1].xyz), length(M[2].xyz)); vCp = position * size; vCn = objectNormal / size;
+    #ifdef USE_INSTANCING
+      vCp += 0.37 * vec3(gl_InstanceID % 61, gl_InstanceID % 47, gl_InstanceID % 53);
+    #endif
+    vEven = textureLod(uMap, vec2(0.5), 20.0).rgb; if (vEven.g < 0.01) vEven = vec3(0.0);   // its smallest mip = its average (0 = not loaded)
+  #endif
   vWp = (modelMatrix * wp).xyz; vWn = normalize((vec4(transformedNormal, 0.0) * viewMatrix).xyz);
 }`;
 export const LOOK_GLSL = /* glsl */ `uniform vec3 uSun, uLit, uShadeC, uCast, uFogC; uniform vec2 uFogD; uniform vec4 uGlowP[${NG}]; uniform vec3 uGlowC[${NG}];
@@ -274,6 +288,9 @@ vec3 fogged(vec3 c, vec3 wp, float k){ float d = distance(cameraPosition, wp); r
 vec3 glows(vec3 base, vec3 wp, vec3 N){ vec3 o = vec3(0.0); for (int i = 0; i < ${NG}; i++) { vec3 d = uGlowP[i].xyz - wp; float r = length(d), a = 1.0 - smoothstep(0.0, uGlowP[i].w, r); o += (base * 0.75 + 0.12) * uGlowC[i] * a * a * smoothstep(-0.35, 0.6, dot(N, d / max(r, 1e-3))); } return o; }`;
 const FRAG = /* glsl */ `uniform vec3 uColor; uniform sampler2D uMap; uniform float uUseMap, uFlat, uMetal, uSpec, uFogK, uGlow, uOpacity; uniform vec3 uHi, uMidC, uLow, uTint, uDark, uUp; uniform vec2 uRep, uAoS; uniform float uUseDark, uAoK, uRelief; uniform sampler2D uAo, uNor;
 varying vec2 vUv; varying vec3 vWp; varying vec3 vWn; varying vec3 vCol;
+#if COAT > 0
+  varying vec3 vCp, vCn, vEven;
+#endif
 #include <common>
 #include <bsdfs>
 #include <lights_pars_begin>
@@ -281,16 +298,34 @@ varying vec2 vUv; varying vec3 vWp; varying vec3 vWn; varying vec3 vCol;
 #include <shadowmask_pars_fragment>
 ${LOOK_GLSL}
 void main(){
-  vec4 tx = uUseMap > 0.5 ? texture2D(uMap, vUv * uRep) : vec4(1.0); if (tx.a < 0.5) discard;
+  vec4 tx = vec4(1.0);
+#if COAT == 3   // a coat laid from three sides, the grain up
+  vec3 cw = pow(abs(normalize(vCn)), vec3(6.0)); cw /= cw.x + cw.y + cw.z; vec2 qx = vCp.yz * uRep, qy = vCp.xz * uRep, qz = vCp.yx * uRep;
+  tx.rgb = texture2D(uMap, qx).rgb * cw.x + texture2D(uMap, qy).rgb * cw.y + texture2D(uMap, qz).rgb * cw.z;
+#else
+  if (uUseMap > 0.5) tx = texture2D(uMap, vUv * uRep);
+#endif
+#if COAT > 0
+  tx = vec4(vEven.g > 0.0 ? tx.rgb / vEven : vec3(1.0), 1.0);   // the thing keeps its own colour
+#endif
+  if (tx.a < 0.5) discard;
   vec3 base = uColor * tx.rgb * vCol, N = normalize(vWn);
 #ifndef USE_COLOR
   if (!gl_FrontFacing) N = -N;   // painted crowns (vertex colours) keep the normal of the whole crown on both sides of a leaf
 #endif
   vec3 V = normalize(cameraPosition - vWp);
   if (uRelief > 0.0) {   // the normal map of the paint: seams, cracks and grain catch the light like real wood, brick and rock
-    vec2 q = vUv * uRep, a = dFdx(q), b = dFdy(q); vec3 r1 = cross(dFdy(vWp), N), r2 = cross(N, dFdx(vWp)), T = r1 * a.x + r2 * b.x, B = r1 * a.y + r2 * b.y;
-    float k = max(dot(T, T), dot(B, B)); vec3 n = texture2D(uNor, q).xyz * 2.0 - 1.0; n.xy *= uRelief * mix(0.35, 1.0, smoothstep(26.0, 6.0, distance(vWp, cameraPosition)));
-    if (k > 0.0) N = normalize((T * n.x + B * n.y) * inversesqrt(k) + N * n.z); }
+    vec3 r1 = cross(dFdy(vWp), N), r2 = cross(N, dFdx(vWp)); float deep = uRelief * mix(0.35, 1.0, smoothstep(26.0, 6.0, distance(vWp, cameraPosition)));
+#if COAT == 3
+    vec3 a = dFdx(vCp), b = dFdy(vCp), X = r1 * a.x + r2 * b.x, Y = r1 * a.y + r2 * b.y, Z = r1 * a.z + r2 * b.z; float k = max(dot(X, X), max(dot(Y, Y), dot(Z, Z)));
+      vec2 nx = texture2D(uNor, qx).xy * 2.0 - 1.0, ny = texture2D(uNor, qy).xy * 2.0 - 1.0, nz = texture2D(uNor, qz).xy * 2.0 - 1.0;
+      if (k > 0.0) N = normalize(((Y * nx.x + Z * nx.y) * cw.x + (X * ny.x + Z * ny.y) * cw.y + (Y * nz.x + X * nz.y) * cw.z) * deep * inversesqrt(k) + N);
+#else
+    vec2 q = vUv * uRep, a = dFdx(q), b = dFdy(q); vec3 T = r1 * a.x + r2 * b.x, B = r1 * a.y + r2 * b.y;
+      float k = max(dot(T, T), dot(B, B)); vec3 n = texture2D(uNor, q).xyz * 2.0 - 1.0; n.xy *= deep;
+      if (k > 0.0) N = normalize((T * n.x + B * n.y) * inversesqrt(k) + N * n.z);
+#endif
+  }
   float nl = dot(N, uSun), sh = getShadowMask();
   vec3 c;
   if (uMetal > 0.5) {
@@ -312,10 +347,26 @@ void main(){
   gl_FragColor = vec4(fogged(c, vWp, uFogK), uOpacity);
 }`;
 
+/** The coats: Material Maker paints in near-white (tools/materials) that take the colour of what they cover. Everything without a map gets one by itself. */
+export const COATS = ["metal", "paint", "wood", "cloth", "paper", "food", "earth", "leaf"] as const;
+export type Coat = (typeof COATS)[number];
+type CoatU = { map: { value: THREE.Texture | null }; nor: { value: THREE.Texture | null }; rep: { value: THREE.Vector2 } };
+const coats = Object.fromEntries(
+  COATS.map((n) => [n, { map: { value: null }, nor: { value: null }, rep: { value: new THREE.Vector2(1, 1) } }]),
+) as unknown as Record<Coat, CoatU>;
+/** loadPaints hands them over. The materials share these by reference: one made earlier gets its coat too */
+export const setCoat = (n: Coat, map: THREE.Texture, size: [number, number]) => {
+  coats[n].map.value = map;
+  coats[n].nor.value = map.userData.nor;
+  coats[n].rep.value.set(1 / size[0], 1 / size[1]);
+};
+
 export interface ToonOpts {
   color?: string;
   map?: THREE.Texture;
   repeat?: [number, number];
+  /** what it is made of, when it has no map: its Material Maker coat, laid in metres without UVs, the grain along the thing's own Y. With `repeat` it lies by
+   * the UVs. Left out = "paint" ("metal" on metal()); false = none. Light (glow over 0.6) and see-through things have none */ coat?: Coat | false;
   /** the colour of its shaded side, when it is not just a darker base (rock: peach and lavender) */ shade?: string;
   /** boxes and planks: each face one even tone */ flat?: boolean;
   /** depth of the painted seams and grain (1 = real; 0 = flat paint). Default 1; needs the map's normal map (tex.ts paint) */ relief?: number;
@@ -327,7 +378,11 @@ export interface ToonOpts {
   vertexColors?: boolean;
 }
 const make = (o: ToonOpts, m?: { hi: string; mid: string; low: string; tint?: string }) => {
+  const c = o.map || o.coat === false || (o.glow ?? 0) > 0.6 || (o.opacity ?? 1) < 1 ? null : coats[o.coat ?? (m ? "metal" : "paint")],
+    coat = c ? (o.repeat ? 2 : 3) : 0, // 2 = laid by the UVs, 3 = from three sides
+    nor = c ? c.nor : { value: o.map?.userData.nor ?? null };
   const mat = new THREE.ShaderMaterial({
+    defines: { COAT: coat },
     vertexShader: VERT,
     fragmentShader: FRAG,
     lights: true,
@@ -337,9 +392,9 @@ const make = (o: ToonOpts, m?: { hi: string; mid: string; low: string; tint?: st
     uniforms: {
       ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),
       uColor: { value: rgb(o.color ?? "#ffffff") },
-      uMap: { value: o.map ?? null },
-      uUseMap: { value: o.map ? 1 : 0 },
-      uRep: { value: new THREE.Vector2(...(o.repeat ?? [1, 1])) },
+      uMap: c ? c.map : { value: o.map ?? null },
+      uUseMap: { value: o.map || c ? 1 : 0 },
+      uRep: coat === 3 ? c!.rep : { value: new THREE.Vector2(...(o.repeat ?? [1, 1])) },
       uFlat: { value: o.flat ? 1 : 0 },
       uMetal: { value: m ? 1 : 0 },
       uSpec: { value: o.spec ?? 0 },
@@ -352,8 +407,8 @@ const make = (o: ToonOpts, m?: { hi: string; mid: string; low: string; tint?: st
       uTint: { value: rgb(m?.tint ?? "#ffffff") },
       uDark: { value: rgb(o.shade ?? "#000000") },
       uUseDark: { value: o.shade ? 1 : 0 },
-      uNor: { value: o.map?.userData.nor ?? null },
-      uRelief: { value: o.map?.userData.nor && (o.glow ?? 0) <= 0.6 ? (o.relief ?? 1) : 0 },
+      uNor: nor,
+      uRelief: { value: (c || nor.value) && (o.glow ?? 0) <= 0.6 ? (o.relief ?? 1) : 0 },
     },
   });
   Object.assign(mat.uniforms, U);

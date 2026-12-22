@@ -31,15 +31,15 @@ await Promise.all(
 const pack = `
 import sys, numpy as np
 from PIL import Image
-src, out, name = sys.argv[1:]
+src, out, name, px = sys.argv[1:]
 a = Image.open(f"{src}/{name}_albedo.png").convert("RGB")
 if np.asarray(a).std() < 0.5: sys.exit(f"{name}: a blank map (Material Maker had no working Vulkan driver)")
-a.save(f"{out}/{name}.webp", quality=88, method=6)
+a.resize((int(px),) * 2, Image.LANCZOS).save(f"{out}/{name}.webp", quality=88, method=6)
 Image.open(f"{src}/{name}_normal.png").convert("RGB").resize((1024, 1024), Image.LANCZOS).save(f"{out}/{name}_n.webp", quality=88, method=6)
 `;
 for (const n of names) {
   if (!fs.existsSync(path.join(tmp, n + "_albedo.png"))) throw new Error(`${n}: Material Maker wrote no map`);
-  execFileSync("python3", ["-I", "-c", pack, tmp, OUT, n], { stdio: "inherit" });
+  execFileSync("python3", ["-I", "-c", pack, tmp, OUT, n, index[n].coat ? "1024" : "2048"], { stdio: "inherit" });
 }
 fs.copyFileSync(path.join(PTEX, "index.json"), path.join(OUT, "index.json"));
 fs.rmSync(tmp, { recursive: true });

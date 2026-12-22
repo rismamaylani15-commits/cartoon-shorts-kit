@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.5 (2026-12-22)
+- **New short to copy: `shorts/batu_rel/`** (toon look, Indonesian, 63 s, one flying take): why the stones under a railway are loose. `checks.ts` fails when a person comes or goes in view.
+- Nine Material Maker paints: granite, ballast, train paint and steel, soil, turf, roof tiles, old wood, concrete. Four Sculta models: locomotive, coach, track machine, platform bench.
+- `@react-three/rapier` and `sculta-3d` are dependencies.
+
+## 1.4 (2026-12-22)
+- **Every object and every surface wears a Material Maker material.** What had only a plain colour (metals, mugs, blankets, bread, frames, window bars, moss, rubble, rails, doors) now gets one of 8
+  near-white **coats** by itself and keeps its colour. A Sculta part gets it from the name of its material (`coatOf` in `kit/toon/models.ts`), the rest of the world from `toon({ coat })` in
+  `kit/toon/look.ts`; no UVs needed. Only light, glass panes that glow and blades of grass stay without. `npm run test:coat`.
+- **Heads and bodies have the shape of the references.** The head follows a template traced on ten reference heads instead of a circle; the body is a barrel with a flat hem and round shoulders that draw in
+  under the head instead of a cone. `kit/drawn/head.ts`, `SHAPES` in `kit/drawn/body.ts`, `npm run test:shape`.
+- **One soft crescent of shade on every head**, low on the right, measured in day, street, night and dusk light; the wide gradient over the whole face is gone. In a low sun the face goes from violet at the
+  top to warm at the bottom. The dusk light on characters is warmer, measured on six faces.
+- Fixed: the shoulder of a far arm no longer pokes through the shirt.
+
 ## 1.3 (2026-12-22)
 Closer to the references: real things, real plants, real acting, and no cuts.
 

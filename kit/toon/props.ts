@@ -37,6 +37,8 @@ export const board = (w: number, h: number, d: number, m: THREE.Material, t: Tex
   me.castShadow = me.receiveShadow = true;
   return me;
 };
+/** wood of any colour for board(..., wood("#8a4a26"), paint("wood"), ...): the grain runs along each board */
+export const wood = (color: string) => toon({ color, coat: "wood", repeat: [1, 1], flat: true });
 export const mesh = (g: THREE.BufferGeometry, m: THREE.Material, p: V3 = [0, 0, 0], rot: V3 = [0, 0, 0]) => {
   const me = new THREE.Mesh(g, m);
   me.position.set(...p);
@@ -140,7 +142,7 @@ export const breach = (R = 0.4, seed = 1, sky = "#4fb4dc") => {
   const r = rng(seed),
     n = 11,
     sh = new THREE.Shape(),
-    wood = toon({ color: "#c98f4e", side: THREE.DoubleSide }),
+    splinter = toon({ color: "#c98f4e", coat: "wood", repeat: paint("wood").size.map((m) => 1 / m) as [number, number], side: THREE.DoubleSide }),
     g = new THREE.Group(),
     P: THREE.Vector2[] = [];
   let a = 0;
@@ -170,7 +172,7 @@ export const breach = (R = 0.4, seed = 1, sky = "#4fb4dc") => {
     t.lineTo(-L * 0.5, w * 0.6);
     const m = mesh(
       new THREE.ExtrudeGeometry(t, { depth: 0.018, bevelEnabled: false }),
-      wood,
+      splinter,
       [q.x, q.y, 0.02 + 0.004 * i],
       [0.25 * (r() - 0.5), 0.5 * (r() - 0.5), r() > 0.35 ? (r() - 0.5) * 0.9 : Math.atan2(q.y, q.x) + (r() - 0.5)],
     );
@@ -223,7 +225,7 @@ export const crate = (o: { w?: number; h?: number; d?: number; text?: string | s
   }
   if (o.straw) {
     const r = rng(5),
-      s = toon({ color: "#f0c566" });
+      s = toon({ color: "#f0c566", coat: "leaf" });
     for (let i = 0; i < 90; i++) {
       const a = new THREE.Vector3((r() - 0.5) * w * 0.86, h * 0.92, (r() - 0.5) * d * 0.8),
         b = a.clone().add(new THREE.Vector3((r() - 0.5) * 0.14, 0.04 + 0.08 * r(), (r() - 0.5) * 0.14)),
@@ -294,12 +296,10 @@ export const bulwark = (o: { L: number; ports?: number[]; h?: number; portW?: nu
     x = p + pw / 2;
   }
   for (const p of ps)
-    for (const s of [-1, 1])
-      g.add(board(0.07, y1 - y0 + 0.02, 0.17, toon({ color: "#a8421f", flat: true }), null, [p + s * (pw / 2 + 0.02), (y0 + y1) / 2, 0.02]));
+    for (const s of [-1, 1]) g.add(board(0.07, y1 - y0 + 0.02, 0.17, wood("#a8421f"), paint("wood"), [p + s * (pw / 2 + 0.02), (y0 + y1) / 2, 0.02]));
   g.add(board(L + 0.1, 0.09, 0.36, rm, rail, [L / 2, h + 0.045, 0.02]));
   for (let q = 0.5; q < L; q += 1.9)
-    if (!ps.some((p) => Math.abs(p - q) < pw / 2 + 0.15))
-      g.add(board(0.13, h - 0.02, 0.1, toon({ color: "#b8481f", flat: true }), null, [q, h / 2, 0.08]));
+    if (!ps.some((p) => Math.abs(p - q) < pw / 2 + 0.15)) g.add(board(0.13, h - 0.02, 0.1, wood("#b8481f"), paint("wood"), [q, h / 2, 0.08]));
   inkAll(g, { px: THIN_INK });
   return g;
 };
@@ -375,7 +375,7 @@ export const flag = (kind: "us" | "pirate", w = 0.95, pole = 2.6) => {
       { belly: 0, wave: 0.07, tex: kind === "us" ? usFlag() : pirateFlag() },
     );
   f.position.y = pole - h - 0.03;
-  const p = mesh(new THREE.CylinderGeometry(0.018, 0.022, pole, 10), toon({ color: "#8a7a66" }), [0, pole / 2, 0]);
+  const p = mesh(new THREE.CylinderGeometry(0.018, 0.022, pole, 10), toon({ color: "#8a7a66", coat: "wood" }), [0, pole / 2, 0]);
   const g = group(p, mesh(new THREE.SphereGeometry(0.035, 12, 8), mat.gold(), [0, pole, 0]));
   inkAll(g, { px: 2.2, edges: false });
   g.add(f);
@@ -389,18 +389,18 @@ export const farShip = (o: { L?: number; stripe?: string; hull?: string; flag?: 
     b = model("ship", {
       px: 1.9,
       line: 1,
-      mats: { hull: toon({ color: o.hull ?? "#3a2420" }), stripe: toon({ color: o.stripe ?? "#a83f22", flat: true }) },
+      mats: { hull: wood(o.hull ?? "#3a2420"), stripe: wood(o.stripe ?? "#a83f22") },
     }),
     g = new THREE.Group();
   b.scale.setScalar(L / 26);
-  const wood = toon({ color: "#8a5a34" }),
-    cl = toon({ color: "#e9dcc6", side: THREE.DoubleSide });
+  const yard = toon({ color: "#8a5a34", coat: "wood" }),
+    cl = toon({ color: "#e9dcc6", coat: "cloth", side: THREE.DoubleSide });
   [
     [-0.27, 0.42],
     [0.0, 0.56],
     [0.24, 0.48],
   ].forEach(([x, h], k) => {
-    g.add(mesh(new THREE.CylinderGeometry(L * 0.003, L * 0.009, L * h, 8), wood, [L * x, H + (L * h) / 2, 0]));
+    g.add(mesh(new THREE.CylinderGeometry(L * 0.003, L * 0.009, L * h, 8), yard, [L * x, H + (L * h) / 2, 0]));
     for (let i = 0; i < 3; i++) {
       const w = L * (0.2 - 0.035 * i) * (k === 1 ? 1.08 : 0.94),
         hh = L * h * (0.31 - 0.045 * i),
@@ -420,7 +420,7 @@ export const farShip = (o: { L?: number; stripe?: string; hull?: string; flag?: 
       );
       s.position.set(L * x + 0.02 * L, y, 0);
       s.rotation.y = 0.45;
-      g.add(s, mesh(new THREE.CylinderGeometry(L * 0.0035, L * 0.0035, w, 6), wood, [L * x + 0.02 * L, y + hh, 0], [PI / 2, 0, PI / 2 - 0.45]));
+      g.add(s, mesh(new THREE.CylinderGeometry(L * 0.0035, L * 0.0035, w, 6), yard, [L * x + 0.02 * L, y + hh, 0], [PI / 2, 0, PI / 2 - 0.45]));
     }
   });
   const f = sail(
@@ -462,7 +462,7 @@ export const furnace = (o: { sign?: string } = {}) => {
   {
     const r = rng(12),
       n = 300,
-      im = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), toon({ color: "#ffffff", glow: 0.35, flat: true }), n),
+      im = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), toon({ color: "#ffffff", coat: "earth", glow: 0.35, flat: true }), n),
       q = new THREE.Object3D(),
       c = new THREE.Color();
     for (let i = 0; i < n; i++) {
@@ -483,7 +483,7 @@ export const furnace = (o: { sign?: string } = {}) => {
   for (let i = 0; i < 6; i++) {
     const b = mesh(
       new THREE.SphereGeometry(0.11, 18, 12),
-      toon({ color: ["#cf6f34", "#c06a3a", "#a85f3c", "#94593f", "#8a5a44", "#8a6248"][i], spec: 0.7, glow: 0.35 - 0.05 * i }),
+      toon({ color: ["#cf6f34", "#c06a3a", "#a85f3c", "#94593f", "#8a5a44", "#8a6248"][i], coat: "metal", spec: 0.7, glow: 0.35 - 0.05 * i }),
       [0, y0 + 0.27, z - 0.6 - i * 0.52],
     );
     (g.userData.balls as THREE.Object3D[]).push(b);
@@ -501,7 +501,7 @@ export const furnace = (o: { sign?: string } = {}) => {
       wide: 1.35,
       nails: "#b8923a",
     });
-    g.add(board(1.54, 0.4, 0.07, toon({ color: "#c9bb9c", flat: true }), null, [0, h - 0.36, z + 0.04]));
+    g.add(board(1.54, 0.4, 0.07, wood("#c9bb9c"), paint("wood"), [0, h - 0.36, z + 0.04]));
     const q = mesh(new THREE.PlaneGeometry(1.5, 0.36), toon({ map: s.map }), [0, h - 0.36, z + 0.08]);
     q.userData.noInk = true;
     q.castShadow = false;

@@ -1,10 +1,11 @@
 // KIT · TOON MODELS. The things of the sets, modelled in Sculta (tools/props/*.sculta → public/props/*.glb) and painted here with the kit's paints.
 //   const b = model("barrel", { px: HERO_INK, hide: ["well"] });      a ready, inked copy; its parts keep their Sculta names: b.getObjectByName("head")
-// A material of the model is known by its name: steel, iron, brass, hoop, gold (metals), dark; the name of a paint in public/mat (its colour then
-// tints the paint); any other name = its own plain colour. roughness under 0.5 = a round highlight.
+// Every part wears a Material Maker material, picked by the name of its Sculta material: steel, iron, brass, hoop, gold (metals), dark; the name of a
+// paint in public/mat (its colour then tints the paint); any other name = its own colour under the coat that suits the name (coatOf: "easel" → wood,
+// "pillow" → cloth, "dough" → food …). roughness under 0.5 = a round highlight.
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { metal, toon } from "./look";
+import { metal, toon, type Coat } from "./look";
 import { inkAll } from "./ink";
 import { hasPaint, paint, rng, type Tex } from "./tex";
 
@@ -21,7 +22,7 @@ export const mat = {
   gold: memo(() => metal("brass", { spec: 0.9 })),
   beam: memo(() => toon({ map: paint("beam").map, shade: "#b8a49c", flat: true })),
   dark: memo(() => toon({ color: "#2a1c20", glow: 0.6 })),
-  ball: memo(() => toon({ color: "#3a3c4a", spec: 1 })),
+  ball: memo(() => toon({ color: "#3a3c4a", coat: "metal", spec: 1 })),
   tar: memo(() => toon({ color: "#2b1d1f" })),
   coal: memo(() => toon({ map: paint("coal").map, glow: 0.92 })),
 };
@@ -33,6 +34,19 @@ const STOCK: Record<string, () => THREE.Material> = {
   gold: mat.gold,
   dark: mat.dark,
 };
+
+const KINDS: [string, Coat][] = [
+  ["iron|steel|brass|gold|gilt|silver|copper|tin|metal|chain|blade|bead|bright|forge", "metal"],
+  ["wood|wooden|easel|pole|spar|stick|rail|hull|stripe|plank|board|cork|handle", "wood"],
+  ["cloth|rope|braid|blanket|pillow|pad|piping|leather|canvas|curtain|rug|sack", "cloth"],
+  ["paper|note|label|band|card|cardboard|book|map", "paper"],
+  ["dough|icing|sprinkle|foam|noodle|broth|bread|cake|cheese|meat|fruit|food", "food"],
+  ["stone|rock|earth|dirt|soil|clay|ash", "earth"],
+  ["leaf|leaves|moss|vine|grass|plant", "leaf"],
+];
+/** the coat of a Sculta material that is no paint: metallic = metal, else by a word of its name (pole_iron, notes), else plain painted (china, enamel, glass) */
+export const coatOf = (name: string, metallic = 0): Coat =>
+  metallic > 0.5 ? "metal" : (KINDS.find(([k]) => new RegExp(`(^|_)(${k})s?(_|$)`).test(name))?.[1] ?? "paint");
 
 /** UVs in repeats of a paint. Boards: each separate piece has the grain along its longest side, its own stretch of the paint and its own row, so no two
  * look alike and the seams of the paint fall between the pieces. Level paints (brick, wicker): one upright pattern over the whole model. */
@@ -145,7 +159,9 @@ export const loadModels = async (url: (p: string) => string) => {
         if (!me.isMesh) return;
         const src = me.material as THREE.MeshStandardMaterial,
           geo = me.geometry.index ? me.geometry.toNonIndexed() : me.geometry,
-          t = hasPaint(src.name) && !STOCK[src.name] ? paint(src.name) : null;
+          own = hasPaint(src.name) && !STOCK[src.name],
+          coat = own || STOCK[src.name] ? undefined : coatOf(src.name, src.metalness),
+          t = own ? paint(src.name) : coat === "wood" ? paint(coat) : null; // wood lies along each piece; the other coats need no UVs
         me.geometry = geo;
         if (t) layPaint(geo, t, seed++);
         else if (!geo.attributes.uv) geo.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
@@ -162,7 +178,9 @@ export const loadModels = async (url: (p: string) => string) => {
           const m =
             STOCK[src.name]?.() ??
             toon({
-              map: t?.map,
+              map: own ? t!.map : undefined,
+              coat,
+              repeat: coat === "wood" ? [1, 1] : undefined,
               color: "#" + src.color.getHexString(),
               flat: even * 3 > P.count * 0.5,
               spec: src.roughness < 0.5 ? 1.2 - 2 * src.roughness : 0,

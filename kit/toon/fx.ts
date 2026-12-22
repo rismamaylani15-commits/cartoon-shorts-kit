@@ -176,7 +176,11 @@ export const splinters = (
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
   geo.computeVertexNormals();
-  const im = new THREE.InstancedMesh(o.lumps ? new THREE.DodecahedronGeometry(L * 0.5, 0) : geo, toon({ color: "#ffffff" }), n),
+  const im = new THREE.InstancedMesh(
+      o.lumps ? new THREE.DodecahedronGeometry(L * 0.5, 0) : geo,
+      toon({ color: "#ffffff", coat: o.lumps ? "earth" : "wood" }),
+      n,
+    ),
     c = new THREE.Color(),
     cols = (o.colors ?? ["#e6bd80", "#c08a4c", "#a3703a", "#f0d6a6"]).map(rgb),
     hold = new THREE.Group();

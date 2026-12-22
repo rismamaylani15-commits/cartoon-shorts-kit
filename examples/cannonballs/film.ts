@@ -217,7 +217,7 @@ const toast: Shot = {
       ),
       toon({ color: "#e8961e", spec: 0.9 }),
     );
-    const fm = toon({ color: "#fff6e4" });
+    const fm = toon({ color: "#fff6e4", coat: "food" });
     for (let i = 0; i < 9; i++) {
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 10), fm);
       b.position.set(0.055 * Math.cos(i * 2.4), 0.73 + 0.02 * (i % 3), 0.055 * Math.sin(i * 2.4));
@@ -318,8 +318,8 @@ const heat: Shot = {
     },
   ],
   build: (g, set) => {
-    const wood = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 1, 10), toon({ color: "#d8ad6a" })),
-      cup = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.014, 8, 20), toon({ color: "#3d4152" })),
+    const wood = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 1, 10), toon({ color: "#d8ad6a", coat: "wood" })),
+      cup = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.014, 8, 20), toon({ color: "#3d4152", coat: "metal" })),
       ball = ironBall(0.1),
       rodG = new THREE.Group().add(wood, cup);
     inkAll(rodG, { px: 2.6, edges: false });
@@ -481,7 +481,7 @@ const fire: Shot = {
       boom = blast({ R: 2.0, seed: 6, dir: [0, 0.6, 0.3] }),
       sp = sparks({ n: 18, v: 0.9, life: 0.4, loop: true }),
       h = halo("#ff9a3c", 0.55, 0.9),
-      stick = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.62, 8), toon({ color: "#8a5a34" })),
+      stick = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.62, 8), toon({ color: "#8a5a34", coat: "wood" })),
       sG = new THREE.Group().add(stick),
       burn = halo("#ff9a4c", 6, 0.7);
     inkAll(sG, { px: 2.6, edges: false });

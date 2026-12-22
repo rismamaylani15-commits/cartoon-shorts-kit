@@ -17,6 +17,11 @@ shirt, noodles, talking, a doughnut, coffee). Each is one flying take.
   the light (`relief` in `toon()`). They make the world read as real 3D while the colours stay flat and clean.
 - **Real materials, painted.** Boards, bricks, stone, plaster, iron, bark and cloth are Material Maker graphs (`tools/materials/`, 25 of them in `public/mat/`), painted in few flat tones with
   their own normal map: `paint(name)` in `tex.ts`. A new one is a function in `graphs.py`; `npm run materials` exports it.
+- **Nothing is bare.** Whatever has no paint of its own gets a Material Maker **coat** by itself: `toon({ color })` and `metal(kind)` wear one of 8 near-white coats that keep the colour of the
+  thing (`COATS` in `look.ts`: metal, paint, wood, cloth, paper, food, earth, leaf). It is laid in metres from three sides, so any shape works without UVs. Say what a thing is made of with
+  `toon({ color, coat: "cloth" })`; left out it is "paint" ("metal" for `metal()`). Boards: `board(w, h, d, wood("#8a4a26"), paint("wood"), at)`, the grain runs along each board. A Sculta part
+  gets its coat from the name of its material (`coatOf` in `models.ts`: "easel" is wood, "pillow" is cloth, "dough" is food), so name materials after what they are. Light (glow over 0.6),
+  see-through things and `coat: false` (blades of grass) stay without. The coats are quiet on purpose: the references are few, big, clean shapes. `npm run test:coat`.
 - **Real shapes.** Things are modelled in Sculta (`tools/props/*.sculta`): `model(name, { px })` in `models.ts` loads one, the name of each material picks its paint. A new thing: write the
   `.sculta` file, `npm run props <name>`, `PREVIEW=dir` to see it. Do not build a stand-in from boxes in code.
 - **Real plants.** Palms, figs, bananas, oaks, bushes and ferns are grown with ProcThreeTree (`tools/plants/`): `plant(name, { at, h })` and `plants([names], n, seed, place)` in `plants.ts`.
@@ -65,8 +70,15 @@ splinters, sparks, flash, sun shaft; each has `.at(age in seconds)`). New places
 and an island, `examples/cell_and_field/sets.ts` a closed cell and open land.
 
 ## 4. The characters
-Cards drawn by code (`kit/drawn/`), one drawing per frame, at the size the shot needs. A round white head with a wide hat, a small bean body, thin black limbs with round
-ends, one even warm-black line (`#2b1a20`, never pure black).
+Cards drawn by code (`kit/drawn/`), one drawing per frame, at the size the shot needs. A white head with a wide hat, a small barrel body, thin black limbs with round
+ends, one warm-black line (`#2b1a20`, never pure black).
+- **The head is no circle.** Every head uses one template traced on the references (`kit/drawn/head.ts`): flat at the upper right, straight low sides, the chin a little to the left; the ink is thin on
+  the left (0.02 D) and thick on the right and under the chin (0.05 to 0.075 D). It does not mirror when the face turns.
+- **The body is a barrel, no cone** (`SHAPES`, `widthAt` in `body.ts`): 0.67 D wide at the middle, a flat hem with round corners, round shoulders that draw in to 0.5 D under the head, so there is a small
+  dent where the head sits on the body. `npm run test:shape` holds both to the measured numbers.
+- **One soft crescent of shade on every head** (`CRESCENT` in `build.ts`): the face is flat, then a lavender band (× 0.91, 0.885, 0.945) follows the outline from the right to under the chin, full for
+  0.05 D and gone after 0.14 D. It stays on the right of the picture when the head tilts and follows full cheeks. The light of the scene only tints the head. A low sun (`rim`) also makes the face
+  violet at the top and warm at the bottom.
 - `CAST` in `cast.ts` has the people of the three references as data. **Copy one and change it** for your own short: a hat, a base colour and two or three
   layers make a new person. A published short needs its own people, not the reference channel's.
 - Eyes: `lid` (calm), `dot`, `O` (shock), `arc` (happy), `chevron` (squeezed shut), `shine` (greed: big black eyes full of light). Mouths: `gnash` (straining), `line`, `smirk`, `smile`, `grin`, `lens`, `o`, `teeth`, `wavy`, `frown`. `sweat` adds drops. `wear.glasses`: `round`, `shades`, `aviator`, `monocle`, `mask` (a burglar's black band).

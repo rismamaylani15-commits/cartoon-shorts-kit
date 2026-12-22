@@ -5,12 +5,14 @@ import { mixHex } from "../toon/look";
 import { LINE, disc, patch, type Ctx, type P2 } from "./pen";
 
 export type Shape = "bean" | "slim" | "bell" | "barrel" | "round";
-export const SHAPES: Record<Shape, { low: number; top: number; /** height of the widest point */ belly: number }> = {
-  bean: { low: 0.348, top: 0.27, belly: 0.3 },
-  slim: { low: 0.27, top: 0.235, belly: 0.3 },
-  bell: { low: 0.42, top: 0.2, belly: 0.16 },
-  barrel: { low: 0.42, top: 0.36, belly: 0.38 },
-  round: { low: 0.44, top: 0.35, belly: 0.3 },
+/** half widths: low = the widest, at the height belly; top = under the head, 0.1 D over the chin. Measured: a barrel 0.67 D wide with round shoulders
+ *  that draw in to 0.5 D where the head sits on them, and a flat hem with round corners. */
+export const SHAPES: Record<Shape, { low: number; top: number; belly: number }> = {
+  bean: { low: 0.335, top: 0.175, belly: 0.4 },
+  slim: { low: 0.28, top: 0.15, belly: 0.4 },
+  bell: { low: 0.41, top: 0.17, belly: 0.22 },
+  barrel: { low: 0.44, top: 0.2, belly: 0.36 },
+  round: { low: 0.455, top: 0.2, belly: 0.33 },
 };
 export type Layer =
   | { t: "stripes"; color: string; period?: number; duty?: number }
@@ -39,19 +41,16 @@ export interface BodyPlan {
 /** the spine on the card: point and direction (up) at s, in D */
 export type Spine = (s: number) => { p: P2; n: P2 };
 
-export const widthAt = (o: (typeof SHAPES)[Shape] & { fat?: number }, s: number) => {
-  const r = 0.27,
-    e = Math.min(1, Math.max(0, s - o.belly) / (0.95 - o.belly)),
-    fat = Math.min(1, o.fat ?? 0),
-    in_ = e ** 1.15 * (1 - fat) + (1 - Math.sqrt(1 - e ** 2.1)) * fat, // a full shirt has round shoulders
-    k = s < o.belly ? 1 - 0.06 * ((o.belly - s) / o.belly) ** 2 : 1 + (o.top / o.low - 1) * in_;
-  const c = s < r ? Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, (r - s) / r), 2.5))) : 1;
-  return o.low * k * c;
+export const widthAt = (o: (typeof SHAPES)[Shape], s: number) => {
+  const r = 0.28,
+    e = Math.min(1, Math.max(0, s - o.belly) / (1.02 - o.belly)),
+    k = s < o.belly ? 1 - 0.06 * ((o.belly - s) / o.belly) ** 2 : 1 - (1 - o.top / o.low) * (1 - Math.sqrt(1 - e * e));
+  return o.low * k * (s < r ? Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, (r - s) / r), 2.6))) : 1);
 };
 
 export const drawBody = (x: Ctx, plan: BodyPlan, spine: Spine, side: number, top: number, rim?: string, fat = 0, loot?: Pose3["loot"]) => {
   const s0 = SHAPES[plan.shape],
-    sh = { low: s0.low + 0.42 * fat, top: s0.top + 0.1 * fat, belly: s0.belly + 0.03 * fat, fat }, // measured: 65 px wide empty, 135 px full
+    sh = { low: s0.low + 0.42 * fat, top: s0.top + 0.1 * fat, belly: s0.belly + 0.03 * fat }, // measured: 65 px wide empty, 135 px full
     N = 26;
   const q = (u: number, s: number): P2 => {
     const { p, n } = spine(s),
@@ -67,8 +66,8 @@ export const drawBody = (x: Ctx, plan: BodyPlan, spine: Spine, side: number, top
         s = c + (top - c) * e * e * (1.6 - 0.6 * e),
         { p, n } = spine(s),
         w = widthAt(sh, Math.max(0, s - c)),
-        l = Math.max(0, w - a),
-        r = Math.max(0, w - b);
+        l = w * (1 - a / sh.low),
+        r = w * (1 - b / sh.low);
       L.push([p[0] - n[0] * l, p[1] - n[1] * l]);
       R.push([p[0] + n[0] * r, p[1] + n[1] * r]);
     }
