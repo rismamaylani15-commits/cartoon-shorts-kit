@@ -13,7 +13,7 @@ const WAVES = [
   { a: 0.1, l: 4.6, h: 0.13, q: 1.8, short: 1 },
   { a: -0.7, l: 2.6, h: 0.06, q: 1.5, short: 1 },
 ];
-export interface Sea { /** 1 = the storm, 0.4 = after it */ storm: number; /** middle and radius of the oil (m, on the sea) */ oil: [number, number, number] }
+export interface Sea { /** 1 = the storm, 0.4 = after it */ storm: number; /** middle and radius of the oil (m, on the sea) */ oil: [number, number, number]; /** one great wave of its own that runs along +z: x, z of its crest, height, length (m); it breaks where there is no oil */ big?: [number, number, number, number] }
 const sm = (a: number, b: number, x: number) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 const oiled = (s: Sea, x: number, z: number) => 1 - sm(s.oil[2] * 0.75, s.oil[2] + 0.01, Math.hypot(x - s.oil[0], z - s.oil[1]));
 /** next to our own hull the sea is lower: it never comes up through the deck */
@@ -21,14 +21,17 @@ const lee = (x: number, z: number, hull: number) => 1 - hull * 0.55 * (1 - sm(0.
 export const waveH = (s: Sea, x: number, z: number, t: number, hull = 1) => {
   const o = oiled(s, x, z); let y = 0;
   for (const w of WAVES) { const k = (2 * Math.PI) / w.l, p = (x * Math.cos(w.a) + z * Math.sin(w.a)) * k - Math.sqrt(9.8 * k) * t, c = 0.5 + 0.5 * Math.sin(p), q = w.q + (1.05 - w.q) * o; y += w.h * (2 * Math.pow(c, q) - 0.8) * (1 - w.short * 0.94 * o) * (w.short ? s.storm : 0.35 + 0.65 * s.storm); }
-  return y * lee(x, z, hull);
+  const b = s.big; return y * lee(x, z, hull) + (b ? b[2] * ridge((z - b[1]) / b[3]) * Math.exp(-(((x - b[0]) / 7) ** 2)) : 0);
 };
+/** a wave in section: a long back (u < 0) and a steep face */
+function ridge(u: number) { return Math.exp(-((u < 0 ? u * 0.55 : u * 1.25) ** 2)); }
 const n = (v: number) => v.toFixed(5);
-const WAVE_GLSL = `uniform vec4 uOil; uniform float uStorm, uHull;
+const WAVE_GLSL = `uniform vec4 uOil; uniform vec4 uBig; uniform float uStorm, uHull;
   float oiled(vec2 p){ return 1.0 - smoothstep(uOil.z * 0.75, uOil.z + 0.01, distance(p, uOil.xy)); }
   float waveH(vec2 p, float t, float d, out float crest){ float o = oiled(p), y = 0.0, c, q, a; crest = 0.0;
   ${WAVES.map((w, i) => { const k = (2 * Math.PI) / w.l; return `c = 0.5 + 0.5 * sin(dot(p, vec2(${n(Math.cos(w.a) * k)}, ${n(Math.sin(w.a) * k)})) - ${n(Math.sqrt(9.8 * k))} * t); q = mix(${n(w.q)}, 1.05, o); a = ${n(w.h)} * (1.0 - ${n(w.short * 0.94)} * o) * ${w.short ? "uStorm" : "(0.35 + 0.65 * uStorm)"} * (1.0 - smoothstep(${n(w.l * 5)}, ${n(w.l * 16)}, d)); y += a * (2.0 * pow(c, q) - 0.8); ${i < 3 ? `crest += ${[0.62, 0.38, 0.3][i]} * pow(c, 3.0);` : ""}`; }).join("\n  ")}
-  return y * (1.0 - uHull * 0.55 * (1.0 - smoothstep(0.9, 2.2, length(vec2((p.x - 1.0) / 12.0, p.y / 3.4))))); }`;
+  float bu = (p.y - uBig.y) / uBig.w, bk = exp(-pow(abs(bu < 0.0 ? bu * 0.55 : bu * 1.25), 2.0)) * exp(-pow((p.x - uBig.x) / 7.0, 2.0)); crest += 1.1 * smoothstep(0.55, 1.0, bk) * step(0.4, uBig.z);
+  return y * (1.0 - uHull * 0.55 * (1.0 - smoothstep(0.9, 2.2, length(vec2((p.x - 1.0) / 12.0, p.y / 3.4))))) + uBig.z * bk; }`;
 /** hull: 1 = our ship lies in the middle, 0 = open water there */
 export const stormSea = (hull = 1) => {
   const R = 230, S = 220, p: number[] = [], ix: number[] = [];
@@ -36,7 +39,7 @@ export const stormSea = (hull = 1) => {
   for (let i = 0; i < R; i++) for (let j = 0; j < S; j++) { const a = i * S + j, b = i * S + ((j + 1) % S), c = a + S, d = b + S; ix.push(a, b, c, b, d, c); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix);
   const m = new THREE.ShaderMaterial({
-    uniforms: { uOil: { value: new THREE.Vector4(0, 0, 0, 0) }, uStorm: { value: 1 }, uHull: { value: hull }, uT: { value: 0 }, uFoam: { value: rgb("#f3f8f6") }, uGold: { value: rgb("#f2cf7a") } },
+    uniforms: { uOil: { value: new THREE.Vector4(0, 0, 0, 0) }, uBig: { value: new THREE.Vector4(0, -99, 0, 1) }, uStorm: { value: 1 }, uHull: { value: hull }, uT: { value: 0 }, uFoam: { value: rgb("#f3f8f6") }, uGold: { value: rgb("#f2cf7a") } },
     vertexShader: `varying vec3 vWp; varying vec2 vP; varying vec2 vS; varying float vC; varying float vH; uniform float uT; ${WAVE_GLSL}
       void main(){ vec2 p = position.xz; float d = length(p), c, u; float h = waveH(p, uT, d, c), e = max(0.12, d * 0.012); vS = vec2(waveH(p + vec2(e, 0.0), uT, d, u) - h, waveH(p + vec2(0.0, e), uT, d, u) - h) / e; vC = c; vH = h; vP = p; vec4 w = modelMatrix * vec4(p.x, h, p.y, 1.0); vWp = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `varying vec3 vWp; varying vec2 vP; varying vec2 vS; varying float vC; varying float vH; uniform float uT; uniform vec3 uFoam, uGold, uSeaFar, uSeaMid, uSeaNear, uSeaStroke, uSeaDark, uSkyC[8]; ${LOOK_GLSL} ${WAVE_GLSL}
@@ -64,7 +67,7 @@ export const stormSea = (hull = 1) => {
   });
   Object.assign(m.uniforms, U);
   const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.userData.noInk = me.userData.noAO = true; me.renderOrder = -8;
-  return Object.assign(me, { at: (s: Sea, t: number) => { m.uniforms.uOil.value.set(s.oil[0], s.oil[1], Math.max(0.001, s.oil[2]), 0); m.uniforms.uStorm.value = s.storm; m.uniforms.uT.value = t; } });
+  return Object.assign(me, { at: (s: Sea, t: number) => { m.uniforms.uOil.value.set(s.oil[0], s.oil[1], Math.max(0.001, s.oil[2]), 0); m.uniforms.uStorm.value = s.storm; m.uniforms.uBig.value.set(...(s.big ?? [0, -99, 0, 1])); m.uniforms.uT.value = t; } });
 };
 
 /** rain round a point: slanted strokes, thinner far away. k = how much of it falls */

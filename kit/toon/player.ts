@@ -42,6 +42,8 @@ export interface Shot<S extends string = string> {
   /** the opening this shot leaves through: its middle, the way it faces (default +Z), how near the camera goes (0.3 m), seconds of flight (1.2).
    *  build() names the mesh that opens: g.userData.gate = mesh */
   gate?: Gate;
+  /** no opening: the next shot begins on a picture of this one's last view (a photograph in a frame). The camera stands still while it melts into it */
+  match?: boolean;
   /** a hard cut to the next shot instead */
   cut?: boolean;
   /** how far behind its first station the camera comes in (0.6 m): less when a wall stands there */
@@ -80,8 +82,8 @@ export const camOf = (shots: Shot[], i: number, t: number): Cam => {
     into = flight(shots[i - 1]),
     out = i < shots.length - 1 ? flight(s) : 0;
   let c = pathAt(s.cam, (s.swoop === false ? dash : swoop)(s.cam, t * FPS));
-  if (into && t < SETTLE) c = flyOut(c, (t + into) / (into + SETTLE), s.enter);
-  if (out && t > s.len - out) {
+  if (into && t < SETTLE && !shots[i - 1].match) c = flyOut(c, (t + into) / (into + SETTLE), s.enter);
+  if (out && !s.match && t > s.len - out) {
     const u = (t - s.len + out) / out,
       ahead = c.pos.map((v, j) => v + (c.target[j] - v) * 0.5) as V3;
     c = s.gate ? flyInto(c, s.gate, u) : { ...c, pos: c.pos.map((v, j) => v + (ahead[j] - v) * 0.5 * u * u) as V3 };
