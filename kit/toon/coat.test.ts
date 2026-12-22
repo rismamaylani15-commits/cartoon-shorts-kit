@@ -44,6 +44,7 @@ for (const [n, metallic, c] of [
   ["china", 0, "paint"],
   ["cardboard", 0, "paper"],
   ["washbowl", 0, "paint"],
+  ["sack", 0, "burlap"],
   ["rock_dark", 0, "stone"],
   ["soil", 0, "earth"],
   ["tractor_red", 0, "worn"],

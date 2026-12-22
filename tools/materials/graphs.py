@@ -526,6 +526,23 @@ def coat_cloth():
     return g.finish(al, g.over(rumple, g.color(weave, (0, "#505050"), (1, "#ffffff")), None, 0.4), 0.35, 0.015)
 
 
+def coat_burlap():
+    """sacking: a coarse open weave you can count, thick and thin threads, slubs, dust and damp stains"""
+    g = G(73)
+    al = g.color(g.noise(5, 5, 5), (0.25, "#c9bfb0"), (0.5, "#e2d9ca"), (0.75, "#fbf4e6"))
+    weave = g.add("weave2", columns=36, rows=36, width_x=0.8, width_y=0.8, stitch=1)
+    al = g.over(al, g.flat("#4e4034"), g.mask(weave, 0.5, 0.0), 0.75)
+    al = g.over(al, g.color(weave, (0.3, "#b5a690"), (1, "#ffffff")), None, 0.5, 2)
+    across = g.hair(3, 36)
+    up = g.add("transform2", g.hair(3, 36), translate_x=0, translate_y=0, rotate=90, scale_x=1, scale_y=1, mode=1)
+    al = g.over(al, g.flat("#fffaf0"), g.mask(across, 0.64, 0.8), 0.45)
+    al = g.over(al, g.flat("#7d6a56"), g.mask(up, 0.64, 0.8), 0.4)
+    al = g.over(al, g.flat("#6b5442"), g.mask(g.noise(4, 4, 6, 0.65), 0.56, 0.72), 0.42)
+    al = g.over(al, g.flat("#574434"), g.mask(g.noise(26, 26, 4, 0.7), 0.7, 0.74), 0.4)
+    h = g.over(g.color(weave, (0, "#000000"), (1, "#ffffff")), g.noise(7, 7, 4), None, 0.3)
+    return g.finish(al, h, 1.3, 0.02, 14, 14)
+
+
 def coat_paper():
     """paper and card: soft fibres, a few flecks"""
     g = G(35)
@@ -648,6 +665,7 @@ COATS = {
     "paint": (coat_paint, [1.6, 1.6], 0),
     "wood": (lambda: boards("#e9e1d9", "#85756c", rows=4, joints=False, streak=1.1, vary=0.03, line_w=0.008, seed=33), [1.6, 0.8], 0),
     "cloth": (coat_cloth, [0.5, 0.5], 0),
+    "burlap": (coat_burlap, [0.42, 0.42], 0),
     "paper": (coat_paper, [0.24, 0.24], 0),
     "food": (coat_food, [0.14, 0.14], 0),
     "stone": (coat_stone, [1.3, 1.3], 0),

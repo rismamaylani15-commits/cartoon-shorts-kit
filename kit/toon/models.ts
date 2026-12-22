@@ -39,7 +39,8 @@ const KINDS: [string, Coat][] = [
   ["tractor|drum|machine|tamper|loco|valve|wheel|boom|crane|ambulance|car|truck|engine|tank|pump|pipe", "worn"], // painted steel
   ["iron|steel|brass|gold|gilt|silver|copper|tin|metal|chain|blade|bead|bright|forge", "metal"],
   ["wood|wooden|easel|pole|spar|stick|rail|hull|stripe|plank|board|cork|handle", "wood"],
-  ["cloth|rope|braid|blanket|pillow|pad|piping|leather|canvas|curtain|rug|sack", "cloth"],
+  ["burlap|sack|sandbag|jute", "burlap"],
+  ["cloth|rope|braid|blanket|pillow|pad|piping|leather|canvas|curtain|rug", "cloth"],
   ["paper|note|label|band|card|cardboard|book|map", "paper"],
   ["dough|icing|sprinkle|foam|noodle|broth|bread|cake|cheese|meat|fruit|food", "food"],
   ["stone|rock|boulder|cliff|granite|marble|slab", "stone"],

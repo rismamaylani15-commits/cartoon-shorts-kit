@@ -348,7 +348,7 @@ void main(){
 }`;
 
 /** The coats: Material Maker paints in near-white (tools/materials) that take the colour of what they cover. Everything without a map gets one by itself. */
-export const COATS = ["metal", "worn", "paint", "wood", "cloth", "paper", "food", "earth", "stone", "leaf"] as const;
+export const COATS = ["metal", "worn", "paint", "wood", "cloth", "burlap", "paper", "food", "earth", "stone", "leaf"] as const;
 export type Coat = (typeof COATS)[number];
 type CoatU = { map: { value: THREE.Texture | null }; nor: { value: THREE.Texture | null }; rep: { value: THREE.Vector2 } };
 const coats = Object.fromEntries(
@@ -367,7 +367,7 @@ export interface ToonOpts {
   repeat?: [number, number];
   /** what it is made of, when it has no map: its Material Maker coat, laid in metres without UVs, the grain along the thing's own Y. With `repeat` it lies by
    * the UVs. Left out = "paint" ("metal" on metal()); false = none. Light (glow over 0.6) and see-through things have none */ coat?: Coat | false;
-  /** how plainly the coat shows (1 = quiet; the Sculta models wear theirs at 1.9) */ coatK?: number;
+  /** how plainly the coat shows (1 = as painted, 1.5 = default; the Sculta models wear theirs at 1.9) */ coatK?: number;
   /** the colour of its shaded side, when it is not just a darker base (rock: peach and lavender) */ shade?: string;
   /** boxes and planks: each face one even tone */ flat?: boolean;
   /** depth of the painted seams and grain (1 = real; 0 = flat paint). Default 1; needs the map's normal map (tex.ts paint) */ relief?: number;
@@ -393,7 +393,7 @@ const make = (o: ToonOpts, m?: { hi: string; mid: string; low: string; tint?: st
     uniforms: {
       ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),
       uColor: { value: rgb(o.color ?? "#ffffff") },
-      uCoatK: { value: o.coatK ?? 1 },
+      uCoatK: { value: o.coatK ?? 1.5 },
       uMap: c ? c.map : { value: o.map ?? null },
       uUseMap: { value: o.map || c ? 1 : 0 },
       uRep: coat === 3 ? c!.rep : { value: new THREE.Vector2(...(o.repeat ?? [1, 1])) },

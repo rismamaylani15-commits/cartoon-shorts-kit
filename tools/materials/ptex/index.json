@@ -294,6 +294,14 @@
   "level": false,
   "coat": true
  },
+ "burlap": {
+  "size": [
+   0.42,
+   0.42
+  ],
+  "level": false,
+  "coat": true
+ },
  "paper": {
   "size": [
    0.24,

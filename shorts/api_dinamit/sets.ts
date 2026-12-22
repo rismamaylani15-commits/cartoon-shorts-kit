@@ -105,10 +105,9 @@ export const gurun = () => {
   for (const [p, r, L] of [[[-1.5, 0.5, -0.6], [0.2, 0.3, 1.0], 2.8], [[1.7, 0.55, -0.9], [0.1, 0.5, -0.95], 3.0], [[1.35, 0.14, 0.5], [0, 0.7, 1.5], 1.8], [[-1.55, 0.12, 0.7], [0, -0.5, 1.52], 1.6], [[0.4, 0.8, -1.6], [0.5, 0, 0.3], 2.6]] as [V3, V3, number][]) near.add(mesh(new THREE.BoxGeometry(0.17, L, 0.17), burnt, p, r));
   inkAll(near, { px: 2.4, edges: true });
   g.add(far, near, model("wellhead", { px: 2.8 }), contact(0, 0, 1.5, 0.01, 0.5, 1.4));
-  // a wall of sand bags
-  const bags = new THREE.Group(), bag = new THREE.CapsuleGeometry(0.15, 0.3, 6, 14).rotateZ(PI / 2), cloth = [toon({ color: "#dcbf8c", coat: "cloth" }), toon({ color: "#cfae78", coat: "cloth" })];
-  for (let y = 0; y < 2; y++) for (let i = 0; i < 6 - (y % 2); i++) { const b = mesh(bag, cloth[(i + y) % 2], [-1.45 + 0.58 * (i + 0.5 * (y % 2)), 0.13 + 0.21 * y, BAGS + 0.03 * Math.sin(i * 5 + y)]); b.scale.set(1, 0.8, 1.1); bags.add(b); }
-  inkAll(bags, { px: 2.2, edges: false });
+  // a wall of sand bags, every one filled a little differently
+  const bags = new THREE.Group(), lump = noise({ seed: 6, freq: 1.3 });
+  for (let y = 0; y < 2; y++) for (let i = 0; i < 6 - y; i++) { const b = model("sandbag", { px: 2.4, angle: 60 }), k = lump(i * 3.7, y * 5.1), q = lump(y * 4.3 + 9, i * 2.9); b.position.set(-1.45 + 0.58 * (i + 0.5 * y), 0.205 * y, BAGS + 0.05 * k); b.rotation.set(0.05 * q, 0.16 * k, 0.06 * q * y); b.scale.set(1 + 0.04 * q, 0.98 + 0.1 * k, 1.08); bags.add(b); }
   g.add(bags, contact(0, BAGS + 0.05, 1.8, 0.012, 0.35, 0.35));
   // the board of the field
   const sg = signTex("SUMUR 13", { w: 1.5, h: 0.5, back: "#fbeccb", ink: "#7a2a20", face: "roman", border: "#7a2a20" }), sign = new THREE.Group().add(board(1.6, 0.6, 0.06, wood("#a5643a"), paint("wood"), [0, 1.35, 0]), board(0.09, 1.6, 0.09, wood("#8a5a36"), paint("wood"), [-0.55, 0.7, -0.05]), board(0.09, 1.6, 0.09, wood("#8a5a36"), paint("wood"), [0.55, 0.7, -0.05]));
