@@ -28,6 +28,13 @@ export const faceTex = (kind: "sulk" | "tough" | "calm" | "sun") =>
       }
     }
   });
+/** the same shade as on the faces of the people: a soft crescent on the right and under the chin, to multiply with a colour */
+export const shadeMap = () =>
+  paintTex("face_shade", 256, 256, [1, 1], (x) => {
+    const g = x.createRadialGradient(77, 64, 113, 77, 64, 205);
+    g.addColorStop(0, "#ffffff"); g.addColorStop(0.35, "#e6c4bc"); g.addColorStop(1, "#b98a90");
+    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+  }).map;
 export const facePlane = (kind: Parameters<typeof faceTex>[0], w: number) => {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w), toon({ map: faceTex(kind).map, glow: 1, relief: 0, fog: 0 }));
   m.userData.noInk = m.userData.noAO = true;
@@ -128,7 +135,9 @@ export const buildCut = () => {
     weed.add(b);
   }
   void green;
-  const bulb = mesh(new THREE.SphereGeometry(0.135, 26, 18), toon({ color: "#7fd05a", shade: "#3d8a4c" }), [-0.03, 0.06, 0]), sulk = facePlane("sulk", 0.23);
+  const ball = new THREE.SphereGeometry(0.135, 26, 18), bp = ball.attributes.position;
+  for (let i = 0; i < bp.count; i++) ball.attributes.uv.setXY(i, 0.5 + bp.getZ(i) / 0.27, 0.5 + bp.getY(i) / 0.27); // painted from the front (the camera looks along +x)
+  const bulb = mesh(ball, toon({ map: shadeMap(), relief: 0, color: "#7fd05a", shade: "#3d8a4c" }), [-0.03, 0.06, 0]), sulk = facePlane("sulk", 0.23);
   sulk.rotation.y = -Math.PI / 2;
   sulk.position.set(-0.19, 0.055, 0);
   weed.add(bulb, sulk);
@@ -163,9 +172,10 @@ export const buildCut = () => {
         drops.setMatrixAt(i, q.matrix);
       }
     drops.instanceMatrix.needsUpdate = true;
-    const up = ease((t - T.weed + 0.35) / 0.5), sag = ease((t - 32.35) / 0.5);
-    weed.visible = up > 0.01;
-    weed.position.set(X.cut - 0.1, 0.02 - 0.34 * (1 - up) + 0.012 * Math.sin(t * 24) * (1 - sag), -1.42);
+    const up = ease((t - T.weed + 0.45) / 0.7), sag = ease((t - 32.35) / 0.5);
+    weed.visible = up > 0.001;
+    weed.scale.setScalar(Math.max(0.001, up)); // it sprouts out of the earth
+    weed.position.set(X.cut - 0.1, 0.02 + 0.012 * Math.sin(t * 24) * (1 - sag), -1.42);
     blades.forEach((b, i) => { b.rotation.x = b.userData.a * 1.0 + sag * (b.userData.a >= 0 ? 1.05 : -1.05) + 0.05 * Math.sin(t * 6 + i); });
     sulk.scale.setScalar(1 + 0.04 * Math.sin(t * 11));
     g.visible = t > 21.5 && t < 34.5;

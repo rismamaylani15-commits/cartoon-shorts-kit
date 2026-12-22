@@ -36,7 +36,7 @@ const on = (h: (t: number) => number) => (p: Pose3, t: number): Pose3 => {
 };
 const HX = X.home + 0.2;
 interface Cue extends Actor { from: number; to: number }
-const CAST: Cue[] = [
+export const CAST: Cue[] = [
   {
     // he looks at the stones, the train blows past, he snaps his fingers
     from: 0, to: 10.5, style: TOKOH, fix: on(() => DECK),
@@ -53,7 +53,7 @@ const CAST: Cue[] = [
   },
   {
     // the track drowns: he runs out of ideas
-    from: 9, to: 17, style: MANDOR, fix: on(() => 0),
+    from: 0, to: 17, style: MANDOR, fix: on(() => 0),
     script: { seed: 7, keys: [
       { t: 9, at: D(15.0, 2.35), turn: -2.4, face: { eyes: "O", mouth: "o", look: [0, 0.6] } },
       { t: 12.0, turn: -2.3, handR: [0.35, 1.45, 0.25], elbowR: [1, 0.2, 0], lean: [0, -0.1], face: { eyes: "O", mouth: "wavy", look: [0, -0.8], brows: { ang: 0.35, height: 0.05 } } },

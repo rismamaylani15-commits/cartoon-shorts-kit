@@ -10,7 +10,7 @@ import { board, contact, mesh } from "../../kit/toon/props";
 import { model } from "../../kit/toon/models";
 import { CORR, RUNS, T, X, ease, hash, latAt, machineX, rainAt, sinkAt, strainAt, sunY } from "./layout";
 import { RAIL_TOP, buildTrack, crushed } from "./track";
-import { buildCut, facePlane } from "./cutaway";
+import { buildCut, facePlane, shadeMap } from "./cutaway";
 
 export const DECK = 0.55; // height of the platforms
 
@@ -126,7 +126,7 @@ const ruler = () => {
 };
 
 const theSun = () => {
-  const g = new THREE.Group(), body = new THREE.Mesh(new THREE.CircleGeometry(1, 72), toon({ color: "#ffd02e", glow: 1, fog: 0 })), rim = new THREE.Mesh(new THREE.CircleGeometry(1.035, 72), toon({ color: "#8a3a10", glow: 1, fog: 0 })), rays = new THREE.Group();
+  const g = new THREE.Group(), body = new THREE.Mesh(new THREE.CircleGeometry(1, 72), toon({ map: shadeMap(), relief: 0, color: "#ffd02e", glow: 1, fog: 0 })), rim = new THREE.Mesh(new THREE.CircleGeometry(1.035, 72), toon({ color: "#8a3a10", glow: 1, fog: 0 })), rays = new THREE.Group();
   rim.position.z = -0.02;
   for (let i = 0; i < 16; i++) {
     const L = i % 2 ? 0.34 : 0.5, sh = new THREE.Shape([[-0.13, 0], [0.13, 0], [0, L]].map((p) => new THREE.Vector2(...(p as [number, number])))), a = (i / 16) * 6.283;

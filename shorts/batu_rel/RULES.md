@@ -6,3 +6,5 @@
 5. The world is closed: `python checkers/world_holes.py <video>` must say PASS.
 6. The gravel is small (stones of 9 to 16 cm, a person is 1.35 m) and looks like real rock: `granite` and `ballast` from Material Maker.
 7. Train, ground, grass, roof, sleepers, platform and rails wear Material Maker paints (`tools/materials/graphs.py`). No plain colour on a large surface.
+8. Nobody pops in or out: `checks.ts` must say PASS. The tuft of grass sprouts out of the earth.
+9. Every face has a soft gradient shade on the right side and under the chin (`paintHead` in `kit/drawn/build.ts`, `shadeMap` for the sun and the grass).
