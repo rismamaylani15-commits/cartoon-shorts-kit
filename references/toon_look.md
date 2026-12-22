@@ -116,7 +116,8 @@ const script: Script = { seed: 4, keys: [
 
 ### Talking (`kit/drawn/speech.ts`, on by itself when a script has `words`)
 Measured frame by frame: a new drawing of the mouth every 2-3 frames (10 drawings: shut, m/b/p, wide a, small a, e with both rows of teeth, i, o, u, n, f with the upper lip), one in-between drawing
-before every wide mouth, one wide mouth per word. The head hardly moves: it dips on the word that carries the clause, one brow and a raised hand go with it, and the eyes blink in the pause.
+before every wide mouth, one wide mouth per word. The head hardly moves: it dips on the word that carries the clause, one brow and a raised hand go with it, and the eyes blink in the pause. On EVERY blink the head bounces a little: up 0.06 D and 2 to 3 % wider
+3 frames after the lids close, calm 8 frames later (`perform` does it by itself).
 `spread("text", at, rate)` gives words without a voice. With a voice, pass its real word times.
 
 ### Small acts (`kit/drawn/actions.ts`)

@@ -24,6 +24,7 @@ CAST.forEach((a, i) => {
 const ok = (c: boolean, m: string) => { if (!c) bad++; console.log(c ? "PASS" : "FAIL", m); };
 const s = takeStats(SHOTS);
 ok(s.cuts === 0 && s.top.px <= 130 && s.mean >= 11 && s.mean <= 26 && s.fast >= 0.2, `quick camera, one take: ${s.cuts} cuts, mean ${s.mean.toFixed(1)} px per frame (11 to 26), over 16 px in ${(100 * s.fast).toFixed(0)} % (at least 20), top ${s.top.px.toFixed(0)} (130)`);
+ok(s.moves >= 20 && s.moves <= 30 && s.move >= 0.6 && s.rest >= 0.7, `the take of the pirate reference: ${s.moves.toFixed(0)} moves per minute (20 to 30), a move ${s.move.toFixed(2)} s (at least 0.6), a rest ${s.rest.toFixed(2)} s (at least 0.7)`);
 const inside = Array.from({ length: LEN * 30 }, (_, f) => f).filter((f) => {
   const t = f / 30, [x, y, z] = pathAt(CAM, dash(CAM, f)).pos;
   return y > 0.3 && y < 3.3 && Math.abs(z) < 1.15 && (Math.abs(x - machineX(t)) < 4 || RUNS.some((r) => t >= r.t0 && t < r.t1 && x > r.front(t) - TRAIN - 0.3 && x < r.front(t) + 0.3));

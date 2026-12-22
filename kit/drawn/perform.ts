@@ -4,7 +4,7 @@
 //   · before a big move the body dips and pulls back a little (anticipation); the eyes and the head turn before the shoulders
 //   · feet never slide: a foot is planted or it steps. A key somewhere else becomes real steps (heel, roll, toe-off), hips ride over the standing leg, arms swing against the legs
 //   · hits push the body and it swings back; jumps are ballistic (crouch, flight at g, landing on bent knees)
-//   · breathing, a slow shift of weight and blinks never stop
+//   · breathing, a slow shift of weight and blinks never stop; on every blink the head bounces a little, up and wide, and settles
 // Same input, same pose: no state between frames. Units: D (0.5 m) and seconds.
 import type { Face, Foot, Pose3, V3 } from "../character/skeleton";
 import { blinkAt, clamp, faceChange, mix, mix3, smooth, swingFoot, type Word } from "../character/motion";
@@ -485,11 +485,12 @@ export const perform = (s: Script, t: number): Pose3 => {
     bw = dir3(turn, [bx, 0, bz]);
   // ---- face
   let face = K[0].face,
-    fi = 0;
+    fi = 0,
+    hop = 0; // the small bounce of the head on every blink
   for (let i = 1; i < K.length; i++) {
     if (K[i].face === K[i - 1].face || t < K[i].t) continue;
     const q = ((t - K[i].t) * fps) / 9;
-    if (K[i].face.eyes !== K[i - 1].face.eyes) hdy += 0.045 * swing(t - K[i].t - 0.1, 15, 0.42); // the head hops up as the new eyes open
+    hop += swing(t - K[i].t - 0.075, 13, 0.42); // a new face comes inside a blink
     face = faceChange(face, K[i].face, q);
     fi = i;
   }
@@ -508,7 +509,13 @@ export const perform = (s: Script, t: number): Pose3 => {
     Math.round(t * fps),
     blinks.map((b) => Math.round(b * fps)),
   );
-  if (bl && !["arc", "chevron", "line"].includes(face.eyes)) face = { ...face, blink: Math.max(face.blink ?? 0, bl) };
+  if (!["arc", "chevron", "line"].includes(face.eyes)) {
+    if (bl) face = { ...face, blink: Math.max(face.blink ?? 0, bl) };
+    for (const b of blinks) if (t > b && t < b + 0.8) hop += swing(t - b, 13, 0.42);
+  }
+  // measured on the pirate reference: 3 frames after the lids close the head is 0.05 to 0.14 D higher and a little wider, 8 frames later it is calm
+  hop = Math.min(1, hop);
+  hdy += 0.09 * hop;
   if (s.words) {
     const f = t * fps,
       say = lips(f + 1e-6, s.words),
@@ -533,7 +540,7 @@ export const perform = (s: Script, t: number): Pose3 => {
     turn: chest,
     lean: [lw[0] + wx, lw[2] + wz],
     bend: [bw[0], bw[2]],
-    head: { turn: hTurn, tilt: hTilt, dx: hdx, dy: hdy },
+    head: { turn: hTurn, tilt: hTilt, dx: hdx, dy: hdy, squash: 1 - 0.07 * hop },
     footR,
     footL,
     handR: held("handRAt", w3(hr)),
