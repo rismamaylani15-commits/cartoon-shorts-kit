@@ -17,7 +17,7 @@ const ASSETS = [
   tex("rough_linen", "diff", "col"), tex("rough_linen", "nor_gl", "nor"), tex("rough_linen", "rough", "rough"),
   sky("kloppenheim_06_puresky"), sky("rogland_moonlit_night"), sky("spruit_sunrise"),
   // shorts/toraja: limestone cliff, grassy valley ground, a stony path, the forest floor (scanned PBR sets)
-  ...["cliff_side", "aerial_grass_rock", "rocky_trail", "forrest_ground_01"].flatMap((n) => [tex(n, "diff", "col"), tex(n, "nor_gl", "nor"), tex(n, "rough", "rough")]),
+  ...["cliff_side", "aerial_grass_rock", "red_dirt_mud_01", "forrest_ground_01"].flatMap((n) => [tex(n, "diff", "col"), tex(n, "nor_gl", "nor"), tex(n, "rough", "rough")]),
   // caption font: Montserrat (variable weight, SIL Open Font Licence) from the Google Fonts repository
   { url: "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf", to: "fonts/Montserrat.ttf" },
 ];

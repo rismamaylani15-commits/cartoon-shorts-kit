@@ -230,12 +230,21 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   // ground, terraces, mountains, path
   const valley = new THREE.Mesh(valleyGeo(), scanned("aerial_grass_rock", [175, 175], { vc: true })); valley.receiveShadow = true;
   const terraces = new THREE.Mesh(terraceGeo(), scanned("aerial_grass_rock", [40, 56], { vc: true })); terraces.receiveShadow = terraces.castShadow = true;
-  const path = new THREE.Mesh(pathGeo(), scanned("rocky_trail", [1, 1])); path.receiveShadow = true;
+  const path = new THREE.Mesh(pathGeo(), scanned("red_dirt_mud_01", [1, 1])); path.receiveShadow = true;
   const hills = new THREE.Group(), hillMat = new THREE.MeshStandardMaterial({ color: "#3f6a3a", roughness: 1 });
   [[-420, -500, 260, 190], [60, -620, 330, 240], [520, -420, 280, 200], [700, 150, 260, 170], [-650, 200, 300, 230], [-300, 640, 280, 160], [380, 650, 300, 180], [-80, -340, 160, 110]].forEach(([x, z, r, h], i) => {
     const m = new THREE.Mesh(hillGeo(r, h, r * 0.8, 30 + i), hillMat); m.position.set(x, -4, z); m.rotation.y = i; hills.add(m); });
-  [valley, terraces, path, hills].forEach((o) => { o.userData.noInk = true; o.traverse((c) => { c.userData.noInk = true; }); });
-  root.add(valley, terraces, path, hills);
+  // the yard between the houses and the barns: bare red earth, its edges fading into the grass (an alpha ramp)
+  const yardFade = canvasTex(256, 64, (g) => { const a = g.createLinearGradient(0, 0, 256, 0), b = g.createLinearGradient(0, 0, 0, 64);
+    for (const [gr, k] of [[a, 0.08], [b, 0.25]] as const) { gr.addColorStop(0, "#000"); gr.addColorStop(k, "#fff"); gr.addColorStop(1 - k, "#fff"); gr.addColorStop(1, "#000"); }
+    g.fillStyle = a; g.fillRect(0, 0, 256, 64); g.globalCompositeOperation = "multiply"; g.fillStyle = b; g.fillRect(0, 0, 256, 64); });
+  yardFade.colorSpace = THREE.NoColorSpace;
+  const yardMat = scanned("red_dirt_mud_01", [1, 1]); yardMat.alphaMap = yardFade; yardMat.transparent = true; yardMat.depthWrite = false;
+  const yard = new THREE.Mesh(new THREE.PlaneGeometry(80, 22).rotateX(-Math.PI / 2), yardMat); yard.position.set(0, 0.02, 0); yard.receiveShadow = true; yard.renderOrder = 1;
+  // the scan repeats every 4 m: UVs in metres on a material of its own (the path keeps its own repeat)
+  { const uv = yard.geometry.attributes.uv; yard.geometry.setAttribute("uv1", uv.clone()); yardFade.channel = 1; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 20, uv.getY(i) * 5.5); }   // the fade reads uv1 (0-1 over the yard)
+  [valley, terraces, path, hills, yard].forEach((o) => { o.userData.noInk = true; o.traverse((c) => { c.userData.noInk = true; }); });
+  root.add(valley, terraces, path, hills, yard);
   // the village
   const village = new THREE.Group();
   root.add(village);

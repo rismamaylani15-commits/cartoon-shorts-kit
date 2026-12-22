@@ -21,13 +21,11 @@ gable_b = extrude2d([(-W/2 - 0.2, 0), (W/2 + 0.2, 0), (0, RW * 0.95)], 0, 0.12) 
 # the saddle roof: a ridge that sweeps up and out at both ends like a boat; eaves narrow and lift towards the tips
 roof = sheet([[((u * RL / 2) * (1 + 0.3 * u * u), v * RW * (1 - 0.55 * abs(u) * abs(u) * abs(u)), H + SWEEP * u * u * sqrt(abs(u)) - abs(v) * RW * 0.9 * (1 - 0.6 * u * u * sqrt(abs(u)))) for v in [-1 + 2 * j / 14 for j in range(15)]] for u in [-1 + 2 * i / 48 for i in range(49)]], t=0.35) | mat("roof", color=(0.27,0.2,0.16), roughness=0.95, double_sided=true) | unwrap()
 
-# tall posts under the roof tips; the front one carries the stacked buffalo horns
-TIPX = (RL / 2) * 1.3 * 0.94
-TIPZ = H + SWEEP * 0.94
-tip_f = cyl(0.16, TIPZ, segs=10, at=(TIPX, 0, 0), z0=0) | mat("post", color=(0.35,0.23,0.16), roughness=0.85)
-tip_b = cyl(0.16, TIPZ, segs=10, at=(-TIPX, 0, 0), z0=0) | mat("post", color=(0.35,0.23,0.16), roughness=0.85)
+# no posts under the roof tips (the tips fly free); the buffalo horns are stacked on a short front column under the gable
+FX = L / 2 + 0.35
+col_f = cyl(0.16, TOP, segs=10, at=(FX, 0, 0), z0=0) | mat("post", color=(0.35,0.23,0.16), roughness=0.85)
 _horn = torus(0.42, 0.06, segs=16, rings=6) | cut(box(1, 1, 1), at=(0, 0.5, 0)) | rot(90, 0, 0) | mat("horn", color=(0.92,0.88,0.8), roughness=0.6)
-horns = inst(_horn, at=[(TIPX + 0.05, 0, 2.4 + k * 0.42) for k in range(9)], rot=[(0, 0, 90)])
+horns = inst(_horn, at=[(FX + 0.05, 0, 0.6 + k * 0.42) for k in range(9)], rot=[(0, 0, 90)])
 head = sphere(0.32, segs=16) | scale(0.7, 1, 0.8) | move(L/2 + 0.3, 0, TOP + 1.0) | mat("horn", color=(0.92,0.88,0.8), roughness=0.6)
 
 # a ladder on the yard side (+Y)
