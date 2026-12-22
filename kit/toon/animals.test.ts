@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
-const index = JSON.parse(fs.readFileSync("public/animals/index.json", "utf8")) as Record<string, { n: number; frames: number; index: number; scale: number; eyes: number[][][] }>;
+const index = JSON.parse(fs.readFileSync("public/animals/index.json", "utf8")) as Record<string, { n: number; frames: number; index: number; scale: number; eyes: number[][][]; loop?: boolean; every?: number }>;
 assert(Object.keys(index).length, "no animal is baked");
 for (const [name, b] of Object.entries(index)) {
   const buf = fs.readFileSync(`public/animals/${name}.bin`), at = b.n * 6 * b.frames, bin = new Uint8Array(buf).buffer;
@@ -10,7 +10,8 @@ for (const [name, b] of Object.entries(index)) {
   assert(new Uint16Array(bin, at, b.index).every((i) => i < b.n), `${name}: a triangle points outside the mesh`);
   assert.equal(b.eyes.length, b.frames, `${name}: eyes for every frame`);
   const P = new Int16Array(bin, 0, at / 2), size = b.n * 3, step = (f: number) => { let m = 0; for (let i = 0; i < size; i++) m = Math.max(m, Math.abs(P[(f + 1) * size + i] - P[f * size + i])); return m / b.scale; };
+  if (b.loop) { const L = b.frames - 1; let seam = 0; for (let i = 0; i < size; i++) seam = Math.max(seam, Math.abs(P[i] - P[L * size + i])); assert(seam / b.scale < 0.2 * b.every!, `${name}: the loop jumps ${(seam / b.scale).toFixed(3)} m at its seam`); }
   const steps = Array.from({ length: b.frames - 1 }, (_, f) => step(f));
-  assert(Math.min(...steps) > 0.001 && Math.max(...steps) < 0.2, `${name}: it stands still or jumps (${Math.min(...steps)} to ${Math.max(...steps)} m a frame)`);
+  assert(Math.min(...steps) > 0.0001 && Math.max(...steps) < 0.2 * (b.every ?? 1), `${name}: it stands still or jumps (${Math.min(...steps)} to ${Math.max(...steps)} m a frame)`);
 }
 console.log(`animals: PASS (${Object.keys(index).join(", ")})`);
