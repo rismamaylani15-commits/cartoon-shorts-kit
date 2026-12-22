@@ -1,0 +1,8 @@
+# A brass ship's clock, 0.24 m radius, hanging flat on a wall, its face to -Y; the groups "minute" and "hour" turn about Y, both point up at rest
+case = cyl(0.24, 0.1, segs=48, axis=y, at=(0, 0.05, 0)) | add(torus(0.222, 0.026, segs=48, rings=12) | rot(90, 0, 0)) | mat("brass", color=(0.86, 0.65, 0.18), metallic=1)
+dial = cyl(0.202, 0.012, segs=48, axis=y, at=(0, -0.004, 0)) | mat("dial", color=(0.98, 0.95, 0.86))
+ticks = box(0.012, 0.006, 0.034, at=(0, -0.012, 0.17)) | move(0, 0, 0)
+ticks = ticks | rot(90, 0, 0) | radial(12) | rot(-90, 0, 0) | mat("tar", color=(0.17, 0.11, 0.12))
+minute = extrude2d([(-0.012, -0.03), (0.012, -0.03), (0.007, 0.155), (0, 0.17), (-0.007, 0.155)], -0.004, 0.004) | rot(90, 0, 0) | move(0, -0.022, 0) | mat("tar", color=(0.17, 0.11, 0.12)) | group("minute", pivot=(0, 0, 0))
+hour = extrude2d([(-0.017, -0.02), (0.017, -0.02), (0.011, 0.095), (0, 0.112), (-0.011, 0.095)], -0.004, 0.004) | rot(90, 0, 0) | move(0, -0.016, 0) | mat("tar", color=(0.17, 0.11, 0.12)) | group("hour", pivot=(0, 0, 0))
+knob = cyl(0.018, 0.02, segs=16, axis=y, at=(0, -0.03, 0)) | mat("brass", color=(0.86, 0.65, 0.18), metallic=1)

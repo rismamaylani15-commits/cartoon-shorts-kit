@@ -1,0 +1,3 @@
+# The cook's iron pan, 0.17 m radius, lying flat, its handle to +X, the origin at the end of the grip
+pan = revolve([(0, 0), (0.135, 0), (0.172, 0.05), (0.18, 0.05), (0.18, 0.056), (0.166, 0.056), (0.13, 0.012), (0, 0.012)], segs=40) | move(-0.42, 0, 0) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+handle = tube([(-0.25, 0, 0.045), (-0.14, 0, 0.062), (0.02, 0, 0.06)], r=0.017) | mat("dark", color=(0.16, 0.11, 0.13))
