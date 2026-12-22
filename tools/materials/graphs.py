@@ -306,21 +306,6 @@ def soil():
     return g.finish(al, g.over(h, grit, None, 0.2), 1.6, 0.012, 20, 20)
 
 
-def turf():
-    """short grass from above: blades in every direction, dry tips, dark roots, bare spots"""
-    g = G(61)
-    al = g.color(g.noise(6, 6, 5, 0.6), (0.25, "#2f5a22"), (0.55, "#4d8230"), (0.8, "#739c3c"))
-    h = g.flat("#202020")
-    for i, (deg, x, y, c) in enumerate(((90, 26, 150, "#82b044"), (38, 24, 140, "#3a6a24"), (-34, 26, 150, "#9cc253"), (72, 22, 130, "#5c9434"), (-65, 24, 150, "#b4c868"))):
-        b = g.add("transform2", g.hair(x, y), translate_x=0.13 * i, translate_y=0.21 * i, rotate=deg, scale_x=1, scale_y=1, mode=1)
-        m = g.times(g.mask(g.shaky(b, 0.03, 12, 12), 0.6, 0.78), g.mask(g.noise(18 + 3 * i, 16, 3), 0.36, 0.56))
-        al = g.over(al, g.flat(c), m, 0.8)
-        h = g.over(h, g.flat("#%02x%02x%02x" % ((90 + 38 * i,) * 3)), m, 0.9)
-    al = g.over(al, g.flat("#1f3f1a"), g.mask(g.noise(30, 30, 4, 0.7), 0.6, 0.72), 0.45)
-    al = g.over(al, g.flat("#a89a5a"), g.mask(g.noise(7, 7, 6, 0.65), 0.62, 0.76), 0.3)
-    return g.finish(al, h, 1.1, 0)
-
-
 def roof_tiles():
     """old clay tiles, light (the set tints them): each its own tone, shadow under the next row, lichen"""
     g = G(67)
@@ -569,7 +554,6 @@ LIST = {
     "train_paint": (train_paint, [3.7, 2.0], 1),
     "train_steel": (train_steel, [2.4, 2.0], 1),
     "soil": (soil, [2.6, 2.6], 0),
-    "turf": (turf, [2.2, 2.2], 0),
     "roof_tiles": (roof_tiles, [2.6, 2.6], 1),
     "old_wood": (old_wood, [2.1, 0.9], 0),
     "concrete": (concrete, [3.6, 3.6], 1),

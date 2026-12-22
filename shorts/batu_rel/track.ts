@@ -1,5 +1,6 @@
 // Batu rel · THE TRACK: ground, stones, sleepers and rails of the whole line. Everything is a pure function of the second (layout.ts).
 import * as THREE from "three";
+import { turf } from "../../kit/toon/grass";
 import { metal, toon, type V3 } from "../../kit/toon/look";
 import { inkAll } from "../../kit/toon/ink";
 import { paint, rng } from "../../kit/toon/tex";
@@ -80,20 +81,20 @@ const railGeo = (x0: number, x1: number, z: number) => {
   return g;
 };
 
+/** the grass has one even colour along the whole line: no thick place to stand in */
+export const FAR: [number, number] = [0, -1e4];
 export const buildTrack = () => {
   const g = new THREE.Group(),
     slab = new THREE.Group(),
     sand = paint("soil"),
-    lawn = paint("turf"),
     peb = paint("ballast"),
     rock = paint("granite"),
     dirtM = toon({ map: sand.map, color: "#e6d2bd" }),
-    grassM = toon({ map: lawn.map, color: "#e2efd2" }),
     fillM = toon({ map: peb.map, color: "#d2ccc8" });
   g.add(slab);
   // ground of the corridor: grass, and a bed of bare earth under the track
   for (const [a, b, to] of [[-160, SLAB[0], g], [SLAB[0], SLAB[1], slab], [SLAB[1], 420, g]] as const) {
-    to.add(strip(a, b, -CORR, -2.0, 0, grassM, lawn.size), strip(a, b, 2.0, CORR, 0, grassM, lawn.size), strip(a, b, -2.0, 2.0, 0.005, dirtM, sand.size));
+    to.add(...[strip(a, b, -CORR, -2.0, 0, dirtM, sand.size), strip(a, b, 2.0, CORR, 0, dirtM, sand.size)].map((q) => ((q.material = turf(q.geometry, "lawn", FAR, 1).material), q)), strip(a, b, -2.0, 2.0, 0.005, dirtM, sand.size));
   }
   // the pit: walls of earth round the sunken slab
   const soil = toon({ map: sand.map, color: "#c79a78", shade: "#8a7470", flat: true });

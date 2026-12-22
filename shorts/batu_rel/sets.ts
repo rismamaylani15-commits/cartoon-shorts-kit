@@ -4,12 +4,13 @@ import { metal, toon, type V3 } from "../../kit/toon/look";
 import { inkAll } from "../../kit/toon/ink";
 import { paint, paintTex, signTex } from "../../kit/toon/tex";
 import { cloud, skyDome } from "../../kit/toon/world";
-import { flowers, grass, telegraph } from "../../kit/toon/places";
+import { flowers, grass, turf } from "../../kit/toon/grass";
+import { telegraph } from "../../kit/toon/places";
 import { plants, type PlantName } from "../../kit/toon/plants";
 import { board, contact, mesh } from "../../kit/toon/props";
 import { model } from "../../kit/toon/models";
-import { CORR, RUNS, T, X, ease, hash, latAt, machineX, rainAt, sinkAt, strainAt, sunY } from "./layout";
-import { RAIL_TOP, buildTrack, crushed } from "./track";
+import { CORR, RUNS, SLAB, T, X, ease, hash, latAt, machineX, rainAt, sinkAt, strainAt, sunY } from "./layout";
+import { FAR, RAIL_TOP, buildTrack, crushed } from "./track";
 import { buildCut, facePlane, shadeMap } from "./cutaway";
 
 export const DECK = 0.55; // height of the platforms
@@ -22,14 +23,13 @@ const hill = (x: number, z: number) => {
   return -0.015 + Math.min(1, d / 45) ** 1.6 * (5 + 15 * n + 9 * m) + Math.min(1, e / 90) ** 1.5 * (17 + 7 * Math.sin(z * 0.045 + 1));
 };
 const land = () => {
-  const g = new THREE.Group(), tex = paint("turf"), far = paint("fields"),
-    near = toon({ map: tex.map, color: "#e2efd2" }), wide = toon({ map: far.map, color: "#d6efc0" });
-  for (const [z0, z1, nz, m, size] of [[CORR, 16, 2, near, tex.size], [-16, -CORR, 2, near, tex.size], [16, 260, 34, wide, far.size], [-260, -16, 34, wide, far.size], [-CORR, CORR, 2, near, tex.size]] as const) {
+  const g = new THREE.Group(), far = paint("fields"), wide = toon({ map: far.map, color: "#d6efc0" });
+  for (const [z0, z1, nz, m, size] of [[CORR, 16, 2, null, far.size], [-16, -CORR, 2, null, far.size], [16, 260, 34, wide, far.size], [-260, -16, 34, wide, far.size], [-CORR, CORR, 2, null, far.size]] as const) {
     for (const [x0, x1] of z0 === -CORR ? [[-260, -160], [420, 640]] : [[-260, 640]]) {
       const nx = Math.round((x1 - x0) / 9), geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, nx, nz).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0, (z0 + z1) / 2), P = geo.attributes.position, U = geo.attributes.uv;
       for (let i = 0; i < P.count; i++) { P.setY(i, hill(P.getX(i), P.getZ(i))); U.setXY(i, P.getX(i) / size[0], P.getZ(i) / size[1]); }
       geo.computeVertexNormals();
-      const me = mesh(geo, m);
+      const me = m ? mesh(geo, m) : turf(geo, "lawn", FAR, 1);
       me.castShadow = false;
       me.userData.noInk = true;
       g.add(me);
@@ -184,8 +184,13 @@ export const line = () => {
   const spot = (r: () => number, near: number, far: number): [number, number] => { for (let k = 0; ; k++) { const x = -40 + 240 * r(), z = (r() < 0.5 ? -1 : 1) * (near + (far - near) * r() ** 1.5); if (free(x, z) || k > 30) return [x, z]; } };
   g.add(plants(trees, 150, 4, (_, r) => { const [x, z] = spot(r, 11, 70); return { p: [x, hill(x, z) - 0.05, z], h: 4 + 4 * r(), k: 0.25 + 0.5 * r() }; }));
   g.add(plants(bushes, 90, 8, (_, r) => { const [x, z] = spot(r, 5.2, 13); return { p: [x, -0.05, z], h: 0.8 + 1.1 * r(), k: 0.35 + 0.5 * r() }; }));
-  g.add(grass(620, 12, (_, r) => { const [x, z] = spot(r, 3.5, 8); return { p: [x * 0.72 + 22, -0.03, z], h: 0.22 + 0.3 * r() }; }));
-  g.add(flowers(60, 6, (_, r) => { const [x, z] = spot(r, 3.6, 6); return [x * 0.6 + 40, -0.02, z]; }));
+  // tufts and groups of flowers along both sides of the line; none on the slab that sinks, low ones where the ruler and the snake are seen
+  const verge = (r: () => number, z0: number, z1: number): V3 => { for (;;) { const x = -14 + 146 * r(), z = (r() < 0.5 ? -1 : 1) * (z0 + (z1 - z0) * r() ** 1.6); if (free(x, z) && !(x > SLAB[0] - 0.4 && x < SLAB[1] + 0.4 && Math.abs(z) < CORR + 0.35)) return [x, -0.02, z]; } };
+  g.add(grass(4200, 12, (_, r) => { const p = verge(r, 2.15, 10); return { p, h: (Math.abs(p[2]) < 3 ? 0.13 : 0.2) + 0.2 * r() }; }, "lawn"));
+  g.add(grass(1500, 13, (_, r) => ({ p: [58 + 22 * r(), -0.02, 2.15 + 5 * r()], h: 0.09 + 0.1 * r() }), "lawn"));
+  let root: V3 = [0, 0, 0], kind = 0;
+  g.add(flowers(900, 6, (i, r) => { if (i % 5 === 0) { root = verge(r, 2.7, 7); kind = Math.floor(r() * 7); } return { p: [root[0] + (r() - 0.5) * 0.6, -0.02, root[2] + (r() - 0.5) * 0.5], h: 0.2 + 0.2 * r(), kind }; }));
+  g.add(flowers(110, 9, (i, r) => ({ p: [62 + 14 * r(), -0.02, 2.3 + 3 * r()], h: 0.1 + 0.08 * r() })));
   g.add(telegraph(Array.from({ length: 13 }, (_, i) => [-60 + i * 24, 0, 8.5] as V3), 6.2));
 
   // the mud

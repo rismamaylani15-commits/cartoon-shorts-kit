@@ -2,7 +2,7 @@
 //   npx esbuild shorts/batu_rel/sound.ts --bundle --platform=node --format=esm --outfile=out/batu_rel/sound.mjs && node out/batu_rel/sound.mjs
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { T } from "./layout";
+import { T, voiceAt } from "./layout";
 
 type Cue = { t: number; s: string; db: number; pan?: number; rate?: number; max?: number };
 const every = (a: number, b: number, d: number, f: (t: number, i: number) => Cue) => Array.from({ length: Math.floor((b - a) / d) + 1 }, (_, i) => f(a + i * d, i));
@@ -27,5 +27,5 @@ const CUES: Cue[] = [
 const out = process.cwd() + "/out/batu_rel", lib = out + "/sfx", file = (s: string) => `${lib}/${s.replace("/", "_")}.wav`, ear = process.env.EARSHOT || "earshot";
 mkdirSync(lib, { recursive: true });
 for (const s of [...new Set([...CUES.map((c) => c.s), "forest/morning"])]) if (!existsSync(file(s))) execFileSync(ear, ["make", "--sound", s, "--lufs", "-18", "-o", file(s)], { stdio: "pipe" });
-writeFileSync(out + "/cues.json", JSON.stringify(CUES.map(({ s, ...c }) => ({ ...c, file: file(s) })), null, 1));
+writeFileSync(out + "/cues.json", JSON.stringify(CUES.map(({ s, ...c }) => ({ ...c, t: voiceAt(c.t), file: file(s) })), null, 1));
 console.log(execFileSync("python3", ["audio/sound.py", "--voice", "shorts/batu_rel/voice/voice_id.mp3", "--cues", out + "/cues.json", "--ambience", file("forest/morning"), "--out", out + "/mix.wav"], { encoding: "utf8" }));

@@ -93,3 +93,18 @@ export const ToonFilm: React.FC<{ film: ToonFilmDef; captions?: Caption[] }> = (
     </AbsoluteFill>
   );
 };
+
+/** the words alone on a clear layer, laid over the one render without words by ffmpeg: another language or a new voice is a new layer, not a new render */
+export const ToonWords: React.FC<{ captions: Caption[] }> = ({ captions }) => {
+  const [wait] = useState(() => delayRender("caption font"));
+  useEffect(() => {
+    new FontFace("ToonCaption", `url(${staticFile("fonts/LibreFranklin.ttf")})`, { weight: "100 900" })
+      .load()
+      .then((f) => {
+        document.fonts.add(f);
+        continueRender(wait);
+      })
+      .catch(cancelRender);
+  }, [wait]);
+  return <ToonCaptions captions={captions} />;
+};
