@@ -128,7 +128,7 @@ const badai: Shot = {
     const eye = mesh(new THREE.CircleGeometry(1.6, 48).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), GATE1); eye.userData.noInk = eye.userData.noAO = true; eye.castShadow = false; g.userData.gate = eye;
     g.add(k, oil, pan, fish, clk, cask, chips, s1, s2, s3, bolt, eye);
     return (t, [, , cook], cam) => {
-      const sea = seaAt(t); sail1(t);
+      const sea = seaAt(t); sail1(t); eye.position.set(GATE1[0], SEA_Y + waveH(sea, GATE1[0], GATE1[2], t) + 0.3, GATE1[2]).applyMatrix4(deck.userData.out.matrixWorld);
       const q = kegAt(t); k.position.set(...q.p); k.quaternion.setFromAxisAngle(new THREE.Vector3(FACE[2], 0, -FACE[0]).normalize(), q.tip);
       const s = Math.sin(q.tip), c = Math.cos(q.tip); oil.from(add(q.p, [FACE[0] * 0.2 * s, 0.2 * c - 0.09, FACE[2] * 0.2 * s]), [FACE[0] * 0.55, -0.15, FACE[2] * 0.55], SEA_Y, t, { r: 0.06 * (1 - 0.7 * ease((t - 22.2) / 0.9)), tail: Math.max(0, t - 23.05) });
       // the empty cask on the waves shows what one breaker does
@@ -209,7 +209,7 @@ const rower = (s: 1 | -1) => (p: Pose3, t: number): Pose3 => { sail3(t + START[2
 const selamat: Shot = {
   len: len(2), set: "kapal", match: true, look: (t) => mixLook(mixLook(STORM, CLEARING, 0.6 + 0.4 * ease(t / 5)), FLASH, bump(t, b3(T.flash), b3(T.flash) + 0.3)), focus: [-5, 0.5, -1.2], r: 7, enter: 0.3,
   cam: [
-    st(0, [-2.5, 2.3, -8.6], [-7.2, -0.4, -5.2], 54), st(b3(44.7), [-2.9, 1.9, -8.6], [-7.2, -0.7, -5.5], 58), st(b3(46.2), [-3.5, 1.7, -8.7], [-7.6, -0.4, -5.2], 60), st(b3(47.35), [-4.4, 1.9, -7.9], [-9.4, 0.5, -3.7], 56), { ...st(b3(48.55), [-3.9, 2.5, -4.6], [-7.6, 0.2, -2.6], 58), via: true },
+    st(0, [-2.5, 2.3, -8.6], [-7.2, -0.4, -5.2], 54), st(b3(44.7), [-2.9, 1.9, -8.6], [-7.3, -0.3, -5.4], 60), st(b3(46.2), [-3.5, 1.7, -8.7], [-7.6, -0.4, -5.2], 60), st(b3(47.35), [-4.4, 1.9, -7.9], [-9.4, 0.5, -3.7], 56), { ...st(b3(48.55), [-3.9, 2.5, -4.6], [-7.6, 0.2, -2.6], 58), via: true },
     st(b3(49.1), [-2.85, 1.95, -0.1], [-5.8, 0.8, -0.35], 64), st(b3(51.1), [-2.8, 1.8, 0.1], [-5.95, 0.85, -0.05], 64), st(b3(52.4), [-2.75, 1.5, 0.3], [-6.0, 0.9, 0.05], 62), { ...st(b3(53.4), PHOTOCAM.pos, PHOTOCAM.target, PHOTOCAM.fov) },
   ],
   hits: [T.g1, T.g2, T.g3].map((t) => ({ t: b3(t + AIR + 0.03), px: 9 })),
@@ -235,9 +235,9 @@ const selamat: Shot = {
 // ---------- 4 · the laboratory ----------
 const WRITE = [BOARD4[0] - 0.62, BOARD4[1] - 0.42, WALL + 0.12] as V3, YEAR: V3 = [0.42, 2.62, WALL + 0.1], TOY: V3 = [TANK[0] + 0.42, TANK[1] + 0.42, TANK[2]], HERE: [number, number] = [-0.55, -1.86];
 const labS: Shot = {
-  len: len(3), set: "lab", look: () => LAB, focus: [0.3, 1, -1.2], r: 4.5, enter: 0, gate: { at: TOY, face: [-0.15, 0.12, 1], near: 0.42, fly: 1.0, from: 2 },
+  len: len(3), set: "lab", look: () => LAB, focus: [0.3, 1, -1.2], r: 4.5, enter: 0, gate: { at: TOY, face: [-0.15, 0.12, 1], near: 0.5, fly: 1.1, from: 2 },
   cam: [
-    st(0, [PHOTO[0], PHOTO[1], PHOTO[2] + PH / 2 / Math.tan((28 * PI) / 180)], [PHOTO[0], PHOTO[1], PHOTO[2]], 56), st(b4(55.0), [0.2, 1.4, 1.0], [0.05, 1.2, -1.9], 56), st(b4(56.35), [0.05, 1.7, 0.75], [0.0, 1.75, -2.1], 60), st(b4(57.35), [0.5, 1.4, 1.5], [0.4, 1.15, -1.5], 58),
+    st(0, [PHOTO[0], PHOTO[1], PHOTO[2] + PH / 2 / Math.tan((28 * PI) / 180)], [PHOTO[0], PHOTO[1], PHOTO[2]], 56), st(b4(55.0), [0.2, 1.4, 1.0], [0.05, 1.2, -1.9], 56), st(b4(56.35), [0.05, 1.7, 0.75], [0.0, 1.75, -2.1], 60), st(b4(57.3), [0.3, 1.45, 1.75], [0.08, 1.2, -1.6], 60),
   ],
   actors: [{ style: PROF, script: { seed: 9, keys: [
     { t: 0, at: D(...HERE), turn: 1.5, handR: [0.4, 0.2, 0.2], handL: [-0.42, 0.5, 0.3], face: F("dot", "line", [-0.7, 0.2]), head: { turn: -0.7 } }, { t: b4(T.write), turn: 2.1, handRAt: d2(WRITE), face: F("lid", "line", [0.6, -0.4], 0.1, 0.05), head: { turn: -0.9 } }, ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ t: b4(T.write + 0.2 + i * 0.17), handRAt: d2(add(WRITE, [0.045 * i, i % 2 ? 0.05 : -0.04, 0])), k: 1.7, calm: true })), { t: b4(T.years), handRAt: null, turn: 0.5, handR: [0.35, 1.05, 0.3], handL: [-0.52, 0.42, 0.05], face: F("ring", "o", [0.3, -0.9], -0.2, 0.12), head: { turn: 0 } }, { t: b4(T.eureka), turn: 0.15, ...UP, hip: 1.2, face: F("arc", "laugh", [0, 0], 0, 0.12), k: 1.6 } ], jumps: [{ t: b4(T.eureka + 0.1), h: 0.3 }] } }],
@@ -265,13 +265,13 @@ const tidur: Shot = {
     { style: KAPTEN, script: { seed: 2, keys: [{ t: 0, at: D(-2.6, -1.0), turn: 1.3, handR: [0.5, 0.75, 0.3], handL: [-0.42, 0.05, 0.1], elbowR: [1, -0.6, 0], face: F("dot", "smile", [0.6, 0.2]) }, { t: 0.1, at: D(-1.05, -1.3), stepT: 0.3, turn: 0.95, face: F("dot", "smile", [0.7, 0.5]) }, { t: b5(60.6), face: F("arc", "smile", [0, 0], 0, 0.08), head: { tilt: 0.1 } }, { t: b5(61.9), head: { tilt: -0.04 }, face: F("lid", "smirk", [0.7, 0.5], 0, 0.05) }] } },
   ],
   build: (g) => {
-    const k = keg(), lamp = new THREE.Group().add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 20), toon({ color: "#ffe39a", glow: 1 })), mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.025, 20), toon({ color: "#8a6a2a" }), [0, -0.07, 0]), mesh(new THREE.ConeGeometry(0.07, 0.06, 20), toon({ color: "#8a6a2a" }), [0, 0.09, 0]), mesh(new THREE.TorusGeometry(0.05, 0.008, 8, 24), toon({ color: "#8a6a2a" }), [0, 0.15, 0])), glow = halo("#ffcf7a", 1.7, 0.55), bub = mesh(new THREE.SphereGeometry(1, 28, 20), new THREE.MeshBasicMaterial({ color: "#d8f4ff", transparent: true, opacity: 0.55 })), shine = mesh(new THREE.SphereGeometry(0.16, 12, 8), new THREE.MeshBasicMaterial({ color: "#ffffff" }), [-0.4, 0.5, 0.75]), dripper = mesh(new THREE.SphereGeometry(0.022, 16, 12), toon({ color: "#f0b02c", spec: 1 }));
+    const k = keg(), lamp = new THREE.Group().add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 20), toon({ color: "#ffe39a", glow: 1 })), mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.025, 20), toon({ color: "#8a6a2a" }), [0, -0.07, 0]), mesh(new THREE.ConeGeometry(0.07, 0.06, 20), toon({ color: "#8a6a2a" }), [0, 0.09, 0]), mesh(new THREE.TorusGeometry(0.05, 0.008, 8, 24), toon({ color: "#8a6a2a" }), [0, 0.15, 0])), glow = halo("#ffcf7a", 1.0, 0.4), bub = mesh(new THREE.SphereGeometry(1, 28, 20), new THREE.MeshBasicMaterial({ color: "#d8f4ff", transparent: true, opacity: 0.55 })), shine = mesh(new THREE.SphereGeometry(0.16, 12, 8), new THREE.MeshBasicMaterial({ color: "#ffffff" }), [-0.4, 0.5, 0.75]), dripper = mesh(new THREE.SphereGeometry(0.022, 16, 12), toon({ color: "#f0b02c", spec: 1 }));
     inkAll(lamp, { px: 2.4, edges: false }); bub.add(shine); bub.castShadow = shine.castShadow = false; for (const m of [bub, shine]) m.userData.noInk = m.userData.noAO = true; const film_ = mesh(new THREE.CircleGeometry(0.19, 36).rotateX(-PI / 2), toon({ color: "#e0a22c", spec: 1 }), [0.36, 0.012, -0.5]); film_.userData.noInk = true;
     g.add(k, lamp, glow, bub, dripper, film_, contact(SEAT[0] + 0.05, SEAT[2] + 0.2, 0.6), contact(0.72, -2.1, 0.6), pool(-0.5, -0.9, 1.9, "#ffd98a", 0.32)); k.position.set(...KEG5); k.rotation.set(0.12, 0, -1.05);
     return (t, [u, , c], cam) => {
       hold(lamp, c.handR, cam, [0, -0.17]); glow.position.copy(lamp.position); const snore = (t % 2.1) / 2.1, r = 0.02 + 0.085 * Math.sin(PI * snore) ** 1.5, h = headAt(u, USIL, d2(cam)); bub.scale.setScalar(r); bub.position.set(...m2(h.at(h.mouth[0] + 0.1 + r * 1.5, h.mouth[1] + 0.13 + r * 0.6, 0.1 + r)));
       const mouth = k.localToWorld(new THREE.Vector3(0.12, 0.2, 0)), a = (t % 1.1) - 0.45; dripper.position.set(mouth.x, a < 0 ? mouth.y : mouth.y - 4.9 * a * a, mouth.z); dripper.scale.setScalar(a < 0 ? clamp((a + 0.45) / 0.4) : 1); dripper.visible = dripper.position.y > 0.02;
-      return [{ pos: [lamp.position.x, lamp.position.y, lamp.position.z + 0.2], color: "#ffc66a", strength: 1.15, reach: 3.0 }, { pos: [0.5, 1.3, 0.5], color: "#ffd9a0", strength: 0.7, reach: 3.0 }];
+      return [{ pos: [lamp.position.x, lamp.position.y, lamp.position.z + 0.2], color: "#ffc66a", strength: 0.7, reach: 2.6 }, { pos: [0.5, 1.3, 0.5], color: "#ffd9a0", strength: 0.7, reach: 3.0 }];
     };
   },
 };
