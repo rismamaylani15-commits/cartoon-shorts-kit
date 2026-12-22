@@ -55,13 +55,11 @@ export const carvedTex = (seed = 1, bg = "#8a2a1a") => canvasTex(1024, 512, (g) 
     }
   }
 });
-/** the roof: layers of split bamboo (horizontal bands, dark brown), with moss and lichen patches */
-const roofTex = (seed: number) => canvasTex(512, 512, (g, c) => {
-  const n = noise({ seed, freq: 0.012, octaves: 4 }), m = noise({ seed: seed + 3, freq: 0.04, octaves: 2 });
+/** the roof: layers of split bamboo (horizontal bands, dark brown), no moss */
+const roofTex = (seed: number) => canvasTex(512, 512, (_, c) => {
+  const m = noise({ seed: seed + 3, freq: 0.04, octaves: 2 });
   paintPixels(c, (x, y) => { const band = (y % 26) / 26, groove = band < 0.12 ? 0.55 : 1, streak = 0.92 + 0.08 * Math.sin(x * 0.9 + (y / 26 | 0) * 7);
-    const moss = Math.max(0, n(x, y) * 1.6 - 0.15), base = [70, 52, 40].map((v) => v * groove * streak * (0.9 + 0.12 * m(x, y)));
-    const col = [base[0] * (1 - moss) + 92 * moss, base[1] * (1 - moss) + 112 * moss, base[2] * (1 - moss) + 54 * moss];
-    return [col[0], col[1], col[2], 255]; });
+    const k = groove * streak * (0.9 + 0.12 * m(x, y)); return [70 * k, 52 * k, 40 * k, 255]; });
 }, [3, 1]);
 
 // ---------------------------------------------------------------- the ancestral house ----------------------------------------------------------------
