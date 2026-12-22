@@ -3,6 +3,7 @@ import { camOf, FPS, takeStats } from "./player";
 import { SHOTS as cannonballs } from "../../examples/cannonballs/film";
 import { SHOTS as acting } from "../../examples/acting/film";
 import { SHOTS as cellAndField } from "../../examples/cell_and_field/film";
+import { SHOTS as town } from "../../examples/town/film";
 let fails = 0;
 const ok = (c: boolean, m: string) => {
   console.log(`${c ? "PASS" : "FAIL"}  ${m}`);
@@ -12,6 +13,7 @@ for (const [name, shots] of [
   ["cannonballs", cannonballs],
   ["cell_and_field", cellAndField],
   ["acting", acting],
+  ["town", town],
 ] as const) {
   const s = takeStats(shots as never),
     { shot, t, px } = s.top;

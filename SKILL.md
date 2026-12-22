@@ -16,14 +16,14 @@ If something fails, show the failing line and the number; never invent a fix you
 ## Two looks: pick one before anything else
 - **Toon look (the default for a new short)**: a painted 3D world with brown ink, clean flat colour and soft contact shade; round-headed drawn
   characters; movement from key poses with real weight. Matches the reference videos (pirate cannonballs, prison tunnel, mirror and horse race).
-  **Read `references/toon_look.md`** and copy `examples/cannonballs/` (ship, hold, beach), `examples/cell_and_field/` (prison cell, open land) or `examples/acting/` (close acting: stuffing
+  **Read `references/toon_look.md`** and copy `examples/cannonballs/` (ship, hold, beach), `examples/cell_and_field/` (prison cell, open land), `examples/town/` (village and town, vehicles, animals) or `examples/acting/` (close acting: stuffing
   money into a shirt, eating, drinking, talking). It replaces steps 3, 4 and 5 below; script, voice, camera, sound and
   delivery stay the same.
 - **PBR look (the older one)**: scanned materials and HDRI skies, `examples/pirate_ship/` and `shorts/toraja/`. Use it when the user asks for it or
   continues a short made with it. Steps 3, 4 and 5 below describe this one. Do not mix the two in one short.
 
 **Defaults of the toon look, in every new short:** Material Maker covers only ground, sand, walls, concrete, asphalt, dirt roads, stone and wood; every animal comes from
-procedural-animals, vehicles and heavy machines from threejs-worldgen (clean paint, no Material Maker coat), natural shape and movement come from FastNoiseLite (`references/toon_look.md`, "DEFAULTS").
+procedural-animals, every village, town and city, vehicles and heavy machines from threejs-worldgen (vehicles: clean paint, no Material Maker coat), natural shape and movement come from FastNoiseLite (`references/toon_look.md`, "DEFAULTS").
 
 **The camera is ONE FLYING TAKE by default, in both looks**: no hard cut. The camera flies into an opening of a story object (a breach, a window, the mouth of a furnace, a hole in the
 floor) and the next place is already alive inside it. A cut is an exception that needs a reason from the story (step 6).
@@ -81,6 +81,7 @@ Between stops, decide with the references and keep going.
 | `kit/camera/moves.ts` | camera stations: rest with a creep, FLY (S-curve) and land on the beat, orbit, impact kick; `pathAt()` one take: a smooth path through every station, no cut; `dash()` the quick rhythm of the toon look; `cameraStats()` measures flying %, flights, first flight, cuts/min (`npm run test:camera`). `tools/camera_ref/measure.py` measures the same on a reference video |
 | `kit/face/` | rigged face (optional): continuous controls for each eye, lid, brow, cheek, jaw and lip; 12 blended expressions; blinks, saccades and gaze; viseme lip sync; reactions to head turns and body events; MediaPipe retarget (`npm run test:face`, test scene `examples/face_test`) |
 | `kit/toon/terrain.ts`, `kit/toon/animals.ts` | **defaults of the toon look**: ground and rock (FastNoiseLite shape, Material Maker skin); animals from procedural-animals (`npm run animals`) |
+| `kit/toon/city.ts`, `tools/city/` | villages, towns and cities from threejs-worldgen (Apache-2.0; `npm run city` writes `public/city/*.glb`, `npm run test:city`): `loadCity`, `city(name)`, `t.street()` |
 | `tools/vehicles/` | vehicles and heavy machines from threejs-worldgen (Apache-2.0; `npm run vehicles` writes `public/vehicles/*.glb`, `npm run test:vehicles`); `loadVehicles`, `drive` in `kit/toon/models.ts` |
 | `kit/noise.ts` | FastNoiseLite helpers (`noise`, `tileable`, `wobble`, `roughen`, `paintPixels`): textures, terrain, living motion; deterministic (`npm run test:noise`) |
 | `tools/trees/` | trees and shrubs from ProcThreeTree (recipes by species) exported as GLB into `public/trees/` (`npm run trees`), loaded with `GLTFLoader` |
@@ -92,6 +93,7 @@ Between stops, decide with the references and keep going.
 | `shorts/api_dinamit/` | **toon look**, a whole short of 69 s: a burning oil well in the desert, with terrain, an animal, fire, water and oil |
 | `examples/cannonballs/` | **toon look**: four places in one take of 18 s (deck by day, hold, beach battery and furnace, deck at dusk) to copy |
 | `examples/cell_and_field/` | **toon look**: a prison cell from day to night and a hilltop from day to sunset, one take of 10 s, to copy |
+| `examples/town/` | **toon look**: one take of 12 s through the default living world: a village with a cow, a horse and a tractor, in through a front door, a town street with traffic and a dog |
 | `examples/acting/` | **toon look**: one take of 16 s with the small acts of the references: money stuffed into a shirt, noodles, talking, a doughnut, coffee |
 | `examples/pirate_ship/` | PBR look: a complete 10 s shot to copy: set, lights, cast, acting, camera, checks |
 | `checkers/` | `camera_check.ts`, `contacts.ts` (no render needed); `flaw_scan.py`, `hit_scan.py`, `cam_dump.cjs`, `world_holes.py` (on renders) |

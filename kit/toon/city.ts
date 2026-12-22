@@ -1,0 +1,86 @@
+// KIT · TOON CITY. Villages, towns and cities from threejs-worldgen (tools/city/build.mjs → public/city/<name>.glb), painted with the kit's paints: Material Maker on the
+// walls, asphalt, dirt roads, paving, stone and wood; roofs, windows, doors, frames and awnings in plain colour.
+//   await loadCity(url, "town");  const t = city("town");  g.add(t);      "village" (27 houses), "town" (shops and houses), "city" (towers)
+//   t.street(12, 3)  → { p: [x, y, z], turn }: 12 m along the main street from the origin, 3 m to its right; turn = rotation.y of a vehicle that drives there (+Z = front)
+// The main street runs through the origin along X, its surface is y = 0; the sidewalks lie t.walk higher, the yards at t.ground. Every detail stands within t.near metres of the origin: act there.
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { inkAll } from "./ink";
+import { toon, type ToonOpts, type V3 } from "./look";
+import { hills, land } from "./terrain";
+import { plants } from "./plants";
+import { hasPaint, paint } from "./tex";
+
+interface Street { width: number; sidewalk: number; pts: [number, number][] }
+/** trees: x, z, height */
+interface Plan { trees: [number, number, number][]; near: number; far: number; ground: number; streets: Street[]; doors: [number, number, number, number][] }
+const towns = new Map<string, { g: THREE.Group; plan: Plan }>();
+/** how each named part is painted; a name of public/mat = that paint */
+const LOOKS: Record<string, ToonOpts> = {
+  wall: { coat: "wall", coatK: 1, relief: 0.5 }, stone: { coat: "stone", coatK: 1.9 }, concrete_wall: { coat: "cement" }, cement: { coat: "cement" }, kerb: { coat: "cement" }, wood: { coat: "wood" },
+  glass: { spec: 0.8 }, marking: { relief: 0 }, roof: {}, panel: {}, trim: {}, cloth: { side: THREE.DoubleSide }, door: {}, leaf: { shade: "#3f7d4e" }, lamp: { glow: 0.7 },
+};
+const NO_INK = /^(far_glass|asphalt|dirt_road|flagstone|concrete|marking)_/;
+
+export const loadCity = async (url: (p: string) => string, name: string) => {
+  if (towns.has(name)) return;
+  const res = await fetch(url("city/index.json"));
+  if (!res.ok) throw new Error("public/city is missing: npm run city");
+  const plan = ((await res.json()) as Record<string, Plan>)[name];
+  if (!plan) throw new Error(`no town "${name}" in public/city`);
+  const g = (await new GLTFLoader().loadAsync(url(`city/${name}.glb`))).scene, made = new Map<string, THREE.Material>();
+  g.traverse((o) => {
+    const me = o as THREE.Mesh;
+    if (!me.isMesh) return;
+    const kind = (me.material as THREE.Material).name.replace(/^(far|prop)_/, ""), geo = me.geometry.toNonIndexed(), t = hasPaint(kind) && !LOOKS[kind] ? paint(kind) : null, n = geo.attributes.position.count;
+    geo.computeVertexNormals(); // flat: the file holds none
+    const uv = geo.attributes.uv ?? new THREE.BufferAttribute(new Float32Array(n * 2), 2), own = new Float32Array(n * 2);
+    for (let i = 0; i < n; i++) { own[2 * i] = uv.getX(i) / (t?.size[0] ?? 1); own[2 * i + 1] = uv.getY(i) / (t?.size[1] ?? 1); } // metres → repeats of the paint
+    geo.setAttribute("uv", new THREE.BufferAttribute(own, 2));
+    if (!made.has(kind)) made.set(kind, toon({ map: t?.map, flat: true, ...LOOKS[kind], vertexColors: true }));
+    me.geometry = geo;
+    me.material = made.get(kind)!;
+    me.castShadow = !/^(asphalt|dirt_road|flagstone|concrete|marking|kerb)_/.test(me.name);
+    me.receiveShadow = true;
+    me.userData.noInk = NO_INK.test(me.name);
+    me.userData.noEdges = /^(far|prop)_/.test(me.name); // far houses and round lamps: an outline, no lines inside it
+  });
+  towns.set(name, { g, plan });
+};
+
+/** a town with its ground, closed to the horizon. size: 0.7 by default, so its doors suit the kit's people (1.45 m tall; vehicles 0.55, animals 0.7); every number it gives back is
+ * already in that size. ground: the paint of the open land, lawn by default; hills: how high the land rises behind it (0 = flat); trees: false = none; clear: [x, z, radius] of places without trees, where
+ * people act.
+ * Needs loadPlants (toonFilm does it) */
+export const city = (name: string, o: { size?: number; ground?: string; color?: string; hills?: number; trees?: boolean; clear?: [number, number, number][]; px?: number; line?: number } = {}) => {
+  const t = towns.get(name);
+  if (!t) throw new Error(`loadCity(url, "${name}") has not run`);
+  const { plan } = t, S = o.size ?? 0.7, g = new THREE.Group(), main = plan.streets[0];
+  const houses = t.g.clone(true), rise = hills({ flat: plan.far * 0.95, rise: 160, h: o.hills ?? 26, freq: 0.006 });
+  inkAll(houses, { px: o.px ?? 2.4, line: o.line ?? 1.3, angle: 30 });
+  const ground = land({ paint: o.ground ?? "lawn", color: o.color, size: plan.far * 4, height: (x, z) => plan.ground - 0.02 + rise(x, z) });
+  const wood = plan.trees.filter((q) => !o.clear?.some((c) => Math.hypot(q[0] * S - c[0], q[1] * S - c[1]) < c[2])), near = wood.filter((q) => Math.hypot(q[0], q[1]) < 45), far = wood.filter((q) => !near.includes(q)), foot = (l: Plan["trees"]) => (i: number, r: () => number) => ({ p: [l[i][0], plan.ground, l[i][1]] as V3, h: l[i][2], k: 0.3 + 0.4 * r() });
+  g.add(houses, ground);
+  if (o.trees !== false) g.add(plants(["oak", "maple"], near.length, 5, foot(near)), plants(["oak_far", "maple_far"], far.length, 6, foot(far)));
+  g.scale.setScalar(S);
+  const out = new THREE.Group().add(g), m = (v: number) => +(v * S).toFixed(3);
+  // metres along the main street, 0 where it comes nearest the origin
+  const L = [0];
+  main.pts.slice(1).forEach((p, i) => L.push(L[i] + Math.hypot(p[0] - main.pts[i][0], p[1] - main.pts[i][1])));
+  const on = (s: number): [number, number, number, number] => { // x, z and direction
+    let i = L.findIndex((l) => l >= s);
+    i = i < 0 ? L.length - 1 : Math.max(1, i);
+    const [a, b] = [main.pts[i - 1], main.pts[i]], d = L[i] - L[i - 1] || 1, k = (s - L[i - 1]) / d;
+    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, (b[0] - a[0]) / d, (b[1] - a[1]) / d];
+  };
+  let zero = 0;
+  for (let s = 0; s < L[L.length - 1]; s += 0.5) if (Math.hypot(...(on(s).slice(0, 2) as [number, number])) < Math.hypot(...(on(zero).slice(0, 2) as [number, number]))) zero = s;
+  const street = (metres: number, right = 0): { p: V3; turn: number } => {
+    const [x, z, dx, dz] = on(zero + metres / S), off = right / S, side = Math.abs(off) - main.width / 2, y = side < 0 ? 0 : side < main.sidewalk ? 0.15 : plan.ground;
+    return { p: [(x - dz * off) * S, y * S, (z + dx * off) * S], turn: Math.atan2(dx, dz) };
+  };
+  return Object.assign(out, {
+    street, width: m(main.width), sidewalk: m(main.sidewalk), walk: m(0.15), ground: m(plan.ground), near: m(plan.near),
+    /** x, z of every front door and the way it faces */ doors: plan.doors.map(([x, z, nx, nz]) => [m(x), m(z), nx, nz] as const),
+  });
+};
