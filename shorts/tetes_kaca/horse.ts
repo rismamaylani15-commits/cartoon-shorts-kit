@@ -6,7 +6,15 @@ import { LOOK_GLSL, U, look, rgb } from "../../kit/toon/look";
 
 const W = 5.2, // D: the card is W wide and W tall, its foot line at 0
   PX = 1300;
-export type HorsePose = { hoof: P2; knee: P2; nod: number; blink?: number; eye?: P2; ear?: number };
+export type HorsePose = {
+  hoof: P2;
+  knee: P2;
+  nod: number;
+  blink?: number;
+  eye?: P2;
+  ear?: number;
+  /** walking: phase (rad) and size 0..1 */ gait?: [number, number];
+};
 const leg = (x: Ctx, p: P2[], w = 0.085) => {
   x.strokeStyle = LINE;
   x.lineWidth = w;
@@ -35,23 +43,26 @@ const hoof = (x: Ctx, [a, b]: P2, r = 0) => {
   x.restore();
 };
 const paintHorse = (x: Ctx, o: HorsePose) => {
+  const [ph, gk] = o.gait ?? [0, 0],
+    sx = (f: number) => 0.42 * gk * Math.cos(ph + f),
+    sy = (f: number) => -0.3 * gk * Math.max(0, Math.sin(ph + f));
   const white = "#fbf7f4",
     mane = "#e2a33c";
   // far legs, tail
   x.globalAlpha = 0.72;
   leg(x, [
     [0.35, -1.5],
-    [0.32, -0.8],
-    [0.22, -0.15],
+    [0.32 + sx(3) / 2, -0.8 + sy(3) / 2],
+    [0.22 + sx(3), -0.15 + sy(3)],
   ]);
   leg(x, [
     [2.0, -1.5],
-    [2.2, -0.8],
-    [1.95, -0.15],
+    [2.2 + sx(0) / 2, -0.8 + sy(0) / 2],
+    [1.95 + sx(0), -0.15 + sy(0)],
   ]);
   x.globalAlpha = 1;
-  hoof(x, [0.22, 0]);
-  hoof(x, [1.95, 0]);
+  hoof(x, [0.22 + sx(3), sy(3)]);
+  hoof(x, [1.95 + sx(0), sy(0)]);
   patch(
     x,
     () => {
@@ -66,12 +77,12 @@ const paintHorse = (x: Ctx, o: HorsePose) => {
     x,
     [
       [1.75, -1.45],
-      [2.02, -0.8],
-      [1.68, -0.15],
+      [2.02 + sx(3) / 2, -0.8 + sy(3) / 2],
+      [1.68 + sx(3), -0.15 + sy(3)],
     ],
     0.095,
   );
-  hoof(x, [1.68, 0]);
+  hoof(x, [1.68 + sx(3), sy(3)]);
   // barrel and neck in one shape
   x.save();
   const hx = -0.62,
@@ -258,12 +269,12 @@ const paintHorse = (x: Ctx, o: HorsePose) => {
     x,
     [
       [0.2, -1.55],
-      [o.knee[0], o.knee[1]],
-      [o.hoof[0], o.hoof[1] - 0.15],
+      [o.knee[0] + sx(0) / 2, o.knee[1] + sy(0) / 2],
+      [o.hoof[0] + sx(0), o.hoof[1] - 0.15 + sy(0)],
     ],
     0.1,
   );
-  hoof(x, o.hoof, 0);
+  hoof(x, [o.hoof[0] + sx(0), o.hoof[1] + sy(0)], 0);
 };
 export const HORSE_STANDS: HorsePose = { hoof: [-0.02, 0], knee: [0.02, -0.8], nod: 0 };
 export const horse = () => {

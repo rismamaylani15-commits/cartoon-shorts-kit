@@ -54,3 +54,29 @@ export const GUARD: DrawnStyle = {
     layers: [{ t: "band", color: "#d8a22c", s0: 0.2, s1: 0.86 }, { t: "seam" }, { t: "belt", color: "#4a2f28", buckle: "#e7ebf2", s: 0.2 }],
   },
 };
+/** the rival after the bang: the same man, floured with glass powder */
+export const RIVAL_DUST: DrawnStyle = {
+  hats: [
+    {
+      t: "brim",
+      crown: [0.25, 0.36, 0.12],
+      brim: [0.46, 0.05],
+      color: "#dfe6ec",
+      band: "#f3eede",
+      bandH: 0.075,
+      y: -0.3,
+      tilt: -0.16,
+      sideburn: "#cfd6dd",
+    },
+  ],
+  wear: { mustache: { kind: "handlebar", color: "#dde4ea" } },
+  body: {
+    shape: "bell",
+    base: "#d3dbe6",
+    layers: [
+      { t: "open", color: "#f6f4ee", top: 0.4, s: 0.62 },
+      { t: "buttons", color: "#e9e2cc", n: 3 },
+      { t: "bow", color: "#efe6cf" },
+    ],
+  },
+};

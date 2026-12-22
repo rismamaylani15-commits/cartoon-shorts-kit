@@ -311,14 +311,14 @@ export const hall = () => {
   for (let i = 0; i < 6; i++) jail.add(mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.75, 10), metal("iron"), [-0.4 + 0.16 * i, 0.875, 0.06]));
   jail.add(board(1.1, 0.1, 0.14, trim, null, [0, 1.8, 0.03]), board(0.95, 0.06, 0.08, metal("iron"), null, [0, 0.95, 0.06]));
   inkAll(jail, { px: 2.2 });
-  g.add(put(jail, [-HX + 0.06, 0, -3.3], PI / 2), put(flatSign("DUNGEON", 0.95, 0.24), [-HX + 0.06, 2.12, -3.3], PI / 2));
+  g.add(put(jail, [-HX + 0.06, 0, -3.62], PI / 2), put(flatSign("DUNGEON", 1.2, 0.32), [-HX + 0.06, 2.14, -3.62], PI / 2));
   // the contest: anvil, board, prize
   g.add(put(model("anvil", { px: 3.2, line: 1.8 }), [0, 0, 0]), contact(0, 0, 0.42));
   const easel = G().add(put(flatSign(["ROYAL CONTEST", "GLASS THAT", "NEVER BREAKS"], 0.95, 0.72, { face: "roman" }), [0, 1.12, 0]));
   for (const s of [-1, 1]) easel.add(board(0.05, 1.6, 0.05, wood("#8a5530"), paint("wood"), [s * 0.36, 0.78, -0.05], [0, 0, -s * 0.1]));
   easel.add(board(0.05, 1.5, 0.05, wood("#8a5530"), paint("wood"), [0, 0.72, -0.3], [0.35, 0, 0]));
   inkAll(easel, { px: 2.4 });
-  g.add(put(easel, [-1.55, 0, -1.75], 0.42), contact(-1.55, -1.8, 0.45));
+  g.add(put(easel, [2.0, 0, -1.7], -0.5), contact(2.0, -1.75, 0.45));
   const sack = put(model("gold_sack", { px: 3, line: 1.4, angle: 50 }), [1.2, 0, -1.45], -0.3);
   g.add(sack, contact(1.2, -1.45, 0.52), put(flatSign("PRIZE", 0.4, 0.17), [1.2, 0.3, -1.07], -0.1));
   g.userData.sack = sack;
@@ -334,6 +334,7 @@ export const hall = () => {
       (g.userData.flames as THREE.Object3D[]).push(h);
     }
     g.add(c);
+    ((g.userData.lamps ??= []) as THREE.Object3D[]).push(c);
   }
   return g;
 };
@@ -481,7 +482,7 @@ export const workshop = () => {
   bench.add(put(glassware(1.2, 77, 1.25), [0.1, 0.76, 0], PI / 2));
   g.add(put(bench, [1.68, 0, 1.6]), contact(1.68, 1.6, 0.5, 0.006, 0.36, 0.95));
   // the bucket and its sign, sand, wood, a barrel
-  const b = bucket({ r: 0.34 });
+  const b = bucket({ r: 0.34, water: false }); // the film pours its own clear water in
   g.add(put(b, [0, 0, 0.75]), contact(0, 0.75, 0.42), put(flatSign("COLD", 0.34, 0.13), [0, 0.24, 1.075]));
   g.userData.bucket = b;
   g.add(put(crate({ w: 0.62, h: 0.5, d: 0.5, text: "SAND" }), [-1.66, 0, 1.75], 0.4), contact(-1.66, 1.75, 0.5));
