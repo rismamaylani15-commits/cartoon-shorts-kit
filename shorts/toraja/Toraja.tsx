@@ -10,8 +10,9 @@ import { buildCharacter, disposeCharacter, type Env } from "../../kit/character/
 import { LINEUP } from "./acting";
 import { SET_STILLS, FPS, WIDTH, HEIGHT, WORDS_F, COFFINS, RITE } from "./layout";
 import { shotAt, sceneAt, camAt, filmTime, PHOTO, BEATS } from "./shots";
-import { heldObject, glasses, buffalo, sheafPile, pop, dust } from "./props";
+import { heldObject, glasses, sheafPile, pop, dust } from "./props";
 import KEYWORDS from "./keywords.json";
+import { createAnimal } from "procedural-animals";
 import type { Hour } from "./lights";
 
 /** the performance is written in 30 fps frames (FPS); a 60 fps composition plays it at half-frame steps */
@@ -82,15 +83,40 @@ const FilmInner: React.FC = () => {
     // props of the shot (metres): the harvest heap and the buffalo of the luck montage, the pops, the coffin dust
     const P = W.props; P.clear();
     if (wd.harvest) { const n = Math.round(4 + 20 * wd.harvest(F)), pile = sheafPile(n); pile.position.set(-2.3, 0, 4.6); P.add(pile); }
-    // the buffalo walk in from the west edge of the yard (they start far off screen) and stop at their places, nodding as they step
-    (wd.buffalo ?? []).forEach((f0, i) => { const b = buffalo().clone(), to = new THREE.Vector3([-3.4, 1.9, -4.6][i], 0, [2.2, 1.4, 4.9][i]), from = to.clone().add(new THREE.Vector3(-14, 0, 2));
-      const k = smooth((F - f0) / 40), walking = k > 0 && k < 1; b.position.lerpVectors(from, to, k); b.position.y = walking ? 0.04 * Math.abs(Math.sin((F - f0) * 0.4)) : 0;
-      b.rotation.y = walking ? Math.atan2(to.x - from.x, to.z - from.z) : [0.6, 1.2, -0.9][i]; P.add(b); });
     for (const f0 of wd.pops ?? []) if (F >= f0 && F - f0 < 10) P.add(pop(new THREE.Vector3(ANC_POP[0], 1.15, ANC_POP[1]), F - f0, 0.8));
     if (wd.dust !== undefined && F >= wd.dust && F - wd.dust < 70) P.add(dust(new THREE.Vector3(COFFINS[0][0], 0.3, COFFINS[0][1]), F - wd.dust));
     invalidate();
     return () => { made.forEach(({ parent, g }) => { W.chars.remove(parent); disposeCharacter(g); }); P.clear(); };
   });
+  return null;
+};
+/** the water buffalo of the luck montage: procedural-animals cows (baked kerbau-N.animal, tools/animals/bake.mjs). Every frame each
+ *  animal is made afresh from its bake and walked from the scene's start with a fixed step (1/30 s) and a seeded Math.random, so a
+ *  frame always looks the same whichever tab renders it. They walk in from far off screen to their places and stand there. */
+const BUFFALO = [{ from: [-6.6, 2.8], to: [-3.4, 2.2] }, { from: [-1.4, 1.9], to: [1.9, 1.4] }, { from: [-7.8, 5.6], to: [-4.6, 4.9] }];   // ~3 m each: they arrive at their walking pace (≈ 1 m/s)
+const bakes = Promise.all([1, 2, 3].map((n) => fetch(staticFile(`toraja/kerbau-${n}.animal`)).then((r) => r.arrayBuffer())));
+const seeded = (s: number) => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+const Buffalo: React.FC = () => {
+  const F = filmTime(useActingFrame()), { s } = shotAt(F), starts = s.world?.buffalo ?? [], { scene, invalidate } = useThree();
+  const [handle] = useState(() => delayRender("buffalo"));
+  const key = starts.length ? Math.floor(F) : -1;
+  useEffect(() => {
+    let alive = true; const made: { object: THREE.Object3D; dispose: () => void }[] = [];
+    (async () => {
+      try {
+        if (key >= 0) { const bufs = await bakes;
+          for (let i = 0; i < starts.length; i++) { const b = BUFFALO[i], f0 = starts[i];
+            const a = await createAnimal("cow", { baked: bufs[i].slice(0), position: new THREE.Vector3(b.from[0], 0, b.from[1]), heading: Math.atan2(b.to[0] - b.from[0], b.to[1] - b.from[1]) });
+            const rnd = Math.random; Math.random = seeded(1000 + i);
+            try { const n = Math.max(0, Math.round(F - f0)); if (n > 0) a.moveTo(new THREE.Vector3(b.to[0], 0, b.to[1]), { speed: a.gears.walk });
+              for (let k = 0; k < Math.max(1, n); k++) a.update(1 / FPS); } finally { Math.random = rnd; }
+            if (!alive) { a.dispose(); return; } scene.add(a.object); made.push(a); } }
+      } catch (e) { console.error("buffalo", e); }
+      invalidate(); continueRender(handle);
+    })();
+    return () => { alive = false; made.forEach((a) => { scene.remove(a.object); a.dispose(); }); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
   return null;
 };
 const smooth = (k: number) => { const t = Math.min(1, Math.max(0, k)); return t * t * (3 - 2 * t); };
@@ -137,6 +163,7 @@ export const TorajaFilm: React.FC<{ captions?: boolean; sound?: boolean }> = ({ 
     {sound && <Audio src={staticFile("toraja/mix.wav")} />}
     <ThreeCanvas width={WIDTH} height={HEIGHT} shadows gl={{ antialias: true, stencil: false, powerPreference: "high-performance" }} camera={{ fov: 50, near: 0.05, far: 4000 }}>
       <FilmInner />
+      <Buffalo />
     </ThreeCanvas>
     <AbsoluteFill style={{ background: "radial-gradient(ellipse 80% 70% at 50% 48%, rgba(0,0,0,0) 62%, rgba(40,20,10,0.25) 100%)", pointerEvents: "none" }} />
     <PhotoFrame />

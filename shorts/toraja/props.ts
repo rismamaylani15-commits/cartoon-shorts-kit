@@ -3,15 +3,13 @@
 import * as THREE from "three";
 import { Builder } from "../../kit/builder";
 import { flatPaint } from "../../kit/painted_wood";
-import { inkOutline } from "../../kit/ink";
 import type { Held } from "./shots";
 
 const once = <T,>(f: () => T) => { let v: T | undefined; return () => (v ??= f()); };
 const M = {
   shirt: once(() => flatPaint("#F6F1E6", 0.8)), dark: once(() => flatPaint("#1E1A1E", 0.4)), screen: once(() => new THREE.MeshBasicMaterial({ color: "#9fd4ff" })),
   wood: once(() => flatPaint("#7A5232", 0.8)), bristle: once(() => flatPaint("#D9C08A", 0.9)), blade: once(() => flatPaint("#B9C0C8", 0.35)),
-  straw: once(() => flatPaint("#E2B84A", 0.85)), strawDark: once(() => flatPaint("#A8802E", 0.9)), hide: once(() => flatPaint("#3C3A40", 0.7)),
-  horn: once(() => flatPaint("#E9E0CC", 0.6)), rim: once(() => flatPaint("#141010", 0.4)), lens: once(() => new THREE.MeshBasicMaterial({ color: "#cfe6ff", transparent: true, opacity: 0.35 })),
+  straw: once(() => flatPaint("#E2B84A", 0.85)), strawDark: once(() => flatPaint("#A8802E", 0.9)), rim: once(() => flatPaint("#141010", 0.4)), lens: once(() => new THREE.MeshBasicMaterial({ color: "#cfe6ff", transparent: true, opacity: 0.35 })),
 };
 
 /** a held object at a hand (D); toCam = unit vector from the hand to the camera; heading = the character's turn */
@@ -41,16 +39,6 @@ export const glasses = (headC: THREE.Vector3, toCam: THREE.Vector3, up: THREE.Ve
   g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up.clone().normalize(), toCam)); g.scale.setScalar(k); return g;
 };
 
-/** a water buffalo (metres, faces +z): a dark barrel body, a heavy head, wide swept-back horns, four legs */
-export const buffalo = once(() => {
-  const A = new Builder();
-  A.box(1.0, 0.75, 1.9, M.hide(), 0, 1.05, 0, 0.3).box(0.6, 0.55, 0.62, M.hide(), 0, 1.15, 1.15, 0.22);
-  for (const [x, z] of [[-0.32, -0.65], [0.32, -0.65], [-0.32, 0.6], [0.32, 0.6]]) A.cyl(0.11, 0.8, M.hide(), x, 0.4, z, [0, 0, 0], 8);
-  const horn = new THREE.TorusGeometry(0.55, 0.06, 8, 20, Math.PI * 0.75);
-  A.put(horn, M.horn(), [0, 1.42, 1.0], [-0.4, 0, Math.PI * 0.125]);
-  A.cyl(0.05, 0.5, M.hide(), 0, 1.15, -1.1, [0.5, 0, 0], 6);   // the tail
-  const g = A.done(); inkOutline(g, { width: 0.02, min: 3, max: 20 }); return g;
-});
 /** a heap of rice sheaves (metres): n of them, stacked on a cone */
 export const sheafPile = (n: number) => {
   const A = new Builder();

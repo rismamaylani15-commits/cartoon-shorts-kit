@@ -145,11 +145,30 @@ const buildCliff = () => {
 
 // ---------------------------------------------------------------- terrain ----------------------------------------------------------------
 /** the valley floor (900 m square): flat in the middle, rising into hills at the edges; painted greens with darker patches */
+const valleyNoise = noise({ seed: 5, freq: 0.006, octaves: 4 });
+/** the valley floor's height: flat round the village, rising past 210 m (the mountain ring stands on it) */
+const valleyY = (x: number, z: number) => { const rise = Math.max(0, Math.hypot(x * 0.9, z) - 210); return rise > 0 ? Math.max(0, rise * 0.45 + 40 * valleyNoise(x, z) * Math.min(1, rise / 120)) : 0; };
+/** the far mountains (FastNoiseLite): ridged fractal noise, domain-warped, on a ring from 240 m to 1300 m round the valley,
+ *  rising out of the valley floor; vertex colours: forest green, a little paler on the steep faces */
+const ridge = noise({ seed: 31, freq: 0.0032, octaves: 5, fractal: "ridged", gain: 0.5, warp: 70 }), detail = noise({ seed: 33, freq: 0.03, octaves: 3 });
+const mountainY = (x: number, z: number) => { const r = Math.hypot(x * 0.9, z), k = Math.min(1, Math.max(0, (r - 300) / 420)), u = k * k * (3 - 2 * k);
+  return valleyY(x, z) * 0.6 + u * (25 + 120 * Math.max(0, 0.5 + 0.5 * ridge(x, z)) ** 1.6 + 6 * detail(x, z)); };   // tops 10-14° over the horizon from the village
+const mountainGeo = () => {
+  const NR = 90, NA = 320, pos: number[] = [], col: number[] = [], idx: number[] = [];
+  for (let i = 0; i <= NR; i++) for (let j = 0; j <= NA; j++) {
+    const r = 230 + 1070 * (i / NR) ** 1.3, a = (j / NA) * Math.PI * 2, x = (Math.cos(a) * r) / 0.9, z = Math.sin(a) * r, y = mountainY(x, z);
+    pos.push(x, y, z);
+    const e = 1.5, sl = Math.min(1, Math.hypot(mountainY(x + e, z) - y, mountainY(x, z + e) - y) / e / 1.2), hk = Math.min(1, y / 260), d = 0.88 + 0.12 * detail(x * 2, z * 2);
+    col.push((0.1 + 0.06 * sl + 0.03 * hk) * d, (0.27 + 0.05 * sl + 0.02 * hk) * d, (0.09 + 0.04 * sl + 0.03 * hk) * d);   // forested: dark green, a little paler on steep faces
+    if (i < NR && j < NA) { const a0 = i * (NA + 1) + j, b0 = a0 + NA + 1; idx.push(a0, b0, a0 + 1, b0, b0 + 1, a0 + 1); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+};
 const valleyGeo = () => {
   const geo = new THREE.PlaneGeometry(1400, 1400, 220, 220).rotateX(-Math.PI / 2), p = geo.attributes.position, col: number[] = [];
-  const n = noise({ seed: 5, freq: 0.006, octaves: 4 }), fine = noise({ seed: 6, freq: 0.15, octaves: 3 });
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x * 0.9, z), rise = Math.max(0, r - 210);
-    const y = rise > 0 ? rise * 0.45 + 40 * n(x, z) * Math.min(1, rise / 120) : 0; p.setY(i, Math.max(0, y) - 0.02);
+  const n = valleyNoise, fine = noise({ seed: 6, freq: 0.15, octaves: 3 });
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), rise = Math.max(0, Math.hypot(x * 0.9, z) - 210);
+    p.setY(i, (rise > 25 ? -30 : valleyY(x, z)) - 0.02);   // past 235 m the mountain ring is the ground: the valley sinks out of sight under it
     const k = 0.85 + 0.15 * fine(x, z), far = Math.min(1, rise / 300);
     col.push((0.72 + 0.08 * n(x + 9, z)) * k * (1 - 0.25 * far), (1.0 + 0.05 * n(x, z + 9)) * k, (0.62 + 0.1 * far) * k); }   // a green tint over the scanned grass
   geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals(); return geo;
@@ -169,12 +188,6 @@ const terraceGeo = () => {
     else if (wet(x, z) > 0.35) col.push(0.5, 0.62, 0.6);
     else { const k = 0.9 + 0.1 * wob(x * 3, z * 3); col.push(0.78 * k, 1.1 * k, 0.5 * k); } }
   geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals(); return geo;
-};
-/** a far mountain: a flattened ball with ridged noise (the shape of the Norton hills) */
-const hillGeo = (sx: number, sy: number, sz: number, seed: number) => {
-  const geo = new THREE.SphereGeometry(1, 64, 32), p = geo.attributes.position, n = noise({ seed: Math.round(seed) + 7, freq: 1.6, octaves: 4, fractal: "ridged", gain: 0.45 });
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.2 * n(x, y, z) * Math.max(0, y); p.setXYZ(i, x * sx * k, Math.max(y, -0.05) * sy * k, z * sz * k); }
-  geo.computeVertexNormals(); return geo;
 };
 /** the dirt path: a ribbon over the ground through PATH (smooth curve), 1.6 m wide */
 const pathGeo = () => {
@@ -232,9 +245,7 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   const valley = new THREE.Mesh(valleyGeo(), scanned("aerial_grass_rock", [175, 175], { vc: true })); valley.receiveShadow = true;
   const terraces = new THREE.Mesh(terraceGeo(), scanned("aerial_grass_rock", [40, 56], { vc: true })); terraces.receiveShadow = terraces.castShadow = true;
   const path = new THREE.Mesh(pathGeo(), scanned("red_dirt_mud_01", [1, 1])); path.receiveShadow = true;
-  const hills = new THREE.Group(), hillMat = new THREE.MeshStandardMaterial({ color: "#3f6a3a", roughness: 1 });
-  [[-420, -500, 260, 190], [60, -620, 330, 240], [520, -420, 280, 200], [700, 150, 260, 170], [-650, 200, 300, 230], [-300, 640, 280, 160], [380, 650, 300, 180], [-80, -340, 160, 110]].forEach(([x, z, r, h], i) => {
-    const m = new THREE.Mesh(hillGeo(r, h, r * 0.8, 30 + i), hillMat); m.position.set(x, -4, z); m.rotation.y = i; hills.add(m); });
+  const hills = new THREE.Mesh(mountainGeo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }));
   // the yard between the houses and the barns: bare red earth, its edges fading into the grass (an alpha ramp)
   const yardFade = canvasTex(256, 64, (g) => { const a = g.createLinearGradient(0, 0, 256, 0), b = g.createLinearGradient(0, 0, 0, 64);
     for (const [gr, k] of [[a, 0.08], [b, 0.25]] as const) { gr.addColorStop(0, "#000"); gr.addColorStop(k, "#fff"); gr.addColorStop(1 - k, "#fff"); gr.addColorStop(1, "#000"); }
