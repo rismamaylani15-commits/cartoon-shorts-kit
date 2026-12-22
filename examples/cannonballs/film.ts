@@ -1,48 +1,21 @@
-// Cannonballs example · THE FILM: four places of the reference style in 15 s. A shot = a set, a light, a camera path, actors with key poses, and effects on their second.
+// Cannonballs example · THE FILM: four places of the reference style in 15 s. Shots as data; kit/toon/player.ts plays them.
 import * as THREE from "three";
-import { CABIN, DAY, DUSK, EMBER, mixLook, mountSun, setLook, toon, type Glow, type Look, type V3 } from "../../kit/toon/look";
-import { renderToon } from "../../kit/toon/ao";
-import { inkAll, inkHour } from "../../kit/toon/ink";
-import { signFonts } from "../../kit/toon/tex";
+import { CABIN, DAY, DUSK, EMBER, mixLook, toon, type V3 } from "../../kit/toon/look";
+import { inkAll } from "../../kit/toon/ink";
 import { breach, contact, crate, ironBall, kettle, tankard } from "../../kit/toon/props";
 import { blast, flash, halo, smoke, sparks, splinters, type Fx } from "../../kit/toon/fx";
-import { stageActors, toD } from "../../kit/drawn/stage";
-import { perform, settle, swing, type Script } from "../../kit/drawn/perform";
+import { FPS, put, run, st, toonFilm, type Shot as AnyShot } from "../../kit/toon/player";
+import { toD } from "../../kit/drawn/stage";
+import { settle, swing } from "../../kit/drawn/perform";
 import { CAST } from "../../kit/drawn/cast";
-import type { DrawnStyle } from "../../kit/drawn/build";
-import type { Pose3 } from "../../kit/character/skeleton";
-import { kick, pathAt, type Station } from "../../kit/camera/moves";
 import { battery, bay, farShip, hold, pirateDeck } from "./sets";
-import type { Caption } from "../../kit/toon/ToonFilm";
 
-export const FPS = 30,
-  WIDTH = 1080,
+export { FPS };
+export const WIDTH = 1080,
   HEIGHT = 1920;
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
   D = (x: number, z: number): [number, number] => [x * 2, z * 2];
-type Actor = {
-  style: DrawnStyle;
-  script: Script;
-  /** hands on a moving thing: changes the pose after the body has moved */ fix?: (p: Pose3, t: number) => Pose3;
-};
-interface Shot {
-  len: number;
-  set: "deck" | "hold" | "fort";
-  look: (t: number) => Look;
-  cam: Station[];
-  hits?: { t: number; px: number }[];
-  actors: Actor[];
-  build?: (g: THREE.Group, set: THREE.Group) => (t: number, actors: Pose3[]) => Glow[] | void;
-  focus: V3;
-  r?: number;
-}
-const st = (t: number, pos: V3, target: V3, fov: number): Station => ({ f: t * FPS, pos, target, fov }) as Station;
-const at = (o: THREE.Object3D, p: V3, ry = 0) => {
-  o.position.set(...p);
-  o.rotation.y = ry;
-  return o;
-};
-const run = (fx: [Fx, number][]) => (t: number) => fx.forEach(([f, t0]) => f.at(t - t0));
+type Shot = AnyShot<"deck" | "hold" | "fort">;
 
 // ---------- 1 · day: a broadside comes through the rail ----------
 const HITS = [0.95, 1.2, 1.5];
@@ -115,7 +88,7 @@ const broadside: Shot = {
     },
   ],
   build: (g) => {
-    const ship = at(farShip({ L: 30, stripe: "#c9942e", hull: "#2b2428", flag: "us" }), [8, -2.7, -62], 0.12),
+    const ship = put(farShip({ L: 30, stripe: "#c9942e", hull: "#2b2428", flag: "us" }), [8, -2.7, -62], 0.12),
       far = Array.from({ length: 3 }, (_, i) => {
         const s = smoke({ R: 2.2, n: 12, seed: 5 + i, dir: [0.2, 0.05, 1], life: 5, rise: 0.4 });
         s.position.set(1 + i * 6.5, 0.2, -58);
@@ -501,9 +474,9 @@ const fire: Shot = {
     const c = crate({ w: 0.62, h: 0.5, d: 0.42, text: ["ROUND", "SHOT"], straw: true }),
       pot = kettle(0.17),
       gun = (set.userData.guns as THREE.Group[])[1],
-      ship = at(farShip({ L: 30, stripe: "#b98a2e", hull: "#2b2024", flag: "us" }), [19, -2.7, -78], 0.3);
-    at(c, [-0.55, 0, -2.0], 0.12);
-    at(pot, [-0.86, 0, -1.62]);
+      ship = put(farShip({ L: 30, stripe: "#b98a2e", hull: "#2b2024", flag: "us" }), [19, -2.7, -78], 0.3);
+    put(c, [-0.55, 0, -2.0], 0.12);
+    put(pot, [-0.86, 0, -1.62]);
     const f = flash({ R: 1.0, color: "#ff9a3c" }),
       sm = smoke({ R: 0.62, n: 16, seed: 4, dir: [0, 0.1, -1], life: 3.2, top: "#f6e4e6", low: "#b98fa8", rise: 0.45 }),
       vent = smoke({ R: 0.16, n: 6, seed: 7, dir: [0, 1, 0.1], life: 1.2, top: "#f6e4e6", low: "#b98fa8", rise: 0.5 }),
@@ -567,16 +540,18 @@ const fire: Shot = {
   },
 };
 
-export const SHOTS = [broadside, toast, heat, fire],
-  STARTS = SHOTS.map((_, i) => SHOTS.slice(0, i).reduce((s, q) => s + q.len, 0)),
-  FRAMES = Math.round(SHOTS.reduce((s, q) => s + q.len, 0) * FPS);
-export const poseOf = (a: Actor, t: number): Pose3 => {
-  const p = perform(a.script, t);
-  return a.fix ? a.fix(p, t) : p;
+const deck = () => {
+  const g = new THREE.Group(),
+    ship = pirateDeck();
+  g.add(bay(), ship);
+  g.userData.guns = ship.guns;
+  return g;
 };
-const say = (shot: number, words: [string, number, number][]): Caption[] =>
-  words.map(([t, a, b]) => ({ t, f0: Math.round((STARTS[shot] + a) * FPS), f1: Math.round((STARTS[shot] + b) * FPS) }));
-export const CAPTIONS: Caption[] = [
+export const SHOTS = [broadside, toast, heat, fire],
+  film = toonFilm({ deck, hold, fort: battery }, SHOTS),
+  { init, draw, drawShot, say } = film,
+  FRAMES = film.frames;
+export const CAPTIONS = [
   ...say(0, [
     ["A quiet", 0.1, 0.5],
     ["morning,", 0.5, 0.95],
@@ -608,73 +583,3 @@ export const CAPTIONS: Caption[] = [
     ["Once.", 2.6, 3.3],
   ]),
 ];
-
-// ---------- the player ----------
-type World = { scene: THREE.Scene; set: THREE.Group; sun: ReturnType<typeof mountSun>; actors: ReturnType<typeof stageActors> };
-const worlds = new Map<string, World>(),
-  built = new Map<Shot, { g: THREE.Group; play: ReturnType<NonNullable<Shot["build"]>> }>();
-let cam: THREE.PerspectiveCamera;
-export const init = async (_gl: THREE.WebGLRenderer, url: (p: string) => string) => {
-  await signFonts(url);
-  cam = new THREE.PerspectiveCamera(50, 9 / 16, 0.06, 1400);
-  worlds.clear();
-  built.clear();
-};
-const world = (gl: THREE.WebGLRenderer, n: Shot["set"]): World => {
-  const w = worlds.get(n);
-  if (w) return w;
-  const scene = new THREE.Scene(),
-    set = n === "deck" ? pirateDeck() : n === "hold" ? hold() : battery();
-  if (n === "deck") {
-    scene.add(bay());
-    set.userData.guns = (set as ReturnType<typeof pirateDeck>).guns;
-  }
-  scene.add(set);
-  const out = { scene, set, sun: mountSun(scene, gl), actors: stageActors(scene) };
-  worlds.set(n, out);
-  return out;
-};
-export const drawShot = (gl: THREE.WebGLRenderer, s: Shot, t: number, view?: { pos: V3; target: V3; fov: number }) => {
-  const w = world(gl, s.set);
-  let b = built.get(s);
-  const poses = s.actors.map((a) => poseOf(a, t));
-  if (!b && s.build) {
-    const g = new THREE.Group();
-    w.scene.add(g);
-    b = { g, play: s.build(g, w.set) };
-    built.set(s, b);
-  }
-  for (const [q, x] of built) x.g.visible = q === s;
-  const glow: Glow[] = b?.play(t, poses) || [];
-  setLook(s.look(t), { t: t + STARTS[SHOTS.indexOf(s)], glows: glow });
-  inkHour();
-  const f = t * FPS,
-    c = view
-      ? { ...view, roll: 0 }
-      : kick(
-          pathAt(s.cam, f),
-          f,
-          (s.hits ?? []).map((h) => ({ f: h.t * FPS, px: h.px })),
-        ),
-    dt = STARTS[SHOTS.indexOf(s)] + t;
-  cam.fov = c.fov;
-  cam.aspect = gl.domElement.width / gl.domElement.height;
-  cam.position.set(c.pos[0] + 0.008 * Math.sin(dt * 1.7), c.pos[1] + 0.006 * Math.sin(dt * 2.3 + 1), c.pos[2]);
-  cam.up.set(0, 1, 0);
-  cam.lookAt(...c.target);
-  cam.rotateZ((-(c.roll ?? 0) * Math.PI) / 180);
-  cam.updateProjectionMatrix();
-  cam.updateMatrixWorld();
-  w.sun.fit(new THREE.Vector3(...s.focus), s.r ?? 6);
-  w.actors.show(
-    cam,
-    gl.domElement.height,
-    s.actors.map((a, i) => ({ pose: poses[i], style: a.style })),
-  );
-  renderToon(gl, w.scene, cam);
-};
-export const draw = (gl: THREE.WebGLRenderer, f: number) => {
-  let i = SHOTS.length - 1;
-  while (i > 0 && f < Math.round(STARTS[i] * FPS)) i--;
-  drawShot(gl, SHOTS[i], f / FPS - STARTS[i]);
-};

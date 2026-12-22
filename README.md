@@ -4,9 +4,9 @@ A free kit for making vertical animated story shorts with Claude: flat 2D "card"
 built in code with **three.js** and turned into video by **Remotion**.
 
 It has two looks: the **toon look** (default: painted colours, ink lines, round-headed drawn characters, realistic movement; example
-`examples/cannonballs/`, guide `references/toon_look.md`) and the older **PBR look** (scanned materials and HDRI skies; example `examples/pirate_ship/`).
+`examples/cannonballs/` and `examples/cell_and_field/`, guide `references/toon_look.md`) and the older **PBR look** (scanned materials and HDRI skies; example `examples/pirate_ship/`).
 
-![The toon look: four frames of the cannonballs example](docs/toon_still.jpg)
+![The toon look: frames of the two examples, cannonballs (top) and cell and field (bottom)](docs/toon_still.jpg)
 
 It has four parts:
 - **a skill** (`SKILL.md` + `references/`) that walks Claude through the whole short: script, production sheet, set, characters, animation, camera, review, checkers, render;
@@ -128,6 +128,7 @@ cartoon-shorts-kit/
 │   ├── drawn/                toon characters: cast, faces, hats, bodies, realistic movement
 │   └── *.ts                  set toolkit: light, sea, ink, painted wood, materials, builder, rope, cloth
 ├── examples/cannonballs/     toon look: film.ts (shots), sets.ts, index.tsx
+├── examples/cell_and_field/  toon look: prison cell and open land
 ├── examples/pirate_ship/     PBR look: layout.ts (numbers), cast.ts, acting.ts, ship.ts, props.ts, lights.ts, world.ts,
 │                             PirateShip.tsx, Root.tsx, index.ts, checks.ts
 ├── checkers/                 camera_check.ts, contacts.ts, flaw_scan.py, hit_scan.py, cam_dump.cjs, world_holes.py
@@ -156,7 +157,7 @@ download the size shown and save it with the name in the last column:
 - The example is one 10 s shot, not a whole short. A short is many shots like it, cut to the voice.
 - No voices, music or sound effects are included. Build your own CC0 sound library (`audio/sfxlib.py` indexes it).
 - **No production layer yet:** there is no system for a whole short's shot list, transitions, beats or captions. The example has one shot; the cut-to-the-voice part is up to you (the references describe how, the code does not do it).
-- **Few ready sets.** Toon look: a ship by day and at dusk, its hold, a beach battery. PBR look: a ship at sea. Prisons, streets, race tracks and crowds you build yourself from the same pieces (the light presets and the characters for them are there).
+- **Few ready sets.** Toon look: a ship by day and at dusk, its hold, a beach battery, a prison cell, a hilltop in farmland. PBR look: a ship at sea. Bank vaults, streets, race tracks and crowds you build yourself from the same pieces (the light presets and the characters for them are there).
 - **Shadows are blobs in the PBR look** (toon characters cast their own shape). Characters get soft contact shadows (a blob under the body, pushed away from the light, and one under each planted foot), not true silhouette shadows.
 - Rendering uses your computer. Measured on a PC with an RTX 3060 Ti (8 GB), an i5-12400F and 16 GB of RAM: one test frame
   in ~25 s (most of it is preparing the code) and the 10 s example at 540x960 in ~25-30 s, using ~3 GB of RAM. Without the

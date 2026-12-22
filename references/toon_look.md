@@ -3,7 +3,8 @@
 Purpose: make a short that looks like the three reference videos (pirate cannonballs, prison tunnel, mirror and horse race). Read this
 file for the set, the characters and the movement; `look_and_light.md` and `character_sheet.md` describe the older PBR look.
 
-Complete example to copy: `examples/cannonballs/` (four shots, 15 s: deck by day, hold, beach battery with furnace, deck at dusk).
+Complete examples to copy: `examples/cannonballs/` (four shots, 15 s: deck by day, hold, beach battery with furnace, deck at dusk) and
+`examples/cell_and_field/` (two shots, 9 s: prison cell from day to night, hilltop from day to sunset).
 
 ## 1. How the look works
 - **Paint is light.** Every colour is painted in a canvas texture. The light only multiplies it by three tints: `lit`, `shade` (side turned
@@ -29,6 +30,10 @@ Complete example to copy: `examples/cannonballs/` (four shots, 15 s: deck by day
 | Flagstone | `#d1baa0` | | |
 | Deck, dusk | `#a06046` | `#674949` | bulwark `#9d2512` to `#832811` |
 | Rock, sea and sky, dusk | rock `#f29463`, `#de8b6b` | sea `#7c5161` to `#4f3452` | sky `#7b4d70` at the top to `#ff9c78` |
+| Cell, day | block wall `#cdcaca` to `#d8d5d4`, blue band `#688cae`, line `#33506a` | | floor `#5e3544`, light shaft `#e1ebf1` |
+| Cell, night | wall `#42455d` to `#4f5267` | `#0b1755` | floor `#301326` |
+| Field, day | grass `#419937` to `#70b158`, path `#9b893c`, fields `#73a56c` to `#d4e09b` | grass `#1b6f24` | sky `#81c3f7`, far hill `#b8d4e1`, mirror frame `#c09839` |
+| Field, sunset | grass `#596e26` to `#6f7235`, path `#8c5b34` | | sky from the top `#302383`, `#973aa7`, `#fc6e70`, `#fc9861` at the horizon |
 
 Captions (`ToonCaptions`): Libre Franklin 900, white, 76 px at 1080 wide, black outline 6 px and a hard shadow, baseline at 71.6 % of the height, one
 or two words at a time.
@@ -44,11 +49,14 @@ Compare by measuring: put your frame beside a reference frame at 540x960 and rea
 - Whatever leaves the frame leaves on purpose. Heads, hats and hands stay clear of the frame edge; if they do not, move the camera back or open the lens
   (`fov` 60 to 70, vertical), do not shrink the character.
 - Things far away melt into `fog` before they end.
+- When hills hide the low part of the sky, start its bands above them: `sky.map(([h, c]) => [h === 1 ? 1 : h ? 0.2 + 0.66 * h : 0, c])` (see `dusk` in
+  `examples/cell_and_field/film.ts`). The warm band at the horizon is lost behind the hills otherwise.
 
 Pieces: `world.ts` (sky, clouds, sea, sea stacks, arch, waterfall, island, palms, jungle, far range), `props.ts` (guns, barrels, chest, crates, rope,
-bulwark, shrouds, sails, flags, far ship, furnace), `tex.ts` (planks, bricks, flagstones, fort stones, grass, sand, sailcloth, signs), `fx.ts` (blast, smoke,
+bulwark, shrouds, sails, flags, far ship, furnace), `places.ts` (block walls, bunk, bars, slit window, floor hole, shovel, farmland, grass, flowers,
+telegraph line, big mirror, tripod, basket), `tex.ts` (planks, bricks, flagstones, fort stones, grass, sand, sailcloth, signs), `fx.ts` (blast, smoke,
 splinters, sparks, flash, sun shaft; each has `.at(age in seconds)`). New places are made of the same functions: `examples/cannonballs/sets.ts` shows a ship, a room
-and an island.
+and an island, `examples/cell_and_field/sets.ts` a closed cell and open land.
 
 ## 4. The characters
 Cards drawn by code (`kit/drawn/`), one drawing per frame, at the size the shot needs. A round white head with a wide hat, a small bean body, thin black limbs with round
@@ -70,12 +78,13 @@ const script: Script = { seed: 4, keys: [
 - What it does for you: anticipation before a big move, hips first and hands last, a small overshoot and a settle, planted feet, heel-to-toe steps with the hips
   over the standing leg, ballistic jumps, a push from every hit, breathing, weight shifts, blinks and talking mouths.
 - What you do: one key per beat (0.5 to 1.2 s apart), eyes and head on the thing that matters, `k` for the energy (0.6 heavy, 1 natural, 1.7 startled).
-- **A hand that holds something** uses `handRAt` / `handLAt` (a world point). For a thing that moves, set the hands from the thing after `perform` (see `fix` in `film.ts`, the ladle).
+- **A hand that holds something** uses `handRAt` / `handLAt` (a world point). For a thing that moves, set the hands from the thing after `perform` (see `fix` in `film.ts`: the ladle, the shovel).
 - Things obey the same physics: a gun recoils and rolls back (`swing`), a mug thrown up falls at g, splinters bounce on the floor.
 - `npm run test:perform` must say PASS on every line after any change to it.
 
 ## 6. Order of work for a new toon short
 1. Copy `examples/cannonballs/` to `shorts/<name>/`. Write the shot list in `film.ts`: set, look, camera stations, actors, effects.
+   `toonFilm(sets, shots)` (`kit/toon/player.ts`) plays it: a shot is only data, and `look`, `fix` and `build` may change with the time.
 2. Build the sets in `sets.ts`, closed on every side. One still per set, beside a reference frame.
 3. Write the actors' keys on the word times of the voice. Then effects and camera kicks on the same seconds.
 4. Render without captions at `--scale=0.5`, run `world_holes.py` and `flaw_scan.py` (cuts and hits go in the meta file), look at one contact sheet.

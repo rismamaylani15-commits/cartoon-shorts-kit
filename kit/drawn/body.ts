@@ -386,31 +386,73 @@ export const drawBody = (x: Ctx, plan: BodyPlan, spine: Spine, side: number, top
           );
         }
         break;
-      case "overalls":
-        x.fillStyle = l.color;
-        across(-0.1, 0.42);
-        x.fill();
-        quad([
-          [mid * 0.6 - 0.55, 0.4],
-          [mid * 0.6 + 0.55, 0.4],
-          [mid * 0.6 + 0.48, 0.66],
-          [mid * 0.6 - 0.48, 0.66],
-        ]);
-        x.fill();
-        for (const d of [-0.42, 0.42]) {
-          along(mid * 0.6 + d - 0.08, mid * 0.6 + d + 0.08, 0.6, top);
+      case "overalls": {
+        const M = mid * 0.6,
+          bib = [
+            [-0.86, -0.1],
+            [-0.8, 0.3],
+            [-0.62, 0.62],
+            [0.62, 0.62],
+            [0.8, 0.3],
+            [0.86, -0.1],
+          ].map(([u, s]) => [M + u, s] as [number, number]);
+        // the shirt's collar: two points under the chin
+        for (const d of [-0.2, 0.2])
+          line(
+            [
+              [M + d - 0.2, 0.84],
+              [M + d, 0.7],
+              [M + d + 0.2, 0.84],
+            ],
+            0.014,
+          );
+        for (const d of [-0.5, 0.5]) {
+          x.fillStyle = l.color;
+          along(M + d - 0.13, M + d + 0.13, 0.55, top);
           x.fill();
+          for (const e of [-0.13, 0.13])
+            line(
+              [
+                [M + d + e, 0.6],
+                [M + d + e, 0.78],
+                [M + d + e, top],
+              ],
+              0.013,
+            );
         }
+        x.fillStyle = l.color;
+        quad(bib);
+        x.fill();
+        line(bib, 0.016);
+        x.setLineDash([0.028, 0.022]);
+        const white = "rgba(240,246,255,0.85)";
         line(
           [
-            [mid * 0.6 - 0.55, 0.42],
-            [mid * 0.6 - 0.48, 0.66],
-            [mid * 0.6 + 0.48, 0.66],
-            [mid * 0.6 + 0.55, 0.42],
+            [M - 0.5, 0.585],
+            [M, 0.585],
+            [M + 0.5, 0.585],
+          ],
+          0.009,
+          white,
+        );
+        line(
+          [
+            [M - 0.3, 0.5],
+            [M + 0.3, 0.5],
+            [M + 0.3, 0.3],
+            [M - 0.3, 0.3],
+            [M - 0.3, 0.5],
           ],
           0.01,
+          white,
         );
+        x.setLineDash([]);
+        for (const d of [-0.5, 0.5]) {
+          const a = q(M + d, 0.585);
+          patch(x, () => disc(x, ...a, 0.036), "#f2b62e", 0.012);
+        }
         break;
+      }
       case "badge": {
         const a = q(mid * 0.6 + (l.side ?? 1) * 0.5, 0.66);
         patch(

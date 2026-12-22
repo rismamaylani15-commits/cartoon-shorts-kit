@@ -16,7 +16,7 @@ If something fails, show the failing line and the number; never invent a fix you
 ## Two looks: pick one before anything else
 - **Toon look (the default for a new short)**: a painted 3D world with brown ink, clean flat colour and soft contact shade; round-headed drawn
   characters; movement from key poses with real weight. Matches the reference videos (pirate cannonballs, prison tunnel, mirror and horse race).
-  **Read `references/toon_look.md`** and copy `examples/cannonballs/`. It replaces steps 3, 4 and 5 below; script, voice, camera, sound and
+  **Read `references/toon_look.md`** and copy `examples/cannonballs/` (ship, hold, beach) or `examples/cell_and_field/` (prison cell, open land). It replaces steps 3, 4 and 5 below; script, voice, camera, sound and
   delivery stay the same.
 - **PBR look (the older one)**: scanned materials and HDRI skies, `examples/pirate_ship/` and `shorts/toraja/`. Use it when the user asks for it or
   continues a short made with it. Steps 3, 4 and 5 below describe this one. Do not mix the two in one short.
@@ -65,7 +65,7 @@ Between stops, decide with the references and keep going.
 | `references/camera_and_cuts.md` | lens, movement, hook, transitions, loop |
 | `references/sound_and_subtitles.md` | voice, word timings, sound, subtitles, languages, delivery |
 | `references/known_errors.md` | symptom → cause → fix |
-| `kit/toon/` | the toon world: `look.ts` (times of day, painted materials, lamps), `tex.ts` (painted textures), `ink.ts`, `ao.ts` (contact shade), `world.ts` (sky, sea, rocks, plants), `props.ts`, `fx.ts` (blast, smoke, splinters), `ToonFilm.tsx` (Remotion component and captions) |
+| `kit/toon/` | the toon world: `look.ts` (times of day, painted materials, lamps), `tex.ts` (painted textures), `ink.ts`, `ao.ts` (contact shade), `world.ts` (sky, sea, rocks, plants), `props.ts` (ship and fort), `places.ts` (prison and farmland), `fx.ts` (blast, smoke, splinters), `player.ts` (plays a list of shots), `ToonFilm.tsx` (Remotion component and captions) |
 | `kit/drawn/` | the toon characters: `cast.ts` (people as data), `perform.ts` (key poses to realistic movement, `npm run test:perform`), `stage.ts`, `build.ts`, `face.ts`, `hats.ts`, `body.ts` |
 | `kit/character/` | the PBR look's character system (`build.ts`, `skeleton.ts`, `motion.ts`, `paint.ts`, `hats.ts`, `props3.ts`, `debug.ts`, `expressions.ts`) |
 | `kit/headball/` | the bouncy head: the head springs like a ball on steps, syllables, blinks and turns (`headball.ts`, tests in `headball.test.ts`) |
@@ -78,6 +78,7 @@ Between stops, decide with the references and keep going.
 | `tools/animals/` | animals from procedural-animals (fork: `rismamaylani15-commits/threejs-procedural-animals`, MIT): `bake.mjs` bakes individuals with `variant` and `overrides` into `.animal` files (e.g. the Toraja water buffalo = an Angus cow, greyed, wide horns); the film rebuilds them per frame (see `Buffalo` in `shorts/toraja/Toraja.tsx`) |
 | `shorts/toraja/` | a second complete short to copy: scanned PBR ground, a Sculta house, FastNoiseLite mountains, scenes with persistent casts, the one-take camera, buffalo |
 | `examples/cannonballs/` | **toon look**: four shots in 15 s (deck by day, hold, beach battery and furnace, deck at dusk) to copy |
+| `examples/cell_and_field/` | **toon look**: a prison cell from day to night and a hilltop from day to sunset, 9 s, to copy |
 | `examples/pirate_ship/` | PBR look: a complete 10 s shot to copy: set, lights, cast, acting, camera, checks |
 | `checkers/` | `camera_check.ts`, `contacts.ts` (no render needed); `flaw_scan.py`, `hit_scan.py`, `cam_dump.cjs`, `world_holes.py` (on renders) |
 | `audio/` | `voice_prep.py`, `sound.py`, `sfxlib.py`, `loudness.py` |

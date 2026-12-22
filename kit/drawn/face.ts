@@ -8,6 +8,8 @@ import { LINE, disc, patch, pen, type Ctx } from "./pen";
 export interface FaceWear {
   mustache?: { kind: "handlebar" | "walrus" | "thin"; color?: string };
   glasses?: "round" | "monocle" | "shades" | "aviator";
+  /** a sunburnt nose with freckles */
+  freckles?: boolean;
   /** pushed up on the forehead */ up?: boolean;
   beard?: string;
   stubble?: boolean;
@@ -410,6 +412,28 @@ const wears = (x: Ctx, face: Face, w: FaceWear, dx: number, dy: number, comp: nu
     x.beginPath();
     disc(x, mx + 0.17 * comp, my - 0.03, 0.012);
     x.fill();
+  }
+  if (w.freckles) {
+    const X = 1.2 * dx,
+      Y = ey + 0.13,
+      g = x.createRadialGradient(X, Y, 0, X, Y, 0.13);
+    g.addColorStop(0, "rgba(240,130,110,0.42)");
+    g.addColorStop(1, "rgba(240,130,110,0)");
+    x.fillStyle = g;
+    x.fillRect(X - 0.13, Y - 0.13, 0.26, 0.26);
+    x.fillStyle = "#b8604a";
+    for (const [a, b] of [
+      [-0.05, 0.02],
+      [-0.022, 0.034],
+      [-0.034, -0.004],
+      [0.026, 0.03],
+      [0.05, 0.012],
+      [0.034, -0.008],
+    ]) {
+      x.beginPath();
+      disc(x, X + a * comp, Y + b, 0.0065);
+      x.fill();
+    }
   }
   if (w.glasses === "round") {
     const u = w.up ? -0.24 : 0,

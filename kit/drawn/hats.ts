@@ -16,7 +16,7 @@ export type Hat =
       y?: number;
       tilt?: number;
       sideburn?: string;
-      ragged?: boolean;
+      /** woven straw: a pointed brim, stitches, loose ends */ straw?: boolean;
     }
   | { t: "knit"; color: string; tail?: "flop" | "pom" }
   | { t: "pirate"; color?: string; trim?: string }
@@ -44,7 +44,7 @@ export const HATS = {
     tilt: 0.02,
   },
   bowler: { t: "brim", crown: [0.35, 0.28, 1], brim: [0.46, 0.05], color: "#54382f", band: "#2c2228", bandH: 0.045, y: -0.27, tilt: 0.12 },
-  farmer: { t: "brim", crown: [0.32, 0.32, 0.85], brim: [0.8, 0.15], color: "#e8b75a", band: "#2f5aa8", bandH: 0.08, y: -0.27, ragged: true },
+  farmer: { t: "brim", crown: [0.32, 0.3, 1], brim: [0.8, 0.15], color: "#f2c13f", band: "#1f5fc4", bandH: 0.1, y: -0.3, straw: true },
 } satisfies Record<string, Hat>;
 
 const dome = (x: Ctx, w: number, y0: number, h: number, r: number) => {
@@ -172,14 +172,41 @@ export const drawHat = (x: Ctx, o: Hat, s: number) => {
       x.translate(0, y);
       x.rotate((o.tilt ?? 0) * (s || 1));
       const brim = () => {
-        if (!o.ragged) return disc(x, 0, 0, bx, by);
-        const n = 26;
-        for (let i = 0; i <= n; i++) {
-          const a = (i / n) * PI * 2,
-            q = 1 + (i % 2 ? 0.014 : -0.01);
-          i ? x.lineTo(Math.cos(a) * bx * q, Math.sin(a) * by * q) : x.moveTo(Math.cos(a) * bx * q, 0);
-        }
+        if (!o.straw) return disc(x, 0, 0, bx, by);
+        x.moveTo(-bx, by * 0.1);
+        x.bezierCurveTo(-bx * 0.7, -by * 1.05, -bx * 0.45, -by, 0, -by);
+        x.bezierCurveTo(bx * 0.45, -by, bx * 0.7, -by * 0.9, bx, by * 0.28);
+        x.bezierCurveTo(bx * 0.6, by * 0.75, bx * 0.3, by * 0.85, 0, by * 0.8);
+        x.bezierCurveTo(-bx * 0.4, by * 0.75, -bx * 0.75, by * 0.7, -bx, by * 0.1);
         x.closePath();
+      };
+      const weave = (x0: number, x1: number, y0: number, y1: number, bend: number) => {
+        x.fillStyle = "rgba(196,128,20,0.55)";
+        for (let j = 0, v = y0; v < y1; v += 0.034, j++)
+          for (let u = x0 + (j % 2) * 0.03; u < x1; u += 0.06) {
+            x.beginPath();
+            x.ellipse(u, v + bend * (u / x1) ** 2, 0.014, 0.0055, 0, 0, 7);
+            x.fill();
+          }
+      };
+      /** loose straws at a point, fanned round the direction a */
+      const ends = (X: number, Y: number, a: number, n = 3, L = 0.1) => {
+        for (let i = 0; i < n; i++) {
+          const q = a + (i - (n - 1) / 2) * 0.42,
+            l = L * (1 - 0.25 * (i % 2));
+          for (const [w, c] of [
+            [0.034, "#2a1a22"],
+            [0.017, "#fbe9a8"],
+          ] as const) {
+            x.strokeStyle = c;
+            x.lineWidth = w;
+            x.lineCap = "round";
+            x.beginPath();
+            x.moveTo(X - Math.cos(q) * 0.02, Y - Math.sin(q) * 0.02);
+            x.lineTo(X + Math.cos(q) * l, Y + Math.sin(q) * l);
+            x.stroke();
+          }
+        }
       };
       patch(x, brim, bc, 0.024, () => {
         const g = x.createLinearGradient(0, -by, 0, by);
@@ -189,7 +216,14 @@ export const drawHat = (x: Ctx, o: Hat, s: number) => {
         g.addColorStop(1, "rgba(20,10,25,0.25)");
         x.fillStyle = g;
         x.fillRect(-1, -1, 2, 2);
+        if (o.straw) weave(-bx, bx, -by, by, 0);
       });
+      if (o.straw) {
+        ends(-bx + 0.02, by * 0.1, PI - 0.1, 2, 0.08);
+        ends(bx - 0.02, by * 0.28, 0.3, 3, 0.08);
+        ends(-0.24, by * 0.72, PI / 2 + 0.3, 1, 0.07);
+        ends(0.03, -h + 0.02, -PI / 2, 3, 0.15);
+      }
       patch(
         x,
         () => {
@@ -201,6 +235,7 @@ export const drawHat = (x: Ctx, o: Hat, s: number) => {
         0.024,
         () => {
           sheen(x, -w, -h, w, 0.05, 0.12, 0.35);
+          if (o.straw) weave(-w, w, -h + 0.03, 0, 0);
           if (o.band) {
             const bh = o.bandH ?? 0.05;
             x.fillStyle = o.band;
@@ -211,8 +246,11 @@ export const drawHat = (x: Ctx, o: Hat, s: number) => {
             x.quadraticCurveTo(0, by * 0.95 - 0.012, -w - 0.05, -0.012);
             x.closePath();
             x.fill();
+            x.save();
+            x.clip();
             x.fillStyle = "rgba(40,10,30,0.25)";
-            x.fillRect(w * 0.45, -bh - 0.06, w, bh + 0.2);
+            x.fillRect(w * 0.45, -1, w, 2);
+            x.restore();
           }
           x.fillStyle = "rgba(255,246,240,0.6)";
           x.beginPath();

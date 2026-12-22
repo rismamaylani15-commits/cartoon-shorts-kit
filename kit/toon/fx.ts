@@ -106,7 +106,19 @@ export const smoke = (
 };
 
 /** broken planks thrown out of a hit: inked splinters on ballistic paths that land and stay */
-export const splinters = (o: { n?: number; v?: number; dir?: V3; seed?: number; floor?: number; size?: number } = {}): Fx => {
+export const splinters = (
+  o: {
+    n?: number;
+    v?: number;
+    dir?: V3;
+    seed?: number;
+    floor?: number;
+    size?: number;
+    /** other colours: dirt, stone */ colors?: string[];
+    /** lumps instead of splinters */ lumps?: boolean;
+    /** nothing lands nearer than this (a hole) */ clear?: number;
+  } = {},
+): Fx => {
   const n = o.n ?? 60,
     r = rng(o.seed ?? 21),
     g = new THREE.Group(),
@@ -126,9 +138,9 @@ export const splinters = (o: { n?: number; v?: number; dir?: V3; seed?: number; 
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
   geo.computeVertexNormals();
-  const im = new THREE.InstancedMesh(geo, toon({ color: "#ffffff" }), n),
+  const im = new THREE.InstancedMesh(o.lumps ? new THREE.DodecahedronGeometry(L * 0.5, 0) : geo, toon({ color: "#ffffff" }), n),
     c = new THREE.Color(),
-    cols = ["#e6bd80", "#c08a4c", "#a3703a", "#f0d6a6"].map(rgb),
+    cols = (o.colors ?? ["#e6bd80", "#c08a4c", "#a3703a", "#f0d6a6"]).map(rgb),
     hold = new THREE.Group();
   im.castShadow = true;
   im.frustumCulled = false;
@@ -136,7 +148,7 @@ export const splinters = (o: { n?: number; v?: number; dir?: V3; seed?: number; 
   g.add(hold);
   const d = new THREE.Vector3(...(o.dir ?? [0, 0.6, 0]));
   const S = Array.from({ length: n }, (_, i) => {
-      const q = cols[Math.floor(r() * 4)];
+      const q = cols[Math.floor(r() * cols.length)];
       im.setColorAt(i, c.setRGB(q.x, q.y, q.z));
       return {
         v: new THREE.Vector3(r() - 0.5, r() * 0.9, r() - 0.5).multiplyScalar((o.v ?? 4) * (0.5 + 0.8 * r())).addScaledVector(d, o.v ?? 4),
@@ -147,6 +159,14 @@ export const splinters = (o: { n?: number; v?: number; dir?: V3; seed?: number; 
     }),
     q = new THREE.Object3D(),
     fl = o.floor ?? -0.6;
+  if (o.clear)
+    for (const p of S) {
+      const T = (p.v.y + Math.sqrt(Math.max(0, p.v.y ** 2 - 19.6 * fl))) / 9.8,
+        far = (Math.hypot(p.v.x, p.v.z) * (1 - Math.exp(-1.1 * T))) / 1.1,
+        k = Math.max(1, (o.clear * (1 + 0.5 * r())) / Math.max(far, 0.01));
+      p.v.x *= k;
+      p.v.z *= k;
+    }
   inkAll(hold, { px: 2.2, edges: false });
   return fx(g, (t) => {
     g.visible = t >= 0;

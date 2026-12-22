@@ -10,7 +10,8 @@ A second look, measured on three reference videos, and now the default for new s
 - **Realistic movement** (`kit/drawn/perform.ts`): a few key poses become springs with anticipation, overshoot and settle, real steps with planted feet,
   ballistic jumps, pushes, breathing and blinks. A pure function of the time, with its own test (`npm run test:perform`).
 - **Closed worlds**: the picture is cleared with magenta, so a missing wall shows; `checkers/world_holes.py` finds it in a render.
-- **New example** `examples/cannonballs/`: four shots in 15 s. **New reference** `references/toon_look.md`.
+- **New examples** `examples/cannonballs/` (four shots, 15 s) and `examples/cell_and_field/` (prison cell from day to night, hilltop from day to sunset,
+  9 s). **New reference** `references/toon_look.md`.
 
 ## 1.1 (2026-12-13)
 Fixes reported by a viewer of the demo video. Thank you.

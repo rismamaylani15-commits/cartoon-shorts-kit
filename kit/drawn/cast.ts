@@ -119,7 +119,7 @@ export const CAST = {
   boy: { hats: [{ t: "flatcap", color: "#5a7fae" }], body: { shape: "slim", base: "#2f8fe0", layers: [{ t: "suspenders", color: "#6b4a34" }] } },
   photographer: {
     hats: [HATS.farmer],
-    wear: { glasses: "round" },
-    body: { shape: "slim", base: "#3f9a4e", layers: [{ t: "overalls", color: "#3f6fb8" }] },
+    wear: { freckles: true },
+    body: { shape: "bean", base: "#2fae48", layers: [{ t: "overalls", color: "#3a78cc" }] },
   },
 } satisfies Record<string, DrawnStyle>;
