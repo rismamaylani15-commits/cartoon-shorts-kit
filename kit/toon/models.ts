@@ -36,17 +36,19 @@ const STOCK: Record<string, () => THREE.Material> = {
 };
 
 const KINDS: [string, Coat][] = [
+  ["tractor|drum|machine|tamper|loco|valve|wheel|boom|crane|ambulance|car|truck|engine|tank|pump|pipe", "worn"], // painted steel
   ["iron|steel|brass|gold|gilt|silver|copper|tin|metal|chain|blade|bead|bright|forge", "metal"],
   ["wood|wooden|easel|pole|spar|stick|rail|hull|stripe|plank|board|cork|handle", "wood"],
   ["cloth|rope|braid|blanket|pillow|pad|piping|leather|canvas|curtain|rug|sack", "cloth"],
   ["paper|note|label|band|card|cardboard|book|map", "paper"],
   ["dough|icing|sprinkle|foam|noodle|broth|bread|cake|cheese|meat|fruit|food", "food"],
-  ["stone|rock|earth|dirt|soil|clay|ash", "earth"],
+  ["stone|rock|boulder|cliff|granite|marble|slab", "stone"],
+  ["earth|dirt|soil|clay|ash|mud|sand|gravel", "earth"],
   ["leaf|leaves|moss|vine|grass|plant", "leaf"],
 ];
 /** the coat of a Sculta material that is no paint: metallic = metal, else by a word of its name (pole_iron, notes), else plain painted (china, enamel, glass) */
 export const coatOf = (name: string, metallic = 0): Coat =>
-  metallic > 0.5 ? "metal" : (KINDS.find(([k]) => new RegExp(`(^|_)(${k})s?(_|$)`).test(name))?.[1] ?? "paint");
+  metallic > 0.5 && !new RegExp(`(^|_)(${KINDS[0][0]})s?(_|$)`).test(name) ? "metal" : (KINDS.find(([k]) => new RegExp(`(^|_)(${k})s?(_|$)`).test(name))?.[1] ?? "paint");
 
 /** UVs in repeats of a paint. Boards: each separate piece has the grain along its longest side, its own stretch of the paint and its own row, so no two
  * look alike and the seams of the paint fall between the pieces. Level paints (brick, wicker): one upright pattern over the whole model. */
@@ -180,6 +182,8 @@ export const loadModels = async (url: (p: string) => string) => {
             toon({
               map: own ? t!.map : undefined,
               coat,
+              coatK: 1.9, // modelled things show their Material Maker coat plainly: the default for everything made in Sculta
+              relief: own ? 1 : 1.8,
               repeat: coat === "wood" ? [1, 1] : undefined,
               color: "#" + src.color.getHexString(),
               flat: even * 3 > P.count * 0.5,

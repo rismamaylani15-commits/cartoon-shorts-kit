@@ -1,0 +1,5 @@
+# Blasting box with its T handle up (group "handle", goes down 0.2), 0.36 m box
+case = box(0.36, 0.26, 0.34, at=(0, 0, 0.17)) | bevel(vertical, 0.02) | mat("crate", color=(0.7, 0.42, 0.24))
+trim = box(0.38, 0.28, 0.03, at=[(0, 0, 0.03), (0, 0, 0.33)]) | add(cyl(0.02, 0.05, segs=14, at=[(-0.12, 0.08, 0.36), (0.12, 0.08, 0.36)])) | mat("brass", color=(0.86, 0.65, 0.18), metallic=1)
+handle = cyl(0.016, 0.34, segs=14, at=(0, 0, 0.46)) | mat("steel", color=(0.7, 0.72, 0.8), metallic=1) | group("handle", pivot=(0, 0, 0))
+grip = cyl(0.028, 0.34, segs=18, axis=x, at=(0, 0, 0.63)) | mat("dynamite_red", color=(0.86, 0.15, 0.12)) | group("handle")

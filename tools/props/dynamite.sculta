@@ -1,0 +1,4 @@
+# A bundle of dynamite for the shoulder: seven sticks along X, 0.62 m long, two bands, fuses at the end
+sticks = cyl(0.055, 0.62, segs=22, axis=x, at=[(0, 0, 0)] + [(0, 0.112 * cos(i * pi / 3), 0.112 * sin(i * pi / 3)) for i in range(6)]) | mat("dynamite_red", color=(0.86, 0.15, 0.12))
+bands = cyl(0.172, 0.05, segs=36, axis=x, at=[(-0.17, 0, 0), (0.17, 0, 0)]) | mat("leather", color=(0.35, 0.22, 0.16))
+fuses = cyl(0.009, 0.12, segs=8, axis=x, at=[(0.36, 0, 0)] + [(0.36, 0.112 * cos(i * pi / 3), 0.112 * sin(i * pi / 3)) for i in range(6)]) | mat("rope", color=(0.9, 0.82, 0.6))

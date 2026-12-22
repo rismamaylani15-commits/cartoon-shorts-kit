@@ -286,7 +286,7 @@ void main(){
 export const LOOK_GLSL = /* glsl */ `uniform vec3 uSun, uLit, uShadeC, uCast, uFogC; uniform vec2 uFogD; uniform vec4 uGlowP[${NG}]; uniform vec3 uGlowC[${NG}];
 vec3 fogged(vec3 c, vec3 wp, float k){ float d = distance(cameraPosition, wp); return mix(c, uFogC, k * 0.92 * smoothstep(uFogD.x, uFogD.y, d)); }
 vec3 glows(vec3 base, vec3 wp, vec3 N){ vec3 o = vec3(0.0); for (int i = 0; i < ${NG}; i++) { vec3 d = uGlowP[i].xyz - wp; float r = length(d), a = 1.0 - smoothstep(0.0, uGlowP[i].w, r); o += (base * 0.75 + 0.12) * uGlowC[i] * a * a * smoothstep(-0.35, 0.6, dot(N, d / max(r, 1e-3))); } return o; }`;
-const FRAG = /* glsl */ `uniform vec3 uColor; uniform sampler2D uMap; uniform float uUseMap, uFlat, uMetal, uSpec, uFogK, uGlow, uOpacity; uniform vec3 uHi, uMidC, uLow, uTint, uDark, uUp; uniform vec2 uRep, uAoS; uniform float uUseDark, uAoK, uRelief; uniform sampler2D uAo, uNor;
+const FRAG = /* glsl */ `uniform vec3 uColor; uniform sampler2D uMap; uniform float uCoatK, uUseMap, uFlat, uMetal, uSpec, uFogK, uGlow, uOpacity; uniform vec3 uHi, uMidC, uLow, uTint, uDark, uUp; uniform vec2 uRep, uAoS; uniform float uUseDark, uAoK, uRelief; uniform sampler2D uAo, uNor;
 varying vec2 vUv; varying vec3 vWp; varying vec3 vWn; varying vec3 vCol;
 #if COAT > 0
   varying vec3 vCp, vCn, vEven;
@@ -306,7 +306,7 @@ void main(){
   if (uUseMap > 0.5) tx = texture2D(uMap, vUv * uRep);
 #endif
 #if COAT > 0
-  tx = vec4(vEven.g > 0.0 ? tx.rgb / vEven : vec3(1.0), 1.0);   // the thing keeps its own colour
+  tx = vec4(vEven.g > 0.0 ? pow(tx.rgb / vEven, vec3(uCoatK)) : vec3(1.0), 1.0);   // the thing keeps its own colour
 #endif
   if (tx.a < 0.5) discard;
   vec3 base = uColor * tx.rgb * vCol, N = normalize(vWn);
@@ -348,7 +348,7 @@ void main(){
 }`;
 
 /** The coats: Material Maker paints in near-white (tools/materials) that take the colour of what they cover. Everything without a map gets one by itself. */
-export const COATS = ["metal", "paint", "wood", "cloth", "paper", "food", "earth", "leaf"] as const;
+export const COATS = ["metal", "worn", "paint", "wood", "cloth", "paper", "food", "earth", "stone", "leaf"] as const;
 export type Coat = (typeof COATS)[number];
 type CoatU = { map: { value: THREE.Texture | null }; nor: { value: THREE.Texture | null }; rep: { value: THREE.Vector2 } };
 const coats = Object.fromEntries(
@@ -367,6 +367,7 @@ export interface ToonOpts {
   repeat?: [number, number];
   /** what it is made of, when it has no map: its Material Maker coat, laid in metres without UVs, the grain along the thing's own Y. With `repeat` it lies by
    * the UVs. Left out = "paint" ("metal" on metal()); false = none. Light (glow over 0.6) and see-through things have none */ coat?: Coat | false;
+  /** how plainly the coat shows (1 = quiet; the Sculta models wear theirs at 1.9) */ coatK?: number;
   /** the colour of its shaded side, when it is not just a darker base (rock: peach and lavender) */ shade?: string;
   /** boxes and planks: each face one even tone */ flat?: boolean;
   /** depth of the painted seams and grain (1 = real; 0 = flat paint). Default 1; needs the map's normal map (tex.ts paint) */ relief?: number;
@@ -392,6 +393,7 @@ const make = (o: ToonOpts, m?: { hi: string; mid: string; low: string; tint?: st
     uniforms: {
       ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),
       uColor: { value: rgb(o.color ?? "#ffffff") },
+      uCoatK: { value: o.coatK ?? 1 },
       uMap: c ? c.map : { value: o.map ?? null },
       uUseMap: { value: o.map || c ? 1 : 0 },
       uRep: coat === 3 ? c!.rep : { value: new THREE.Vector2(...(o.repeat ?? [1, 1])) },

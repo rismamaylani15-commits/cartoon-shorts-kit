@@ -488,6 +488,22 @@ def coat_metal():
     return g.finish(al, g.over(dents, g.flat("#202020"), pits, 0.25), 0.16, 0.008)
 
 
+def coat_worn():
+    """painted steel of machines, drums and valves: brushed enamel, long scratches, grime, chips down to rusty metal (Sculta parts wear it)"""
+    g = G(61)
+    al = g.color(g.noise(4, 4, 5), (0.25, "#cfccca"), (0.5, "#e6e4e1"), (0.75, "#fbf8f4"))
+    al = streaked(g, al, "#a39c9c", "#ffffff", 90, 24, 0.32, 0.4)
+    al = g.over(al, g.flat("#6d625e"), g.mask(g.noise(5, 6, 6, 0.65), 0.56, 0.76), 0.4)
+    cut = g.times(g.add("scratches", length=0.3, width=0.2, layers=5, waviness=0.3, angle=18, randomness=0.7), g.mask(g.noise(5, 5, 3), 0.46, 0.56))
+    al = g.over(al, g.flat("#ffffff"), g.mask(cut, 0.3, 0.7), 0.75)
+    rust = g.times(g.mask(g.noise(11, 11, 6, 0.7), 0.61, 0.65), g.mask(g.noise(3, 3, 3), 0.44, 0.56))
+    al = g.over(al, g.color(g.noise(40, 40, 4), (0.3, "#6e3820"), (0.7, "#c07a48")), rust, 0.85)
+    chip = g.mask(g.noise(46, 46, 4, 0.7), 0.69, 0.72)
+    al = g.over(al, g.flat("#5a5250"), chip, 0.65)
+    h = g.over(g.color(g.noise(8, 8, 3), (0, "#909090"), (1, "#e0e0e0")), g.flat("#303030"), g.add("math", chip, rust, op=13, default_in1=0, default_in2=0, clamp=False), 0.6)
+    return g.finish(al, h, 0.6, 0.01)
+
+
 def coat_paint():
     """enamel, lacquer, glazed china, painted board: broad brush patches, faint bristles, a rare chip"""
     g = G(32)
@@ -542,6 +558,42 @@ def coat_earth():
     return g.finish(al, g.over(lump, g.flat("#ffffff"), crumbs, 0.35), 1.1, 0.03, 11, 11)
 
 
+def coat_stone():
+    """boulders and rock faces: broken slabs in tones, layers, long cracks, mineral grain (the thing gives the colour)"""
+    g = G(67)
+    slab = g.add("voronoi2", scale_x=5, scale_y=6, stretch_x=1, stretch_y=1, intensity=1, randomness=1)
+    al = g.color(g.add("fill_to_random_grey2", g.out(slab, 2), edgecolor=0.5), (0, "#bdb0ac"), (0.5, "#dcd2cb"), (1, "#f6efe6"))
+    al = g.over(al, g.color(g.noise(3, 26, 5, 0.6), (0.3, "#8d7c7a"), (0.55, "#ffffff")), None, 0.45, 2)
+    al = g.over(al, g.flat("#fffaf0"), g.mask(g.noise(18, 9, 5), 0.58, 0.7), 0.5)
+    crack = g.times(g.mask(g.out(slab, 1), 0.04, 0.012), g.mask(g.noise(5, 5, 3), 0.4, 0.5))
+    fine = g.times(g.mask(g.out(g.add("voronoi2", scale_x=13, scale_y=11, stretch_x=1, stretch_y=1, intensity=1, randomness=1), 1), 0.035, 0.012), g.mask(g.noise(6, 6, 3), 0.5, 0.58))
+    al = g.over(al, g.flat("#4a363c"), crack, 0.8)
+    al = g.over(al, g.flat("#5a444a"), fine, 0.55)
+    specks = dots(g, 70, 0.14, 0.58)
+    al = g.over(al, g.flat("#5c4c4e"), specks, 0.45)
+    h = g.over(g.color(g.out(slab, 1), (0, "#000000"), (0.12, "#a8a8a8"), (1, "#ffffff")), g.noise(16, 16, 6, 0.65), None, 0.45)
+    return g.finish(al, h, 1.5, 0.05, 9, 9)
+
+
+def desert():
+    """dry ground: wind ripples, grit, cracked patches, half-buried stones (light: the set tints it). One repeat = 5 m"""
+    g = G(71)
+    al = g.color(g.noise(4, 4, 7, 0.62), (0.25, "#c9a071"), (0.5, "#e3c18e"), (0.75, "#f6deb2"))
+    ripple = g.noise(4, 21, 5, 0.55)
+    al = g.over(al, g.flat("#a97b50"), g.times(g.mask(ripple, 0.54, 0.66), g.mask(g.noise(3, 3, 3), 0.42, 0.6)), 0.4)
+    al = g.over(al, g.flat("#fff0cc"), g.times(g.mask(ripple, 0.46, 0.34), g.mask(g.noise(3, 3, 3), 0.42, 0.6)), 0.35)
+    mud = g.add("voronoi2", scale_x=20, scale_y=20, stretch_x=1, stretch_y=1, intensity=1, randomness=0.9)
+    crack = g.times(g.mask(g.out(mud, 1), 0.05, 0.015), g.mask(g.noise(4, 4, 4), 0.55, 0.63))
+    al = g.over(al, g.flat("#7a5236"), crack, 0.7)
+    v = g.add("voronoi2", scale_x=38, scale_y=38, stretch_x=1, stretch_y=1, intensity=1, randomness=1)
+    tone_ = g.add("fill_to_random_grey2", g.out(v, 2), edgecolor=0)
+    peb = g.times(g.mask(g.out(v, 1), 0.2, 0.28), g.times(g.mask(tone_, 0.76, 0.79), g.mask(g.noise(5, 5, 3), 0.45, 0.55)))
+    al = g.over(al, g.color(tone_, (0.76, "#9a6f56"), (0.9, "#c79a78"), (1, "#e6cba6")), peb, 0.95)
+    al = g.over(al, g.flat("#805a3c"), dots(g, 96, 0.13, 0.5), 0.45)
+    h = g.over(g.over(g.color(ripple, (0, "#606060"), (1, "#a0a0a0")), g.flat("#ffffff"), peb, 0.7), g.flat("#101010"), crack, 0.8)
+    return g.finish(al, h, 1.2, 0.012, 20, 20)
+
+
 def coat_leaf():
     """moss, vines, leaves, stems: short brush dabs of lighter and darker green (the thing gives the green)"""
     g = G(38)
@@ -572,6 +624,7 @@ LIST = {
     "painted_floor": (lambda: painted_floor("#6b3c4d"), [3, 3], 0),
     "lawn": (lawn, [4, 4], 0),
     "coal": (coals, [1.6, 1.6], 0),
+    "desert": (desert, [5, 5], 0),
     "granite": (granite, [0.6, 0.6], 0),
     "ballast": (ballast, [1.7, 1.7], 0),
     "train_paint": (train_paint, [3.7, 2.0], 1),
@@ -591,11 +644,13 @@ LIST = {
 }
 COATS = {
     "metal": (coat_metal, [0.6, 0.6], 0),
+    "worn": (coat_worn, [1.1, 1.1], 0),
     "paint": (coat_paint, [1.6, 1.6], 0),
     "wood": (lambda: boards("#e9e1d9", "#85756c", rows=4, joints=False, streak=1.1, vary=0.03, line_w=0.008, seed=33), [1.6, 0.8], 0),
     "cloth": (coat_cloth, [0.5, 0.5], 0),
     "paper": (coat_paper, [0.24, 0.24], 0),
     "food": (coat_food, [0.14, 0.14], 0),
+    "stone": (coat_stone, [1.3, 1.3], 0),
     "earth": (coat_earth, [0.7, 0.7], 0),
     "leaf": (coat_leaf, [0.5, 0.5], 0),
 }

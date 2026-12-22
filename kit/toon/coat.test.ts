@@ -4,6 +4,7 @@ import fs from "node:fs";
 import * as THREE from "three";
 import { COATS, metal, setCoat, toon } from "./look";
 import { coatOf } from "./models";
+import { hills, rock } from "./terrain";
 
 const index = JSON.parse(fs.readFileSync("public/mat/index.json", "utf8")) as Record<string, { coat?: boolean }>,
   laid = (m: THREE.ShaderMaterial) => m.defines.COAT as number,
@@ -43,7 +44,22 @@ for (const [n, metallic, c] of [
   ["china", 0, "paint"],
   ["cardboard", 0, "paper"],
   ["washbowl", 0, "paint"],
+  ["rock_dark", 0, "stone"],
+  ["soil", 0, "earth"],
+  ["tractor_red", 0, "worn"],
+  ["valve_green", 1, "worn"],
 ] as const)
   assert.equal(coatOf(n, metallic), c, n);
+
+// the defaults: what is made in Sculta shows its coat plainly, rock wears stone
+for (const f of fs.readdirSync("tools/props").filter((q) => q.endsWith(".sculta")))
+  for (const [, n] of fs.readFileSync(`tools/props/${f}`, "utf8").matchAll(/mat\("([a-z_0-9]+)"/g)) assert(COATS.includes(coatOf(n)), `${f}: ${n} has no coat`);
+assert(fs.readFileSync("kit/toon/models.ts", "utf8").includes("coatK: 1.9"), "the Sculta models wear a plain coat");
+const r = rock([0, 0, 0], [1, 1, 1], 2), same = rock([0, 0, 0], [1, 1, 1], 2);
+assert.equal(laid(r.material as ReturnType<typeof toon>), 3, "a rock wears a Material Maker coat");
+assert.deepEqual(r.geometry.attributes.position.array, same.geometry.attributes.position.array, "the same seed gives the same rock");
+for (const n of ["desert", "cliff"]) assert(index[n] && !index[n].coat, `the ground needs the paint ${n}`);
+const flat = hills({ at: [0, 0], flat: 10 });
+assert.equal(flat(5, 5), 0, "people act on flat ground");
 
 console.log(`coat: PASS (${COATS.length} coats)`);

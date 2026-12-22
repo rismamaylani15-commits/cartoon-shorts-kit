@@ -17,11 +17,16 @@ shirt, noodles, talking, a doughnut, coffee). Each is one flying take.
   the light (`relief` in `toon()`). They make the world read as real 3D while the colours stay flat and clean.
 - **Real materials, painted.** Boards, bricks, stone, plaster, iron, bark and cloth are Material Maker graphs (`tools/materials/`, 25 of them in `public/mat/`), painted in few flat tones with
   their own normal map: `paint(name)` in `tex.ts`. A new one is a function in `graphs.py`; `npm run materials` exports it.
-- **Nothing is bare.** Whatever has no paint of its own gets a Material Maker **coat** by itself: `toon({ color })` and `metal(kind)` wear one of 8 near-white coats that keep the colour of the
-  thing (`COATS` in `look.ts`: metal, paint, wood, cloth, paper, food, earth, leaf). It is laid in metres from three sides, so any shape works without UVs. Say what a thing is made of with
+- **Nothing is bare.** Whatever has no paint of its own gets a Material Maker **coat** by itself: `toon({ color })` and `metal(kind)` wear one of 10 near-white coats that keep the colour of the
+  thing (`COATS` in `look.ts`: metal, worn, paint, wood, cloth, paper, food, earth, stone, leaf). It is laid in metres from three sides, so any shape works without UVs. Say what a thing is made of with
   `toon({ color, coat: "cloth" })`; left out it is "paint" ("metal" for `metal()`). Boards: `board(w, h, d, wood("#8a4a26"), paint("wood"), at)`, the grain runs along each board. A Sculta part
   gets its coat from the name of its material (`coatOf` in `models.ts`: "easel" is wood, "pillow" is cloth, "dough" is food), so name materials after what they are. Light (glow over 0.6),
-  see-through things and `coat: false` (blades of grass) stay without. The coats are quiet on purpose: the references are few, big, clean shapes. `npm run test:coat`.
+  see-through things and `coat: false` (blades of grass) stay without. On small things made in code the coats are quiet. `npm run test:coat`.
+- **DEFAULTS for every new short (the user asked for them; leave one out only when asked):**
+  1. **Everything made in Sculta shows its Material Maker coat plainly**: `model()` lays it at `coatK: 1.9` with deeper relief. Machines, drums, valves and vehicles wear "worn" (scratches, chips, rust).
+  2. **Ground and rock wear Material Maker too**: `land({ paint, height })`, `rock()`, `mesa()` in `kit/toon/terrain.ts` (paints `desert`, `sand`, `soil`, `turf`, `cliff`; coat "stone"). Never a plain colour.
+  3. **Every animal comes from procedural-animals**: a recipe in `tools/animals/bake_toon.mjs`, `npm run animals`, then `animal(name)` from `kit/toon/animals.ts` (24 species; not in the list = take the nearest one and say so). Never modelled by hand.
+  4. **Natural shape and natural movement come from FastNoiseLite** (`kit/noise.ts`): `hills()` and `roughen()` for terrain and rock, `noise()` and `wobble()` for fire, smoke, liquid, drifting sparks and sway. No sums of sines, no `Math.random`.
 - **Real shapes.** Things are modelled in Sculta (`tools/props/*.sculta`): `model(name, { px })` in `models.ts` loads one, the name of each material picks its paint. A new thing: write the
   `.sculta` file, `npm run props <name>`, `PREVIEW=dir` to see it. Do not build a stand-in from boxes in code.
 - **Real plants.** Palms, figs, bananas, oaks, bushes and ferns are grown with ProcThreeTree (`tools/plants/`): `plant(name, { at, h })` and `plants([names], n, seed, place)` in `plants.ts`.
