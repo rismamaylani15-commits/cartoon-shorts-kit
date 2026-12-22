@@ -120,14 +120,7 @@
   ],
   "level": false
  },
- "lawn": {
-  "size": [
-   4,
-   4
-  ],
-  "level": false
- },
- "coal": {
+  "coal": {
   "size": [
    1.6,
    1.6

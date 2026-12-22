@@ -23,7 +23,7 @@ If something fails, show the failing line and the number; never invent a fix you
   continues a short made with it. Steps 3, 4 and 5 below describe this one. Do not mix the two in one short.
 
 **Defaults of the toon look, in every new short:** Material Maker covers only ground, sand, walls, concrete, asphalt, dirt roads, stone and wood; every animal comes from
-procedural-animals, every village, town and city, vehicles and heavy machines from threejs-worldgen (vehicles: clean paint, no Material Maker coat), natural shape and movement come from FastNoiseLite (`references/toon_look.md`, "DEFAULTS").
+procedural-animals, every village, town and city, grass, vehicles and heavy machines from threejs-worldgen (vehicles: clean paint, no Material Maker coat), natural shape and movement come from FastNoiseLite (`references/toon_look.md`, "DEFAULTS").
 
 **The camera is ONE FLYING TAKE by default, in both looks**: no hard cut. The camera flies into an opening of a story object (a breach, a window, the mouth of a furnace, a hole in the
 floor) and the next place is already alive inside it. A cut is an exception that needs a reason from the story (step 6).
@@ -82,6 +82,7 @@ Between stops, decide with the references and keep going.
 | `kit/face/` | rigged face (optional): continuous controls for each eye, lid, brow, cheek, jaw and lip; 12 blended expressions; blinks, saccades and gaze; viseme lip sync; reactions to head turns and body events; MediaPipe retarget (`npm run test:face`, test scene `examples/face_test`) |
 | `kit/toon/terrain.ts`, `kit/toon/animals.ts` | **defaults of the toon look**: ground and rock (FastNoiseLite shape, Material Maker skin); animals from procedural-animals (`npm run animals`) |
 | `kit/toon/city.ts`, `tools/city/` | villages, towns and cities from threejs-worldgen (Apache-2.0; `npm run city` writes `public/city/*.glb`, `npm run test:city`): `loadCity`, `city(name)`, `t.street()` |
+| `kit/toon/grass.ts` | lawns, meadows and tufts of real blades in the wind: the grass of threejs-worldgen in the toon shader (`npm run test:grass`): `lawn`, `meadow`, `grass` |
 | `tools/vehicles/` | vehicles and heavy machines from threejs-worldgen (Apache-2.0; `npm run vehicles` writes `public/vehicles/*.glb`, `npm run test:vehicles`); `loadVehicles`, `drive` in `kit/toon/models.ts` |
 | `kit/noise.ts` | FastNoiseLite helpers (`noise`, `tileable`, `wobble`, `roughen`, `paintPixels`): textures, terrain, living motion; deterministic (`npm run test:noise`) |
 | `tools/trees/` | trees and shrubs from ProcThreeTree (recipes by species) exported as GLB into `public/trees/` (`npm run trees`), loaded with `GLTFLoader` |

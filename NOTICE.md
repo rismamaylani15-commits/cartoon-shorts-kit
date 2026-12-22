@@ -36,6 +36,7 @@ The script downloads them from Poly Haven's own file server, `https://dl.polyhav
 - `public/plants/`: plants grown with **ProcThreeTree** (`threejs-tree-gen`, MIT, SamG-Coder, https://github.com/SamG-Coder/ProcThreeTree).
 - `public/city/`, `public/vehicles/`: meshes generated with **threejs-worldgen** (`threejs-city`, `threejs-props`, `threejs-vehicles`, Apache-2.0, https://github.com/AskAlice/threejs-worldgen), changed by us: windows, doors, shop fronts and road markings as geometry, our own colours.
 - `public/animals/`: moving skins baked with **procedural-animals** (MIT, https://github.com/rismamaylani15-commits/threejs-procedural-animals).
+- `kit/toon/grass.ts`: the blade, tufts, presets, thinning and wind of `threejs-grass` (part of **threejs-worldgen**, Apache-2.0), rewritten by us for the WebGL toon shader. The licence is in [`LICENSE-threejs-worldgen`](LICENSE-threejs-worldgen).
 
 ## Sound tools (not included)
 - **earshot** (MIT, Copyright (c) 2026 Leon Lin, https://github.com/Leonxlnx/earshot) and **sfx-tool** (MIT, Copyright (c) 2026 sfx-tool contributors, https://github.com/OpenRootdev/sfx-tool) make the sounds of

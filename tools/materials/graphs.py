@@ -206,17 +206,6 @@ def painted_floor(base):
     return g.finish(al, g.noise(8, 8, 3), 0.15, 0.02)
 
 
-def lawn():
-    """mown bands under short brush dashes"""
-    g = G(7)
-    band = g.add("pattern", mix=0, x_wave=4, x_scale=1, y_wave=2, y_scale=2)
-    al = g.color(band, (0, "#6cb036"), (1, "#77bb3c"))
-    a, b = g.add("scratches", length=0.04, width=0.32, layers=9, waviness=0.6, angle=10, randomness=0.35), g.add("scratches", length=0.035, width=0.3, layers=8, waviness=0.6, angle=-15, randomness=0.35)
-    al = g.over(al, g.flat("#3a7a1e"), g.mask(a, 0.25, 0.7), 0.6)
-    al = g.over(al, g.flat("#a0d65a"), g.mask(b, 0.25, 0.7), 0.6)
-    return g.finish(al, g.add("math", a, b, op=14, default_in1=0, default_in2=0, clamp=True), 0.4, 0)
-
-
 def coals():
     """dark lumps with fire between them"""
     g = G(8)
@@ -573,7 +562,6 @@ LIST = {
     "sand": (lambda: ground("#dfc188", "#966937", "#ecd49c", "#7a5a34", seed=20), [4, 4], 0),
     "plaster": (lambda: ground("#e2703f", "#a03c1c", "#f0885a", seed=21, x=4, relief=0.5), [3, 3], 0),
     "painted_floor": (lambda: painted_floor("#6b3c4d"), [3, 3], 0),
-    "lawn": (lawn, [4, 4], 0),
     "coal": (coals, [1.6, 1.6], 0),
     "desert": (desert, [5, 5], 0),
     "granite": (granite, [0.6, 0.6], 0),

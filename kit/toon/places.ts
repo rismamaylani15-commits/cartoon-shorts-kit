@@ -7,6 +7,7 @@ import { rgb, toon, type V3 } from "./look";
 import { inkAll } from "./ink";
 import { model } from "./models";
 import { paint, paintTex, rng, type Tex } from "./tex";
+import { GRASS, turf } from "./grass";
 import { plants } from "./plants";
 import { board, mat, mesh, HERO_INK, THIN_INK } from "./props";
 
@@ -167,9 +168,8 @@ export const farmland = (seed = 3) => {
       me.userData.noInk = true;
       return me;
     },
-    gt = paint("lawn"),
     pt = paint("fields");
-  g.add(ringMesh(0, 24, 16, gt, toon({ map: gt.map, color: "#a4cc8c", relief: 0.4 })));
+  g.add(turf(ringMesh(0, 24, 16, pt, toon({})).geometry, GRASS.toonMeadow, [0, 0], 24));
   g.add(ringMesh(20, 620, 60, pt, toon({ map: pt.map, relief: 0 }), -0.25, 1));
   // hedges and loose bushes along the fields, lone trees between them
   const at = (i: number, r: () => number, d: number): V3 => {
@@ -194,71 +194,7 @@ export const farmland = (seed = 3) => {
   );
   return g;
 };
-/** tall grass: bent blades, dark at the root. place(i, r) = where, and how tall (m) */
-export const grass = (n: number, seed: number, place: (i: number, r: () => number) => { p: V3; h: number }) => {
-  const r = rng(seed),
-    p: number[] = [],
-    c: number[] = [],
-    lo = rgb("#2f7d2c"),
-    hi = rgb("#a6dc62");
-  for (let b = 0; b < 9; b++) {
-    const a = r() * 2 * PI,
-      x0 = (r() - 0.5) * 0.5,
-      z0 = (r() - 0.5) * 0.3,
-      H = 0.5 + 0.5 * r(),
-      w = 0.035 + 0.03 * r(),
-      lean = 0.15 + 0.4 * r(),
-      X = Math.cos(a),
-      Z = Math.sin(a) * 0.5,
-      P = (t: number, s: number): V3 => [x0 + X * lean * t * t + s * w * (1 - t), H * t * (1 - 0.18 * t), z0 + Z * lean * t * t];
-    for (let k = 0; k < 4; k++) {
-      const t0 = k / 4,
-        t1 = (k + 1) / 4,
-        q: [V3, number][] = [
-          [P(t0, -1), t0],
-          [P(t0, 1), t0],
-          [P(t1, 1), t1],
-          [P(t0, -1), t0],
-          [P(t1, 1), t1],
-          [P(t1, -1), t1],
-        ];
-      for (const e of [q, [...q].reverse()])
-        for (const [v, t] of e) {
-          p.push(...v);
-          const k2 = lo.clone().lerp(hi, t);
-          c.push(k2.x, k2.y, k2.z);
-        }
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
-  g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));
-  g.setAttribute(
-    "normal",
-    new THREE.Float32BufferAttribute(
-      p.map((_, i) => (i % 3 === 1 ? 1 : 0)),
-      3,
-    ),
-  );
-  g.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array((p.length / 3) * 2), 2));
-  const im = new THREE.InstancedMesh(g, toon({ color: "#ffffff", vertexColors: true }), n),
-    o = new THREE.Object3D(),
-    k = new THREE.Color();
-  for (let i = 0; i < n; i++) {
-    const q = place(i, r);
-    o.position.set(...q.p);
-    o.rotation.set(0, (r() - 0.5) * 1.2, 0);
-    o.scale.set(q.h * (r() < 0.5 ? -1 : 1), q.h, q.h);
-    o.updateMatrix();
-    im.setMatrixAt(i, o.matrix);
-    const v = 0.82 + 0.26 * r();
-    im.setColorAt(i, k.setRGB(v, v * (0.97 + 0.05 * r()), v * 0.95));
-  }
-  im.frustumCulled = false;
-  im.receiveShadow = true;
-  im.userData.noInk = true;
-  return im;
-};
+export { grass } from "./grass";
 /** small flowers on stems */
 export const flowers = (n: number, seed: number, place: (i: number, r: () => number) => V3) => {
   const r = rng(seed),

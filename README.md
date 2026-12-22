@@ -138,7 +138,7 @@ cartoon-shorts-kit/
 ├── scripts/fetch_assets.mjs  downloads the CC0 assets
 ├── docs/example_still.jpg    what `npm run still` should give you
 ├── package.json, package-lock.json, tsconfig.json
-└── LICENSE, LICENSE-mr-omi, NOTICE.md
+└── LICENSE, LICENSE-mr-omi, LICENSE-threejs-worldgen, NOTICE.md
 ```
 Your own shorts go in `shorts/<name>/` inside the working copy.
 
