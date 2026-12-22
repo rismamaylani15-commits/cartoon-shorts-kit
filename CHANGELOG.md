@@ -7,7 +7,7 @@
 - **Heads and bodies have the shape of the references.** The head follows a template traced on ten reference heads instead of a circle; the body is a barrel with a flat hem and round shoulders that draw in
   under the head instead of a cone. `kit/drawn/head.ts`, `SHAPES` in `kit/drawn/body.ts`, `npm run test:shape`.
 - **One soft crescent of shade on every head**, low on the right, measured in day, street, night and dusk light; the wide gradient over the whole face is gone. In a low sun the face goes from violet at the
-  top to warm at the bottom.
+  top to warm at the bottom. The dusk light on characters is warmer, measured on six faces.
 - Fixed: the shoulder of a far arm no longer pokes through the shirt.
 
 ## 1.3 (2026-12-22)

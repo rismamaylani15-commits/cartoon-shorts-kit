@@ -78,7 +78,7 @@ export const DUSK: Look = {
   sea: { far: "#a85a6a", mid: "#3b2a50", near: "#101540", stroke: "#8f7fae", dark: "#241c46" },
   cloud: { top: "#f0b0a8", low: "#a86a94" },
   ink: "#25101a",
-  character: { light: "#d9adb0", shade: "#ab88ac", rim: "#f58a1c", ink: "#2b1216" },
+  character: { light: "#dd9888", shade: "#ae746d", rim: "#f58a1c", ink: "#2b1216" },
 };
 /** below deck: warm lamp light, no sky */
 export const CABIN: Look = { ...DAY, sun: [-0.35, 0.85, 0.5], lit: "#fff2e4", shade: "#a8806e", cast: "#b48a84", fog: "#7d4a28", fogD: [9, 30] };
