@@ -1,6 +1,6 @@
 """Find places where the 3D world is cut off in a rendered toon-look short.
 
-mountSun() (kit/toon/look.ts) clears the picture with pure magenta before it draws. A closed world covers every pixel, so any
+With REMOTION_HOLES=1 (`npm run holes`) the kit draws pure magenta where a set leaves the picture open (kit/toon/look.ts, world.ts); a normal render hides it. A closed world covers every pixel, so any
 magenta left in the video is a hole: a missing wall, the end of a floor, a gap under the sky.
 
 Reads frames through ffmpeg, counts magenta pixels per frame and prints the frame ranges with a hole and where it is on screen.

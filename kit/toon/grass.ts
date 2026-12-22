@@ -114,10 +114,16 @@ export const meadow = (o: Meadow = {}) => {
   }
   return blades(O, P, s);
 };
+/** the shape of every ground: a square of `size` metres with its hills, and its rim drawn out flat to the end of the picture (`FAR` m), so no camera, however high, sees the ground stop */
+const FAR = 1300;
+export const groundGrid = (size: number, n: number, height?: (x: number, z: number) => number) => {
+  const geo = new THREE.PlaneGeometry(size, size, n, n).rotateX(-Math.PI / 2), p = geo.attributes.position, edge = size / 2 - 1e-3, out = (v: number) => (Math.abs(v) > edge ? Math.sign(v) * Math.max(FAR, size / 2) : v);
+  for (let i = 0; i < p.count; i++) p.setXYZ(i, out(p.getX(i)), height?.(p.getX(i), p.getZ(i)) ?? 0, out(p.getZ(i)));
+  return geo;
+};
 /** a grass ground to the horizon: plain green in the colour of the blades (no Material Maker on grass), blades around `at` */
 export const lawn = (o: Meadow & { size?: number; cells?: number } = {}) => {
-  const s = styleOf(o.preset ?? "lawn"), size = o.size ?? 520, n = o.cells ?? 130, geo = new THREE.PlaneGeometry(size, size, n, n).rotateX(-Math.PI / 2), g = new THREE.Group();
-  if (o.height) for (let i = 0, p = geo.attributes.position; i < p.count; i++) p.setY(i, o.height(p.getX(i), p.getZ(i)));
+  const s = styleOf(o.preset ?? "lawn"), size = o.size ?? 520, n = o.cells ?? 130, geo = groundGrid(size, n, o.height), g = new THREE.Group();
   geo.computeVertexNormals();
   g.add(turf(geo, s, o.at, o.r), meadow({ ...o, preset: o.preset ?? "lawn" }));
   if (o.flowers !== 0) g.add(blooms({ ...o, h: o.h ?? s.h }));

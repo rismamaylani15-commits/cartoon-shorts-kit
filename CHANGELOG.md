@@ -1,7 +1,13 @@
 # Changelog
 
+## 1.9 (2026-12-22)
+- **No more holes in the world.** Every ground (`land`, `lawn`, and with them `city`) runs out to the horizon instead of stopping after 260 m, the sky under the horizon is the haze the ground
+  melts into, and a crack in a wall is a dark line. The sky can turn with a rocking sea.
+- **`npm run holes -- <entry> <composition>`** finds what a set leaves open before the full render, also sky where there should be ground, which the old check could not see.
+- `tetes_kaca`, `pulpen` and `api_dinamit` fly with the swoop camera when they are rendered again.
+
 ## 1.8 (2026-12-22)
-- **Swoop is the default camera of the toon look.** `swoop: false` on a shot brings back dash and drift; the shorts made for it (tetes_kaca, pulpen, api_dinamit, batu_rel) keep it, so they render as before. `via` works in `swoop` too.
+- **Swoop is the default camera of the toon look.** `swoop: false` on a shot brings back dash and drift; only `batu_rel` still keeps it. `takeStats` also counts `leaps` per minute. `via` works in `swoop` too.
 - **Realistic animals are the default.** New in `public/animals/real`: dog, cat, horse, goat, chicken, rooster. `examples/town` uses them; the painted ones stay for shorts that ask for them.
 
 ## 1.7 (2026-12-22)

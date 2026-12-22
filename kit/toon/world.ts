@@ -28,14 +28,14 @@ const shader = (o: {
   return m;
 };
 
-/** the sky: follows the camera (call place(camera) every frame, or just parent it to the camera's position) */
+/** the sky: turn it with a sea that rocks around a ship (`sky.rotation.copy(...)`), so the two horizons stay one. It follows the camera (call place(camera) every frame, or just parent it to the camera's position) */
 export const skyDome = () => {
   const m = new THREE.Mesh(
     new THREE.SphereGeometry(900, 32, 24),
     shader({
       side: THREE.BackSide,
       depthWrite: false,
-      f: `uniform vec3 uSkyC[8]; uniform float uSkyH[8]; void main(){ float h = clamp(normalize(vWp - cameraPosition).y, 0.0, 1.0); vec3 c = uSkyC[0]; for (int i = 1; i < 8; i++) c = mix(c, uSkyC[i], smoothstep(uSkyH[i-1], uSkyH[i], h)); gl_FragColor = vec4(c, 1.0); }`,
+      f: `uniform vec3 uSkyC[8]; uniform float uSkyH[8], uHoles; uniform mat4 modelMatrix; void main(){ float y = (normalize(vWp - cameraPosition) * mat3(modelMatrix)).y, h = clamp(y, 0.0, 1.0); if (uHoles > 0.5 && -y * 1000.0 > max(cameraPosition.y, 0.0) + 4.0) /* 4 m: a sea may lie lower than y = 0 */ { gl_FragColor = vec4(1.0, 0.0, 1.0, 1.0); return; } vec3 c = uSkyC[0]; for (int i = 1; i < 8; i++) c = mix(c, uSkyC[i], smoothstep(uSkyH[i-1], uSkyH[i], h)); gl_FragColor = vec4(mix(c, uFogC, smoothstep(0.0, -0.03, y)), 1.0); }`, // under the horizon: the haze the ground melts into
     }),
   );
   m.frustumCulled = false;

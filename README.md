@@ -133,7 +133,7 @@ cartoon-shorts-kit/
 ├── examples/cell_and_field/  toon look: prison cell and open land
 ├── examples/pirate_ship/     PBR look: layout.ts (numbers), cast.ts, acting.ts, ship.ts, props.ts, lights.ts, world.ts,
 │                             PirateShip.tsx, Root.tsx, index.ts, checks.ts
-├── checkers/                 camera_check.ts, contacts.ts, flaw_scan.py, hit_scan.py, cam_dump.cjs, world_holes.py
+├── checkers/                 camera_check.ts, contacts.ts, flaw_scan.py, hit_scan.py, cam_dump.cjs, world_holes.py, holes.mjs
 ├── audio/                    voice_prep.py, sound.py, sfxlib.py, loudness.py
 ├── scripts/fetch_assets.mjs  downloads the CC0 assets
 ├── docs/example_still.jpg    what `npm run still` should give you

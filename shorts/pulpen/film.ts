@@ -343,4 +343,4 @@ const untukmu: Shot<"kelas"> = {
   },
 };
 
-export const SHOTS = ([meja, kelasUjian, pipa1, kosong, aturan, pipa2, untukmu] as Shot[]).map((s) => ({ ...s, swoop: false /* made for dash and drift */ })), film = toonFilm({ desk, kelas, pipa, inggris } as Record<string, () => THREE.Group>, SHOTS), { init, draw, drawShot } = film, FRAMES = film.frames;
+export const SHOTS = ([meja, kelasUjian, pipa1, kosong, aturan, pipa2, untukmu] as Shot[]), film = toonFilm({ desk, kelas, pipa, inggris } as Record<string, () => THREE.Group>, SHOTS), { init, draw, drawShot } = film, FRAMES = film.frames;

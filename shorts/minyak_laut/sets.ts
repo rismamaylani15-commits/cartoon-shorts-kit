@@ -60,7 +60,7 @@ export const kapal = () => {
   // boat: where the dinghy is; null = in her davits
   g.userData.play = (t: number, s: Sea, o: { roll?: number; rain?: number; boat?: { x: number; z: number; ry: number } | null; lower?: number } = {}) => {
     const k = o.roll ?? 1, roll = k * (0.05 * Math.sin(t * 0.83) + 0.018 * Math.sin(t * 1.9 + 1)), pitch = k * 0.03 * Math.sin(t * 0.61 + 0.7);
-    out.rotation.set(roll, 0, pitch); out.position.y = 0.25 * k * Math.sin(t * 0.83 + 0.9); out.updateMatrixWorld();
+    out.rotation.set(roll, 0, pitch); out.position.y = 0.25 * k * Math.sin(t * 0.83 + 0.9); out.updateMatrixWorld(); sky.rotation.copy(out.rotation);
     sea.at(s, t); wet.at(o.rain ?? 0, t);
     float(w, afloat(s, t, WRECK[0], WRECK[2], WRECK_RY, 25, 5), WRECK[0], WRECK[2], WRECK_RY, 0.8, 0.36, 0.17); w.position.y += SEA_Y - 0.7;
     const low = o.lower ?? 0, hang: V3 = [DAVIT.x, DAVIT.y - low, DAVIT.z];

@@ -105,6 +105,8 @@ export const takeStats = (shots: Shot[]) => {
     if (m && f - m[1] <= 4) m[1] = f;
     else moves.push([f, f]);
   });
+  let leaps = 0, still = 3;
+  for (const p of px) { if (p.px > 24 && still >= 3) leaps++; still = p.px < 16 ? still + 1 : p.px > 24 || still < 3 ? 0 : still; }
   const real = moves.filter(([a, b]) => b - a >= 4),
     mid = (v: number[]) => (v.sort((a, b) => a - b)[v.length >> 1] ?? 0) / FPS;
   return {
@@ -115,6 +117,8 @@ export const takeStats = (shots: Shot[]) => {
     top: px.reduce((a, b) => (b.px > a.px ? b : a)),
     /** moves per minute, the median length of a move and of the rest after it, in seconds */
     moves: (real.length * 60 * FPS) / px.length,
+    /** leaps per minute: how often the camera takes off (over 24 px after 3 frames under 16). Two swoops on end are one move but two leaps */
+    leaps: (leaps * 60 * FPS) / px.length,
     move: mid(real.map(([a, b]) => b - a + 1)),
     rest: mid(real.slice(1).map(([a], i) => a - real[i][1] - 1)),
   };

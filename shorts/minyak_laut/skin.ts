@@ -21,7 +21,7 @@ const GLSL = `uniform float uT, uRip, uRough, uSwell, uTiles; uniform vec3 uHump
     float y = uRip * (pow(c, 1.9) - 0.36) * (1.0 + 0.5 * uRough * sin(q.x * 2.3 + uT * 2.1)) + uRip * uRough * 0.3 * sin(q.x * 14.5 - uT * 6.0 + q.y * 3.0);
     float u = (q.x - uHump.x) / uHump.z; return (y * (1.0 - 0.97 * o)) * far + uSwell * sin(q.x * 0.55 - uT * 1.25 + q.y * 0.12) + uHump.y * exp(-pow(u < 0.0 ? -u * 0.6 : u * 1.2, 2.0)) * (1.0 - 0.35 * smoothstep(-2.0, -14.0, q.y)); }`;
 export const skin = () => {
-  const NX = 420, NZ = 70, p: number[] = [], ix: number[] = [], X = (i: number) => { const u = (i / NX) * 2 - 1; return 7 * u + 60 * u ** 7; }, Z = (j: number) => -(0.09 * j + 170 * (j / NZ) ** 5);
+  const NX = 420, NZ = 70, p: number[] = [], ix: number[] = [], X = (i: number) => { const u = (i / NX) * 2 - 1; return Math.abs(u) === 1 ? 1300 * u : 7 * u + 60 * u ** 7; }, Z = (j: number) => (j === NZ ? -1300 : -(0.09 * j + 170 * (j / NZ) ** 5)); // its rim reaches the horizon
   for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) p.push(X(i), 0, Z(j));
   for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + NX + 1; ix.push(a, a + 1, b, b, a + 1, b + 1); }
   const top = new THREE.BufferGeometry(); top.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); top.setIndex(ix);
