@@ -82,6 +82,7 @@ const CAST: Cue[] = [
       { t: 49, at: D(94.75, -2.12), turn: -0.2, handR: [0.34, 0.2, 0.04], elbowR: [1, 0, -0.1], handL: [-0.34, 0.2, 0.04], elbowL: [-1, 0, -0.1], face: { eyes: "lid", mouth: "line", look: [0.7, 0.2], brows: { ang: -0.2, height: 0 } } },
       { t: 51.9, weight: -0.6, lean: [0, 0.12], face: { eyes: "O", mouth: "o", look: [0.7, 0.5] } },
       { t: 52.9, turn: -0.75, hip: 1.12, handR: [0.62, 1.0, 0.4], elbowR: [1, -0.6, 0], face: { eyes: "arc", mouth: "grin" }, head: { tilt: -0.06 } },
+      { t: 53.55, at: D(94.75, -3.7), k: 1.3 },
     ], jumps: [{ t: 53.1, h: 0.12 }] },
   },
   {

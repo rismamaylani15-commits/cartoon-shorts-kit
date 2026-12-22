@@ -166,6 +166,11 @@ const coat = (name: string) => {
   return g;
 };
 
+/** the outline of a puddle: no two alike */
+const pool = (i: number) => {
+  const sh = new THREE.Shape(Array.from({ length: 40 }, (_, k) => { const a = (k / 40) * 6.2832, r = 1 + 0.2 * Math.sin(2 * a + i) + 0.13 * Math.sin(3 * a + 2.3 * i) + 0.07 * Math.sin(7 * a + i * 1.7); return new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r); }));
+  return new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2);
+};
 const RAIN = 420;
 export const line = () => {
   const g = new THREE.Group(), track = buildTrack(), cut = buildCut();
@@ -191,7 +196,7 @@ export const line = () => {
   mudM.transparent = true;
   mudM.depthWrite = false;
   g.add(mud);
-  const puddles = Array.from({ length: 13 }, (_, i) => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 30).rotateX(-Math.PI / 2), toon({ color: i % 2 ? "#9db9cf" : "#b08a6c", spec: 0.6, side: THREE.DoubleSide })); m.position.set(X.mud - 4.5 + 9 * hash(i + 5), 0.02 + 0.001 * i, (hash(i + 25) * 2 - 1) * 1.7); m.userData.noInk = true; g.add(m); return m; });
+  const puddles = Array.from({ length: 13 }, (_, i) => { const m = new THREE.Mesh(pool(i), toon({ map: paint("soil").map, color: i % 2 ? "#7d8a96" : "#6f5a4c", spec: 0.7, opacity: 0.62, relief: 0.25 })); m.position.set(X.mud - 4.5 + 9 * hash(i + 5), 0.02 + 0.001 * i, (hash(i + 25) * 2 - 1) * 1.7); m.userData.noInk = true; m.material.transparent = true; m.material.depthWrite = false; m.renderOrder = 1; g.add(m); return m; });
 
   // trains, the machine
   const trains = [0, 1].map(() => { const cars = ["loco", "coach", "coach"].map(coat); g.add(...cars); return cars; });
