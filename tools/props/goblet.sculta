@@ -1,0 +1,8 @@
+# Crystal goblet, 0.56 m tall, walls as thick as a brick: "whole" with cut facets, or "stump" (what is left after the tap, a jagged bowl): hide one; two gold rings
+_solid = revolve([(0, 0), (0.15, 0), (0.156, 0.012), (0.15, 0.03), (0.06, 0.052), (0.034, 0.08), (0.034, 0.105), (0.056, 0.128), (0.034, 0.151), (0.036, 0.185), (0.085, 0.215), (0.15, 0.27), (0.176, 0.34), (0.18, 0.56), (0.115, 0.56), (0.112, 0.34), (0.08, 0.292), (0, 0.27)], segs=40)
+_flute = cyl(0.03, 0.2, segs=18, at=[(0.2 * cos(k * pi / 6), 0.2 * sin(k * pi / 6), 0.41) for k in range(12)])
+_cut = _solid | cut(_flute)
+whole = _cut | mat("crystal", color=(0.86, 0.93, 1), roughness=0.1)
+_teeth = [box(0.13, 0.2, 0.13, rot=(0, 45, 0)) | move(0, 0.15, 0.4 + 0.035 * sin(2.3 * k)) | rot(0, 0, 40 * k) for k in range(9)]
+stump = _cut | cut(box(1, 1, 0.4, z0=0.42)) | cut(union(_teeth)) | mat("crystal", color=(0.86, 0.93, 1), roughness=0.1)
+rings = torus(0.15, 0.008, segs=40, rings=8, at=(0, 0, 0.018)) | add(torus(0.05, 0.007, segs=30, rings=8, at=(0, 0, 0.128))) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)

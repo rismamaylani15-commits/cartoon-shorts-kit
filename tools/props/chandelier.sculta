@@ -1,0 +1,8 @@
+# Iron wheel with eight candles, 1.7 m across, hung by chains from its origin (the ceiling); the wheel 1.5 m lower
+wheel = torus(0.8, 0.045, segs=56, rings=10) | move(0, 0, -1.5) | add(torus(0.2, 0.035, segs=30, rings=8) | move(0, 0, -1.5)) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+spokes = box(0.62, 0.045, 0.04, at=(0.5, 0, -1.5)) | radial(8) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+cups = cyl(0.075, 0.035, segs=18, at=(0.8, 0, -1.43)) | radial(8) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+candles = cyl(0.036, 0.2, segs=16, at=(0.8, 0, -1.32)) | radial(8) | mat("wax", color=(0.98, 0.93, 0.8))
+flames = revolve([(0, 0), (0.024, 0.03), (0.02, 0.06), (0, 0.13)], segs=12) | move(0.8, 0, -1.21) | radial(8) | mat("flame", color=(1, 0.72, 0.22))
+chains = tube([(0.56, 0.56, -1.48), (0, 0, -0.35)], r=0.012) | radial(4) | add(cyl(0.016, 0.4, segs=10, at=(0, 0, -0.18))) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+rose = cyl(0.16, 0.05, segs=24, at=(0, 0, -0.025)) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)

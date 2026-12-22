@@ -1,0 +1,9 @@
+# Tall pointed window frame, 1.5 m wide, 3.4 m tall, front to -Y, stone; the opening is 1.16 m wide: the painted glass lies behind it
+def ax(k) = 0.58 - 1.16 * (1 - cos(k * pi / 30))
+_half = [(ax(k), 2.1 + 1.16 * sin(k * pi / 30)) for k in range(11)]
+_in = [(-0.58, 0.12), (0.58, 0.12)] + _half + [(0 - ax(10 - k), 2.1 + 1.16 * sin((10 - k) * pi / 30)) for k in range(1, 11)]
+def bx(k) = 0.75 - 1.5 * (1 - cos(k * pi / 30))
+_out = [(-0.75, 0), (0.75, 0)] + [(bx(k), 2.05 + 1.5 * sin(k * pi / 30)) for k in range(11)] + [(0 - bx(10 - k), 2.05 + 1.5 * sin((10 - k) * pi / 30)) for k in range(1, 11)]
+frame = extrude2d(_out, -0.06, 0.12, holes=[_in]) | rot(90, 0, 0) | mat("stone", color=(0.9, 0.84, 0.78))
+sill = box(1.7, 0.26, 0.12, z0=-0.04, at=(0, -0.09, 0)) | bevel(all, 0.015, 1) | mat("stone", color=(0.94, 0.88, 0.82))
+mullion = box(0.05, 0.07, 2.95, z0=0.1) | add(box(1.16, 0.06, 0.045, at=[(0, 0, 1.0), (0, 0, 1.9)])) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)

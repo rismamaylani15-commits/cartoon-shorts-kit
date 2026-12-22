@@ -1,0 +1,7 @@
+# Guard's halberd, 1.9 m, held at the origin 0.75 m above its foot: ash pole, steel axe blade to +X, a spike, a red tassel
+pole = cyl(0.017, 1.75, segs=14, at=(0, 0, 0.125)) | mat("pole_wood", color=(0.62, 0.38, 0.2))
+blade = extrude2d([(0.015, 0.78), (0.07, 0.8), (0.17, 0.72), (0.2, 0.86), (0.17, 1.0), (0.07, 0.92), (0.015, 0.94)], -0.009, 0.009) | rot(90, 0, 0) | mat("steel", color=(0.62, 0.65, 0.72), metallic=1)
+hook = extrude2d([(-0.015, 0.8), (-0.13, 0.86), (-0.015, 0.92)], -0.009, 0.009) | rot(90, 0, 0) | mat("steel", color=(0.62, 0.65, 0.72), metallic=1)
+spike = cone(0.03, 0.002, 0.26, segs=4) | move(0, 0, 1.12) | mat("steel", color=(0.62, 0.65, 0.72), metallic=1)
+socket = cyl(0.026, 0.26, segs=16, at=(0, 0, 0.87)) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+tassel = revolve([(0, 0.62), (0.05, 0.62), (0.03, 0.72), (0.022, 0.74), (0, 0.74)], segs=18) | mat("tassel_cloth", color=(0.76, 0.14, 0.2))

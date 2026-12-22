@@ -1,0 +1,14 @@
+# Throne, 0.95 m wide, 2.15 m tall, front to -Y: gilded frame, red velvet, a crest with a crown and lion-ball feet
+seat = box(0.86, 0.72, 0.12, z0=0.42) | bevel(all, 0.015, 2) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+cushion = box(0.72, 0.62, 0.12, z0=0.53) | bevel(all, 0.045, 3) | mat("velvet_cloth", color=(0.72, 0.1, 0.17))
+apron = box(0.8, 0.06, 0.2, z0=0.24, at=(0, -0.3, 0)) | mat("gold", color=(0.86, 0.62, 0.16), metallic=1)
+legs = box(0.1, 0.1, 0.42, z0=0.06, at=[(-0.38, -0.3, 0), (0.38, -0.3, 0), (-0.38, 0.3, 0), (0.38, 0.3, 0)]) | add(sphere(0.075, segs=18, rings=12, at=[(-0.38, -0.3, 0.07), (0.38, -0.3, 0.07), (-0.38, 0.3, 0.07), (0.38, 0.3, 0.07)])) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+_arch = [(-0.43, 0.5), (0.43, 0.5), (0.43, 1.55)] + [(0.43 * cos(k * pi / 20), 1.55 + 0.4 * sin(k * pi / 20)) for k in range(1, 20)] + [(-0.43, 1.55)]
+_in = [(-0.33, 0.62), (0.33, 0.62), (0.33, 1.5)] + [(0.33 * cos(k * pi / 20), 1.5 + 0.32 * sin(k * pi / 20)) for k in range(1, 20)] + [(-0.33, 1.5)]
+back = extrude2d(_arch, -0.05, 0.05, holes=[_in]) | rot(90, 0, 0) | move(0, 0.33, 0) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+padding = extrude2d(_in, -0.04, 0.03) | rot(90, 0, 0) | move(0, 0.33, 0) | mat("velvet_cloth", color=(0.72, 0.1, 0.17))
+buttons = sphere(0.018, segs=12, rings=8, at=[(x, 0.292, z) for (x, z) in [(-0.17, 0.95), (0.17, 0.95), (0, 1.12), (-0.17, 1.29), (0.17, 1.29), (0, 1.46), (-0.15, 1.6), (0.15, 1.6)]]) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+posts = cyl(0.055, 1.72, segs=18, z0=0.06, at=[(-0.45, 0.33, 0), (0.45, 0.33, 0)]) | add(sphere(0.085, segs=20, rings=12, at=[(-0.45, 0.33, 1.84), (0.45, 0.33, 1.84)])) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+arms = box(0.09, 0.66, 0.07, z0=0.86, at=[(-0.43, 0, 0), (0.43, 0, 0)]) | add(cyl(0.035, 0.36, segs=14, z0=0.52, at=[(-0.43, -0.28, 0), (0.43, -0.28, 0)])) | add(sphere(0.065, segs=18, rings=12, at=[(-0.43, -0.34, 0.895), (0.43, -0.34, 0.895)])) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+crest = extrude2d([(-0.17, 1.92), (0.17, 1.92), (0.2, 2.12), (0.09, 2.03), (0, 2.17), (-0.09, 2.03), (-0.2, 2.12)], -0.035, 0.035) | rot(90, 0, 0) | move(0, 0.33, 0) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+crest_gem = sphere(0.04, segs=18, rings=10, at=(0, 0.28, 1.99)) | mat("sapphire", color=(0.16, 0.36, 0.86), roughness=0.15)

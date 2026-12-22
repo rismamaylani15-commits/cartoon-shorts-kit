@@ -1,0 +1,7 @@
+# Prince Rupert's drop, a glass tadpole 0.6 m long with its tail to +X: "drop" (0.12 m thick, 0.24 m long), "tail" (thin as a straw, wavy) and "tip" (the hair that gets snapped)
+def dr(a) = 0.0755 * sin(a) * sin(a / 2) * sqrt(sin(a / 2))
+drop = revolve([(0, 0.119)] + [(0.0035 + dr(0.3 + 2.84159 * k / 34), 0.12 * cos(0.3 + 2.84159 * k / 34)) for k in range(34)] + [(0, 0 - 0.12)], segs=56) | rot(0, 90, 0) | mat("glass", color=(0.7, 0.93, 0.95), roughness=0.1)
+_c = [(0.0052 * cos(k * pi / 6), 0.0052 * sin(k * pi / 6)) for k in range(12)]
+tail = sweep(_c, bezier([(0.106, 0, 0), (0.19, 0, 0 - 0.004), (0.22, 0, 0.085), (0.31, 0, 0.055)], segs=30), scale_end=0.62) | mat("glass", color=(0.7, 0.93, 0.95), roughness=0.1)
+_d = [(0.0033 * cos(k * pi / 6), 0.0033 * sin(k * pi / 6)) for k in range(12)]
+tip = sweep(_d, bezier([(0.31, 0, 0.055), (0.38, 0, 0.031), (0.4, 0, 0.095), (0.47, 0, 0.12)], segs=26), scale_end=0.35) | mat("glass", color=(0.7, 0.93, 0.95), roughness=0.1)

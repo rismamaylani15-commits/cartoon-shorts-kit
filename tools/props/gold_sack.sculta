@@ -1,0 +1,7 @@
+# An open sack heaped with gold coins, 0.7 m wide, 0.72 m tall
+def sr(t) = 0.34 * (0.86 + 0.2 * sin(pi * (0.12 + 0.8 * t))) * (1 - 0.18 * t)
+sack = loft([(0.56 * k / 9, [(sr(k / 9) * (1 + 0.035 * sin(5 * a * pi / 24 + k * 0.7) + 0.02 * sin(9 * a * pi / 24)) * cos(a * pi / 24), sr(k / 9) * (1 + 0.035 * sin(5 * a * pi / 24 + k * 0.7) + 0.02 * sin(9 * a * pi / 24)) * sin(a * pi / 24)) for a in range(48)]) for k in range(10)]) | mat("sack_cloth", color=(0.79, 0.6, 0.38)) | smooth(60)
+roll = torus(0.285, 0.05, segs=48, rings=14) | scale(1, 1, 0.8) | move(0, 0, 0.55) | mat("sack_cloth", color=(0.86, 0.68, 0.45))
+heap = sphere(0.265, segs=34, rings=16) | scale(1, 1, 0.5) | move(0, 0, 0.55) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+coins = union([cyl(0.045, 0.012, segs=20) | rot(38 * sin(2.1 * k), 38 * cos(3.7 * k), 0) | move((0.235 * sqrt((k + 0.5) / 34)) * cos(2.4 * k), (0.235 * sqrt((k + 0.5) / 34)) * sin(2.4 * k), 0.56 + 0.132 * sqrt(1 - 0.8 * (k + 0.5) / 34)) for k in range(34)]) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+spilled = cyl(0.045, 0.012, segs=20, z0=0, at=[(-0.44, -0.2, 0), (-0.5, 0.02, 0), (0.42, -0.26, 0), (0.12, -0.46, 0), (-0.2, -0.44, 0), (0.47, -0.05, 0)]) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)

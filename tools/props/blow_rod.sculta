@@ -1,0 +1,4 @@
+# Glassmaker's iron rod, 1 m along X: held at the origin by its wooden sleeve, the hot end at +X 0.62
+rod = cyl(0.0125, 1, segs=14, axis=x, at=(0.12, 0, 0)) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+sleeve = cyl(0.021, 0.3, segs=16, axis=x, at=(-0.06, 0, 0)) | mat("handle_wood", color=(0.72, 0.45, 0.24))
+collar = cyl(0.025, 0.02, segs=16, axis=x, at=[(0.095, 0, 0), (-0.215, 0, 0)]) | add(cyl(0.02, 0.035, segs=16, axis=x, at=(-0.375, 0, 0))) | mat("brass", color=(0.86, 0.65, 0.18), metallic=1)

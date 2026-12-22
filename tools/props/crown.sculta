@@ -1,0 +1,8 @@
+# King's crown for a 0.5 m head: 0.36 m wide, the brow at z 0, eight points with balls, rubies and sapphires, a white fur rim, a red cap inside
+band = revolve([(0.172, 0.01), (0.182, 0.012), (0.186, 0.075), (0.176, 0.075), (0.164, 0.012), (0.172, 0.01)], segs=56) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+points = extrude2d([(-0.062, 0), (0.062, 0), (0.05, 0.05), (0.0, 0.125), (-0.05, 0.05)], -0.005, 0.005) | rot(90, 0, 0) | rot(9, 0, 0) | move(0, -0.18, 0.07) | radial(8) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+balls = sphere(0.02, segs=16, rings=10, at=(0, -0.2, 0.2)) | radial(8) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+rubies = sphere(0.018, segs=14, rings=8, at=(0, -0.186, 0.046)) | radial(4) | mat("ruby", color=(0.86, 0.12, 0.16), roughness=0.15)
+sapphires = sphere(0.018, segs=14, rings=8, at=(0, -0.186, 0.046)) | radial(4) | rot(0, 0, 45) | mat("sapphire", color=(0.16, 0.36, 0.86), roughness=0.15)
+fur = torus(0.176, 0.026, segs=44, rings=12) | mat("fur_cloth", color=(0.97, 0.94, 0.9))
+cap = sphere(0.168, segs=30, rings=16) | scale(1, 1, 0.75) | move(0, 0, 0.045) | mat("velvet_cloth", color=(0.68, 0.1, 0.16))
