@@ -174,6 +174,7 @@ export const pipa = () => {
   }
   for (const y of [y0 + 0.1, 3.0, y1 - 0.12]) pipe.add(mesh(new THREE.LatheGeometry(V([[r + T, y - 0.07], [r + T + 0.06, y - 0.07], [r + T + 0.06, y + 0.07], [r + T, y + 0.07]]), 40, a0, aL), toon({ color: "#d8655c", side: THREE.DoubleSide })));
   for (const s of [-1, 1]) pipe.add(mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(s * 0.12, y0 + 0.12, -0.02), new THREE.Vector3(s * 0.2, y0 - 0.25, 0), new THREE.Vector3(s * 0.62, y0 - 0.22, 0)), 20, 0.19, 18), pink));
+  pipe.children[0].userData.noInk = true; // the ink of the open inside would show as a spot on its back
   inkAll(pipe, { px: 3 });
   still(pipe);
   // the bottle with its cork, the household picture of the same thing

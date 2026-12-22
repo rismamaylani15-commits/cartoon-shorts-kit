@@ -25,7 +25,7 @@ const D = (x: number, z: number): [number, number] => [x * 2, z * 2], PI = Math.
 
 /** where each place begins (s of the film), and the moments in it */
 export const START = [0, 9.5, 21.2, 26.0, 34.9, 44.8, 51.4], END = 62,
-  T = { drop: 2.75, cross: 4.62, scared: 8.3, bite: 12.5, sneak: 14.6, boo: 17.2, gasp: 17.5, inhale: 18.5, in: 19.75, cork: 22.45, stop: 24.95, gavel: 36.3, drill: 41.75, thin: 46.4, drive: 48.2, glare: 52.15, light: 54.9, you: 57.05, offer: 58.9 };
+  T = { drop: 2.75, cross: 4.62, scared: 8.3, bite: 12.5, sneak: 14.6, boo: 17.2, gasp: 17.5, inhale: 18.5, in: 19.75, cork: 22.45, stop: 24.7, gavel: 36.3, drill: 41.75, thin: 46.4, drive: 48.2, glare: 52.15, light: 54.9, you: 57.05, offer: 58.9 };
 const len = (i: number) => (START[i + 1] ?? END) - START[i], on = (i: number) => (t: number) => t - START[i];
 
 // ---------- the people ----------
@@ -167,7 +167,7 @@ const pipeWorks = (g: THREE.Group, open: boolean, t0: number) => {
   });
   const bad = new THREE.Group().add(...[0.785, -0.785].map((a) => mesh(new THREE.BoxGeometry(0.62, 0.13, 0.08), toon({ color: "#e3262b" }), [0, 0, a > 0 ? 0 : 0.006], [0, 0, a])));
   inkAll(bad, { px: 3.4 });
-  g.add(cap, ...arrows, ...balloons, put(bad, [0.02, 4.72, 0.45]), contact(0, 0.12, 1.2, 0.012, 0.25, 0.5));
+  g.add(cap, ...arrows, ...balloons, put(bad, [0.02, 3.72, 0.55]), contact(0, 0.12, 1.2, 0.012, 0.25, 0.5));
   const top = PIPE.at + 0.38 * S;
   return (t: number) => {
     // a sudden stop when it lands in the pipe
