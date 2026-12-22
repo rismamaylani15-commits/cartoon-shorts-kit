@@ -435,13 +435,13 @@ export const mountSun = (scene: THREE.Scene, gl: THREE.WebGLRenderer, map = 2048
   scene.environment = null;
   gl.setClearColor("#ff00ff", 1); // magenta = a hole in the world: a set must close on every side (checkers/world_holes.py looks for it)
 
-  const sun = new THREE.DirectionalLight("#ffffff", 1);
+  const sun = new THREE.DirectionalLight("#fff1da", 3.4), sky = new THREE.HemisphereLight("#cfe2ff", "#e0b088", 2.1); // the toon look only takes the shadow; the light itself is for the realistic animals
   sun.castShadow = true;
   sun.shadow.mapSize.set(map, map);
   sun.shadow.radius = 3.5;
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.025;
-  scene.add(sun, sun.target);
+  scene.add(sun, sun.target, sky);
   return {
     sun,
     fit: (focus: THREE.Vector3, r = 7) => {

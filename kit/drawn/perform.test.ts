@@ -188,4 +188,9 @@ const CAM: V3 = [0, 1.1, 3],
   test("no jumps of the hands in an act", v < 24, `${v.toFixed(1)} D/s`);
   test("acts are pure", JSON.stringify(at(1)) === JSON.stringify((at(4), at(1))));
 }
+{
+  const s0: Script = { keys: [{ t: 0, at: [0, 0] }, { t: 20, at: [0, 0] }] }, p = (t: number) => perform(s0, t);
+  const sq = Array.from({ length: 600 }, (_, f) => p(f / 30).head!.squash!);
+  test("the head bounces a little on a blink and comes to rest", Math.max(...sq) - Math.min(...sq) > 0.02 && sq.every((v) => v > 0.93 && v < 1.05) && sq.filter((v) => v === 1).length > 200, `${Math.min(...sq).toFixed(3)} to ${Math.max(...sq).toFixed(3)}`);
+}
 process.exit(fails ? 1 : 0);

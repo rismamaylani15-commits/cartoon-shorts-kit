@@ -508,6 +508,15 @@ export const perform = (s: Script, t: number): Pose3 => {
     Math.round(t * fps),
     blinks.map((b) => Math.round(b * fps)),
   );
+  // every blink gives the head a small bounce: down with the lids, up past its place, and still again after half a second
+  let sq = 1;
+  for (const b of blinks) {
+    const u = t - Math.round(b * fps) / fps;
+    if (u <= 0 || u > 0.7) continue;
+    const y = Math.exp(-6.5 * u) * Math.sin(u * 19);
+    hdy -= 0.05 * y;
+    sq -= 0.055 * y;
+  }
   if (bl && !["arc", "chevron", "line"].includes(face.eyes)) face = { ...face, blink: Math.max(face.blink ?? 0, bl) };
   if (s.words) {
     const f = t * fps,
@@ -533,7 +542,7 @@ export const perform = (s: Script, t: number): Pose3 => {
     turn: chest,
     lean: [lw[0] + wx, lw[2] + wz],
     bend: [bw[0], bw[2]],
-    head: { turn: hTurn, tilt: hTilt, dx: hdx, dy: hdy },
+    head: { turn: hTurn, tilt: hTilt, dx: hdx, dy: hdy, squash: sq },
     footR,
     footL,
     handR: held("handRAt", w3(hr)),

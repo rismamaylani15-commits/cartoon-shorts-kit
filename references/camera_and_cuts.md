@@ -27,7 +27,7 @@ Purpose: the measured lens, framing, camera-move and transition numbers of the t
 
 **Toon look, dash and drift (measured on the three toon references, px per frame at 1920 tall):** mean 11-21; the fastest quarter of the frames over 14-28, the fastest tenth over 26-51, single peaks
 63-131; 28-36 moves per minute of 0.63-0.73 s and 460-680 px each; under 1 px only 9-16 % of the time. So: a station every 0.8-1.4 s, each a clearly different frame, an 18-frame dash that lands on
-the word (`dash` in `kit/camera/moves.ts`, on by itself in the player) and a drift between them. `takeStats` gives `mean`, `fast` (share of frames over 16 px) and `top`; `npm run test:take` checks them.
+the word (`dash` in `kit/camera/moves.ts`, on by itself in the player) and a drift between them. With `swoop: true` on a shot the move leaps off in 8 frames to about 50 px a frame and runs out over 25 more, the profile of the pirate reference (31 moves, 540-920 px each). `takeStats` gives `mean`, `fast` (share of frames over 16 px) and `top`; `npm run test:take` checks them.
 
 Rhythm: median shot 2.5-3.4 s (minimum 0.5 s); 10-18 transitions per minute; 17-30 framing changes per minute; first transition at 0.8-3.1 s.
 

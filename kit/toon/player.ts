@@ -16,7 +16,7 @@ import { stageActors } from "../drawn/stage";
 import { perform, type Script } from "../drawn/perform";
 import type { DrawnStyle } from "../drawn/build";
 import type { Pose3 } from "../character/skeleton";
-import { dash, flyInto, flyOut, kick, motionPx, pathAt, type Cam, type Station } from "../camera/moves";
+import { dash, swoop, flyInto, flyOut, kick, motionPx, pathAt, type Cam, type Station } from "../camera/moves";
 
 export const FPS = 30;
 export interface Actor {
@@ -30,6 +30,7 @@ export interface Shot<S extends string = string> {
   set: S;
   look: (t: number) => Look;
   cam: Station[];
+  /** the camera leaps off and runs out long, as in the pirate reference, instead of dash and drift */ swoop?: boolean;
   /** camera kicks: second and size in pixels */
   hits?: { t: number; px: number }[];
   actors: Actor[];
@@ -49,7 +50,7 @@ export interface Shot<S extends string = string> {
 export interface Gate {
   at: V3;
   face?: V3;
-  near?: number;
+  near?: number; /** how far into the flight it opens, 0..1 (0.08); 2 = never, only the melt at its end */ from?: number;
   fly?: number;
 }
 /** a camera station at a second of the shot: the camera lands there on that second, after a dash of `travel` frames (18) */
@@ -78,7 +79,7 @@ export const camOf = (shots: Shot[], i: number, t: number): Cam => {
   const s = shots[i],
     into = flight(shots[i - 1]),
     out = i < shots.length - 1 ? flight(s) : 0;
-  let c = pathAt(s.cam, dash(s.cam, t * FPS));
+  let c = pathAt(s.cam, (s.swoop ? swoop : dash)(s.cam, t * FPS));
   if (into && t < SETTLE) c = flyOut(c, (t + into) / (into + SETTLE), s.enter);
   if (out && t > s.len - out) {
     const u = (t - s.len + out) / out,
@@ -207,7 +208,7 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
       fly = i < shots.length - 1 ? flight(s) : 0,
       u = fly ? (t - s.len + fly) / fly : 0,
       k = fly ? soft(1 - (s.len - t) / melt(s)) : 0;
-    door.uniforms.uK.value = s.gate ? soft((u - 0.08) / 0.25) : 0;
+    door.uniforms.uK.value = s.gate ? soft((u - (s.gate.from ?? 0.08)) / 0.25) : 0;
     if (door.uniforms.uK.value > 0 || k > 0) {
       const { width: w, height: h } = gl.domElement;
       const inside = door.uniforms.uK.value;

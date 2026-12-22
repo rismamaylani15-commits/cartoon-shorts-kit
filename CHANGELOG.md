@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7 (2026-12-22)
+- **Realistic animals** (`kit/toon/real_animals.ts`, `npm run animals:real`, `npm run test:animals:real`): procedural-animals drawn by its own renderer (fur, wet nose, real eyes) inside the
+  toon world: `realAnimal("lion")`, clips that blend (`from`), a tail to draw aside, a dyed coat (`paint`), `twin()` for a herd. Cow and lion are baked. `mountSun` now also lights them; the toon materials do not change.
+- A gate can stay shut until the melt (`gate.from: 2`): the camera goes to an eye without making a hole in it.
+- **Swoop** (`swoop: true` on a shot): the camera leaps off in 8 frames and runs out long, never standing still, measured frame by frame on the pirate reference. `dash` stays the default.
+- **The head bounces a little on every blink** (all drawn characters, `npm run test:perform`).
+- New short: `shorts/sapi_bermata/` (eyes painted on a cow's rump keep the lion away).
+
 ## 1.6 (2026-12-22)
 - **New defaults of the toon look** (`references/toon_look.md`, "DEFAULTS"): Sculta things show their Material Maker coat plainly (`coatK`, new coat "worn"); ground and rock wear Material Maker
   (`kit/toon/terrain.ts`, new paint `desert`, new coat "stone"); every animal comes from procedural-animals (`kit/toon/animals.ts`, `npm run animals`); natural shape and movement come from
