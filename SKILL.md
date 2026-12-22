@@ -22,8 +22,8 @@ If something fails, show the failing line and the number; never invent a fix you
 - **PBR look (the older one)**: scanned materials and HDRI skies, `examples/pirate_ship/` and `shorts/toraja/`. Use it when the user asks for it or
   continues a short made with it. Steps 3, 4 and 5 below describe this one. Do not mix the two in one short.
 
-**Defaults of the toon look, in every new short:** Material Maker covers only ground, sand, walls, concrete, asphalt, dirt roads, stone and wood; every animal comes from
-procedural-animals, every village, town and city, grass, vehicles and heavy machines from threejs-worldgen (vehicles: clean paint, no Material Maker coat), natural shape and movement come from FastNoiseLite (`references/toon_look.md`, "DEFAULTS").
+**Defaults of the toon look, in every new short:** Material Maker covers only ground, sand, walls, concrete, asphalt, dirt roads, stone and wood; every animal is a realistic one from
+procedural-animals (real fur and eyes: `realAnimal`), every village, town and city, grass, vehicles and heavy machines from threejs-worldgen (vehicles: clean paint, no Material Maker coat), natural shape and movement come from FastNoiseLite (`references/toon_look.md`, "DEFAULTS").
 
 **The camera is ONE FLYING TAKE by default, in both looks**: no hard cut. The camera flies into an opening of a story object (a breach, a window, the mouth of a furnace, a hole in the
 floor) and the next place is already alive inside it. A cut is an exception that needs a reason from the story (step 6).
@@ -78,9 +78,10 @@ Between stops, decide with the references and keep going.
 | `kit/headball/` | the bouncy head: the head springs like a ball on steps, syllables, blinks and turns (`headball.ts`, tests in `headball.test.ts`) |
 | `docs/HYBRID_ENGINE.md` | audit, architecture and status of the hybrid engine work (what is done, what is only planned) |
 | `kit/` | set toolkit: `light.ts`, `sea.ts`, `ink.ts`, `painted_wood.ts`, `materials.ts`, `builder.ts`, `rope.ts`, `cloth.ts` |
-| `kit/camera/moves.ts` | camera stations: rest with a creep, FLY (S-curve) and land on the beat, orbit, impact kick; `pathAt()` one take: a smooth path through every station, no cut; `dash()` the quick rhythm of the toon look; `cameraStats()` measures flying %, flights, first flight, cuts/min (`npm run test:camera`). `tools/camera_ref/measure.py` measures the same on a reference video |
+| `kit/camera/moves.ts` | camera stations: rest with a creep, FLY (S-curve) and land on the beat, orbit, impact kick; `pathAt()` one take: a smooth path through every station, no cut; `swoop()` the quick rhythm of the toon look (default), `dash()` the older one; `cameraStats()` measures flying %, flights, first flight, cuts/min (`npm run test:camera`). `tools/camera_ref/measure.py` measures the same on a reference video |
 | `kit/face/` | rigged face (optional): continuous controls for each eye, lid, brow, cheek, jaw and lip; 12 blended expressions; blinks, saccades and gaze; viseme lip sync; reactions to head turns and body events; MediaPipe retarget (`npm run test:face`, test scene `examples/face_test`) |
-| `kit/toon/terrain.ts`, `kit/toon/animals.ts` | **defaults of the toon look**: ground and rock (FastNoiseLite shape, Material Maker skin); animals from procedural-animals (`npm run animals`), and with real fur and eyes `kit/toon/real_animals.ts` (`npm run animals:real`) |
+| `kit/toon/terrain.ts`, `kit/toon/animals.ts` | **defaults of the toon look**: ground and rock (FastNoiseLite shape, Material Maker skin); painted animals (`npm run animals`), only when asked for |
+| `kit/toon/real_animals.ts` | **default animals of the toon look**: procedural-animals with real fur, wet nose and real eyes (`loadReal`, `realAnimal`; `npm run animals:real`, `npm run test:animals:real`) |
 | `kit/toon/city.ts`, `tools/city/` | villages, towns and cities from threejs-worldgen (Apache-2.0; `npm run city` writes `public/city/*.glb`, `npm run test:city`): `loadCity`, `city(name)`, `t.street()` |
 | `kit/toon/grass.ts` | lawns, meadows and tufts of real blades in the wind: the grass of threejs-worldgen in the toon shader, with small flowers in groups as in the reference (`npm run test:grass`): `lawn`, `meadow`, `grass`, `blooms`, `flowers` |
 | `tools/vehicles/` | vehicles and heavy machines from threejs-worldgen (Apache-2.0; `npm run vehicles` writes `public/vehicles/*.glb`, `npm run test:vehicles`); `loadVehicles`, `drive` in `kit/toon/models.ts` |
@@ -168,9 +169,9 @@ Between stops, decide with the references and keep going.
   - Toon look: give a shot its `gate: { at, face, near, fly }` (the opening, in metres) and name the mesh that opens in `build` (`g.userData.gate = mesh`); `toonFilm` does the rest: the
     flight, the next place alive inside the opening, the landing. A shot without a gate dissolves on the motion. `cut: true` is a hard cut. `npm run test:take` measures it: 0 cuts, and the
     camera as quick as the references (picture speed 11 to 26 px per frame on average, over 16 px in at least 20 % of the frames), never faster than 130 px per frame.
-  - Toon look, rhythm: **one clear move per phrase, then a rest**, measured on the pirate reference: 22 to 26 moves per minute of 0.6 to 1.2 s, a rest of about 1 s with a slow creep after each, one
-    move in four a long flight of 1.2 to 3 s. A station every 2 to 2.8 s on a face or a thing that is large in the picture. The player flies to a station in 24 frames and lands on its second;
-    `st(t, pos, target, fov, travel)` sets a longer flight, `via: true` on a station bends it without a stop. More and shorter moves read as twitching, a slow camera is a fault.
+  - Toon look, rhythm: **one clear move per phrase, then a rest**, measured on the pirate reference: 22 to 26 moves per minute of 0.6 to 1.2 s, a run-out of about 1 s after each that never stands still, one
+    move in four a long flight of 1.2 to 3 s. A station every 2 to 2.8 s on a face or a thing that is large in the picture. The player **swoops** by default: off in 8 frames, there on
+    the second of the station, then a long run-out. `via: true` on a station bends a flight without a stop; `swoop: false` on a shot = the older dash and drift. More and shorter moves read as twitching, a slow camera is a fault.
   - PBR look: put every station in one list and use `pathAt()`; `flyInto()` and `flyOut()` (`kit/camera/moves.ts`) make the flights.
   - Choose each opening from the story: the hole the ball made, the furnace the ball goes into, the tunnel that was dug. Never a random door.
 - The camera is also a pure function of the frame (`shipCam` in `layout.ts`). On a moving object, define it in that object's local space.

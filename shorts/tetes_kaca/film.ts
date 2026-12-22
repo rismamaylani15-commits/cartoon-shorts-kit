@@ -11,7 +11,7 @@ import { WORDS } from "./tools";
 export { FPS };
 export const WIDTH = 1080,
   HEIGHT = 1920,
-  SHOTS = [contest, workshopShot, blows, inside, burst],
+  SHOTS = [contest, workshopShot, blows, inside, burst].map((s) => ({ ...s, swoop: false /* made for dash and drift */ })),
   film = toonFilm({ hall, shop: workshop, deep }, SHOTS),
   { init, draw, drawShot } = film,
   FRAMES = film.frames;

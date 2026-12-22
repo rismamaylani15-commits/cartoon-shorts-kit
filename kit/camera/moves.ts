@@ -11,7 +11,7 @@ export type Station = {
   roll?: number;
   travel?: number; // frames of flight INTO this station (0 or missing = a cut on f)
   creep?: number; // while resting here: fraction of the distance to the target covered per second (0.03-0.06 = a slow creep in)
-  via?: boolean; // only a bend of a long flight: dash() does not slow down here
+  via?: boolean; // only a bend of a long flight: swoop() and dash() do not slow down here
   orbit?: boolean; // fly round the target (yaw, pitch and distance interpolated) instead of in a straight line
 };
 const FPS = 30;
@@ -145,14 +145,14 @@ export function dash(st: Station[], f: number, drift = 0.22): number {
  *  and never quite stops. Gives the frame to ask pathAt for, like dash(); at the station's own frame about 0.85 of the way is done. */
 const SWOOP = [0.05, 0.12, 0.25, 0.45, 0.65, 0.84, 0.97, 1, 0.94, 0.83, 0.7, 0.59, 0.51, 0.45, 0.41, 0.4, 0.38, 0.36, 0.34, 0.31, 0.3, 0.27, 0.25, 0.22, 0.2, 0.18, 0.16, 0.15, 0.14, 0.14, 0.13, 0.12, 0.12, 0.12, 0.12],
   LEAD = 17;
-export function swoop(st: Station[], f: number): number {
-  const n = st.length, from = (j: number) => (j <= 0 ? st[0].f - 1e6 : j === 1 ? st[0].f /* no dead start */ : j >= n ? st[n - 1].f + LEAD /* the last move runs out as long as the others */ : Math.max(st[j].f - LEAD, (st[j - 1].f + st[j].f) / 2 - 4));
+export function swoop(path: Station[], f: number): number {
+  const st = path.filter((s, i) => !s.via || i === path.length - 1), n = st.length, from = (j: number) => (j <= 0 ? st[0].f - 1e6 : j === 1 ? st[0].f /* no dead start */ : j >= n ? st[n - 1].f + LEAD /* the last move runs out as long as the others */ : Math.max(st[j].f - LEAD, (st[j - 1].f + st[j].f) / 2 - 4));
   let j = n - 1;
   while (j > 0 && f < from(j)) j--;
   if (j === 0) return st[0].f;
   const a = from(j), b = Math.max(from(j + 1), st[j].f), len = b - a;
   // the way is measured on the picture, so a turn on the spot does not whip; a long way gets a wider leap
-  const N = 24, way = [0], at = (k: number) => pathAt(st, st[j - 1].f + ((st[j].f - st[j - 1].f) * k) / N);
+  const N = 24, way = [0], at = (k: number) => pathAt(path, st[j - 1].f + ((st[j].f - st[j - 1].f) * k) / N);
   for (let k = 1; k <= N; k++) way.push(way[k - 1] + motionPx(at(k - 1), at(k)));
   const wide = Math.min(2.6, Math.max(1, way[N] / 900)), shape = (x: number) => (x >= SWOOP.length - 1 ? SWOOP[SWOOP.length - 1] : SWOOP[Math.floor(x)] + (SWOOP[Math.floor(x) + 1] - SWOOP[Math.floor(x)]) * (x % 1)), speed = (x: number) => shape(x / wide);
   let all = 0, done = 0;

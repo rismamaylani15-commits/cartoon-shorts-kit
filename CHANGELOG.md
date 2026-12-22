@@ -1,10 +1,14 @@
 # Changelog
 
+## 1.8 (2026-12-22)
+- **Swoop is the default camera of the toon look.** `swoop: false` on a shot brings back dash and drift; the shorts made for it (tetes_kaca, pulpen, api_dinamit, batu_rel) keep it, so they render as before. `via` works in `swoop` too.
+- **Realistic animals are the default.** New in `public/animals/real`: dog, cat, horse, goat, chicken, rooster. `examples/town` uses them; the painted ones stay for shorts that ask for them.
+
 ## 1.7 (2026-12-22)
 - **Realistic animals** (`kit/toon/real_animals.ts`, `npm run animals:real`, `npm run test:animals:real`): procedural-animals drawn by its own renderer (fur, wet nose, real eyes) inside the
   toon world: `realAnimal("lion")`, clips that blend (`from`), a tail to draw aside, a dyed coat (`paint`), `twin()` for a herd. Cow and lion are baked. `mountSun` now also lights them; the toon materials do not change.
 - A gate can stay shut until the melt (`gate.from: 2`): the camera goes to an eye without making a hole in it.
-- **Swoop** (`swoop: true` on a shot): the camera leaps off in 8 frames and runs out long, never standing still, measured frame by frame on the pirate reference. `dash` stays the default.
+- **Swoop** (`swoop: true` on a shot): the camera leaps off in 8 frames and runs out long, never standing still, measured frame by frame on the pirate reference.
 - **The head bounces a little on every blink**, and `dash` makes one clear move per phrase with a rest after it (`via`, `takeStats().moves`).
 - New short: `shorts/sapi_bermata/` (eyes painted on a cow's rump keep the lion away).
 

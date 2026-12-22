@@ -9,6 +9,12 @@ const LION = { variant: "tawny", sex: "male", age: "adult", seed: 3 };
 const RECIPES = {
   cow: { species: "cow", opts: { seed: 3, quality: "high" }, clips: { idle: "idle", walk: "walk", run: "canter" } },
   cow_far: { species: "cow", opts: { seed: 3, quality: "crowd" }, clips: { idle: "idle" } }, // light, for a herd that fills a hill
+  dog: { species: "dog", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "canter" } },
+  cat: { species: "cat", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "bound" } },
+  horse: { species: "horse", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "canter" } },
+  goat: { species: "goat", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk" } },
+  chicken: { species: "chicken", opts: { variant: "red", sex: "female", age: "adult", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk" } },
+  rooster: { species: "chicken", opts: { variant: "red", sex: "male", age: "adult", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk" } },
   lion: { species: "lion", opts: { ...LION, quality: "high" }, clips: { idle: "idle", walk: "walk", run: "gallop", stalk: "stalk" } },
 };
 const DIR = "public/animals/real", FPS = 30, K = 20, W = 20; // W floats a bone

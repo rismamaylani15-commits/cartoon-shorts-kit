@@ -1,8 +1,8 @@
 // Town example · THE FILM: the default living world. A farmer among his animals in a village, then through the door of a house into the main street of a town:
-// houses, roads and vehicles from threejs-worldgen, animals from procedural-animals, Material Maker on walls, roads, stone and wood.
+// houses, roads and vehicles from threejs-worldgen, animals with real fur from procedural-animals, Material Maker on walls, roads, stone and wood.
 import * as THREE from "three";
 import { DAY, toon, type Look, type V3 } from "../../kit/toon/look";
-import { animal, loadAnimals } from "../../kit/toon/animals";
+import { loadReal, realAnimal } from "../../kit/toon/real_animals";
 import { city, loadCity } from "../../kit/toon/city";
 import { contact } from "../../kit/toon/props";
 import { drive, loadVehicles, model } from "../../kit/toon/models";
@@ -44,14 +44,13 @@ const traffic = (town: Town, name: string, a: number, v: number, off = town.widt
   });
 };
 /** an animal that walks or stands: x, z at second 0, the way it looks (0 = +X) */
-const beast = (name: string, x: number, z: number, turn: number, size = PET) => {
-  const b = animal(name);
-  b.scale.setScalar(size);
+const beast = (name: string, clip: string, x: number, z: number, turn: number, size = PET) => {
+  const b = realAnimal(name, { size });
   return Object.assign(put(b, [x, 0, z], turn), {
     live: (t: number) => {
-      const d = b.speed * size * FPS * t;
+      const d = b.speed(clip) * FPS * t;
       b.position.set(x + Math.cos(turn) * d, 0, z - Math.sin(turn) * d);
-      b.at(t * FPS);
+      b.at(clip, t * FPS);
     },
   });
 };
@@ -91,11 +90,11 @@ const yard: Shot = {
     const t0 = set.userData.town as Town,
       tractor = traffic(t0, "tractor", -0.9, -3.2),
       herd = [
-        beast("cow_walk", -3.6, -7.0, 0),
-        beast("horse_idle", 3.1, -7.4, 2.6),
-        beast("chicken_idle", -0.75, -4.9, -0.7),
-        beast("rooster_walk", -2.2, -5.4, 0.3),
-        beast("goat_idle", -2.9, -5.9, -0.5),
+        beast("cow", "walk", -3.6, -7.0, 0),
+        beast("horse", "idle", 3.1, -7.4, 2.6),
+        beast("chicken", "idle", -0.75, -4.9, -0.7),
+        beast("rooster", "walk", -2.2, -5.4, 0.3),
+        beast("goat", "idle", -2.9, -5.9, -0.5),
       ],
       leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 1.5), toon({ color: "#2f6a5c" }));
     put(leaf, [DOOR[0], 0.76, DOOR[2]]);
@@ -141,7 +140,7 @@ const street: Shot = {
   build: (g, set) => {
     const t0 = set.userData.town as Town,
       cars = [traffic(t0, "car", -0.2, -4.2), traffic(t0, "bus", 10, -2.7), traffic(t0, "van", 19, -2.4), traffic(t0, "pickup", 4, 4.4)],
-      pets = [beast("dog_walk", -2.3, -4.75, 0, 0.62), beast("cat_idle", 1.35, -5.75, -2.2)];
+      pets = [beast("dog", "walk", -2.3, -4.75, 0, 0.62), beast("cat", "idle", 1.35, -5.75, -2.2)];
     g.add(...cars, ...pets, contact(0.45, -5.5, 0.34, 0.01, 0.28));
     return (t) => {
       cars.forEach((c) => c.at(t));
@@ -155,7 +154,7 @@ export const SHOTS = [yard, street],
   { draw, drawShot, say } = film,
   FRAMES = film.frames;
 export const init: typeof film.init = async (gl, url) => {
-  await Promise.all([loadVehicles(url, ["tractor", "car", "bus", "van", "pickup"]), loadAnimals(url, ["cow_walk", "horse_idle", "chicken_idle", "rooster_walk", "goat_idle", "dog_walk", "cat_idle"])]);
+  await Promise.all([loadVehicles(url, ["tractor", "car", "bus", "van", "pickup"]), loadReal(url, ["cow", "horse", "chicken", "rooster", "goat", "dog", "cat"])]);
   await film.init(gl, url); // the paints first: the towns wear them
   await Promise.all([loadCity(url, "village"), loadCity(url, "town")]);
 };

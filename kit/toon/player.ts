@@ -30,7 +30,7 @@ export interface Shot<S extends string = string> {
   set: S;
   look: (t: number) => Look;
   cam: Station[];
-  /** the camera leaps off and runs out long, as in the pirate reference, instead of dash and drift */ swoop?: boolean;
+  /** how the camera goes between its stations: it leaps off and runs out long, as in the pirate reference; false = dash and drift */ swoop?: boolean;
   /** camera kicks: second and size in pixels */
   hits?: { t: number; px: number }[];
   actors: Actor[];
@@ -53,7 +53,7 @@ export interface Gate {
   near?: number; /** how far into the flight it opens, 0..1 (0.08); 2 = never, only the melt at its end */ from?: number;
   fly?: number;
 }
-/** a camera station at a second of the shot: the camera lands there on that second, after a dash of `travel` frames (18) */
+/** a camera station at a second of the shot: the camera gets there on that second. travel = frames of the move, only with `swoop: false` */
 export const st = (t: number, pos: V3, target: V3, fov: number, travel?: number): Station => ({ f: t * FPS, pos, target, fov, travel });
 export const put = <T extends THREE.Object3D>(o: T, p: V3, ry = 0) => {
   o.position.set(...p);
@@ -79,7 +79,7 @@ export const camOf = (shots: Shot[], i: number, t: number): Cam => {
   const s = shots[i],
     into = flight(shots[i - 1]),
     out = i < shots.length - 1 ? flight(s) : 0;
-  let c = pathAt(s.cam, (s.swoop ? swoop : dash)(s.cam, t * FPS));
+  let c = pathAt(s.cam, (s.swoop === false ? dash : swoop)(s.cam, t * FPS));
   if (into && t < SETTLE) c = flyOut(c, (t + into) / (into + SETTLE), s.enter);
   if (out && t > s.len - out) {
     const u = (t - s.len + out) / out,

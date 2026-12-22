@@ -1,4 +1,4 @@
-// KIT · REALISTIC ANIMALS: procedural-animals drawn by its own renderer (hair by hair, wet nose, real eyes) inside the toon world. npm run animals:real bakes them
+// KIT · REALISTIC ANIMALS, the default of the toon look: procedural-animals drawn by its own renderer (hair by hair, wet nose, real eyes) inside the toon world. npm run animals:real bakes them
 // (tools/animals/bake_real.mjs → public/animals/real). The painted and inked ones are kit/toon/animals.ts.
 //   await loadReal(url, ["cow"]);  const a = realAnimal("cow");  g.add(a);  a.at("walk", frame);  a.position.x = a.speed("walk") * a.scale.x * frame;
 // It looks along its own +X. The light is the sun and the sky of mountSun.
