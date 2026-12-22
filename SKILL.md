@@ -168,12 +168,13 @@ Between stops, decide with the references and keep going.
   - Toon look: give a shot its `gate: { at, face, near, fly }` (the opening, in metres) and name the mesh that opens in `build` (`g.userData.gate = mesh`); `toonFilm` does the rest: the
     flight, the next place alive inside the opening, the landing. A shot without a gate dissolves on the motion. `cut: true` is a hard cut. `npm run test:take` measures it: 0 cuts, and the
     camera as quick as the references (picture speed 11 to 26 px per frame on average, over 16 px in at least 20 % of the frames), never faster than 130 px per frame.
-  - Toon look, rhythm: **dash and drift**. A station every 0.8 to 1.4 s, each a clearly different frame (close face, wide view, macro), about 500 px of picture travel apart. The player dashes
-    to a station in 18 frames, lands on its second and drifts on; `st(t, pos, target, fov, travel)` sets a longer dash for a far one. A slow camera is a fault.
+  - Toon look, rhythm: **one clear move per phrase, then a rest**, measured on the pirate reference: 22 to 26 moves per minute of 0.6 to 1.2 s, a rest of about 1 s with a slow creep after each, one
+    move in four a long flight of 1.2 to 3 s. A station every 2 to 2.8 s on a face or a thing that is large in the picture. The player flies to a station in 24 frames and lands on its second;
+    `st(t, pos, target, fov, travel)` sets a longer flight, `via: true` on a station bends it without a stop. More and shorter moves read as twitching, a slow camera is a fault.
   - PBR look: put every station in one list and use `pathAt()`; `flyInto()` and `flyOut()` (`kit/camera/moves.ts`) make the flights.
   - Choose each opening from the story: the hole the ball made, the furnace the ball goes into, the tunnel that was dug. Never a random door.
 - The camera is also a pure function of the frame (`shipCam` in `layout.ts`). On a moving object, define it in that object's local space.
-- A cut only when the story needs a jolt, and never more than 2 in a short. Moving in almost every frame. PBR look: slow pushes towards a face; toon look: quick dashes with a drift between them.
+- A cut only when the story needs a jolt, and never more than 2 in a short. Moving in almost every frame. PBR look: slow pushes towards a face; toon look: one quick move per phrase with a rest after it.
 - Fisheye only on purpose (vertical field ≤ 112°); roll ≤ 18°.
 
 ### Step 7. Checkers, before any long render → `references/known_errors.md`

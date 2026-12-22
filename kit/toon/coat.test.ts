@@ -40,7 +40,7 @@ for (const m of [
 
 // Material Maker covers only ground, sand, walls, concrete, asphalt, dirt roads, stone and wood: a new material must be one of these
 const ONLY: Record<string, string> = {
-  ground: "earth fields soil turf desert",
+  ground: "earth fields soil desert",
   sand: "sand",
   wall: "wall plaster brick brick_hot",
   concrete: "concrete cement block painted_floor",

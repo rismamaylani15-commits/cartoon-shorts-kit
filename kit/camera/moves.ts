@@ -11,6 +11,7 @@ export type Station = {
   roll?: number;
   travel?: number; // frames of flight INTO this station (0 or missing = a cut on f)
   creep?: number; // while resting here: fraction of the distance to the target covered per second (0.03-0.06 = a slow creep in)
+  via?: boolean; // only a bend of a long flight: dash() does not slow down here
   orbit?: boolean; // fly round the target (yaw, pitch and distance interpolated) instead of in a straight line
 };
 const FPS = 30;
@@ -122,15 +123,22 @@ export function pathAt(st: Station[], f: number, look = 12): Cam {
   return { pos: pos as V3, target: aim(pos, herm(V)), fov: Math.min(80, Math.max(20, fr[0])), roll: fr[1] };
 }
 
-/** DASH AND DRIFT, the rhythm of the references: most of the way to a station is flown in a dash of about 0.6 s that lands on its frame, the rest is a
- *  slow drift before it. Gives the frame to ask pathAt for: pathAt(st, dash(st, f)). `travel` on a station = the frames of its dash (default 18, more for a far one, so the picture stays readable) */
+/** DASH AND DRIFT, the rhythm of the references: most of the way to a station is flown in one move of about 0.8 s that lands on its frame, the rest is a
+ *  slow drift before it. Gives the frame to ask pathAt for: pathAt(st, dash(st, f)). `travel` on a station = the frames of its move (default 24, more for a
+ *  far one, so the picture stays readable). A `via` station bends a long flight: the camera passes it without slowing down */
 export function dash(st: Station[], f: number, drift = 0.22): number {
-  const i = st.findIndex((s, j) => j < st.length - 1 && f >= s.f && f < st[j + 1].f);
-  if (i < 0) return f;
-  const h = st[i + 1].f - st[i].f,
-    u = (f - st[i].f) / h,
-    n = Math.min(1, (st[i + 1].travel ?? Math.max(18, motionPx(st[i], st[i + 1]) / 75)) / h);
-  return st[i].f + h * (drift * u + (1 - drift) * smooth((u - 1 + n) / n));
+  let a = -1,
+    b = 0;
+  while (b < st.length && (st[b].f <= f || (st[b].via && b < st.length - 1))) {
+    if (!st[b].via && st[b].f <= f) a = b;
+    b++;
+  }
+  if (a < 0 || b >= st.length) return f;
+  const h = st[b].f - st[a].f,
+    u = (f - st[a].f) / h,
+    far = st.slice(a, b).reduce((q, s, i) => q + motionPx(s, st[a + i + 1]), 0),
+    n = Math.min(1, (st[b].travel ?? Math.max(24, far / 75)) / h);
+  return st[a].f + h * (drift * u + (1 - drift) * smooth((u - 1 + n) / n));
 }
 
 /** SWOOP, the speed of a move measured frame by frame on the pirate reference (31 moves): it leaps off within 8 frames to about 50 px a frame, then runs out over 25 more

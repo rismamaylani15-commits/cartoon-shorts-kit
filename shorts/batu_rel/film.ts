@@ -4,11 +4,11 @@ import { DAY, mixHex, mixLook, type Look, type V3 } from "../../kit/toon/look";
 import { flash, smoke, splinters, type Fx } from "../../kit/toon/fx";
 import { contact } from "../../kit/toon/props";
 import { FPS, put, run, toonFilm, type Actor, type Shot as AnyShot, type Sound } from "../../kit/toon/player";
-import { pathAt } from "../../kit/camera/moves";
+import { dash, pathAt } from "../../kit/camera/moves";
 import type { DrawnStyle } from "../../kit/drawn/build";
 import type { Hat } from "../../kit/drawn/hats";
 import type { Pose3 } from "../../kit/character/skeleton";
-import { CAM, LEN, T, X, heatAt, rainAt } from "./layout";
+import { CAM, LEN, T, X, filmAt, heatAt, rainAt, voiceAt } from "./layout";
 import { DECK, line } from "./sets";
 import { CAPTIONS } from "./words";
 
@@ -108,7 +108,7 @@ const shot: AnyShot<"line"> = {
   look: (t) => mixLook(mixLook(clear, shower, rainAt(t)), heat, heatAt(t)),
   cam: CAM,
   hits: [{ t: 5.1, px: 7 }, { t: 9.9, px: 5 }, { t: 14.4, px: 6 }, { t: 18.4, px: 5 }, { t: 21.35, px: 8 }, { t: T.push, px: 9 }, { t: T.lock, px: 6 }, { t: T.bend, px: 9 }, { t: 56.2, px: 5 }],
-  get focus() { const c = pathAt(CAM, now * FPS), d = c.target.map((v, i) => v - c.pos[i]), l = Math.hypot(...d); return [c.pos[0] + (d[0] / l) * 5.5, 0.6, c.pos[2] + (d[2] / l) * 5.5] as V3; },
+  get focus() { const c = pathAt(CAM, dash(CAM, now * FPS)), d = c.target.map((v, i) => v - c.pos[i]), l = Math.hypot(...d); return [c.pos[0] + (d[0] / l) * 5.5, 0.6, c.pos[2] + (d[2] / l) * 5.5] as V3; },
   r: 9,
   get actors() { return CAST.filter((a) => now >= a.from && now < a.to); },
   build: (g, set) => {
@@ -134,6 +134,6 @@ const shot: AnyShot<"line"> = {
 export const SHOTS = [shot],
   film = toonFilm({ line }, SHOTS),
   init = film.init,
-  draw = (gl: THREE.WebGLRenderer, f: number) => { now = f / FPS; film.draw(gl, f); },
-  FRAMES = film.frames;
+  draw = (gl: THREE.WebGLRenderer, f: number) => { now = filmAt(f / FPS); film.draw(gl, now * FPS); },
+  FRAMES = Math.round(voiceAt(LEN) * FPS);
 export const SOUND: Sound = { beds: [], cues: [] };

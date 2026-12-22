@@ -94,6 +94,19 @@ test(
   "a holding hand stays on its point",
   Array.from({ length: 180 }, (_, i) => d3(perform(hold, i / 60).handR, [-0.4, 1.3, 0.5])).every((e) => e < 1e-9),
 );
+// the head bounces on EVERY blink (a loose blink, and the one a new face comes in): up and wide within 5 frames, calm again within 0.6 s
+{
+  const O = { eyes: "O", mouth: "smile" } as Pose3["face"],
+    still: Script = { seed: 5, keys: [{ t: 0, at: [0, 0], face: O }, { t: 6, face: { ...O, mouth: "o" } }, { t: 12, face: O }] },
+    at = (f: number) => perform(still, f / 30),
+    shut = Array.from({ length: 540 }, (_, f) => f).filter((f) => f > 1 && (at(f).face.blink ?? 0) >= 0.5 && (at(f - 1).face.blink ?? 0) < 0.5),
+    span = (f: number, n: number) => Array.from({ length: n }, (_, i) => at(f + i).head!),
+    up = shut.map((f) => Math.max(...span(f, 6).map((h) => h.dy!)) - at(f - 2).head!.dy!),
+    wide = shut.map((f) => Math.min(...span(f, 6).map((h) => h.squash!))),
+    calm = shut.filter((f) => !shut.some((g) => g > f && g < f + 20)).map((f) => Math.abs(at(f + 18).head!.squash! - 1));
+  test("the head bounces on every blink", shut.length >= 5 && Math.min(...up) > 0.03 && Math.max(...wide) < 0.97, `${shut.length} blinks, up ${Math.min(...up).toFixed(3)} D or more`);
+  test("the bounce is small and settles", Math.max(...up) < 0.11 && Math.min(...wide) > 0.88 && Math.max(...calm) < 0.01, `up to ${Math.max(...up).toFixed(3)} D`);
+}
 test("pure: any order gives the same pose", JSON.stringify(perform(S, 3.3)) === JSON.stringify((perform(S, 9), perform(S, 1), perform(S, 3.3))));
 test("the spring rests on its target", Math.abs(settle(3, 9, 0.7) - 1) < 1e-6 && settle(0, 9, 0.7) === 0);
 
@@ -187,10 +200,5 @@ const CAM: V3 = [0, 1.1, 3],
     v = Math.max(v, 60 * d3(at(t).handR, at(t - 1 / 60).handR), 60 * d3(at(t).handL, at(t - 1 / 60).handL));
   test("no jumps of the hands in an act", v < 24, `${v.toFixed(1)} D/s`);
   test("acts are pure", JSON.stringify(at(1)) === JSON.stringify((at(4), at(1))));
-}
-{
-  const s0: Script = { keys: [{ t: 0, at: [0, 0] }, { t: 20, at: [0, 0] }] }, p = (t: number) => perform(s0, t);
-  const sq = Array.from({ length: 600 }, (_, f) => p(f / 30).head!.squash!);
-  test("the head bounces a little on a blink and comes to rest", Math.max(...sq) - Math.min(...sq) > 0.02 && sq.every((v) => v > 0.93 && v < 1.05) && sq.filter((v) => v === 1).length > 200, `${Math.min(...sq).toFixed(3)} to ${Math.max(...sq).toFixed(3)}`);
 }
 process.exit(fails ? 1 : 0);

@@ -5,7 +5,7 @@
   toon world: `realAnimal("lion")`, clips that blend (`from`), a tail to draw aside, a dyed coat (`paint`), `twin()` for a herd. Cow and lion are baked. `mountSun` now also lights them; the toon materials do not change.
 - A gate can stay shut until the melt (`gate.from: 2`): the camera goes to an eye without making a hole in it.
 - **Swoop** (`swoop: true` on a shot): the camera leaps off in 8 frames and runs out long, never standing still, measured frame by frame on the pirate reference. `dash` stays the default.
-- **The head bounces a little on every blink** (all drawn characters, `npm run test:perform`).
+- **The head bounces a little on every blink**, and `dash` makes one clear move per phrase with a rest after it (`via`, `takeStats().moves`).
 - New short: `shorts/sapi_bermata/` (eyes painted on a cow's rump keep the lion away).
 
 ## 1.6 (2026-12-22)

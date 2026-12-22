@@ -95,12 +95,26 @@ export const takeStats = (shots: Shot[]) => {
   shots.forEach((s, i) => {
     for (let f = 1; f < s.len * FPS; f++) px.push({ shot: i, t: f / FPS, px: motionPx(camOf(shots, i, (f - 1) / FPS), camOf(shots, i, f / FPS)) });
   });
+  // a move = faster than 8 px per frame for 5 frames or more; two moves less than 4 frames apart are one
+  const moves: [number, number][] = [];
+  px.forEach((p, f) => {
+    if (p.px <= 8) return;
+    const m = moves[moves.length - 1];
+    if (m && f - m[1] <= 4) m[1] = f;
+    else moves.push([f, f]);
+  });
+  const real = moves.filter(([a, b]) => b - a >= 4),
+    mid = (v: number[]) => (v.sort((a, b) => a - b)[v.length >> 1] ?? 0) / FPS;
   return {
     cuts: shots.slice(0, -1).filter((s) => s.cut).length,
     seconds: shots.reduce((q, s) => q + s.len, 0),
     mean: px.reduce((q, p) => q + p.px, 0) / px.length,
     fast: px.filter((p) => p.px > 16).length / px.length,
     top: px.reduce((a, b) => (b.px > a.px ? b : a)),
+    /** moves per minute, the median length of a move and of the rest after it, in seconds */
+    moves: (real.length * 60 * FPS) / px.length,
+    move: mid(real.map(([a, b]) => b - a + 1)),
+    rest: mid(real.slice(1).map(([a], i) => a - real[i][1] - 1)),
   };
 };
 
