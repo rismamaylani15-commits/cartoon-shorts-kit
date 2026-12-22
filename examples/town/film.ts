@@ -140,7 +140,7 @@ const street: Shot = {
   ],
   build: (g, set) => {
     const t0 = set.userData.town as Town,
-      cars = [traffic(t0, "car", 3, -4.2), traffic(t0, "bus", 9.4, -2.2), traffic(t0, "van", 19, -2.4), traffic(t0, "pickup", 4, 4.4)],
+      cars = [traffic(t0, "car", -0.2, -4.2), traffic(t0, "bus", 10, -2.7), traffic(t0, "van", 19, -2.4), traffic(t0, "pickup", 4, 4.4)],
       pets = [beast("dog_walk", -2.3, -4.75, 0, 0.62), beast("cat_idle", 1.35, -5.75, -2.2)];
     g.add(...cars, ...pets, contact(0.45, -5.5, 0.34, 0.01, 0.28));
     return (t) => {
