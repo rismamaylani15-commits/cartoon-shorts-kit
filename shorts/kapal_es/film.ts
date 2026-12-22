@@ -44,7 +44,7 @@ const air = (p: THREE.Mesh, at: V3, s: number, a: number) => { p.visible = a > 0
 
 // ---------- 1 · the ship of ice, the war, the hammer ----------
 const ADM: [number, number][] = [[-1.55, -0.5], [-2.35, -0.85], [-0.85, -0.95]], HX = 1.05, HZ = -0.35, BLOCK: V3 = [1.62, 0.42, -0.1];
-export const guardAt = (T0: number): V3 => { const l: [number, V3][] = [[T.fly - 1.2, [5, 1.4, -7.5]], [T.cough, [14.3, 0.3, -3.6]], [T.turn + 0.45, [15.1, 0.0, -3.4]], [13.6, [6.5, 1.8, -14]]]; return along(l, T0); };
+export const guardAt = (T0: number): V3 => { const l: [number, V3][] = [[T.fly - 1.2, [5, 1.4, -7.5]], [T.cough, [14.3, 0.3, -3.6]], [T.turn + 0.45, [15.1, 0.0, -3.4]], [13.6, [6.5, 1.8, -14]], [14.6, [16, 4.0, -17]]]; return along(l, T0); };
 export const SHIPS: V3[] = [[13.1, SEA, -8.4], [17.8, SEA, -9.6], [19.6, SEA, -5.8]];
 const geladak: Shot = {
   len: len(0), set: "laut", look: () => COLD, focus: [1.5, 0, -3], r: 12, gate: { at: HOLE, face: [0, 1, 0.3], near: 0.13, fly: 1.2 }, swoop: true,
@@ -71,7 +71,7 @@ const geladak: Shot = {
       const s = ease((t - T.scope) / 0.6); sub.position.set(HUNT[0] - 0.6 + 0.12 * (t - 7), SEA - 2.6 * (1 - s) + 0.04 * Math.sin(t * 2), HUNT[2]); sub.rotation.y = -0.15; sub.look(-0.5 + 0.9 * Math.sin((t - T.scope) * 2.2), 1.0); rings[0].position.set(HUNT[0] - 0.6, SEA + 0.05, HUNT[2]); rings[0].at(t - T.scope);
       ships.forEach((q, i) => { const a = t - T.sink[i], k = ease(a / 2.6), [x, y, zz] = SHIPS[i]; q.position.set(x, y + 0.05 * Math.sin(t * 1.8 + i) - 3.2 * k ** 1.6, zz); q.rotation.set(0.04 * Math.sin(t * 1.5 + i), -0.25 + 0.2 * i, 0.03 * Math.sin(t * 1.7 + i) + 0.75 * ease(a / 1.1)); q.mood(a > -0.1 ? "scared" : "ok"); q.visible = a < 3.4; rings[i + 1].position.set(x, y + 0.05, zz); rings[i + 1].at(a, 2); for (const j of [0, 1]) { const w = clamp((a - j * 0.18) / 0.9); air(splash[i * 2 + j], [x - 0.9 + j * 0.7, y + 0.2 + 0.9 * w, zz + 0.7], 0.7 + 1.4 * w, a > j * 0.18 ? 0.9 * (1 - w) : 0); } });
       // the aeroplane that guards them has no more fuel: it coughs and turns round
-      const v = guardAt(t), dir = ease((t - T.turn + 0.1) / 0.6), cough = clamp((t - T.cough + 0.3) * 3) * (1 - dir); guard.visible = t > 5.2 && t < 13.6; guard.position.set(v[0], v[1] + 0.12 * Math.sin(t * 4) + 0.1 * cough * Math.sin(t * 34), v[2]); guard.rotation.x = 0.12 * cough; guard.rotation.y = mix(0.55, 0.55 - PI * 1.15, dir); guard.rotation.z = 0.5 * Math.sin(PI * dir); guard.spin(t * 30 - 6 * cough * Math.sin(t * 9), cough < 0.5); guard.mood(t > T.cough - 0.35 ? "tired" : "ok");
+      const v = guardAt(t), dir = ease((t - T.turn + 0.1) / 0.6), cough = clamp((t - T.cough + 0.3) * 3) * (1 - dir); guard.visible = t > 6.0 && t < 14.6; guard.position.set(v[0], v[1] + 0.12 * Math.sin(t * 4) + 0.1 * cough * Math.sin(t * 34), v[2]); guard.rotation.x = 0.12 * cough; guard.rotation.y = mix(0.55, 0.55 - PI * 1.15, dir); guard.rotation.z = 0.5 * Math.sin(PI * dir); guard.spin(t * 30 - 6 * cough * Math.sin(t * 9), cough < 0.5); guard.mood(t > T.cough - 0.35 ? "tired" : "ok");
       smoke.forEach((q, i) => { const a = t - T.cough - i * 0.17, k = clamp(a / 0.9), o = guardAt(T.cough + i * 0.17); air(q, [o[0] - 0.2, o[1] + 0.95 + 0.6 * k, o[2] + 0.5], 0.3 + 0.7 * k, a > 0 ? 0.85 * (1 - k) : 0); });
       // the little hammer
       const h = m2(p.handR), strike = clamp((t - T.lift) / 0.3) * (1 - ease((t - T.hit + 0.16) / 0.14)); hammer.position.set(...h); hammer.rotation.set(0, 0, t > T.hit - 0.02 && t < T.hit + 0.25 ? -1.75 : mix(-0.35, 0.55, strike));
