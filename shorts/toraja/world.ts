@@ -65,55 +65,18 @@ const roofTex = (seed: number) => canvasTex(512, 512, (g, c) => {
 }, [3, 1]);
 
 // ---------------------------------------------------------------- the ancestral house ----------------------------------------------------------------
-/** the saddle roof: a ridge that sweeps up and out at both ends like a boat, eaves that narrow and lift towards the tips.
- *  L = ridge length, W = eave half-width, H = ridge height at the middle, sweep = how much the tips rise, drop = eave drop. */
-export const saddleRoof = (L: number, W: number, H: number, sweep: number, drop: number) => {
-  const nu = 56, nv = 10, pos: number[] = [], uv: number[] = [], idx: number[] = [];
-  for (const sg of [-1, 1]) {
-    const o = pos.length / 3;
-    for (let i = 0; i <= nu; i++) { const u = -1 + (2 * i) / nu, a = Math.abs(u);
-      const X = (u * L) / 2 * (1 + 0.3 * u * u), Y = H + sweep * Math.pow(a, 2.4), w = W * (1 - 0.55 * Math.pow(a, 3)), d = drop * (1 - 0.6 * Math.pow(a, 2.5));
-      for (let j = 0; j <= nv; j++) { const v = j / nv; pos.push(X, Y - v * d - 0.25 * v * (1 - v) * d * 0.4, sg * v * w); uv.push(i / nu, v); } }
-    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = o + i * (nv + 1) + j, b = a + nv + 1; if (sg > 0) idx.push(a, b, a + 1, b, b + 1, a + 1); else idx.push(a, a + 1, b, b, a + 1, b + 1); }
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
-};
-/** buffalo horns (stacked on the front post): a pair of curved horns as a half torus */
-const hornGeo = (() => { let g: THREE.BufferGeometry | null = null; return () => g ??= new THREE.TorusGeometry(0.42, 0.06, 6, 16, Math.PI * 0.9).rotateZ(Math.PI * 0.05); })();
-
+// The tongkonan is modelled in Sculta (shorts/toraja/assets/tongkonan.sculta → public/toraja/tongkonan.glb, UV-unwrapped, named materials);
+// here its named materials get the painted textures. Built along x (roof tips at ±x, the horned post at +x, the ladder at −z).
 const woodDark = paintedWood({ base: "#4a3226", width: 0.22, grain: 0.8, metres: 2, seed: 5 });
 const woodPost = paintedWood({ base: "#5a3c2a", width: 0.3, grain: 0.6, vertical: true, metres: 2, seed: 8 });
-const hornMat = flatPaint("#e9e0cc", 0.6), skullMat = flatPaint("#f2ead8", 0.7);
-
-/** a tongkonan: stilts, a carved body, a carved gable that leans forward, the saddle roof, the front post with buffalo horns. Faces +z. */
-export const buildTongkonan = (seed: number, s = 1, barn = false) => {
-  const A = new Builder(), g = new THREE.Group();
-  const bodyL = barn ? 3.6 : 7.2, bodyW = barn ? 2.6 : 4.0, bodyH = barn ? 1.6 : 2.4, legH = barn ? 2.6 : 2.0, roofL = barn ? 8.5 : 15, roofW = barn ? 2.6 : 3.6;
-  const carved = new THREE.MeshStandardMaterial({ map: carvedTex(seed), roughness: 0.75 }), carvedGable = new THREE.MeshStandardMaterial({ map: carvedTex(seed + 7, "#1f1612"), roughness: 0.75, side: THREE.DoubleSide });
-  // stilts: a grid of posts (a barn stands on four smooth round posts)
-  const xs = barn ? [-1.2, 1.2] : [-3.2, -1.6, 0, 1.6, 3.2], zs = barn ? [-0.9, 0.9] : [-1.6, 0, 1.6];
-  for (const x of xs) for (const z of zs) A.cyl(barn ? 0.16 : 0.14, legH, woodPost, x, legH / 2, z, [0, 0, 0], 10);
-  A.box(bodyL + 0.4, 0.25, bodyW + 0.4, woodDark, 0, legH + 0.12, 0, 0.03);   // the floor beam
-  A.box(bodyL, bodyH, bodyW, carved, 0, legH + 0.25 + bodyH / 2, 0, 0.02);
-  const top = legH + 0.25 + bodyH;
-  // the gable ends: a carved triangle under each roof tip, leaning out
-  const tri = new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-bodyW / 2 - 0.2, 0), new THREE.Vector2(bodyW / 2 + 0.2, 0), new THREE.Vector2(0, roofW * 0.95)]));
-  for (const e of [-1, 1]) A.put(tri, carvedGable, [e * (bodyL / 2 + 0.05), top, 0], [0, e * Math.PI / 2, 0]).put(tri, carvedGable, [e * (bodyL / 2 + 0.06), top, 0], [0, -e * Math.PI / 2, 0]);
-  const roof = new THREE.Mesh(saddleRoof(roofL, roofW, top + roofW * 0.95, barn ? 1.6 : 3.2, roofW * 0.9), new THREE.MeshStandardMaterial({ map: roofTex(seed), roughness: 0.9, side: THREE.DoubleSide }));
-  roof.castShadow = roof.receiveShadow = true;
-  // a second, lower roof shell: the thick bamboo stack seen from below
-  const under = roof.clone(); under.geometry = saddleRoof(roofL * 0.98, roofW * 0.98, top + roofW * 0.95 - 0.45, barn ? 1.5 : 3.0, roofW * 0.82); under.material = woodDark;
-  // the tall posts that hold the roof tips; the front one (towards the yard, +x end turned to face +z below) carries the horns
-  const tipX = (roofL / 2) * 1.3 * 0.97, tipY = top + roofW * 0.95 + (barn ? 1.6 : 3.2) * 0.97;
-  for (const e of [-1, 1]) A.cyl(0.16, tipY, woodPost, e * tipX * 0.94, tipY / 2, 0, [0, 0, 0], 10);
-  if (!barn) for (let i = 0; i < 9; i++) A.put(hornGeo(), hornMat, [tipX * 0.94 + 0.05, 2.4 + i * 0.42, 0], [0, Math.PI / 2, 0], [1, 1, 1]);
-  if (!barn) A.ball(0.32, skullMat, bodyL / 2 + 0.3, top + 1.0, 0, [1, 0.8, 0.7]);   // a carved buffalo head on the gable
-  // a ladder to the door (the door is on the long side towards +z for the barn platform, on the gable for houses; here a ladder on the yard side)
-  for (let i = 0; i < 5; i++) A.box(0.9, 0.06, 0.12, woodDark, 0, 0.3 + i * (legH / 5), bodyW / 2 + 0.6 + i * 0.12, 0);
-  A.box(0.06, legH + 0.4, 0.08, woodDark, -0.45, legH / 2, bodyW / 2 + 0.9, 0, [-0.25, 0, 0]).box(0.06, legH + 0.4, 0.08, woodDark, 0.45, legH / 2, bodyW / 2 + 0.9, 0, [-0.25, 0, 0]);
-  g.add(A.done(), roof, under);
-  // built along x (the roof tips at ±x, the horned post at +x); mountWorld turns it
-  g.scale.setScalar(s); return g;
+const hornMat = flatPaint("#e9e0cc", 0.6);
+/** a copy of the Sculta house with its own carving and roof (seed), as a house (s) or a smaller rice barn */
+export const placeTongkonan = (proto: THREE.Object3D, seed: number) => {
+  const o = proto.clone(true), carved = new THREE.MeshStandardMaterial({ map: carvedTex(seed), roughness: 0.75 }), roof = new THREE.MeshStandardMaterial({ map: roofTex(seed), roughness: 0.9, side: THREE.DoubleSide });
+  carved.map!.repeat.set(2, 2);
+  const by: Record<string, THREE.Material> = { carved, roof, wood: woodDark, post: woodPost, horn: hornMat };
+  o.traverse((m) => { const me = m as THREE.Mesh; if (!me.isMesh) return; const n = (me.material as THREE.Material).name; if (by[n]) me.material = by[n]; me.castShadow = me.receiveShadow = true; });
+  return o;
 };
 
 // ---------------------------------------------------------------- the cliff ----------------------------------------------------------------
@@ -275,15 +238,13 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   root.add(valley, terraces, path, hills);
   // the village
   const village = new THREE.Group();
-  HOUSES.forEach((h, i) => { const o = buildTongkonan(3 + i, h.s); o.position.set(h.x, 0, h.z); o.rotation.y = -Math.PI / 2; village.add(o); });   // the roof tips point north-south; the horned front post towards the yard
-  BARNS.forEach((b, i) => { const o = buildTongkonan(20 + i, 1, true); o.position.set(b.x, 0, b.z); o.rotation.y = Math.PI / 2; village.add(o); });
   root.add(village);
   // the cliff and the coffins at its foot
   const cliff = buildCliff(); root.add(cliff);
   const coffins = COFFINS.map(([x, z, r], i) => { const c = buildCoffin(i); c.g.position.set(x, 0, z); c.g.rotation.y = Math.PI / 2 + r; root.add(c.g); return c; });
   // the old forest
   const forest = buildForest(); root.add(forest.g);
-  inkOutline(village, { width: 0.03, min: 4, max: 30 }); inkOutline(cliff, { width: 0.03, min: 4, max: 30 }); coffins.forEach((c) => inkOutline(c.g, { width: 0.02, min: 3, max: 20 }));
+  inkOutline(cliff, { width: 0.03, min: 4, max: 30 }); coffins.forEach((c) => inkOutline(c.g, { width: 0.02, min: 3, max: 20 }));
   root.traverse((o) => { if ((o as THREE.Mesh).isMesh && o !== cliff.children[0]) (o as THREE.Mesh).receiveShadow = true; });   // not the cliff face (see buildCliff)
   // clouds: big soft billboards cut from fractal noise, drifting slowly
   const cloudTex = (seed: number) => canvasTex(512, 256, (_, c) => { const n = noise({ seed, freq: 0.012, octaves: 5, warp: 25 });
@@ -303,6 +264,13 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
       await Promise.all(kinds.map(async (k) => { try { proto.set(k, (await loader.loadAsync(staticFile(`trees/${k}.glb`))).scene); } catch (e) { console.warn(`public/trees/${k}.glb missing (node tools/trees/build.mjs)`, e); } }));
       PLANTS.forEach(([k, x, z, s], i) => { const p = proto.get(k); if (!p) return; const o = p.clone(); o.scale.setScalar(s); o.rotation.y = (i * 2.399) % (2 * Math.PI); o.position.set(x, 0, z);
         o.traverse((m) => { if ((m as THREE.Mesh).isMesh) { (m as THREE.Mesh).castShadow = true; (m as THREE.Mesh).receiveShadow = true; } }); root.add(o); });
+      // the village: Sculta houses (roof tips north-south, the horned post towards the yard) and smaller copies as rice barns facing them
+      const house = (await loader.loadAsync(staticFile("toraja/tongkonan.glb")).catch((e) => { console.warn("public/toraja/tongkonan.glb missing (Sculta, see tongkonan.sculta)", e); return null; }))?.scene;
+      if (house) {
+        HOUSES.forEach((h, i) => { const o = placeTongkonan(house, 3 + i); o.scale.setScalar(h.s); o.position.set(h.x, 0, h.z); o.rotation.y = -Math.PI / 2; village.add(o); });
+        BARNS.forEach((b, i) => { const o = placeTongkonan(house, 20 + i); o.scale.setScalar(0.6); o.position.set(b.x, 0, b.z); o.rotation.y = Math.PI / 2; village.add(o); });
+        inkOutline(village, { width: 0.03, min: 4, max: 30 });
+      }
       // grass: cogon tufts (ProcThreeTree cards) scattered as instances where the ground is open
       const tuft = await loader.loadAsync(staticFile("trees/cogon.glb")).catch(() => null);
       if (tuft) { tuft.scene.updateMatrixWorld(true); const spots = grassSpots(), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);

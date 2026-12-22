@@ -1,0 +1,37 @@
+# Toraja · TONGKONAN (ancestral house), Sculta-Pipe, Z up, metres. Long axis = X (roof tips at ±X, the horned post at +X).
+# Materials are named for the three.js adapter (world.ts): carved, roof, roof_under, wood, post, horn.
+#   npx sculta-3d@0.4.7 eval --scene --pivot base -o public/toraja/tongkonan.glb shorts/toraja/assets/tongkonan.sculta   (from the working copy)
+L = 7.2
+W = 4.0
+LEG = 2.0
+BODY = 2.4
+TOP = LEG + 0.25 + BODY
+RL = 15.0
+RW = 3.6
+SWEEP = 3.2
+H = TOP + RW * 0.95
+
+_post = cyl(0.14, LEG, segs=10, z0=0) | mat("post", color=(0.35,0.23,0.16), roughness=0.85)
+legs = inst(_post, at=[(-3.2 + 1.6 * (k // 3), -1.6 + 1.6 * (k % 3), 0) for k in range(15)])
+beam = box(L + 0.4, W + 0.4, 0.25, z0=LEG) | mat("wood", color=(0.29,0.2,0.15), roughness=0.9) | unwrap()
+body = box(L, W, BODY, z0=LEG + 0.25) | mat("carved", color=(0.54,0.16,0.1), roughness=0.75) | unwrap()
+gable_f = extrude2d([(-W/2 - 0.2, 0), (W/2 + 0.2, 0), (0, RW * 0.95)], 0, 0.12) | rot(90, 0, 90) | move(L/2 + 0.06, 0, TOP) | mat("carved", color=(0.54,0.16,0.1), roughness=0.75) | unwrap()
+gable_b = extrude2d([(-W/2 - 0.2, 0), (W/2 + 0.2, 0), (0, RW * 0.95)], 0, 0.12) | rot(90, 0, 90) | move(-L/2 - 0.18, 0, TOP) | mat("carved", color=(0.54,0.16,0.1), roughness=0.75) | unwrap()
+
+# the saddle roof: a ridge that sweeps up and out at both ends like a boat; eaves narrow and lift towards the tips
+roof = sheet([[((u * RL / 2) * (1 + 0.3 * u * u), v * RW * (1 - 0.55 * abs(u) * abs(u) * abs(u)), H + SWEEP * u * u * sqrt(abs(u)) - abs(v) * RW * 0.9 * (1 - 0.6 * u * u * sqrt(abs(u)))) for v in [-1 + 2 * j / 14 for j in range(15)]] for u in [-1 + 2 * i / 48 for i in range(49)]], t=0.35) | mat("roof", color=(0.27,0.2,0.16), roughness=0.95, double_sided=true) | unwrap()
+
+# tall posts under the roof tips; the front one carries the stacked buffalo horns
+TIPX = (RL / 2) * 1.3 * 0.94
+TIPZ = H + SWEEP * 0.94
+tip_f = cyl(0.16, TIPZ, segs=10, at=(TIPX, 0, 0), z0=0) | mat("post", color=(0.35,0.23,0.16), roughness=0.85)
+tip_b = cyl(0.16, TIPZ, segs=10, at=(-TIPX, 0, 0), z0=0) | mat("post", color=(0.35,0.23,0.16), roughness=0.85)
+_horn = torus(0.42, 0.06, segs=16, rings=6) | cut(box(1, 1, 1), at=(0, 0.5, 0)) | rot(90, 0, 0) | mat("horn", color=(0.92,0.88,0.8), roughness=0.6)
+horns = inst(_horn, at=[(TIPX + 0.05, 0, 2.4 + k * 0.42) for k in range(9)], rot=[(0, 0, 90)])
+head = sphere(0.32, segs=16) | scale(0.7, 1, 0.8) | move(L/2 + 0.3, 0, TOP + 1.0) | mat("horn", color=(0.92,0.88,0.8), roughness=0.6)
+
+# a ladder on the yard side (+Y)
+rail_l = box(0.06, 0.08, LEG + 0.5, at=(-0.45, W/2 + 0.95, 0), z0=0) | mat("wood", color=(0.29,0.2,0.15), roughness=0.9)
+rail_r = box(0.06, 0.08, LEG + 0.5, at=(0.45, W/2 + 0.95, 0), z0=0) | mat("wood", color=(0.29,0.2,0.15), roughness=0.9)
+_rung = box(0.9, 0.12, 0.06) | mat("wood", color=(0.29,0.2,0.15), roughness=0.9)
+rungs = inst(_rung, at=[(0, W/2 + 0.95, 0.3 + k * 0.42) for k in range(5)])
