@@ -72,14 +72,14 @@ const built = (g: THREE.Object3D, [ax, az]: [number, number], r: number, top: nu
  * already in that size. The open land is grass (grass: a preset of grass.ts, "lawn" by default) unless ground names a paint; hills: how high the land rises behind it (0 = flat); trees: false = none; clear: [x, z, radius] of places without trees, where
  * people act.
  * Needs loadPlants (toonFilm does it) */
-export const city = (name: string, o: { size?: number; ground?: string; grass?: GrassName; color?: string; hills?: number; trees?: boolean; clear?: [number, number, number][]; px?: number; line?: number } = {}) => {
+export const city = (name: string, o: { size?: number; ground?: string; grass?: GrassName; flowers?: number; color?: string; hills?: number; trees?: boolean; clear?: [number, number, number][]; px?: number; line?: number } = {}) => {
   const t = towns.get(name);
   if (!t) throw new Error(`loadCity(url, "${name}") has not run`);
   const { plan } = t, S = o.size ?? 0.7, g = new THREE.Group(), main = plan.streets[0];
   const houses = t.g.clone(true), rise = hills({ flat: plan.far * 0.95, rise: 160, h: o.hills ?? 26, freq: 0.006 });
   inkAll(houses, { px: o.px ?? 2.4, line: o.line ?? 1.3, angle: 30 });
   const height = (x: number, z: number) => plan.ground - 0.02 + rise(x, z), size = plan.far * 4, c0 = o.clear?.[0], at: [number, number] = c0 ? [c0[0] / S, c0[1] / S] : [0, 0], r = 30;
-  const ground = o.ground ? land({ paint: o.ground, color: o.color, size, height }) : lawn({ preset: o.grass, size, height, at, r, bare: built(t.g, at, r, plan.ground + 0.35) });
+  const ground = o.ground ? land({ paint: o.ground, color: o.color, size, height }) : lawn({ preset: o.grass, flowers: o.flowers, size, height, at, r, bare: built(t.g, at, r, plan.ground + 0.35) });
   const wood = plan.trees.filter((q) => !o.clear?.some((c) => Math.hypot(q[0] * S - c[0], q[1] * S - c[1]) < c[2])), near = wood.filter((q) => Math.hypot(q[0], q[1]) < 45), far = wood.filter((q) => !near.includes(q)), foot = (l: Plan["trees"]) => (i: number, r: () => number) => ({ p: [l[i][0], plan.ground, l[i][1]] as V3, h: l[i][2], k: 0.3 + 0.4 * r() });
   g.add(houses, ground);
   if (o.trees !== false) g.add(plants(["oak", "maple"], near.length, 5, foot(near)), plants(["oak_far", "maple_far"], far.length, 6, foot(far)));

@@ -194,33 +194,7 @@ export const farmland = (seed = 3) => {
   );
   return g;
 };
-export { grass } from "./grass";
-/** small flowers on stems */
-export const flowers = (n: number, seed: number, place: (i: number, r: () => number) => V3) => {
-  const r = rng(seed),
-    g = group(),
-    stem = toon({ color: "#3f7d34" }),
-    eye = toon({ color: "#f2b632" });
-  for (let i = 0; i < n; i++) {
-    const p = place(i, r),
-      h = 0.14 + 0.16 * r(),
-      m = toon({ color: ["#fbf7f2", "#e9649a", "#f08a3c", "#a06ad0", "#fbf7f2"][i % 5] }),
-      f = group(mesh(new THREE.CylinderGeometry(0.006, 0.006, h, 5), stem, [0, h / 2, 0]));
-    for (let k = 0; k < 6; k++) {
-      const a = (k / 6) * 2 * PI,
-        b = mesh(new THREE.SphereGeometry(0.02, 8, 6), m, [Math.cos(a) * 0.028, h + Math.sin(a) * 0.028, 0]);
-      b.scale.z = 0.4;
-      f.add(b);
-    }
-    f.add(mesh(new THREE.SphereGeometry(0.016, 8, 6), eye, [0, h, 0.008]));
-    f.position.set(...p);
-    f.rotation.set(-0.35, (r() - 0.5) * 1.2, 0);
-    f.traverse((q) => (q.castShadow = false));
-    g.add(f);
-  }
-  inkAll(g, { px: 1.6, edges: false });
-  return g;
-};
+export { blooms, flowers, grass } from "./grass";
 /** poles with cross arms along `line`, and the wires between their insulators */
 export const telegraph = (line: V3[], h = 7) => {
   const g = group(),

@@ -5,7 +5,7 @@ import { inkAll } from "../../kit/toon/ink";
 import { paint, rng } from "../../kit/toon/tex";
 import { cloud, skyDome } from "../../kit/toon/world";
 import { board, contact, crate, mesh } from "../../kit/toon/props";
-import { bars, basket, bigMirror, bunk, farmland, flowers, grass, slitWindow, telegraph, tripod } from "../../kit/toon/places";
+import { bars, basket, bigMirror, bunk, farmland, blooms, grass, slitWindow, telegraph, tripod } from "../../kit/toon/places";
 import { put } from "../../kit/toon/player";
 
 const PI = Math.PI;
@@ -156,18 +156,21 @@ export const field = () => {
     }
   };
   g.add(
-    grass(2600, 11, (_i, q) => {
-      const [x, z] = spot(q, 0.8, 9);
-      return { p: [x, 0, z], h: (z > 1.5 ? 0.24 : 0.16) + 0.2 * q() };
+    // like the reference: smooth green in front with single tufts, a thick tall edge behind the path, flowers in groups
+    grass(330, 11, (_i, q) => {
+      const [x, z] = spot(q, 0.8, 5);
+      return { p: [x, 0, z], h: 0.26 + 0.26 * q() };
     }),
-    grass(1500, 12, (_i, q) => {
+    grass(1500, 14, (_i, q) => {
+      let [x, z] = spot(q, 1.4, 9);
+      if (z > 0.3) [x, z] = [x * 1.6, 0.6 - z];
+      return { p: [x, 0, onPath(x, z, 0.12) ? z - 2.4 : z], h: 0.26 + 0.3 * q() };
+    }),
+    grass(900, 12, (_i, q) => {
       const [x, z] = spot(q, 8, 15);
       return { p: [x, -0.05 - 0.02 * Math.max(0, Math.hypot(x, z) - 9) ** 1.6, z], h: 0.3 + 0.25 * q() };
     }),
-    flowers(46, 13, (_i, q) => {
-      const [x, z] = spot(q, 1.2, 5.5);
-      return [x, 0.05, z];
-    }),
+    blooms({ r: 7, h: 0.36, flowers: 1.1, seed: 5, bare: (x, z) => onPath(x, z, 0.12) }),
   );
   const m = bigMirror({ text: "GRAND MIRROR" });
   g.add(put(m, [0.62, 0, -0.35], -0.22), contact(0.62, -0.2, 1.25, 0.02, 0.34, 0.42));
