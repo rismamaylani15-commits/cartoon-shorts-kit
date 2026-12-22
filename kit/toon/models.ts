@@ -1,5 +1,5 @@
 // KIT · TOON MODELS. The things of the sets, modelled in Sculta (tools/props/*.sculta → public/props/*.glb) and painted here with the kit's paints.
-// Vehicles and heavy machines come from threejs-worldgen instead (tools/vehicles/build.mjs → public/vehicles/*.glb): loadVehicles(url, ["tractor"]), then
+// Vehicles and heavy machines come from threejs-worldgen instead (tools/vehicles/build.mjs → public/vehicles/*.glb) and wear no coat: loadVehicles(url, ["tractor"]), then
 // model("tractor") and drive(v, metres, steer).
 //   const b = model("barrel", { px: HERO_INK, hide: ["well"] });      a ready, inked copy; its parts keep their Sculta names: b.getObjectByName("head")
 // Every part wears a Material Maker material, picked by the name of its Sculta material: steel, iron, brass, hoop, gold (metals), dark; the name of a
@@ -163,8 +163,9 @@ const loadAll = async (url: (p: string) => string, dir: string, how: string, onl
         if (!me.isMesh) return;
         const src = me.material as THREE.MeshStandardMaterial,
           geo = me.geometry.index ? me.geometry.toNonIndexed() : me.geometry,
-          own = hasPaint(src.name) && !STOCK[src.name],
-          coat = own || STOCK[src.name] ? undefined : coatOf(src.name, src.metalness),
+          bare = dir === "vehicles", // vehicles keep their own clean paint: no Material Maker
+          own = !bare && hasPaint(src.name) && !STOCK[src.name],
+          coat = bare ? (false as const) : own || STOCK[src.name] ? undefined : coatOf(src.name, src.metalness),
           t = own ? paint(src.name) : coat === "wood" ? paint(coat) : null; // wood lies along each piece; the other coats need no UVs
         me.geometry = geo;
         if (t) layPaint(geo, t, seed++);

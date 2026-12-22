@@ -23,7 +23,7 @@ If something fails, show the failing line and the number; never invent a fix you
   continues a short made with it. Steps 3, 4 and 5 below describe this one. Do not mix the two in one short.
 
 **Defaults of the toon look, in every new short:** Sculta things show their Material Maker coat, ground and rock wear Material Maker, every animal comes from
-procedural-animals, vehicles and heavy machines from threejs-worldgen, natural shape and movement come from FastNoiseLite (`references/toon_look.md`, "DEFAULTS").
+procedural-animals, vehicles and heavy machines from threejs-worldgen (clean paint, no Material Maker coat), natural shape and movement come from FastNoiseLite (`references/toon_look.md`, "DEFAULTS").
 
 **The camera is ONE FLYING TAKE by default, in both looks**: no hard cut. The camera flies into an opening of a story object (a breach, a window, the mouth of a furnace, a hole in the
 floor) and the next place is already alive inside it. A cut is an exception that needs a reason from the story (step 6).

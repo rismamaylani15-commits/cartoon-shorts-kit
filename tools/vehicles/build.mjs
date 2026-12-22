@@ -1,5 +1,5 @@
 // The vehicles and heavy machines of the toon look, from threejs-worldgen (package threejs-vehicles, github.com/AskAlice/threejs-worldgen, Apache-2.0)
-// → public/vehicles/<name>.glb + index.json. kit/toon/models.ts loads them next to the Sculta things and lays the Material Maker coats on them.
+// → public/vehicles/<name>.glb + index.json. kit/toon/models.ts loads them next to the Sculta things; they keep their own clean paint, without a Material Maker coat.
 //   node tools/vehicles/build.mjs [name ...]      no names = all
 // The source is fetched at one fixed commit (the npm release has no tractor yet). +Z is the front, the ground is y = 0, metres.
 import { build } from "esbuild";
@@ -41,7 +41,7 @@ const { buildVehicle } = await import(pathToFileURL(path.join(ROOT, "out/worldge
 
 globalThis.FileReader ??= class { readAsArrayBuffer(b) { b.arrayBuffer().then((r) => { this.result = r; this.onloadend(); }); } }; // the exporter wants the browser's
 const hex = (c) => "#" + c.getHexString();
-/** a material's name picks its coat in models.ts: painted steel, bare metal, rubber, glass */
+/** painted steel, bare metal, rubber, glass */
 const material = (kind, c) => Object.assign(new THREE.MeshStandardMaterial({ color: c, metalness: kind === "chrome_metal" ? 1 : 0, roughness: kind === "glass" ? 0.15 : kind === "chrome_metal" ? 0.35 : 0.8 }), { name: kind });
 /** one mesh for each colour and finish of a part */
 const split = ({ position, normal, color, style, index }, body) => {
