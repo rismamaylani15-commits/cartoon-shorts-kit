@@ -25,10 +25,10 @@ Purpose: the measured lens, framing, camera-move and transition numbers of the t
 | Reaction hold | 1-4 per video, 12-31 f of still camera while the character changes every ≤ 8 f | two equal keys |
 | Follow the object | 1-3 per video, object in the central third | aim at the object |
 
-**Toon look, dash and drift (measured on the pirate reference, px per frame at 1920 tall):** 22 to 26 moves per minute; a move takes 0.6 to 1.2 s (median 0.8) and 440 to 2000 px, and one in four
+**Toon look, swoop (measured on the pirate reference, px per frame at 1920 tall):** 22 to 26 moves per minute; a move takes 0.6 to 1.2 s (median 0.8) and 440 to 2000 px, and one in four
 is a long flight of 1.2 to 3 s; after a move the camera rests about 1 s (0.6 to 1.9) with a creep of 1 to 4 px. Mean 11 to 26, single peaks up to 130. So: ONE clear move per phrase, a station
-every 2 to 2.8 s, a face or a thing large in the picture, and it lands on the word. More and shorter moves (39 per minute of 0.5 s) read as twitching. `dash` in `kit/camera/moves.ts` does it (on by
-itself in the player): 24 frames, `travel` for a longer flight, `via` for a bend that is passed without slowing down. `swoop: true` on a shot gives the same moves another speed curve: off in 8 frames, then a run-out of 25 or more that never stands still (see `shorts/sapi_bermata`). `takeStats` gives `moves`, `move`, `rest`, `mean`, `fast` and `top`.
+every 2 to 2.8 s, a face or a thing large in the picture, and it lands on the word. More and shorter moves (39 per minute of 0.5 s) read as twitching. `swoop` in `kit/camera/moves.ts` does it (on by
+itself in the player): the camera leaps off in 8 frames and runs out for 25 or more, never standing still (see `shorts/sapi_bermata`); a long way gets a wider leap by itself; `via` = a bend that is passed without slowing down. A film that asks `pathAt` for its camera itself wraps the frame in `swoop(stations, f)`. `swoop: false` on a shot = the older dash and drift: 24 frames, `travel` for a longer flight; only the shorts made for it keep it. `takeStats` gives `moves`, `move`, `rest`, `mean`, `fast` and `top`.
 
 Rhythm: median shot 2.5-3.4 s (minimum 0.5 s); 10-18 transitions per minute; 17-30 framing changes per minute; first transition at 0.8-3.1 s.
 

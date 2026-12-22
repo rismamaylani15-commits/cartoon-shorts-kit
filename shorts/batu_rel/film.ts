@@ -107,6 +107,7 @@ const shot: AnyShot<"line"> = {
   set: "line",
   look: (t) => mixLook(mixLook(clear, shower, rainAt(t)), heat, heatAt(t)),
   cam: CAM,
+  swoop: false, // made for dash and drift
   hits: [{ t: 5.1, px: 7 }, { t: 9.9, px: 5 }, { t: 14.4, px: 6 }, { t: 18.4, px: 5 }, { t: 21.35, px: 8 }, { t: T.push, px: 9 }, { t: T.lock, px: 6 }, { t: T.bend, px: 9 }, { t: 56.2, px: 5 }],
   get focus() { const c = pathAt(CAM, dash(CAM, now * FPS)), d = c.target.map((v, i) => v - c.pos[i]), l = Math.hypot(...d); return [c.pos[0] + (d[0] / l) * 5.5, 0.6, c.pos[2] + (d[2] / l) * 5.5] as V3; },
   r: 9,

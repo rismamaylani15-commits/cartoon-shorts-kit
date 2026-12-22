@@ -23,4 +23,6 @@ ok(d(pathAt(P, 200).target, P[3].pos) <= 12 + 1e-9, "one take: a far target is p
 { const w = Array.from({ length: P[P.length - 1].f + 18 }, (_, f) => swoop(P, f)); // as the reference: always forward, no jump, there at the end
   ok(w.every((v, f) => !f || v >= w[f - 1] - 1e-9) && Math.abs(w[w.length - 1] - P[P.length - 1].f) < 1e-6, "swoop: never goes back and ends on the last station");
   const s2 = w.slice(0, C.f + 1).map((_, f) => (f ? d(pathAt(P, w[f]).pos, pathAt(P, w[f - 1]).pos) : 0)); ok(Math.max(...s2) < 1.4, `swoop: no pops (largest step ${Math.max(...s2).toFixed(3)})`); }
+{ const V = P.map((x) => (x === B ? { ...x, via: true } : x)), v = (f: number) => swoop(V, f) - swoop(V, f - 1), slow = Math.min(...Array.from({ length: 41 }, (_, i) => v(C.f - 25 + i)));
+  ok(slow > 0 && swoop(V, C.f + 17) > B.f, "swoop: a via station is passed without a stop"); }
 console.log(`RESULT: ${fails ? "FAIL" : "PASS"} (${fails} failed)`); process.exit(fails ? 1 : 0);

@@ -1,4 +1,4 @@
-// KIT · TOON ANIMALS. Every animal of the toon look comes from procedural-animals (npm run animals: tools/animals/bake_toon.mjs → public/animals), painted
+// KIT · PAINTED ANIMALS, only when asked for: the default is kit/toon/real_animals.ts. They come from procedural-animals (npm run animals: tools/animals/bake_toon.mjs → public/animals), painted
 // and inked like the rest of the world.
 //   await loadAnimals(url, ["dog_walk"]);  const a = animal("dog_walk");  g.add(a);  a.at(frame);  a.position.x = x0 + a.speed * a.scale.x * frame;
 // It looks along its own +X; put it, turn it, scale it as a Group. *_walk and *_idle repeat on the spot; the other clips (ular) travel by themselves.
