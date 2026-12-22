@@ -4,20 +4,29 @@
 import * as THREE from "three";
 import { staticFile } from "remotion";
 import { inkOutline, INK } from "../../kit/ink";
-import { texBase, texturesReady } from "../../kit/materials";
+import { texBase, texturesReady, pbrSet } from "../../kit/materials";
 import { Builder } from "../../kit/builder";
 import { paintedWood, flatPaint } from "../../kit/painted_wood";
 import { applySiteLight } from "../../kit/character/paint";
 import { noise, paintPixels } from "../../kit/noise";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mountLights, skyUrls, type Hour, type Lights } from "./lights";
-import { D_SCALE, HOUSES, BARNS, TERRACE, terraceHill, CLIFF, cliffBulge, HOLES, BALCONY, COFFINS, PATH, FOREST, GRAVE, PLANTS } from "./layout";
+import { D_SCALE, HOUSES, BARNS, TERRACE, terraceHill, CLIFF, cliffBulge, HOLES, BALCONY, COFFINS, PATH, FOREST, GRAVE, PLANTS, RITE } from "./layout";
 
 export type HourMix = { a: Hour; b?: Hour; k?: number };
 export type World = ReturnType<typeof mountWorld>;
 type T3 = [number, number, number];
 
 // ---------------------------------------------------------------- textures ----------------------------------------------------------------
+/** a scanned PBR set from public/tex (Poly Haven, CC0; npm run fetch-assets) repeated `rep` times over the mesh UVs; vertex colours tint it */
+const scanned = (name: string, rep: [number, number], o: { vc?: boolean; side?: THREE.Side; color?: string; desat?: number } = {}) => {
+  const S = pbrSet(name); for (const t of [S.col, S.nor, S.rough]) t.repeat.set(...rep);
+  const m = new THREE.MeshStandardMaterial({ map: S.col, normalMap: S.nor, roughnessMap: S.rough, roughness: 1, vertexColors: o.vc ?? false, side: o.side ?? THREE.FrontSide, color: o.color ?? "#ffffff" });
+  // desat: take the colour out of the scan (0-1) before the vertex colours tint it (an orange sandstone scan → grey limestone)
+  if (o.desat) m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>",
+    `#include <map_fragment>\n{ float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l), ${o.desat.toFixed(2)}); }`); };
+  return m;
+};
 const canvasTex = (w: number, h: number, draw: (g: CanvasRenderingContext2D, c: HTMLCanvasElement) => void, repeat: [number, number] = [1, 1]) => {
   const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d")!, c);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); t.anisotropy = 8; return t;
@@ -140,13 +149,13 @@ const cliffGeo = () => {
     p.setXYZ(i, d, y, z);
     // limestone: cream-grey with darker rain streaks running down and a green-grey moss tinge low down
     const t = 1.0 + 0.14 * tone(z, y) - 0.38 * Math.max(0, streak(z * 3, y * 0.12)), moss = Math.max(0, 1 - y / 12) * 0.5 + 0.3 * Math.max(0, tone(z * 2 + 40, y * 2));
-    col.push(t * (0.84 - 0.26 * moss), t * (0.8 - 0.1 * moss), t * (0.72 - 0.3 * moss));
+    col.push(t * (1.15 - 0.4 * moss), t * (1.15 - 0.15 * moss), t * (1.12 - 0.5 * moss));   // pale limestone, mossy low down
   }
   geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals(); return geo;
 };
 const buildCliff = () => {
   const g = new THREE.Group(), A = new Builder();
-  const rock = new THREE.Mesh(cliffGeo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide }));
+  const rock = new THREE.Mesh(cliffGeo(), scanned("cliff_side", [14, 6], { vc: true, side: THREE.DoubleSide, desat: 0.85 }));   // the scan, streaked and mossed by the vertex colours
   rock.position.set(CLIFF.x, 0, (CLIFF.z[0] + CLIFF.z[1]) / 2); rock.castShadow = false; rock.receiveShadow = false; rock.userData.noInk = true; g.add(rock);   // no shadows on the face: the shadow map covers ~40 m round the camera and blotched it
   // the massif behind the face (so nothing shows through from behind)
   const back = new THREE.Mesh(new THREE.BoxGeometry(60, CLIFF.h - 4, CLIFF.z[1] - CLIFF.z[0] - 16), new THREE.MeshStandardMaterial({ color: "#8e8a78", roughness: 1 }));
@@ -179,7 +188,7 @@ const valleyGeo = () => {
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x * 0.9, z), rise = Math.max(0, r - 210);
     const y = rise > 0 ? rise * 0.45 + 40 * n(x, z) * Math.min(1, rise / 120) : 0; p.setY(i, Math.max(0, y) - 0.02);
     const k = 0.85 + 0.15 * fine(x, z), far = Math.min(1, rise / 300);
-    col.push((0.27 + 0.07 * n(x + 9, z)) * k * (1 - 0.2 * far), (0.42 + 0.08 * n(x, z + 9)) * k, (0.17 + 0.04 * far) * k); }
+    col.push((0.72 + 0.08 * n(x + 9, z)) * k * (1 - 0.25 * far), (1.0 + 0.05 * n(x, z + 9)) * k, (0.62 + 0.1 * far) * k); }   // a green tint over the scanned grass
   geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals(); return geo;
 };
 /** the rice terraces: the hill's height snapped to steps of TERRACE.step, so each contour becomes a flat paddy with a short wall.
@@ -195,7 +204,7 @@ const terraceGeo = () => {
     p.setXYZ(i, x, s.y * edge, z);
     if (s.lip) col.push(0.42, 0.36, 0.22);
     else if (wet(x, z) > 0.35) col.push(0.5, 0.62, 0.6);
-    else { const k = 0.9 + 0.1 * wob(x * 3, z * 3); col.push(0.42 * k, 0.66 * k, 0.24 * k); } }
+    else { const k = 0.9 + 0.1 * wob(x * 3, z * 3); col.push(0.78 * k, 1.1 * k, 0.5 * k); } }
   geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals(); return geo;
 };
 /** a far mountain: a flattened ball with ridged noise (the shape of the Norton hills) */
@@ -206,18 +215,16 @@ const hillGeo = (sx: number, sy: number, sz: number, seed: number) => {
 };
 /** the dirt path: a ribbon over the ground through PATH (smooth curve), 1.6 m wide */
 const pathGeo = () => {
-  const c = new THREE.CatmullRomCurve3(PATH.map(([x, z]) => new THREE.Vector3(x, 0.03, z))), N = 160, pos: number[] = [], idx: number[] = [];
+  const c = new THREE.CatmullRomCurve3(PATH.map(([x, z]) => new THREE.Vector3(x, 0.03, z))), N = 160, pos: number[] = [], idx: number[] = [], uv: number[] = [], L = c.getLength();
   for (let i = 0; i <= N; i++) { const t = i / N, q = c.getPointAt(t), d = c.getTangentAt(t), sx = -d.z, sz = d.x, w = 0.8 + 0.15 * Math.sin(i * 0.7);
-    pos.push(q.x + sx * w, 0.03, q.z + sz * w, q.x - sx * w, 0.03, q.z - sz * w); if (i < N) idx.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2); }
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+    pos.push(q.x + sx * w, 0.03, q.z + sz * w, q.x - sx * w, 0.03, q.z - sz * w); uv.push(0, (t * L) / 1.8, 1, (t * L) / 1.8); if (i < N) idx.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
 };
 
 // ---------------------------------------------------------------- the forest ----------------------------------------------------------------
 const buildForest = () => {
   const g = new THREE.Group();
-  const groundTex = canvasTex(512, 512, (_, c) => { const n = noise({ seed: 61, freq: 0.03, octaves: 4 }), l = noise({ seed: 62, freq: 0.2, octaves: 2 });
-    paintPixels(c, (x, y) => { const k = 0.8 + 0.2 * n(x, y), leaf = l(x, y) > 0.45 ? 1.25 : 1; return [78 * k * leaf, 74 * k, 46 * k, 255]; }); }, [40, 40]);
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(FOREST.r * 1.6, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: groundTex, roughness: 1 }));
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(FOREST.r * 1.6, 64).rotateX(-Math.PI / 2), scanned("forrest_ground_01", [72, 72]));
   ground.position.set(FOREST.x, 0, FOREST.z); ground.receiveShadow = true; ground.userData.noInk = true; g.add(ground);
   // the grave: a low mound of fresh earth beside the big tree (shown only in the burial beat: W.setGrave)
   const mound = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.1, 0.35, 0.6), flatPaint("#5a3e26", 1));
@@ -237,16 +244,30 @@ const buildForest = () => {
   return { g, mists, shafts, mound };
 };
 
+/** where grass grows: the open valley round the village and the path, the cliff foot and the forest floor; not on the yard, the path or the rite ground.
+ *  Deterministic (hashed), [x, z, scale, turn]. */
+export const grassSpots = (): [number, number, number, number][] => {
+  const h = (i: number, k: number) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); }, out: [number, number, number, number][] = [];
+  const nearPath = (x: number, z: number) => PATH.some(([px, pz], i) => { const n = PATH[i + 1]; if (!n) return false; const dx = n[0] - px, dz = n[1] - pz, t = Math.max(0, Math.min(1, ((x - px) * dx + (z - pz) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(x - px - t * dx, z - pz - t * dz) < 1.6; });
+  for (let i = 0; out.length < 18000 && i < 80000; i++) {   // denser near the centres (r ~ u, not sqrt u)
+    const forest = i % 5 === 0, a = h(i, 1) * Math.PI * 2, r = h(i, 2) * (forest ? FOREST.r : 120);
+    const x = (forest ? FOREST.x : -40) + Math.cos(a) * r * (forest ? 1 : 1.3), z = (forest ? FOREST.z : 0) + Math.sin(a) * r;
+    if (!forest && (x > TERRACE.x[0] - 1 || x < CLIFF.x + 3 || (Math.abs(x) < 34 && z > -9 && z < 9) || Math.hypot(x - RITE.x, z - RITE.z) < 6 || nearPath(x, z))) continue;
+    out.push([x, z, 0.8 + 0.7 * h(i, 3), h(i, 4) * Math.PI * 2]);
+  }
+  return out;
+};
+
 // ---------------------------------------------------------------- the world ----------------------------------------------------------------
 export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
   texBase(staticFile("tex/"));
   gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1.0;
   const root = new THREE.Group(), L: Lights = mountLights(scene, gl);
   // ground, terraces, mountains, path
-  const valley = new THREE.Mesh(valleyGeo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })); valley.receiveShadow = true;
-  const terraces = new THREE.Mesh(terraceGeo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 })); terraces.receiveShadow = terraces.castShadow = true;
-  const pathTex = canvasTex(256, 256, (_, c) => { const n = noise({ seed: 81, freq: 0.05, octaves: 3 }); paintPixels(c, (x, y) => { const k = 0.85 + 0.15 * n(x, y); return [150 * k, 116 * k, 78 * k, 255]; }); }, [1, 40]);
-  const path = new THREE.Mesh(pathGeo(), new THREE.MeshStandardMaterial({ map: pathTex, roughness: 1, color: "#d8c0a0" })); path.receiveShadow = true;
+  const valley = new THREE.Mesh(valleyGeo(), scanned("aerial_grass_rock", [175, 175], { vc: true })); valley.receiveShadow = true;
+  const terraces = new THREE.Mesh(terraceGeo(), scanned("aerial_grass_rock", [40, 56], { vc: true })); terraces.receiveShadow = terraces.castShadow = true;
+  const path = new THREE.Mesh(pathGeo(), scanned("rocky_trail", [1, 1])); path.receiveShadow = true;
   const hills = new THREE.Group(), hillMat = new THREE.MeshStandardMaterial({ color: "#3f6a3a", roughness: 1 });
   [[-420, -500, 260, 190], [60, -620, 330, 240], [520, -420, 280, 200], [700, 150, 260, 170], [-650, 200, 300, 230], [-300, 640, 280, 160], [380, 650, 300, 180], [-80, -340, 160, 110]].forEach(([x, z, r, h], i) => {
     const m = new THREE.Mesh(hillGeo(r, h, r * 0.8, 30 + i), hillMat); m.position.set(x, -4, z); m.rotation.y = i; hills.add(m); });
@@ -282,6 +303,13 @@ export const mountWorld = (scene: THREE.Scene, gl: THREE.WebGLRenderer) => {
       await Promise.all(kinds.map(async (k) => { try { proto.set(k, (await loader.loadAsync(staticFile(`trees/${k}.glb`))).scene); } catch (e) { console.warn(`public/trees/${k}.glb missing (node tools/trees/build.mjs)`, e); } }));
       PLANTS.forEach(([k, x, z, s], i) => { const p = proto.get(k); if (!p) return; const o = p.clone(); o.scale.setScalar(s); o.rotation.y = (i * 2.399) % (2 * Math.PI); o.position.set(x, 0, z);
         o.traverse((m) => { if ((m as THREE.Mesh).isMesh) { (m as THREE.Mesh).castShadow = true; (m as THREE.Mesh).receiveShadow = true; } }); root.add(o); });
+      // grass: cogon tufts (ProcThreeTree cards) scattered as instances where the ground is open
+      const tuft = await loader.loadAsync(staticFile("trees/cogon.glb")).catch(() => null);
+      if (tuft) { tuft.scene.updateMatrixWorld(true); const spots = grassSpots(), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+        tuft.scene.traverse((m) => { const me = m as THREE.Mesh; if (!me.isMesh) return;
+          const im = new THREE.InstancedMesh(me.geometry, me.material, spots.length);
+          spots.forEach(([x, z, sc, r], i) => { q.setFromAxisAngle(up, r); M.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(sc, sc, sc)).multiply(me.matrixWorld); im.setMatrixAt(i, M); });
+          im.castShadow = false; im.receiveShadow = true; im.userData.noInk = true; root.add(im); }); }
     },
     /** everything that depends on the frame, the camera and the light; returns the light mix (e.character for the characters) */
     update: (F: number, cam: THREE.PerspectiveCamera, h: HourMix) => {

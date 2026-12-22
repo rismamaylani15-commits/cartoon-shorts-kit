@@ -19,6 +19,9 @@ const PLANTS = [
   { name: "banana", species: "Banana", seed: 6, height: 4, lod: 0.3 },
   { name: "tree_fern", species: "Tasmanian Tree Fern", seed: 9, height: 4.5, lod: 0.25 },
   { name: "coffee", species: "Arabica Coffee", seed: 2, height: 2, lod: 0.25 },
+  // grass tufts (scattered as instances): cogon grass (alang-alang) on the ground, rice in the paddies
+  { name: "cogon", species: "Cogon Grass", seed: 3, height: 0.7, lod: 0.5 },
+  { name: "rice", species: "Rice", seed: 5, height: 0.8, lod: 0.5 },
 ];
 const want = (process.argv[2] ?? "").split(",").filter(Boolean), list = PLANTS.filter((p) => !want.length || want.includes(p.name));
 const OUT = new URL("../../public/trees/", import.meta.url); fs.mkdirSync(OUT, { recursive: true });
