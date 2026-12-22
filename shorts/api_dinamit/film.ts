@@ -6,7 +6,7 @@ import { blast, flash, halo, smoke, sparks, splinters, type Fx } from "../../kit
 import { puff } from "../../kit/toon/world";
 import { board, contact, mesh, wood } from "../../kit/toon/props";
 import { paint, signTex } from "../../kit/toon/tex";
-import { model } from "../../kit/toon/models";
+import { drive, loadVehicles, model } from "../../kit/toon/models";
 import { animal, loadAnimals } from "../../kit/toon/animals";
 import { wobble } from "../../kit/noise";
 import { inkAll } from "../../kit/toon/ink";
@@ -46,15 +46,16 @@ const F = (eyes: Face["eyes"], mouth: Face["mouth"], look: [number, number] = [0
   HOLD = { handR: [0.2, 0.62, 0.55] as V3, handL: [-0.1, 0.62, 0.75] as V3 };
 
 // ---------- the tractor with its boom ----------
-const LEAN = 0.3217;
+const LEAN = 0.3217, NOSE = -0.4;
 /** where the tip of the boom is: base, the way it points (0 = +z), how far the boom is raised */
 const tipOf = ([x, z]: [number, number], a: number, lift: number): V3 => { const r = 0.8 + 4.74 * Math.cos(LEAN + lift); return [x + Math.sin(a) * r, 1.1 + 4.74 * Math.sin(LEAN + lift), z + Math.cos(a) * r]; };
 const crane = () => {
-  const g = new THREE.Group(), body = model("boom_tractor", { px: 2.4 }), boom = body.getObjectByName("boom")!, steel = toon({ color: "#4a4652", coat: "metal" }), rope = mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 10), steel), hook = mesh(new THREE.TorusGeometry(0.07, 0.022, 10, 24, 4.6), steel);
+  const g = new THREE.Group(), body = model("lift_boom", { px: 2.4 }), tractor = model("tractor", { px: 2.4, line: 1.6 }), boom = body.getObjectByName("boom")!, steel = toon({ color: "#4a4652", coat: "metal" }), rope = mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 10), steel), hook = mesh(new THREE.TorusGeometry(0.07, 0.022, 10, 24, 4.6), steel);
   inkAll(hook, { px: 2, edges: false });
+  tractor.scale.setScalar(0.5); tractor.position.z = NOSE; body.add(tractor);
   g.add(body, rope, hook);
-  return Object.assign(g, { at: (b: [number, number], a: number, lift: number, load: V3, shake = 0): void => {
-    body.position.set(b[0], 0.012 * shake, b[1]); body.rotation.y = a; boom.rotation.x = -lift;
+  return Object.assign(g, { at: (b: [number, number], a: number, lift: number, load: V3, shake = 0, road = 0): void => {
+    body.position.set(b[0], 0.012 * shake, b[1]); body.rotation.y = a; boom.rotation.x = -lift; drive(tractor, road / 0.5);
     const A = new THREE.Vector3(...tipOf(b, a, lift)), B = new THREE.Vector3(...load), d = B.clone().sub(A);
     rope.position.copy(A).add(B).multiplyScalar(0.5); rope.scale.y = d.length(); rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); hook.position.copy(B);
   } });
@@ -73,7 +74,7 @@ const DRUM: V3 = [0.55, 0, 8.6], BOX: V3 = [0.02, 0, 10.72], HEART: V3 = [0.25, 
 const ride = (t: number) => {
   const u = ease((t - T.drive) / 5.6), P: [number, number][] = [[5.4, 6.5], [6.425, 5.55], [1.75, 6.4]], q = (i: 0 | 1) => (1 - u) ** 2 * P[0][i] + 2 * u * (1 - u) * P[1][i] + u * u * P[2][i],
     a = mix(-0.1, -1.162, ease((t - T.swing) / 1.1)) + (-2.874 + 1.162) * u, b: [number, number] = [q(0), q(1)], tip = tipOf(b, a, 0), up = ease((t - T.hook) / 1.0);
-  return { b, a, tip, drum: [t < T.hook ? DRUM[0] : tip[0], 1.05 * up, t < T.hook ? DRUM[2] : tip[2]] as V3, go: u > 0.01 && u < 0.99 ? 1 : 0 };
+  return { b, a, tip, drum: [t < T.hook ? DRUM[0] : tip[0], 1.05 * up, t < T.hook ? DRUM[2] : tip[2]] as V3, go: u > 0.01 && u < 0.99 ? 1 : 0, road: 5.2 * u };
 };
 const boomHits = [{ t: T.boom + 0.03, dir: [0, 1] as [number, number], k: 1.6 }];
 const heroA: Actor = { style: HERO, script: { seed: 2, hits: boomHits, keys: [
@@ -149,7 +150,7 @@ const sumur: Shot<"gurun"> = {
       if (t > T.boom) c.a -= 1.35 * ease((t - T.boom) / 0.7); // the blast throws the boom aside
       c.tip = tipOf(c.b, c.a, 0);
       const free: V3 = [c.tip[0] + 0.12 * Math.sin(t * 2.1) * +(t < T.hook), 1.42, c.tip[2]], top: V3 = [c.drum[0], c.drum[1] + 1.3, c.drum[2]];
-      car.at(c.b, c.a, 0, t < T.hook ? lerp3(free, [DRUM[0], 1.3, DRUM[2]], ease((t - T.hook + 0.5) / 0.4)) : t < T.boom ? top : [c.tip[0], 2.1, c.tip[2]], c.go * Math.sin(t * 40));
+      car.at(c.b, c.a, 0, t < T.hook ? lerp3(free, [DRUM[0], 1.3, DRUM[2]], ease((t - T.hook + 0.5) / 0.4)) : t < T.boom ? top : [c.tip[0], 2.1, c.tip[2]], c.go * Math.sin(t * 40), c.road);
       // hoses
       const first = ease((t - T.water) / 0.5) * (1 - ease((t - T.curtain) / 0.4)), wall = ease((t - T.curtain) / 0.8) * (1 - ease((t - 28.2) / 0.5));
       at1.at(t, first); at2.at(t, first); fan.forEach((j) => j.at(t, wall));
@@ -273,4 +274,4 @@ const tutup: Shot<"gurun"> = {
 };
 
 export const SHOTS = [sumur, jantung, tutup] as Shot[], film = toonFilm({ gurun, inti } as Record<string, () => THREE.Group>, SHOTS), { draw, drawShot } = film, FRAMES = film.frames;
-export const init: typeof film.init = async (gl, url) => { await loadAnimals(url); await film.init(gl, url); };
+export const init: typeof film.init = async (gl, url) => { await Promise.all([loadAnimals(url), loadVehicles(url, ["tractor", "tank_truck", "machine_truck", "pickup"])]); await film.init(gl, url); };

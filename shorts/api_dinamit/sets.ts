@@ -105,6 +105,8 @@ export const gurun = () => {
   for (const [p, r, L] of [[[-1.5, 0.5, -0.6], [0.2, 0.3, 1.0], 2.8], [[1.7, 0.55, -0.9], [0.1, 0.5, -0.95], 3.0], [[1.35, 0.14, 0.5], [0, 0.7, 1.5], 1.8], [[-1.55, 0.12, 0.7], [0, -0.5, 1.52], 1.6], [[0.4, 0.8, -1.6], [0.5, 0, 0.3], 2.6]] as [V3, V3, number][]) near.add(mesh(new THREE.BoxGeometry(0.17, L, 0.17), burnt, p, r));
   inkAll(near, { px: 2.4, edges: true });
   g.add(far, near, model("wellhead", { px: 2.8 }), contact(0, 0, 1.5, 0.01, 0.5, 1.4));
+  // the trucks of the field, parked behind (threejs-worldgen)
+  for (const [n, p, turn, k] of [["tank_truck", [-1.9, 0, -8.2], -1.45, 0.55], ["machine_truck", [4.6, 0, -11], 1.5, 0.55], ["pickup", [-3.9, 0, -4.4], 0.75, 0.55]] as [string, V3, number, number][]) { const v = model(n, { px: 1.9, line: 1.2 }); v.scale.setScalar(k); g.add(put(v, p, turn)); }
   // a wall of sand bags, every one filled a little differently
   const bags = new THREE.Group(), lump = noise({ seed: 6, freq: 1.3 });
   for (let y = 0; y < 2; y++) for (let i = 0; i < 6 - y; i++) { const b = model("sandbag", { px: 2.4, angle: 60 }), k = lump(i * 3.7, y * 5.1), q = lump(y * 4.3 + 9, i * 2.9); b.position.set(-1.45 + 0.58 * (i + 0.5 * y), 0.205 * y, BAGS + 0.05 * k); b.rotation.set(0.05 * q, 0.16 * k, 0.06 * q * y); b.scale.set(1 + 0.04 * q, 0.98 + 0.1 * k, 1.08); bags.add(b); }

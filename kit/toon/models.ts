@@ -1,4 +1,6 @@
 // KIT · TOON MODELS. The things of the sets, modelled in Sculta (tools/props/*.sculta → public/props/*.glb) and painted here with the kit's paints.
+// Vehicles and heavy machines come from threejs-worldgen instead (tools/vehicles/build.mjs → public/vehicles/*.glb): loadVehicles(url, ["tractor"]), then
+// model("tractor") and drive(v, metres, steer).
 //   const b = model("barrel", { px: HERO_INK, hide: ["well"] });      a ready, inked copy; its parts keep their Sculta names: b.getObjectByName("head")
 // Every part wears a Material Maker material, picked by the name of its Sculta material: steel, iron, brass, hoop, gold (metals), dark; the name of a
 // paint in public/mat (its colour then tints the paint); any other name = its own colour under the coat that suits the name (coatOf: "easel" → wood,
@@ -37,6 +39,7 @@ const STOCK: Record<string, () => THREE.Material> = {
 
 const KINDS: [string, Coat][] = [
   ["tractor|drum|machine|tamper|loco|valve|wheel|boom|crane|ambulance|car|truck|engine|tank|pump|pipe", "worn"], // painted steel
+  ["rubber|tyre|glass", "paint"],
   ["iron|steel|brass|gold|gilt|silver|copper|tin|metal|chain|blade|bead|bright|forge", "metal"],
   ["wood|wooden|easel|pole|spar|stick|rail|hull|stripe|plank|board|cork|handle", "wood"],
   ["burlap|sack|sandbag|jute", "burlap"],
@@ -145,15 +148,13 @@ const layPaint = (g: THREE.BufferGeometry, t: Tex, seed: number) => {
 };
 
 const models = new Map<string, THREE.Group>();
-/** loads every model of public/props. toonFilm does it in init, after loadPaints */
-export const loadModels = async (url: (p: string) => string) => {
-  if (models.size) return;
-  const res = await fetch(url("props/index.json"));
-  if (!res.ok) throw new Error("public/props is missing: npm run props");
+const loadAll = async (url: (p: string) => string, dir: string, how: string, only?: string[]) => {
+  const res = await fetch(url(`${dir}/index.json`));
+  if (!res.ok) throw new Error(`public/${dir} is missing: ${how}`);
   const ld = new GLTFLoader();
   await Promise.all(
-    ((await res.json()) as string[]).map(async (n) => {
-      const g = (await ld.loadAsync(url(`props/${n}.glb`))).scene;
+    (only ?? ((await res.json()) as string[])).filter((n) => !models.has(n)).map(async (n) => {
+      const g = (await ld.loadAsync(url(`${dir}/${n}.glb`))).scene;
       g.updateMatrixWorld(true);
       const made = new Map<THREE.Material, THREE.Material>();
       let seed = 1;
@@ -201,6 +202,17 @@ export const loadModels = async (url: (p: string) => string) => {
     }),
   );
 };
+/** loads every model of public/props. toonFilm does it in init, after loadPaints */
+export const loadModels = (url: (p: string) => string) => loadAll(url, "props", "npm run props");
+/** loads vehicles and heavy machines of threejs-worldgen (tools/vehicles, public/vehicles); a film names the ones it uses, before film.init. Then model("tractor") */
+export const loadVehicles = (url: (p: string) => string, names: string[]) => loadAll(url, "vehicles", "npm run vehicles", names);
+/** a vehicle after `metres` of road (+ = forwards), its front wheels turned by `steer` radians: every wheel rolls by its own size */
+export const drive = (v: THREE.Object3D, metres: number, steer = 0) =>
+  v.traverse((o) => {
+    if (o.userData.steer) o.rotation.y = steer * o.userData.steer;
+    const s = o.userData.spin as { axis: 0 | 1 | 2; rate: number; by: string } | undefined;
+    if (s?.by === "distance") o.rotation[(["x", "y", "z"] as const)[s.axis]] = metres * s.rate;
+  });
 /** a copy of a model. hide: parts left out; mats: other materials for some names; px and line: width of the outline and of the lines inside it */
 export const model = (
   name: string,
@@ -208,7 +220,7 @@ export const model = (
 ) => {
   const src = models.get(name);
   if (!src)
-    throw new Error(models.size ? `no model "${name}" in public/props, it has: ${[...models.keys()].join(", ")}` : "loadModels() has not run");
+    throw new Error(models.size ? `no model "${name}" is loaded (a vehicle? loadVehicles), there are: ${[...models.keys()].join(", ")}` : "loadModels() has not run");
   const g = src.clone(true);
   o.hide?.forEach((n) => g.getObjectByName(n)!.removeFromParent());
   g.traverse((q) => {

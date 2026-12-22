@@ -22,6 +22,7 @@
     "trees": "node tools/trees/build.mjs",
     "materials": "node tools/materials/build.mjs",
     "props": "node tools/props/build.mjs",
+    "vehicles": "node tools/vehicles/build.mjs",
     "animals": "node tools/animals/bake_toon.mjs",
     "plants": "node tools/plants/build.mjs",
     "sound": "node audio/film_sound.mjs",
@@ -32,6 +33,7 @@
     "test:shape": "esbuild kit/drawn/shape.test.ts --bundle --platform=node --outfile=out/shape.test.cjs --log-level=error && node out/shape.test.cjs",
     "test:coat": "esbuild kit/toon/coat.test.ts --bundle --platform=node --outfile=out/coat.test.cjs --log-level=error && node out/coat.test.cjs",
     "test:animals": "esbuild kit/toon/animals.test.ts --bundle --platform=node --outfile=out/animals.test.cjs --log-level=error && node out/animals.test.cjs",
+    "test:vehicles": "esbuild kit/toon/vehicles.test.ts --bundle --platform=node --outfile=out/vehicles.test.cjs --log-level=error && node out/vehicles.test.cjs",
     "test:take": "esbuild kit/toon/take.test.ts --bundle --platform=node --outfile=out/take.test.cjs --log-level=error && node out/take.test.cjs"
   },
   "dependencies": {

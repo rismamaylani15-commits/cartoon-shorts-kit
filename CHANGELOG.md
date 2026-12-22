@@ -4,6 +4,8 @@
 - **New defaults of the toon look** (`references/toon_look.md`, "DEFAULTS"): Sculta things show their Material Maker coat plainly (`coatK`, new coat "worn"); ground and rock wear Material Maker
   (`kit/toon/terrain.ts`, new paint `desert`, new coat "stone"); every animal comes from procedural-animals (`kit/toon/animals.ts`, `npm run animals`); natural shape and movement come from
   FastNoiseLite (`roughen` in `kit/noise.ts`). `npm run test:coat`, `npm run test:animals`. Shorts made earlier come out with stronger coats on their Sculta things when rendered again.
+- **Vehicles and heavy machines come from threejs-worldgen** (github.com/AskAlice/threejs-worldgen, Apache-2.0): 11 models in `public/vehicles`, `tools/vehicles/build.mjs`, `npm run test:vehicles`.
+- New coat "burlap" and a sandbag; things made in code show their coat at 1.5.
 - New shorts: `shorts/pulpen/` (why a pen cap has a hole) and `shorts/api_dinamit/` (an oil fire put out with dynamite).
 
 ## 1.5 (2026-12-22)
