@@ -231,6 +231,59 @@ function cigarGeo(face: Face, dx: number, dy: number, comp: number) {
   const ux = l * Math.cos(a) * (0.6 + 0.4 * comp), uy = Math.sin(a);
   return { bx: mx + l * 0.085 * comp * Math.cos(g), by: my + 0.014 + l * 0.085 * Math.sin(g), ang: Math.atan2(uy, ux), L: (pu.kind === "cigarette" ? 0.2 : 0.29) * Math.hypot(ux, uy) };
 }
+/** fat cigar or cigarette BITTEN in the mouth corner: shaded cylinder, detailed leaf/paper, ember and ash, and the lips on top (classic and rigged faces) */
+function drawCigar(x: Ctx, face: Face, dx: number, dy: number, comp: number, skin: string) {
+    const pu = face.cigar, cig = pu.kind === "cigarette", q = cigarGeo(face, dx, dy, comp), L = q.L, l2 = pu.side ?? 1;
+    const G = cig ? 0.034 : 0.07, br = pu.unlit ? 0 : Math.min(1, Math.max(0, pu.ember ?? 0)), lit = !pu.unlit;
+    if (!cig) { x.strokeStyle = FACE_INK; x.lineWidth = 0.02; x.lineCap = "round"; x.beginPath(); x.moveTo(q.bx - l2 * 0.21 * comp, q.by - 0.002); x.quadraticCurveTo(q.bx - l2 * 0.1 * comp, q.by + 0.014, q.bx + l2 * 0.012, q.by - 0.004); x.stroke(); }   // the bored mouth reaches the cigar
+    x.save(); x.translate(q.bx, q.by); x.rotate(q.ang); x.lineCap = "butt"; x.lineJoin = "round";
+    const cylGrad = (c0: string, c1: string, c2: string, h: number) => { const gr = x.createLinearGradient(0, -h / 2, 0, h / 2); gr.addColorStop(0, c0); gr.addColorStop(0.3, c1); gr.addColorStop(1, c2); return gr; };
+    const segment = (a0: number, a1: number, h0: number, h1: number) => { x.beginPath(); x.moveTo(a0, -h0 / 2); x.lineTo(a1, -h1 / 2); x.lineTo(a1, h1 / 2); x.lineTo(a0, h0 / 2); x.closePath(); };
+    const h0 = G * (cig ? 1 : 0.86), fc = cig ? (lit ? L * 0.9 : L) : (lit ? L * 0.8 : L), hAt = (u: number) => h0 + (G - h0) * (u / L);
+    // soft shadow of the cigar on the skin, only next to the mouth (inside the head)
+    { const sg = x.createLinearGradient(0, G * 0.35, 0, G * 0.35 + 0.045); sg.addColorStop(0, "rgba(70,32,22,0.30)"); sg.addColorStop(1, "rgba(70,32,22,0)"); x.fillStyle = sg; x.beginPath(); x.moveTo(-0.01, G * 0.3); x.lineTo(0.1, G * 0.3); x.lineTo(0.08, G * 0.35 + 0.045); x.lineTo(0, G * 0.35 + 0.045); x.closePath(); x.fill(); }
+    // ink outline of the whole body
+    x.fillStyle = FACE_INK; segment(0, L + 0.012, h0 + 0.024, G + 0.024); x.fill();
+    if (cig) {   // white paper with a cream filter and its line
+      x.fillStyle = cylGrad("#FFFFFF", "#F4F1EC", "#BDB7B0", G); segment(0.004, fc, h0, G); x.fill();
+      x.fillStyle = cylGrad("#F6E7C4", "#E6CF9A", "#B79A62", G); segment(0.004, L * 0.3, h0, hAt(L * 0.3)); x.fill();
+      x.fillStyle = "rgba(150,110,60,0.55)"; for (const [px, py] of [[0.02, -0.006], [0.035, 0.007], [0.05, -0.002], [0.012, 0.009]]) { x.beginPath(); x.arc(px * L / 0.2, py, 0.0025, 0, 7); x.fill(); }
+      x.strokeStyle = "rgba(120,90,50,0.8)"; x.lineWidth = 0.004; x.beginPath(); x.moveTo(L * 0.3, -G / 2); x.lineTo(L * 0.3, G / 2); x.stroke();
+    } else {   // tobacco leaf: brown with a top highlight, spiral wraps of the wrapper and a light vein
+      x.fillStyle = cylGrad("#B27A4E", "#7E4A2A", "#3E2213", G); segment(0.004, fc, h0, hAt(fc)); x.fill();
+      x.save(); segment(0.004, fc, h0, hAt(fc)); x.clip();
+      x.strokeStyle = "rgba(48,24,12,0.5)"; x.lineWidth = 0.005; for (let u = 0.1; u < fc; u += 0.042) { x.beginPath(); x.moveTo(u, -G / 2); x.quadraticCurveTo(u + 0.012, 0, u + 0.03, G / 2); x.stroke(); }
+      x.strokeStyle = "rgba(255,214,170,0.35)"; x.lineWidth = 0.006; x.beginPath(); x.moveTo(0.1, -G * 0.24); x.quadraticCurveTo(fc * 0.55, -G * 0.3, fc, -G * 0.2); x.stroke();
+      x.fillStyle = "rgba(40,20,10,0.25)"; for (const [px, py, pr] of [[0.15, 0.012, 0.006], [0.2, -0.004, 0.004], [0.13, -0.014, 0.004]]) { x.beginPath(); x.arc(px, py, pr, 0, 7); x.fill(); }
+      x.restore();
+      // cigar band: red ring with gold edges next to the mouth
+      const v0 = 0.045, v1 = 0.085; x.fillStyle = cylGrad("#E0484A", "#A3262A", "#5E1014", G); segment(v0, v1, hAt(v0) + 0.004, hAt(v1) + 0.004); x.fill();
+      x.fillStyle = cylGrad("#FFE9A0", "#E2B23A", "#8A6414", G); segment(v0, v0 + 0.008, hAt(v0) + 0.006, hAt(v0) + 0.006); x.fill(); segment(v1 - 0.008, v1, hAt(v1) + 0.006, hAt(v1) + 0.006); x.fill();
+      x.fillStyle = "#F1C94E"; x.beginPath(); x.arc((v0 + v1) / 2, -G * 0.05, 0.007, 0, 7); x.fill();
+    }
+    if (lit) {   // ember (a ring that glows with the puff) and grey ash with streaks and a jagged tip
+      const e0 = fc - 0.012, glo = br > 0.02 ? `rgb(255,${Math.round(110 + 100 * br)},${Math.round(40 + 70 * br)})` : "#C9481F";
+      x.fillStyle = cylGrad("#FF9B4A", glo, "#7A1E0C", G); segment(e0, fc + 0.004, hAt(e0), hAt(fc)); x.fill();
+      x.fillStyle = cylGrad("#E6E2DD", "#BDB8B2", "#77726E", G); segment(fc + 0.004, L, hAt(fc) * 0.97, G * 0.95); x.fill();
+      x.strokeStyle = "rgba(90,86,84,0.7)"; x.lineWidth = 0.004; for (let k = 0; k < 3; k++) { const u = fc + 0.01 + k * (L - fc) / 3.2; x.beginPath(); x.moveTo(u, -G / 2); x.quadraticCurveTo(u + 0.008, 0, u - 0.004, G / 2); x.stroke(); }
+      x.fillStyle = FACE_INK; x.beginPath(); x.ellipse(L + 0.003, 0, G * 0.2 + 0.01, G * 0.5 + 0.01, 0, 0, 7); x.fill();
+      x.fillStyle = "#CFCAC4"; x.beginPath(); x.ellipse(L + 0.003, 0, G * 0.2, G * 0.48, 0, 0, 7); x.fill();
+      x.fillStyle = "#8F8A86"; for (const [ay, ar] of [[-G * 0.25, G * 0.13], [G * 0.18, G * 0.15], [0, G * 0.09]]) { x.beginPath(); x.arc(L + 0.005, ay, ar, 0, 7); x.fill(); }
+      if (br > 0.02) { const gl = x.createRadialGradient(fc, 0, 0.004, fc, 0, 0.14); gl.addColorStop(0, `rgba(255,150,40,${0.75 * br})`); gl.addColorStop(1, "rgba(255,90,20,0)"); x.fillStyle = gl; x.beginPath(); x.arc(fc, 0, 0.14, 0, Math.PI * 2); x.fill(); }
+    } else {   // unlit: the cut tobacco shows
+      x.fillStyle = FACE_INK; x.beginPath(); x.ellipse(L + 0.002, 0, G * 0.2 + 0.008, G * 0.5 + 0.008, 0, 0, 7); x.fill();
+      x.fillStyle = cig ? "#A0703F" : "#5A3219"; x.beginPath(); x.ellipse(L + 0.002, 0, G * 0.2, G * 0.48, 0, 0, 7); x.fill();
+    }
+    // lips that BITE: flesh of the mouth corner over the end, ink above and below, and their shadow on the cigar
+    const lw = cig ? 0.016 : 0.022, hb = h0 / 2;
+    x.fillStyle = "rgba(40,18,10,0.35)"; segment(0.012, 0.034, h0, h0); x.fill();   // lip shadow on the cigar
+    x.fillStyle = FACE_INK; x.beginPath(); x.ellipse(0.004, 0, cig ? 0.011 : 0.014, hb + (cig ? 0.008 : 0.01), 0, 0, Math.PI * 2); x.fill();   // half-open mouth: the end goes inside
+    x.strokeStyle = FACE_INK; x.lineCap = "round";
+    x.lineWidth = cig ? 0.011 : 0.014; x.beginPath(); x.moveTo(-lw, -hb * 0.35); x.quadraticCurveTo(0.002, -hb - (cig ? 0.014 : 0.019), lw, -hb - 0.002); x.stroke();   // upper lip squeezing
+    x.lineWidth = cig ? 0.009 : 0.012; x.beginPath(); x.moveTo(-lw, hb * 0.35); x.quadraticCurveTo(0.002, hb + (cig ? 0.012 : 0.016), lw, hb + 0.002); x.stroke();     // lower lip, thinner
+    x.lineWidth = cig ? 0.011 : 0.014; x.beginPath(); x.moveTo(-lw - 0.016, 0); x.lineTo(-0.006, 0); x.stroke();   // the mouth line reaches the cigar
+    x.restore();
+}
 /** Tip of the cigar (D, on the face canvas: x to the right of the image, y down): the smoke comes out of here. */
 export function cigarTip(face: Face, dx: number, dy: number, comp: number): [number, number] { const q = cigarGeo(face, dx, dy, comp); return [q.bx + Math.cos(q.ang) * q.L, q.by + Math.sin(q.ang) * q.L]; }
 
@@ -242,7 +295,7 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
   x.save(); x.beginPath(); x.ellipse(0, 0, 0.488, 0.488 * 0.93, 0, 0, Math.PI * 2); x.clip();
   x.lineCap = "round"; x.lineJoin = "round"; x.strokeStyle = FACE_INK; x.fillStyle = FACE_INK;
   // kit/face: the rigged face (it draws the mustache mark; a face with another mark keeps the classic drawing)
-  if (face.rig && (!mark || mark.t === "mustache")) { drawRigFace(x, face, face.rig, dx, dy, comp, skin, mark?.t === "mustache"); x.restore(); return c; }
+  if (face.rig && (!mark || mark.t === "mustache")) { drawRigFace(x, face, face.rig, dx, dy, comp, skin, mark?.t === "mustache"); x.restore(); if (face.cigar) drawCigar(x, face, dx, dy, comp, skin); return c; }
   const ey = (face.eyesY ?? 0.0) + dy, sep = 0.285 * comp, blink = Math.min(1, Math.max(0, face.blink ?? 0));
   if (mark && mark.t === "patch") { // the patch strap crosses the head
     const ex = dx + (mark.side * sep) / 2; x.lineWidth = 0.02; x.beginPath(); x.moveTo(ex - mark.side * 0.8, ey - 0.3); x.lineTo(ex + mark.side * 0.4, ey + 0.15); x.stroke();
@@ -374,58 +427,7 @@ export function drawFace(face: Face, dx: number, dy: number, comp: number, skin:
   }
   x.restore();
   x.restore();   // outside the head clip: the cigar may stick out of the outline
-  if (face.cigar) {   // fat cigar or cigarette BITTEN in the mouth corner: shaded cylinder, detailed leaf/paper, ember and ash, and the lips on top
-    const pu = face.cigar, cig = pu.kind === "cigarette", q = cigarGeo(face, dx, dy, comp), L = q.L, l2 = pu.side ?? 1;
-    const G = cig ? 0.034 : 0.07, br = pu.unlit ? 0 : Math.min(1, Math.max(0, pu.ember ?? 0)), lit = !pu.unlit;
-    if (!cig) { x.strokeStyle = FACE_INK; x.lineWidth = 0.02; x.lineCap = "round"; x.beginPath(); x.moveTo(q.bx - l2 * 0.21 * comp, q.by - 0.002); x.quadraticCurveTo(q.bx - l2 * 0.1 * comp, q.by + 0.014, q.bx + l2 * 0.012, q.by - 0.004); x.stroke(); }   // the bored mouth reaches the cigar
-    x.save(); x.translate(q.bx, q.by); x.rotate(q.ang); x.lineCap = "butt"; x.lineJoin = "round";
-    const cylGrad = (c0: string, c1: string, c2: string, h: number) => { const gr = x.createLinearGradient(0, -h / 2, 0, h / 2); gr.addColorStop(0, c0); gr.addColorStop(0.3, c1); gr.addColorStop(1, c2); return gr; };
-    const segment = (a0: number, a1: number, h0: number, h1: number) => { x.beginPath(); x.moveTo(a0, -h0 / 2); x.lineTo(a1, -h1 / 2); x.lineTo(a1, h1 / 2); x.lineTo(a0, h0 / 2); x.closePath(); };
-    const h0 = G * (cig ? 1 : 0.86), fc = cig ? (lit ? L * 0.9 : L) : (lit ? L * 0.8 : L), hAt = (u: number) => h0 + (G - h0) * (u / L);
-    // soft shadow of the cigar on the skin, only next to the mouth (inside the head)
-    { const sg = x.createLinearGradient(0, G * 0.35, 0, G * 0.35 + 0.045); sg.addColorStop(0, "rgba(70,32,22,0.30)"); sg.addColorStop(1, "rgba(70,32,22,0)"); x.fillStyle = sg; x.beginPath(); x.moveTo(-0.01, G * 0.3); x.lineTo(0.1, G * 0.3); x.lineTo(0.08, G * 0.35 + 0.045); x.lineTo(0, G * 0.35 + 0.045); x.closePath(); x.fill(); }
-    // ink outline of the whole body
-    x.fillStyle = FACE_INK; segment(0, L + 0.012, h0 + 0.024, G + 0.024); x.fill();
-    if (cig) {   // white paper with a cream filter and its line
-      x.fillStyle = cylGrad("#FFFFFF", "#F4F1EC", "#BDB7B0", G); segment(0.004, fc, h0, G); x.fill();
-      x.fillStyle = cylGrad("#F6E7C4", "#E6CF9A", "#B79A62", G); segment(0.004, L * 0.3, h0, hAt(L * 0.3)); x.fill();
-      x.fillStyle = "rgba(150,110,60,0.55)"; for (const [px, py] of [[0.02, -0.006], [0.035, 0.007], [0.05, -0.002], [0.012, 0.009]]) { x.beginPath(); x.arc(px * L / 0.2, py, 0.0025, 0, 7); x.fill(); }
-      x.strokeStyle = "rgba(120,90,50,0.8)"; x.lineWidth = 0.004; x.beginPath(); x.moveTo(L * 0.3, -G / 2); x.lineTo(L * 0.3, G / 2); x.stroke();
-    } else {   // tobacco leaf: brown with a top highlight, spiral wraps of the wrapper and a light vein
-      x.fillStyle = cylGrad("#B27A4E", "#7E4A2A", "#3E2213", G); segment(0.004, fc, h0, hAt(fc)); x.fill();
-      x.save(); segment(0.004, fc, h0, hAt(fc)); x.clip();
-      x.strokeStyle = "rgba(48,24,12,0.5)"; x.lineWidth = 0.005; for (let u = 0.1; u < fc; u += 0.042) { x.beginPath(); x.moveTo(u, -G / 2); x.quadraticCurveTo(u + 0.012, 0, u + 0.03, G / 2); x.stroke(); }
-      x.strokeStyle = "rgba(255,214,170,0.35)"; x.lineWidth = 0.006; x.beginPath(); x.moveTo(0.1, -G * 0.24); x.quadraticCurveTo(fc * 0.55, -G * 0.3, fc, -G * 0.2); x.stroke();
-      x.fillStyle = "rgba(40,20,10,0.25)"; for (const [px, py, pr] of [[0.15, 0.012, 0.006], [0.2, -0.004, 0.004], [0.13, -0.014, 0.004]]) { x.beginPath(); x.arc(px, py, pr, 0, 7); x.fill(); }
-      x.restore();
-      // cigar band: red ring with gold edges next to the mouth
-      const v0 = 0.045, v1 = 0.085; x.fillStyle = cylGrad("#E0484A", "#A3262A", "#5E1014", G); segment(v0, v1, hAt(v0) + 0.004, hAt(v1) + 0.004); x.fill();
-      x.fillStyle = cylGrad("#FFE9A0", "#E2B23A", "#8A6414", G); segment(v0, v0 + 0.008, hAt(v0) + 0.006, hAt(v0) + 0.006); x.fill(); segment(v1 - 0.008, v1, hAt(v1) + 0.006, hAt(v1) + 0.006); x.fill();
-      x.fillStyle = "#F1C94E"; x.beginPath(); x.arc((v0 + v1) / 2, -G * 0.05, 0.007, 0, 7); x.fill();
-    }
-    if (lit) {   // ember (a ring that glows with the puff) and grey ash with streaks and a jagged tip
-      const e0 = fc - 0.012, glo = br > 0.02 ? `rgb(255,${Math.round(110 + 100 * br)},${Math.round(40 + 70 * br)})` : "#C9481F";
-      x.fillStyle = cylGrad("#FF9B4A", glo, "#7A1E0C", G); segment(e0, fc + 0.004, hAt(e0), hAt(fc)); x.fill();
-      x.fillStyle = cylGrad("#E6E2DD", "#BDB8B2", "#77726E", G); segment(fc + 0.004, L, hAt(fc) * 0.97, G * 0.95); x.fill();
-      x.strokeStyle = "rgba(90,86,84,0.7)"; x.lineWidth = 0.004; for (let k = 0; k < 3; k++) { const u = fc + 0.01 + k * (L - fc) / 3.2; x.beginPath(); x.moveTo(u, -G / 2); x.quadraticCurveTo(u + 0.008, 0, u - 0.004, G / 2); x.stroke(); }
-      x.fillStyle = FACE_INK; x.beginPath(); x.ellipse(L + 0.003, 0, G * 0.2 + 0.01, G * 0.5 + 0.01, 0, 0, 7); x.fill();
-      x.fillStyle = "#CFCAC4"; x.beginPath(); x.ellipse(L + 0.003, 0, G * 0.2, G * 0.48, 0, 0, 7); x.fill();
-      x.fillStyle = "#8F8A86"; for (const [ay, ar] of [[-G * 0.25, G * 0.13], [G * 0.18, G * 0.15], [0, G * 0.09]]) { x.beginPath(); x.arc(L + 0.005, ay, ar, 0, 7); x.fill(); }
-      if (br > 0.02) { const gl = x.createRadialGradient(fc, 0, 0.004, fc, 0, 0.14); gl.addColorStop(0, `rgba(255,150,40,${0.75 * br})`); gl.addColorStop(1, "rgba(255,90,20,0)"); x.fillStyle = gl; x.beginPath(); x.arc(fc, 0, 0.14, 0, Math.PI * 2); x.fill(); }
-    } else {   // unlit: the cut tobacco shows
-      x.fillStyle = FACE_INK; x.beginPath(); x.ellipse(L + 0.002, 0, G * 0.2 + 0.008, G * 0.5 + 0.008, 0, 0, 7); x.fill();
-      x.fillStyle = cig ? "#A0703F" : "#5A3219"; x.beginPath(); x.ellipse(L + 0.002, 0, G * 0.2, G * 0.48, 0, 0, 7); x.fill();
-    }
-    // lips that BITE: flesh of the mouth corner over the end, ink above and below, and their shadow on the cigar
-    const lw = cig ? 0.016 : 0.022, hb = h0 / 2;
-    x.fillStyle = "rgba(40,18,10,0.35)"; segment(0.012, 0.034, h0, h0); x.fill();   // lip shadow on the cigar
-    x.fillStyle = FACE_INK; x.beginPath(); x.ellipse(0.004, 0, cig ? 0.011 : 0.014, hb + (cig ? 0.008 : 0.01), 0, 0, Math.PI * 2); x.fill();   // half-open mouth: the end goes inside
-    x.strokeStyle = FACE_INK; x.lineCap = "round";
-    x.lineWidth = cig ? 0.011 : 0.014; x.beginPath(); x.moveTo(-lw, -hb * 0.35); x.quadraticCurveTo(0.002, -hb - (cig ? 0.014 : 0.019), lw, -hb - 0.002); x.stroke();   // upper lip squeezing
-    x.lineWidth = cig ? 0.009 : 0.012; x.beginPath(); x.moveTo(-lw, hb * 0.35); x.quadraticCurveTo(0.002, hb + (cig ? 0.012 : 0.016), lw, hb + 0.002); x.stroke();     // lower lip, thinner
-    x.lineWidth = cig ? 0.011 : 0.014; x.beginPath(); x.moveTo(-lw - 0.016, 0); x.lineTo(-0.006, 0); x.stroke();   // the mouth line reaches the cigar
-    x.restore();
-  }
+  if (face.cigar) drawCigar(x, face, dx, dy, comp, skin);
   return c;
 }
 export function faceTex(face: Face, dx: number, dy: number, comp: number, skin: string, mark?: Mark): THREE.Texture {

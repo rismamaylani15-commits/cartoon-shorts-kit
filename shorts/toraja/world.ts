@@ -91,7 +91,9 @@ const buildTauTau = (A: Builder, x: number, y: number, z: number, cloth: THREE.M
 /** an erong coffin: a long carved box with a gabled lid; returns the lid separately (it is opened in the film) */
 export const buildCoffin = (seed: number) => {
   const A = new Builder(), mat = new THREE.MeshStandardMaterial({ map: carvedTex(seed + 20, "#5a2e1e"), roughness: 0.8 });
-  A.box(2.1, 0.55, 0.62, mat, 0, 0.28, 0, 0.03).box(2.2, 0.06, 0.7, woodDark, 0, 0.03, 0, 0.01);
+  // an open box (walls 6 cm thick, a floor): the body lies inside it
+  A.box(2.1, 0.55, 0.06, mat, 0, 0.28, 0.28, 0.02).box(2.1, 0.55, 0.06, mat, 0, 0.28, -0.28, 0.02).box(0.06, 0.55, 0.62, mat, 1.02, 0.28, 0, 0.02).box(0.06, 0.55, 0.62, mat, -1.02, 0.28, 0, 0.02)
+   .box(2.2, 0.06, 0.7, woodDark, 0, 0.03, 0, 0.01).box(2.0, 0.02, 0.52, flatPaint("#3a2418", 1), 0, 0.07, 0, 0);
   const box = A.done();
   const L = new Builder(), lidShape = new THREE.Shape([new THREE.Vector2(-0.36, 0), new THREE.Vector2(0.36, 0), new THREE.Vector2(0, 0.32)]);
   const lidGeo = new THREE.ExtrudeGeometry(lidShape, { depth: 2.2, bevelEnabled: false }).translate(0, 0, -1.1).rotateY(Math.PI / 2);
@@ -214,8 +216,9 @@ export const grassSpots = (): [number, number, number, number][] => {
   for (let i = 0; out.length < 18000 && i < 80000; i++) {   // denser near the centres (r ~ u, not sqrt u)
     const forest = i % 5 === 0, a = h(i, 1) * Math.PI * 2, r = h(i, 2) * (forest ? FOREST.r : 120);
     const x = (forest ? FOREST.x : -40) + Math.cos(a) * r * (forest ? 1 : 1.3), z = (forest ? FOREST.z : 0) + Math.sin(a) * r;
-    if (!forest && (x > TERRACE.x[0] - 1 || x < CLIFF.x + 3 || (Math.abs(x) < 34 && z > -9 && z < 9) || Math.hypot(x - RITE.x, z - RITE.z) < 6 || nearPath(x, z))) continue;
-    out.push([x, z, 0.8 + 0.7 * h(i, 3), h(i, 4) * Math.PI * 2]);
+    if (!forest && (x > TERRACE.x[0] - 1 || x < CLIFF.x + 3 || (Math.abs(x) < 34 && z > -9 && z < 9) || nearPath(x, z))) continue;
+    if (forest ? Math.hypot(x - FOREST.x, z - FOREST.z) < 11 : Math.hypot(x - RITE.x, z - RITE.z) < 11) continue;   // the acting grounds stay clear
+    out.push([x, z, 0.35 + 0.3 * h(i, 3), h(i, 4) * Math.PI * 2]);   // knee-high tufts
   }
   return out;
 };

@@ -81,6 +81,9 @@ export type Shot = { pos: [number, number, number]; target: [number, number, num
 export const SET_STILLS: Record<string, Shot> = {
   /** the valley from above the terraces: the tongkonan row, the cliff far behind */
   village: { pos: [44, 16, 34], target: [-6, 5, -10], fov: 58, roll: 0 },
+  /** step 4: the cast line-up on the yard */
+  cast: { pos: [-3.3, 1.0, 9.5], target: [-3.3, 0.75, 3], fov: 50, roll: 0 },
+  cast2: { pos: [3.3, 1.0, 9.5], target: [3.3, 0.75, 3], fov: 50, roll: 0 },
   /** the rice terraces climbing east of the village */
   terraces: { pos: [18, 12, 46], target: [100, 18, 0], fov: 60, roll: 0 },
   /** the cliff foot: the coffins, the balcony of tau-tau and the holes above */
