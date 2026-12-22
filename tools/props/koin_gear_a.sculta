@@ -1,0 +1,4 @@
+# A cog wheel of 14 teeth, outer radius about 1, 0.18 thick, with five windows, a hub and a square axle; it looks to -Y
+_m = 2 / 16
+wheel = gear(14, module=_m, h=0.18, bore=0.1) | cut(cyl(0.17, 1, segs=30, at=[(0.5 * cos(k * 2 * pi / 5), 0.5 * sin(k * 2 * pi / 5), 0) for k in range(5)])) | rot(90, 0, 0) | mat("cog", color=(0.788, 0.541, 0.227), roughness=0.4)
+hub = cyl(0.2, 0.28, segs=30) | bevel(all, 0.02, 1) | add(box(0.13, 0.13, 0.42)) | rot(90, 0, 0) | mat("cog_hub", color=(0.357, 0.392, 0.447), roughness=0.4)

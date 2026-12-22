@@ -1,0 +1,4 @@
+# A cabbage, 0.2 m, on the table: a tight head in curled leaves
+heart = sphere(0.082, segs=24, rings=16, at=(0, 0, 0.092)) | mat("cabbage_heart", color=(0.66, 0.83, 0.45))
+def lf(a, t, r) = sheet([[(r * cos(a + j * 0.2) * sin(0.35 + i * 0.27), r * sin(a + j * 0.2) * sin(0.35 + i * 0.27), 0.095 - r * cos(0.35 + i * 0.27) + t * i * i) for j in range(-3, 4)] for i in range(7)], t=0.007)
+leaves = [lf(k * 2 * pi / 5, 0.0003 * k, 0.092 + 0.003 * k) for k in range(5)] | mat("cabbage_leaf", color=(0.45, 0.69, 0.32))

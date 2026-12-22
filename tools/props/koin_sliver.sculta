@@ -1,0 +1,4 @@
+# A clipping of silver: a thin bow with sharp ends, 0.1 m
+_a = [(0.07 * cos(i * 0.1), 0.07 * sin(i * 0.1)) for i in range(16)]
+_b = [((0.07 - 0.017 * sin((15 - i) * pi / 15) - 0.002) * cos((15 - i) * 0.1), (0.07 - 0.017 * sin((15 - i) * pi / 15) - 0.002) * sin((15 - i) * 0.1)) for i in range(16)]
+sliver = extrude2d(_a + _b, -0.02, 0.02) | move(-0.05, -0.05, 0) | rot(90, 0, 0) | mat("coin_sliver", color=(0.89, 0.92, 0.96), roughness=0.2)

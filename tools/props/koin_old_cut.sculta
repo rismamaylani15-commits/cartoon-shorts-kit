@@ -1,0 +1,9 @@
+# The hand-struck coin koin_old_1 with its right side cut off. Radius 1, it stands on its middle and looks to -Y; a raised rim, a relief on both sides
+_edge = [((1 + 0.055 * sin(i * pi / 18 + 2.1) + 0.05 * sin(i * pi / 12 + 4.830) + 0.025 * sin(7 * i * pi / 36 + 2.1)) * cos(i * pi / 36), (1 + 0.055 * sin(i * pi / 18 + 2.1) + 0.05 * sin(i * pi / 12 + 4.830) + 0.025 * sin(7 * i * pi / 36 + 2.1)) * sin(i * pi / 36)) for i in range(72)]
+_rim = extrude2d(_edge, -0.15, 0.15) | cut(cyl(0.84, 0.05, segs=64, at=[(0, 0, 0.15), (0, 0, -0.15)])) | cut(box(1, 3, 1, at=(1.2, 0, 0)) | rot(0, 0, 19.9))
+coin = _rim | rot(90, 0, 0) | mat("coin_silver", color=(0.812, 0.847, 0.894), roughness=0.2)
+_crown = extrude2d([(-0.46, -0.2), (-0.54, 0.26), (-0.24, 0.0), (0, 0.44), (0.24, 0.0), (0.54, 0.26), (0.46, -0.2)], 0.13, 0.165, holes=[[(-0.37, -0.12), (0.37, -0.12), (0.41, 0.07), (0.21, -0.12 + 0.02), (0, 0.24), (-0.21, -0.1), (-0.41, 0.07)]]) | add(box(0.92, 0.1, 0.035, at=(0, -0.32, 0.1475))) | add(cyl(0.065, 0.035, segs=20, at=[(-0.54, 0.31, 0.1475), (0, 0.5, 0.1475), (0.54, 0.31, 0.1475)]))
+_beads = cyl(0.022, 0.04, segs=10, at=[(0.77 * cos(k * pi / 20), 0.77 * sin(k * pi / 20), 0.135) for k in range(40)])
+_face = _crown | add(_beads)
+mark = _face | cut(box(1, 3, 1, at=(1.2, 0, 0)) | rot(0, 0, 19.9)) | rot(90, 0, 0) | mat("coin_mark", color=(0.37, 0.31, 0.38))
+mark_back = _face | cut(box(1, 3, 1, at=(-1.2, 0, 0)) | rot(0, 0, -19.9)) | rot(90, 0, 0) | rot(0, 0, 180) | mat("coin_mark", color=(0.37, 0.31, 0.38))

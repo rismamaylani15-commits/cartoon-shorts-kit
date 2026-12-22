@@ -1,0 +1,5 @@
+# One half of the shears: blade to +X with a ground edge, tang and ring to -X, the pin at 0; 0.34 m in all. Mirror it for the other half
+blade = extrude2d([(-0.012, -0.018), (0.06, -0.02), (0.21, 0), (0.06, 0.02), (0, 0.034), (-0.03, 0.02)], -0.006, 0.006) | cut(box(0.3, 0.02, 0.02, rot=(35, 0, 7.6), at=(0.11, -0.022, 0.009))) | rot(90, 0, 0) | mat("blade", color=(0.66, 0.71, 0.77), roughness=0.2)
+tang = tube([(-0.005, 0, 0.006), (-0.04, 0, -0.008), (-0.075, 0, -0.018)], r=0.013) | mat("grip", color=(0.78, 0.27, 0.18))
+ring = torus(0.046, 0.014, segs=30, rings=10) | scale(1.12, 0.9, 1) | rot(90, 0, 0) | move(-0.118, 0, -0.045) | mat("grip", color=(0.78, 0.27, 0.18))
+pin = cyl(0.016, 0.03, segs=18, axis=y) | mat("blade", color=(0.66, 0.71, 0.77), roughness=0.2)

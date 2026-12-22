@@ -1,0 +1,2 @@
+# The smooth cut of a clipped coin of radius 1: a bar that burns red
+wound = box(0.03, 0.336, 1.42) | bevel(all, 0.008, 1) | mat("wound", color=(1, 0.23, 0.14))

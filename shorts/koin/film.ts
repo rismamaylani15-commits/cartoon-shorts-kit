@@ -1,16 +1,17 @@
 // Koin · THE FILM: one flying take: the ridges of a coin in a warung turn into a trap; through the trap to a market of 300 years ago, along the thief, the pot, the crooked coins and the
 // shrinking coin to the door of the mint; past Newton to the press; through a new coin back to the market, where the cut glows red; and through that coin to the warung again. Every second comes from the voice.
 import * as THREE from "three";
-import { DAY, ROOM, type Look, type V3 } from "../../kit/toon/look";
+import { DAY, ROOM, toon, type Look, type V3 } from "../../kit/toon/look";
 import { puff } from "../../kit/toon/world";
 import { contact, mesh } from "../../kit/toon/props";
-import { toon } from "../../kit/toon/look";
+import { loadCity } from "../../kit/toon/city";
+import { model } from "../../kit/toon/models";
 import { inkAll } from "../../kit/toon/ink";
 import { FPS, put, st, toonFilm, type Shot } from "../../kit/toon/player";
 import type { DrawnStyle } from "../../kit/drawn/build";
 import type { Key } from "../../kit/drawn/perform";
 import type { Face } from "../../kit/character/skeleton";
-import { BRASS, SILVER, apple, coin, glint, heap, ingot, pot, press, shadeOf, shears, sliver, trap, wound } from "./things";
+import { BRASS, SILVER, apple, cane, coin, glint, heap, ingot, pot, press, shadeOf, shears, sliver, trap, wound } from "./things";
 import { A, B, BIG, BIG_R, BLOCK, C_, DOOR, D_, E_, F_, POT, PRESS, ROW, TOP, TT, cetak, pasar, warung } from "./sets";
 export { CAPTIONS } from "./words";
 
@@ -55,8 +56,7 @@ const portal = (geo: THREE.BufferGeometry, color = "#ffe9b0") => plain(mesh(geo,
 const SM: V3 = [0.62, TOP + 0.2, 0.12], TURN = -0.62, IBU_X = 0.3, BL_X = 1.8, TH_X = -0.78,
   /** a point of the big coin's rim: angle a from the right side up */ rim = (a: number, c = BIG, r = BIG_R): V3 => [c[0] + Math.cos(a) * r * Math.cos(TURN) + 0.03 * Math.sin(TURN), c[1] + Math.sin(a) * r, c[2] - Math.cos(a) * r * Math.sin(TURN) + 0.05];
 const HOME = st(0, [0.24, 1.06, 1.32], [0.04, 0.9, 0.1], 52), GATE1: V3 = [BIG[0], TOP + 0.13, BIG[2] + 0.02];
-const shop = (g: THREE.Group) => { const big = coin(BIG_R, { reeds: 44, color: BRASS }), sm = put(coin(0.2, { color: SILVER }), SM, TURN); g.add(big, sm, contact(BIG[0], BIG[2], 0.2, TOP + 0.004, 0.3), contact(SM[0], SM[2], 0.17, TOP + 0.004, 0.3), contact(IBU_X, -0.52, 0.3), contact(BL_X, -0.05, 0.3), contact(TH_X, -0.5, 0.3)); return { big, sm }; };
-const cane = () => { const g = new THREE.Group().add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.62, 12), toon({ color: "#ffffff" }), [0, 0.42, 0]), mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.12, 12), toon({ color: "#e0372c" }), [0, 0.05, 0])); inkAll(g, { px: 2.4, edges: false }); return g; };
+const shop = (g: THREE.Group) => { const big = coin(BIG_R, { reeds: true, color: BRASS }), sm = put(coin(0.2, { color: SILVER }), SM, TURN); g.add(big, sm, contact(BIG[0], BIG[2], 0.2, TOP + 0.004, 0.3), contact(SM[0], SM[2], 0.17, TOP + 0.004, 0.3), contact(IBU_X, -0.52, 0.3), contact(BL_X, -0.05, 0.3), contact(TH_X, -0.5, 0.3)); return { big, sm }; };
 const raba: Shot = {
   len: len(0), set: "warung", look: () => SHOP, focus: [0.2, 0.6, 0], r: 4, gate: { at: GATE1, face: [0, 0, 1], near: 0.12, fly: 0.95 }, swoop: true,
   cam: early([HOME, st(1.1, [0.36, 1.02, 0.98], [0.12, 0.92, 0.12], 50), st(2.35, [0.84, 1.02, 1.18], [0.6, 0.88, 0.1], 50), st(3.5, [0.34, 0.98, 0.9], [0.12, 0.9, 0.12], 48), st(4.85, [-0.3, 1.2, 2.1], [-0.3, 0.86, 0], 57), st(6.1, [-0.05, 1.05, 1.45], [-0.04, 0.82, 0.1], 54)]), hits: [{ t: T.snap, px: 16 }],
@@ -66,7 +66,7 @@ const raba: Shot = {
     { style: BLIND, script: { seed: 12, keys: [{ t: 0, at: D(BL_X, -0.05), turn: -0.3, ...REST, face: F("dot", "smile") }] } },
   ],
   build: (g) => {
-    const { big } = shop(g), jaws = trap(0.31), star = glint(0.13), star2 = glint(0.13), sh = new THREE.Shape().absarc(0, 0, 0.29, 0, PI, false), hole = portal(new THREE.ShapeGeometry(sh as THREE.Shape, 40)), stick = cane(); jaws.position.set(BIG[0], TOP + 0.02, BIG[2]); hole.position.set(BIG[0], TOP + 0.02, BIG[2]); star.position.set(SM[0] + 0.07, SM[1] + 0.12, SM[2] + 0.09); star2.position.set(BIG[0] + 0.12, BIG[1] + 0.2, BIG[2] + 0.12); g.add(jaws, hole, star, star2, stick); g.userData.gate = hole;
+    const { big } = shop(g), jaws = trap(), star = glint(0.13), star2 = glint(0.13), sh = new THREE.Shape().absarc(0, 0, 0.29, 0, PI, false), hole = portal(new THREE.ShapeGeometry(sh as THREE.Shape, 40)), stick = cane(); jaws.position.set(BIG[0], TOP + 0.02, BIG[2]); hole.position.set(BIG[0], TOP + 0.02, BIG[2]); star.position.set(SM[0] + 0.07, SM[1] + 0.12, SM[2] + 0.09); star2.position.set(BIG[0] + 0.12, BIG[1] + 0.2, BIG[2] + 0.12); g.add(jaws, hole, star, star2, stick); g.userData.gate = hole;
     return (t, [, , blind]) => {
       const f = ease((t - T.fall) / 0.28), q = t > T.fall + 0.28 ? 0.05 * Math.exp(-9 * (t - T.fall - 0.28)) * Math.abs(Math.sin(22 * (t - T.fall))) : 0; big.position.set(BIG[0], mix(BIG[1], TOP + 0.036 + q, f), BIG[2]); big.rotation.set(-(PI / 2) * f, TURN * (1 - f), 0);
       const o = pop(t, T.jaws); jaws.visible = o > 0.01; jaws.scale.setScalar(Math.max(0.001, o)); jaws.shut(ease((t - T.snap) / 0.09)); hole.visible = t > T.snap + 0.08; star.at(t - T.smooth); star2.at(t - T.ridge - 0.25); const h = m2(blind.handL); stick.position.set(h[0], 0, h[2] + 0.02);
@@ -82,7 +82,7 @@ const lagi: Shot = {
     { style: BLIND, script: { seed: 12, keys: [{ t: 0, at: D(BL_X, -0.05), turn: -0.3, ...REST, face: F("dot", "line") }, { t: b5(58.6), turn: -0.15, handRAt: d2([BL_X - 0.17, 0.84, 0.26]), face: F("dot", "line", [0, 0], 0, 0.05) }, { t: b5(59.5), handRAt: d2([BL_X - 0.13, 0.9, 0.26]), k: 1.2 }, { t: b5(59.9), handRAt: d2([BL_X - 0.17, 0.84, 0.26]), k: 1.2 }, { t: b5(60.3), handRAt: d2([BL_X - 0.13, 0.9, 0.26]), k: 1.2 }, { t: b5(T.smile), face: F("arc", "grin", [0, 0], 0, 0.1), head: { tilt: -0.1 }, k: 1.3 }] } },
   ],
   build: (g) => {
-    const { big } = shop(g), sci = shears(0.3), mine = coin(0.1, { reeds: 26, color: BRASS }), bit = sliver(), star = glint(0.13), own = coin(0.12, { reeds: 26, color: BRASS }), stick = cane(), wave = [0, 1, 2].map(() => plain(mesh(new THREE.TorusGeometry(0.17, 0.007, 8, 40, 1.1), toon({ color: "#fff6d8", glow: 1 })))); g.add(sci, mine, bit, star, own, stick, ...wave); star.position.set(BIG[0] + 0.12, BIG[1] + 0.2, BIG[2] + 0.12);
+    const { big } = shop(g), sci = shears(0.3), mine = coin(0.1, { reeds: true, color: BRASS }), bit = sliver(), star = glint(0.13), own = coin(0.12, { reeds: true, color: BRASS }), stick = cane(), wave = [0, 1, 2].map(() => plain(mesh(new THREE.TorusGeometry(0.17, 0.007, 8, 40, 1.1), toon({ color: "#fff6d8", glow: 1 })))); g.add(sci, mine, bit, star, own, stick, ...wave); star.position.set(BIG[0] + 0.12, BIG[1] + 0.2, BIG[2] + 0.12);
     return (t, [, th, bl]) => {
       const T0 = t + START[4], k = T0 - T.tap - 0.15; big.position.set(...BIG); big.rotation.set(0, TURN + (k > 0 ? 0.16 * Math.exp(-3 * k) * Math.sin(20 * k) : 0), 0); star.at(T0 - T.rim - 0.4);
       const a = m2(th.handR), b = m2(th.handL), u = T0 - T.toss - 0.1, cut = T0 > T.try + 0.2; sci.open(T0 < T.try - 0.5 ? 0.7 : 0.7 * (1 - ease((T0 - T.try) / 0.12)) + 0.5 * ease((T0 - T.try - 0.5) / 0.3)); sci.position.set(a[0], a[1], a[2] + 0.06); sci.rotation.set(0, 0, 0); if (u > 0) { sci.position.set(TH_X - 0.05 - 0.9 * u, 0.86 + 1.9 * u - 3.2 * u * u, -0.06 + 0.5 * u); sci.rotation.z = 11 * u; } sci.visible = u < 1.1;
@@ -116,7 +116,7 @@ const jalan: Shot = {
     const c1 = coin(0.11, { old: true, crooked: 0.7 }), full = coin(0.13, { old: true, crooked: 0.3 }), cut = coin(0.13, { old: true, crooked: 0.3, clip: true }), sci = shears(0.32), bits = T.clip.map(() => sliver()), rest = [0, 1, 2, 3, 4].map((i) => put(sliver(1.8), [B - 0.05 + 0.07 * i - 0.12, 0.015, 0.02 + 0.05 * (i % 2)])), one = sliver(), pile = heap(110, 0.27, [POT[0] - BLOCK[0], 0.36, POT[2] - BLOCK[2]]), kettle = put(pot(), POT), bar = ingot(), star = glint(0.2), star2 = glint(0.2), puffs = smokes(5);
     rest.forEach((m, i) => (m.rotation.set(PI / 2, 0, i * 1.7))); pile.position.set(BLOCK[0], BLOCK[1], BLOCK[2]);
     const odd = [0, 1, 2, 3, 4].map((i) => { const m = coin(0.115, { old: true, crooked: 1.1 + i * 1.7 }); m.position.set(D_ - 0.56 + i * 0.27, TT + 0.112, 0.12); m.rotation.set(-0.12, 0.25 - 0.12 * i, 0.3 * i); return m; }), lens = coin(0.11, { old: true, crooked: 2.1 }), dwindle = coin(0.2, { old: true, crooked: 0.9 });
-    const glow = portal(new THREE.PlaneGeometry(1.4, 1.85), "#ffd98a"), leaf = [-1, 1].map((s) => { const q = new THREE.Group(), w = toon({ color: "#7a4a2c", coat: "wood" }); q.add(mesh(new THREE.BoxGeometry(0.69, 1.82, 0.07), w, [-s * 0.345, 0.91, 0])); for (const y of [0.35, 1.45]) q.add(mesh(new THREE.BoxGeometry(0.6, 0.09, 0.09), toon({ color: "#3a3f4c" }), [-s * 0.33, y, 0])); q.add(mesh(new THREE.TorusGeometry(0.05, 0.014, 10, 24), toon({ color: "#e0a33a", spec: 0.6 }), [-s * 0.58, 0.9, 0.06])); inkAll(q, { px: 3 }); q.position.set(F_ + s * 0.7, 0, -1.56); g.add(q); return { q, s }; }), shade = shadeOf(), fruit = apple(), hang = [[-2.4, 2.0], [-2.0, 2.45], [-3.1, 2.2]].map(([x, y]) => put(apple(), [F_ + x, y, -0.55]));
+    const glow = portal(new THREE.PlaneGeometry(1.4, 1.85), "#ffd98a"), leaf = [-1, 1].map((s) => { const q = model("koin_leaf", { px: 3, line: 1.8 }); q.scale.x = s; q.position.set(F_ + s * 0.7, 0, -1.56); g.add(q); return { q, s }; }), shade = shadeOf(), fruit = apple(), hang = [[-2.4, 2.0], [-2.0, 2.45], [-3.1, 2.2]].map(([x, y]) => put(apple(), [F_ + x, y, -0.55]));
     glow.position.set(F_, 0.925, DOOR[2]); g.userData.gate = glow;
     g.add(c1, full, cut, sci, ...bits, ...rest, one, pile, kettle, bar, star, star2, ...puffs, ...odd, lens, dwindle, glow, shade, fruit, ...hang); for (const [x, z] of [[A - 0.52, -0.42], [A + 0.42, -0.5], [B, -0.52], [B + 1.6, -0.52], [D_, -0.5], [E_, -0.45], [NX, -1.2]]) g.add(contact(x, z, 0.3));
     return (t, [, , ch, , , , lady, , nw]) => {
@@ -147,7 +147,7 @@ const mesin: Shot = {
     { style: NEWTON, script: { seed: 29, keys: [{ t: 0, at: D(-1.25, -0.4), turn: 0, ...HIPS, face: F("lid", "line", [0.8, 0], 0.1, 0.04) }, { t: 0.05, at: D(-0.45, -0.4), run: true, turn: 0, ...HIPS, face: F("lid", "line", [0, 0], 0.1, 0.04) }, { t: b3(T.no), handR: [0.55, 0.95, 0.35], head: { turn: 0.4 }, face: F("lid", "frown", [0, 0], 0, 0.06), k: 1.3 }, { t: b3(40.75), handR: [0.25, 0.95, 0.4], head: { turn: -0.4 }, k: 1.5 }, { t: b3(41.05), handR: [0.55, 0.95, 0.35], head: { turn: 0.4 }, k: 1.5 }, { t: b3(41.35), handR: [0.25, 0.95, 0.4], head: { turn: -0.4 }, k: 1.5 }, { t: b3(41.8), handR: [0.42, 0.05, 0.1], handL: [-0.55, 1.0, 0.3], head: { turn: 0 }, turn: 0.4, face: F("dot", "smile", [0.8, 0], 0, 0.08) }, { t: b3(42.4), at: D(ROW[0] + 0.44, -0.55), run: true, ...REST }, { t: b3(45.0), turn: -0.2, handRAt: d2([ROW[0] + 0.3, TOP + 0.34, 0.05]), face: F("O", "smile", [-0.6, 0.6], 0, 0.1) }, { t: b3(46.3), handRAt: null, handR: [0.45, 1.0, 0.35], face: F("arc", "grin", [0, 0], 0, 0.09) }] } },
   ],
   build: (g) => {
-    const m = put(press(), PRESS), big = coin(0.2, { reeds: 40, old: true }), chain = Array.from({ length: 6 }, () => coin(0.12, { reeds: 26, old: true })), disc = portal(new THREE.CircleGeometry(0.187, 48), "#e8eef6"), star = glint(0.13), star2 = glint(0.13), ramp = new THREE.Group().add(mesh(new THREE.BoxGeometry(0.62, 0.03, 0.2), toon({ color: "#7d8797" }))); inkAll(ramp, { px: 2.6 }); ramp.position.set(1.62, 0.665, -0.3); ramp.rotation.set(0, -0.55, 0.05); g.add(m, big, ...chain, disc, star, star2, ramp, contact(ROW[0], ROW[2], 0.17, TOP + 0.004, 0.3)); g.userData.gate = disc; star.position.set(ROW[0] - 0.1, TOP + 0.36, 0.15); star2.position.set(ROW[0] + 0.12, TOP + 0.3, 0.2);
+    const m = put(press(), PRESS), big = coin(0.2, { reeds: true, old: true }), chain = Array.from({ length: 6 }, () => coin(0.12, { reeds: true, old: true })), disc = portal(new THREE.CircleGeometry(0.187, 48), "#e8eef6"), star = glint(0.13), star2 = glint(0.13), ramp = model("koin_chute", { px: 2.6 }); ramp.position.set(1.62, 0.665, -0.3); ramp.rotation.set(0, -0.55, 0.05); g.add(m, big, ...chain, disc, star, star2, ramp, contact(ROW[0], ROW[2], 0.17, TOP + 0.004, 0.3)); g.userData.gate = disc; star.position.set(ROW[0] - 0.1, TOP + 0.36, 0.15); star2.position.set(ROW[0] + 0.12, TOP + 0.3, 0.2);
     return (t) => {
       const T0 = t + START[2], beat = [40.4, 41.05, 41.7, 42.35, ...T.stamps]; m.at(T0, clamp(beat.reduce((a, b) => a + (T0 < b ? Math.exp(-(((T0 - b) / 0.09) ** 2)) : Math.exp(-(T0 - b) * 9)), 0)));
       // every stroke sends a coin down the chute to the table; there they stand in a row
@@ -168,7 +168,7 @@ const ketahuan: Shot = {
     ...CROWD.map(([style, x, z], i) => ({ style, script: { seed: 40 + i, keys: [{ t: 0, at: D(x, z), turn: x < B ? -0.7 : 0.7, ...REST, face: F("dot", "smile", [x < B ? -0.8 : 0.8, 0], 0, 0.05) }, { t: b4(T.all) + 0.05 * (i % 3), turn: x < B ? 0.6 : -0.6, ...(x < B ? { handL: [-0.72, 0.95, 0.3] as V3 } : { handR: [0.72, 0.95, 0.3] as V3 }), face: F(i % 2 ? "O" : "chevron", i % 2 ? "o" : "gnash", [x < B ? 0.9 : -0.9, 0], 0.3, 0.05), k: 1.8 }] } })),
   ],
   build: (g) => {
-    const full = coin(CR, { reeds: 36, old: true }), cut = coin(CR, { reeds: 36, old: true, clip: true }), red = wound(CR), sci = shears(0.34), bit = sliver(), star = glint(0.13), disc = portal(new THREE.CircleGeometry(CR * 0.64, 40), "#e8eef6"), marks = [0, 1, 2].map((i) => plain(mesh(new THREE.CapsuleGeometry(0.007, 0.035, 6, 10), toon({ color: "#ff3a24", glow: 1 })))); cut.add(red); g.add(full, cut, sci, bit, star, disc, ...marks); g.userData.gate = disc; for (const [, x, z] of CROWD) g.add(contact(x, z, 0.3)); g.add(contact(B, -0.52, 0.3));
+    const full = coin(CR, { reeds: true, old: true }), cut = coin(CR, { reeds: true, old: true, clip: true }), red = wound(CR), sci = shears(0.34), bit = sliver(), star = glint(0.13), disc = portal(new THREE.CircleGeometry(CR * 0.64, 40), "#e8eef6"), marks = [0, 1, 2].map((i) => plain(mesh(new THREE.CapsuleGeometry(0.007, 0.035, 6, 10), toon({ color: "#ff3a24", glow: 1 })))); cut.add(red); g.add(full, cut, sci, bit, star, disc, ...marks); g.userData.gate = disc; for (const [, x, z] of CROWD) g.add(contact(x, z, 0.3)); g.add(contact(B, -0.52, 0.3));
     return (t, [ch]) => {
       const T0 = t + START[3], l = m2(ch.handL), h = m2(ch.handR), c = T0 > T.cut + 0.06, f = clamp((T0 - T.drop) / 0.2), p = mix3(T0 < T.drop ? [l[0] - 0.17, l[1] + 0.07, l[2] + 0.06] : HOLD, STAND, f * f); if (T0 > T.drop + 0.2) p[1] += 0.05 * Math.abs(Math.sin((T0 - T.drop - 0.2) * 15)) * Math.exp(-9 * (T0 - T.drop - 0.2)); full.visible = !c; cut.visible = c; const y = T0 < T.gone ? -0.35 * ease((T0 - 47.9) / 0.6) * (1 - ease((T0 - 48.7) / 0.4)) : -0.6 * ease((T0 - T.gone) / 0.4) * (1 - ease((T0 - 51.6) / 0.4)); for (const m of [full, cut]) { m.position.set(...p); m.rotation.set(0, y, 0); }
       const s = T0 - T.gone, glow = ease(s / 0.25) * (0.8 + 0.2 * Math.sin(s * 9)); red.visible = s > 0; red.scale.set(1 + 0.6 * glow, 1, 1 + 0.12 * glow); star.position.set(p[0] - 0.1, p[1] + 0.12, p[2] + 0.12); star.at(T0 - 48.15); marks.forEach((m, i) => { const a = 0.35 + (i - 1) * 0.5; m.visible = s > 0.15 && T0 < T.drop; m.position.set(p[0] + Math.cos(a) * (0.215 + 0.012 * Math.sin(s * 11)), p[1] + Math.sin(a) * 0.215, p[2] + 0.06); m.rotation.z = a - PI / 2; });
@@ -178,4 +178,5 @@ const ketahuan: Shot = {
   },
 };
 
-export const SHOTS = [raba, jalan, mesin, ketahuan, lagi] as Shot[], film = toonFilm({ warung, pasar, cetak } as Record<string, () => THREE.Group>, SHOTS), { init, draw, drawShot } = film, FRAMES = film.frames;
+export const SHOTS = [raba, jalan, mesin, ketahuan, lagi] as Shot[], film = toonFilm({ warung, pasar, cetak } as Record<string, () => THREE.Group>, SHOTS), { draw, drawShot } = film, FRAMES = film.frames;
+export const init: typeof film.init = async (gl, url) => { await film.init(gl, url); await loadCity(url, "old_town"); };

@@ -1,0 +1,2 @@
+# A long loaf with three cuts, 0.26 m, on the table
+loaf = sphere(0.1, segs=28, rings=16) | scale(1.32, 0.86, 0.72) | move(0, 0, 0.066) | cut([box(0.012, 0.16, 0.05, rot=(0, 0, 28), at=(-0.06 + 0.06 * i, 0, 0.142)) for i in range(3)]) | mat("crust", color=(0.847, 0.573, 0.29))

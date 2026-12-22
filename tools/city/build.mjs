@@ -12,11 +12,13 @@ import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 
-/** near: metres around the origin with every detail; far: from there on plain buildings with plain windows (the skyline), nothing beyond */
+/** old: a town of 300 years ago: flat stone streets without a kerb, houses of plaster, brick and stone, no shop fronts, markings, lamps or air conditioners.
+ * near: metres around the origin with every detail; far: from there on plain buildings with plain windows (the skyline), nothing beyond */
 const TOWNS = {
   village: { size: "village", seed: 2, near: 90, far: 260 },
   town: { size: "town", seed: 1, near: 90, far: 330 },
   city: { size: "city", seed: 1, near: 80, far: 380 },
+  old_town: { size: "town", seed: 1, near: 60, far: 170, old: true },
 };
 const COMMIT = "625146f", ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../.."), SRC = path.join(ROOT, "out/worldgen_city"), OUT = path.join(ROOT, "public/city");
 const git = (...a) => execFileSync("git", ["-C", SRC, ...a], { stdio: ["ignore", "pipe", "inherit"] }), src = (p) => path.join(SRC, "packages", p, "src");
@@ -55,7 +57,11 @@ const rand = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5
 for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(TOWNS)) {
   const T = TOWNS[name];
   if (!T) throw new Error(`no town "${name}", there are: ${Object.keys(TOWNS).join(", ")}`);
-  const o = C.resolveCityOptions({ size: T.size, seed: T.seed, architecture: "temperate" }), plan = C.runToEnd(C.planCity(() => ({ height: 0, waterLevel: NaN }), o, null)), G = plan.graph;
+  const o = C.resolveCityOptions({ size: T.size, seed: T.seed, architecture: "temperate" });
+  if (T.old) o.roadLook.kerbHeight = 0; // people walk all over the street
+  if (T.old) o.architectures.temperate = { ...o.architectures.temperate, houseMaterials: { plaster: 6, brick: 2, stone: 2 }, blockMaterials: { plaster: 6, brick: 1 }, houseRoofs: { gable: 1 }, roofMaterials: { tile: 5, slate: 2 }, pitch: [0.85, 1.2], balconies: 0, airConditioners: 0 };
+  const plan = C.runToEnd(C.planCity(() => ({ height: 0, waterLevel: NaN }), o, null)), G = plan.graph;
+  if (T.old) for (const b of plan.buildings) b.shops = false;
   const RISE = o.terrain.roadOffset; // the road lies this much over the ground: it becomes y = 0
 
   // the main street: a crossing-free stretch of a big road with the most buildings close to it; it becomes the X axis
@@ -148,11 +154,11 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
   const near = (P) => Math.hypot(P[0][0], P[0][2]) < T.far + 20;
   each(R, 0, 0, (P, uv, i) => {
     if (!near(P)) return;
-    const p = Math.round(road[4 * i + 3]), kind = ROAD[p >= 4 ? 0 : p], m = kind[Math.round(road[4 * i + 2])] ?? kind[0], own = p === 2 || p === 3;
+    const p = Math.round(road[4 * i + 3]), kind = ROAD[p >= 4 ? 0 : p], m = T.old && p !== 2 ? "flagstone" : (kind[Math.round(road[4 * i + 2])] ?? kind[0]), own = p === 2 || p === 3;
     face(m, false, P, own ? hex("#cfc8ba") : WHITE, P.map((q) => [q[0], q[2]]));
   });
   const LINE = hex("#f4efe0"), YELLOW = hex("#f0c040");
-  for (let t = 0; t < R.index.length; t += 6) {
+  if (!T.old) for (let t = 0; t < R.index.length; t += 6) {
     const I = [...R.index.slice(t, t + 6)], v = I[0], p = Math.round(road[4 * v + 3]);
     if (Math.round(road[4 * v + 2]) !== 0 || ![0, 5, 6, 7].includes(p)) continue;
     const Q = [v, v + 1, v + 2, v + 3].map((i) => { const [x, z] = at(R.attributes.position[3 * i], R.attributes.position[3 * i + 2]); return [x, R.attributes.position[3 * i + 1] - RISE + 0.03, z]; });
@@ -169,7 +175,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
   const PROP = { paint: "prop_trim", steel: "prop_panel", plastic: "prop_trim", cable: "prop_trim", wood: "prop_wood", concrete: "prop_cement", stone: "prop_cement", glass: "prop_glass", lamp: "prop_lamp", foliage: "prop_leaf", hay: "prop_trim", adobe: "prop_wall", soil: "prop_trim" };
   const flatWorld = { height: () => 0, sample: (x, z, s) => Object.assign(s, { elevation: 0, waterLevel: NaN }) }, data = C.cityData(plan, o.roads), { enabled, seed: ps, ...deco } = o.props, count = {};
   const furniture = C.decorateRoads(data.roads, { frame: flatWorld }, { ...deco, streetLights: { ...deco.streetLights, spacing: 28 }, benches: { spacing: 60 }, bins: { spacing: 50 }, seed: ps ?? o.seed }, { frame: flatWorld, lots: data.lots });
-  for (const q of furniture) {
+  for (const q of T.old ? [] : furniture) {
     const [x, z] = at(q.x, q.z);
     if (Math.hypot(x, z) > T.near) continue;
     count[q.kind] = (count[q.kind] ?? 0) + 1;

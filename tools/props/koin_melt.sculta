@@ -1,0 +1,2 @@
+# The melt in the pot: a round pool, radius 0.215
+melt = cyl(0.215, 0.01, segs=44) | mat("melt", color=(1, 0.94, 0.75))

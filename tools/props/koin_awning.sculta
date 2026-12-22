@@ -1,0 +1,7 @@
+# The cloth roof of a stall, 1.62 m wide: eight stripes that sag, scallops in front, two poles behind it; "awning_a" takes the colour of the stall
+def st(i) = sheet([[(-0.81 + 0.2025 * (i + j / 2), -0.7 + 1.2 * k / 6, 1.9 + 0.27 * k / 6 - 0.05 * sin(k * pi / 6)) for k in range(7)] for j in range(3)], t=0.02)
+def sc(i) = extrude2d([(-0.101, 0.02), (0.101, 0.02)] + [(0.101 * cos(k * pi / 10), 0 - 0.12 * sin(k * pi / 10)) for k in range(11)], -0.012, 0.012) | rot(90, 0, 0) | move(-0.70875 + 0.2025 * i, -0.7, 1.9)
+cloth_a = [st(2 * i) for i in range(4)] + [sc(2 * i) for i in range(4)] | mat("awning_a", color=(0.847, 0.282, 0.227))
+cloth_b = [st(2 * i + 1) for i in range(4)] + [sc(2 * i + 1) for i in range(4)] | mat("awning_b", color=(1, 0.945, 0.847))
+poles = cyl(0.03, 2.14, segs=14, z0=0, at=[(-0.81, 0.45, 0), (0.81, 0.45, 0)]) | add(cyl(0.024, 1.66, segs=12, axis=x, at=[(0, -0.66, 1.885), (0, 0.45, 2.1)])) | mat("wood_pole", color=(0.54, 0.353, 0.212))
+knobs = sphere(0.045, segs=16, rings=10, at=[(-0.81, 0.45, 2.16), (0.81, 0.45, 2.16)]) | mat("wood_pole", color=(0.54, 0.353, 0.212))

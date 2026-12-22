@@ -1,0 +1,4 @@
+# A chopping block: a stump of oak with bark, rings on its top, 0.42 m
+stump = revolve([(0, 0), (0.34, 0), (0.35, 0.04), (0.325, 0.14), (0.318, 0.3), (0.325, 0.39), (0.31, 0.412), (0, 0.412)], segs=20) | mat("bark", color=(0.95, 0.86, 0.8))
+top = cyl(0.3, 0.012, segs=40, z0=0.409) | mat("wood_top", color=(0.8, 0.58, 0.36))
+rings = [torus(0.07 + 0.075 * i, 0.004, segs=40, rings=6, at=(0.01 * i, 0, 0.421)) for i in range(3)] | mat("ring", color=(0.5, 0.31, 0.18))

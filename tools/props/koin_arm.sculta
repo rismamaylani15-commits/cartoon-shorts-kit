@@ -1,0 +1,5 @@
+# The beam that turns the screw: a hub, two bars, two heavy balls, 1.74 m
+bar = cyl(0.028, 1.5, segs=16, axis=x) | mat("press_iron", color=(0.373, 0.427, 0.525), roughness=0.4)
+hub = cyl(0.085, 0.12, segs=8) | bevel(all, 0.012, 1) | mat("press_iron", color=(0.373, 0.427, 0.525), roughness=0.4)
+balls = sphere(0.12, segs=30, rings=20, at=[(-0.75, 0, 0), (0.75, 0, 0)]) | mat("press_gold", color=(0.88, 0.64, 0.227), roughness=0.3)
+collars = cyl(0.045, 0.04, segs=20, axis=x, at=[(-0.62, 0, 0), (0.62, 0, 0)]) | mat("press_gold", color=(0.88, 0.64, 0.227), roughness=0.3)

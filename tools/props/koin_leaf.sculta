@@ -1,0 +1,5 @@
+# One leaf of the door of the mint, 0.69 x 1.82 m, the hinge at X = 0, the leaf to -X, front to -Y: planks, two iron bands with nails, a ring
+planks = box(0.168, 0.06, 1.82, z0=0, at=[(-0.087 - 0.172 * i, 0, 0) for i in range(4)]) | mat("wood_door", color=(0.478, 0.29, 0.173))
+bands = box(0.62, 0.09, 0.09, at=[(-0.32, 0, 0.35), (-0.32, 0, 1.45)]) | mat("dull_iron", color=(0.23, 0.25, 0.3))
+nails = sphere(0.016, segs=10, rings=6, at=[(-0.09 - 0.17 * i, -0.047, 0.35) for i in range(4)] + [(-0.09 - 0.17 * i, -0.047, 1.45) for i in range(4)]) | mat("sign_gold", color=(0.94, 0.784, 0.353), roughness=0.4)
+ring = torus(0.05, 0.013, segs=26, rings=10) | rot(90, 0, 0) | move(-0.58, -0.05, 0.9) | add(sphere(0.022, segs=12, rings=8, at=(-0.58, -0.04, 0.955))) | mat("sign_gold", color=(0.94, 0.784, 0.353), roughness=0.4)
