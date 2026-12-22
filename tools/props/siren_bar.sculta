@@ -1,0 +1,5 @@
+# The light bar of a police car, 1.1 m wide along X, a red and a blue lamp; the origin under its middle
+base = box(1.1, 0.26, 0.05, at=(0, 0, 0.045)) | bevel(all, 0.012) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+red = box(0.46, 0.22, 0.13, at=(-0.29, 0, 0.13)) | bevel(all, 0.03) | mat("siren_red", color=(0.95, 0.16, 0.12))
+blue = box(0.46, 0.22, 0.13, at=(0.29, 0, 0.13)) | bevel(all, 0.03) | mat("siren_blue", color=(0.12, 0.4, 0.98))
+horn = box(0.1, 0.2, 0.11, at=(0, 0, 0.12)) | mat("steel", color=(0.7, 0.74, 0.82), metallic=1)
