@@ -5,7 +5,8 @@ import fs from "node:fs";
 import { createAnimal, writeBake } from "procedural-animals";
 
 const LION = { variant: "tawny", sex: "male", age: "adult", seed: 3 };
-/** clip: [idle] or [a gear] or [stalk] */
+/** clip: idle, a gear, stalk, or something it does on the spot (STILL) */
+const STILL = ["rear", "eat", "sleep"];
 const RECIPES = {
   cow: { species: "cow", opts: { seed: 3, quality: "high" }, clips: { idle: "idle", walk: "walk", run: "canter" } },
   cow_far: { species: "cow", opts: { seed: 3, quality: "crowd" }, clips: { idle: "idle" } }, // light, for a herd that fills a hill
@@ -15,6 +16,8 @@ const RECIPES = {
   goat: { species: "goat", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk" } },
   chicken: { species: "chicken", opts: { variant: "red", sex: "female", age: "adult", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk" } },
   rooster: { species: "chicken", opts: { variant: "red", sex: "male", age: "adult", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk" } },
+  // slow: a rat shown far bigger than life moves as a bigger animal does, and its steps last long enough for 30 pictures a second
+  rat: { species: "rat", slow: 0.5, opts: { variant: "agouti", sex: "male", age: "adult", seed: 5, quality: "high" }, clips: { idle: "idle", walk: "walk", run: "trot", rear: "rear", eat: "eat", sleep: "sleep" } },
   lion: { species: "lion", opts: { ...LION, quality: "high" }, clips: { idle: "idle", walk: "walk", run: "gallop", stalk: "stalk" } },
 };
 const DIR = "public/animals/real", FPS = 30, K = 20, W = 20; // W floats a bone
@@ -29,11 +32,12 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
     let s = 7; Math.random = () => ((s = (s * 16807) % 2147483647) / 2147483647); // the same life every time
     const a = await createAnimal(r.species, { ...r.opts, worker: false, heading: Math.PI / 2 }), D = a.render.dqs.data, n = D.length, take = 90 + K;
     if (!Object.keys(clips).length) fs.writeFileSync(`${DIR}/${name}.animal`, Buffer.from(writeBake(a.data)));
-    if (how !== "idle") a.move({ speed: how === "stalk" ? 0.45 : a.gears[how], heading: Math.PI / 2 });
+    if (STILL.includes(how)) a.play(how, { loop: true });
+    else if (how !== "idle") a.move({ speed: how === "stalk" ? 0.45 : a.gears[how], heading: Math.PI / 2 });
     if (how === "stalk") a.play("attack");
     /** a stalking lion stays in the crouch of its attack and never charges */
-    const live = () => { if (how === "stalk") for (const q of find(a).oneshots) if (q.name === "attack") q.tPhase = q.t - 1; a.update(1 / FPS); };
-    for (let i = 0; i < 90; i++) live(); // up to speed first
+    const live = () => { if (how === "stalk") for (const q of find(a).oneshots) if (q.name === "attack") q.tPhase = q.t - 1; a.update((r.slow ?? 1) / FPS); };
+    for (let i = 0; i < ((how === "sleep" ? 300 : 90) / (r.slow ?? 1)); i++) live(); // up to speed first
     const x0 = a.position.x, z0 = a.position.z, all = new Float32Array(n * take);
     for (let f = 0; f < take; f++) { all.set(D, f * n); live(); }
     const goes = (a.position.x - x0) / take;
@@ -45,7 +49,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
     }
     // the length after which it looks most like its start, and the last K frames melt into those before the start
     const gap = (L) => { let m = 0; for (const q of [0, 3]) for (let i = 0; i < n; i += W) for (let k = 0; k < 8; k++) m += Math.abs(all[(K + q) * n + i + k] - all[(K + q + L) * n + i + k]); return m; };
-    const len = how === "idle" ? 90 : Array.from({ length: 74 }, (_, i) => i + 12).reduce((p, L) => (gap(L) < gap(p) * 0.97 ? L : p), 12), melt = Math.min(K, len >> 1);
+    const len = how === "idle" || STILL.includes(how) ? 90 : Array.from({ length: 74 }, (_, i) => i + 12).reduce((p, L) => (gap(L) < gap(p) * 0.97 ? L : p), 12), melt = Math.min(K, len >> 1);
     for (let j = len - melt; j < len; j++) for (let i = 0, u = (j - len + melt + 1) / (melt + 1); i < n; i++) all[(K + j) * n + i] += (all[(K + j - len) * n + i] - all[(K + j) * n + i]) * u;
     fs.writeFileSync(`${DIR}/${name}_${clip}.dq`, Buffer.from(all.buffer, K * n * 4, len * n * 4));
     clips[clip] = { frames: len, speed: +goes.toFixed(5) };

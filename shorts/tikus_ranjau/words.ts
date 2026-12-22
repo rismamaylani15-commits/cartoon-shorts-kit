@@ -1,0 +1,13 @@
+// Tikus ranjau · CAPTIONS: the words of the voice (words_id.json), one or two at a time, never across a full stop or a breath.
+import words from "./words_id.json";
+import type { Caption } from "../../kit/toon/ToonFilm";
+
+export const CAPTIONS: Caption[] = [];
+for (let i = 0; i < words.length; ) {
+  const a = words[i], b = words[i + 1],
+    two = b && !/[.,?!]$/.test(a.w) && b.a - a.b < 0.3 && (a.w + b.w).length <= 15 && b.b - a.a < 1.1,
+    last = two ? b : a, next = words[i + (two ? 2 : 1)],
+    end = next ? Math.min(next.a, last.b + 0.45) : last.b + 0.3;
+  CAPTIONS.push({ t: two ? `${a.w} ${b.w}` : a.w, f0: Math.round(a.a * 30), f1: Math.round(end * 30) });
+  i += two ? 2 : 1;
+}
