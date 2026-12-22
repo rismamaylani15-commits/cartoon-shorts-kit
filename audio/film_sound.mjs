@@ -1,7 +1,8 @@
 // The sound of a toon film: node audio/film_sound.mjs examples/cannonballs [silent.mp4 [out.mp4]]
 // Reads SOUND from the film (kit/toon/player.ts: Sound), so every effect sits on the second of the movement it belongs to. earshot makes the foley, the
 // blows and the ambience, sfx-tool makes the small soft taps ("sfx:knock_01"), mixes everything and checks the mix. Nothing is recorded or downloaded.
-//   pip install earshot        MIT, github.com/Leonxlnx/earshot        EARSHOT=<path of the command> when it is not on the PATH
+//   earshot                    MIT, github.com/Leonxlnx/earshot        EARSHOT=<path of the command> when it is not on the PATH
+//                              (pip install git+https://github.com/Leonxlnx/earshot; "earshot" on PyPI is another program)
 //   sfx-tool                   MIT, github.com/OpenRootdev/sfx-tool    SFX_TOOL=<path of bin/sfx-tool.js>
 // Writes out/sound/<film>/mix.wav, plan.json and report.json; with a video it also puts the sound under it.
 import { execFileSync, execFile } from "node:child_process";
