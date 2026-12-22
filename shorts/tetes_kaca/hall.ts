@@ -210,8 +210,17 @@ export const contest: TShot = {
             look: [0, 0],
           },
           { t: 6.5, handL: [-0.85, 1.12, 0.15], look: [0.7, -0.1], turn: 0.6, face: F("dot", "smile", { brows: up }) },
-          { t: 7.35, at: D(0.68, -1.22), turn: 0.25, handL: [-0.42, 0.2, 0.3], look: [0.6, 0.3], face: F("shine", "smile") },
-          { t: 8.75, k: 1.2, turn: 0.3, lean: [-0.12, 0.1], handLAt: [2.1, 1.5, -2.55], face: F("shine", "grin", { brows: up }), look: [0.6, 0.5] },
+          { t: 7.35, at: D(0.68, -1.22), hip: 1.06, turn: 0.25, handL: [-0.42, 0.2, 0.3], look: [0.6, 0.3], face: F("shine", "smile") },
+          {
+            t: 8.75,
+            k: 1.2,
+            hip: 1.18,
+            turn: 0.3,
+            lean: [-0.12, 0.1],
+            handLAt: [2.1, 1.5, -2.55],
+            face: F("shine", "grin", { brows: up }),
+            look: [0.6, 0.5],
+          },
           { t: 9.35, lean: [-0.06, 0.02], handLAt: [2.05, 1.72, -2.5], look: [0, 0] },
           { t: 9.6, handLAt: [2.1, 1.48, -2.5], face: F("arc", "grin", { brows: up }) },
           {
@@ -791,7 +800,9 @@ const C0 = 66.1,
   pailC = (t: number, hips: V3): number[] =>
     tween(
       [
-        [12.5, [-0.45, 0.62, 0.5]],
+        [11.95, [-0.98, 0, 0.42]],
+        [12.3, [-0.72, 0.4, 0.5]],
+        [12.6, [-0.42, 0.66, 0.5]],
         [GIVE - 0.45, [-0.2, 0.78, 0.52]],
         [GIVE, [hips[0] / 2 - 0.02, 0.58, 0.42]],
         [LEN, [hips[0] / 2 - 0.02, 0.56, 0.42]],
@@ -885,7 +896,7 @@ export const burst: TShot = {
             face: F("O", "o", { brows: up }),
             look: [0.8, 0],
           },
-          { t: 12.3, at: D(-0.5, 0.42), turn: 0.95, hip: 1.17, lean: [0, 0.02], face: F("arc", "smile"), look: [0.8, 0] },
+          { t: 12.25, at: D(-0.5, 0.42), turn: 0.95, hip: 1.17, lean: [0, 0.02], face: F("arc", "smile"), look: [0.8, 0] },
           {
             t: GIVE + 0.35,
             at: ZERO.at,
@@ -910,7 +921,7 @@ export const burst: TShot = {
       fix: (p, t) => {
         const q = reach(p, "handR", makerC, t, 0.35),
           c = pailC(t, [1.12, 0, 0]),
-          w = smooth(clamp((t - 12.2) / 0.3)) * (1 - smooth(clamp((t - GIVE) / 0.2))),
+          w = smooth(clamp((t - 11.75) / 0.2)) * (1 - smooth(clamp((t - GIVE) / 0.2))),
           to = (s: number, h: V3): V3 => [mix(h[0], (c[0] - 0.14 * s) * 2, w), mix(h[1], (c[1] + 0.24) * 2, w), mix(h[2], (c[2] + 0.12) * 2, w)];
         return w > 0 ? { ...q, handR: to(1, q.handR), handL: to(-0.4, q.handL) } : q;
       },
@@ -936,7 +947,7 @@ export const burst: TShot = {
           { t: 11.8, k: 0.9, hip: 1.15, lean: [0, 0], handL: [-0.4, 0.2, 0.3], face: F("O", "o", { brows: up }), look: [0.7, 0.1] },
           { t: 13.4, face: F("arc", "grin", { brows: up }), hip: 1.18 },
           { t: 14.5, at: D(-0.3, -0.3), turn: -0.4, face: F("lid", "smile", { brows: up }), look: [-0.8, 0.1] },
-          { t: 16.2, at: D(0.55, -1.0), turn: -0.2, handR: [0.42, 0.1, 0.3], face: F("lid", "smile") },
+          { t: 16.2, at: D(0.55, -1.0), hip: 1.05, turn: -0.2, handR: [0.42, 0.1, 0.3], face: F("lid", "smile") },
         ],
       },
       fix: (p, t) => reach(p, "handR", kingC, t, 0.3),
@@ -981,7 +992,7 @@ export const burst: TShot = {
         },
         fix: (p, t) => armsOnDrop(p, t),
       },
-      0,
+      -9, // he is already there, seen through the keyhole
       BANG + 0.05,
     ),
     during(
@@ -1124,7 +1135,7 @@ export const burst: TShot = {
       (front.material as THREE.ShaderMaterial).uniforms.uRay.value = 0.8;
       slug.visible = t > RUN[0] && t < BANG;
       slug.position.set(mix(1.18, 0.62, clamp((t - RUN[0]) / 3.0)), 1.2, 0.5);
-      pail.visible = t > 12.0;
+
       const b = pailC(t, dusty.hips);
       pail.position.set(b[0], b[1] + (t > GIVE ? 0.02 * swing(t - GIVE, 12, 0.3) : 0), b[2]);
       hold(pike, guard.handR, cam, [0, 0], 0.02);
