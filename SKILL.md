@@ -61,6 +61,8 @@ Between stops, decide with the references and keep going.
 | `kit/face/` | rigged face (optional): continuous controls for each eye, lid, brow, cheek, jaw and lip; 12 blended expressions; blinks, saccades and gaze; viseme lip sync; reactions to head turns and body events; MediaPipe retarget (`npm run test:face`, test scene `examples/face_test`) |
 | `kit/noise.ts` | FastNoiseLite helpers (`noise`, `tileable`, `wobble`, `paintPixels`): textures, terrain, living motion; deterministic (`npm run test:noise`) |
 | `tools/trees/` | trees and shrubs from ProcThreeTree (recipes by species) exported as GLB into `public/trees/` (`npm run trees`), loaded with `GLTFLoader` |
+| `tools/animals/` | animals from procedural-animals (fork: `rismamaylani15-commits/threejs-procedural-animals`, MIT): `bake.mjs` bakes individuals with `variant` and `overrides` into `.animal` files (e.g. the Toraja water buffalo = an Angus cow, greyed, wide horns); the film rebuilds them per frame (see `Buffalo` in `shorts/toraja/Toraja.tsx`) |
+| `shorts/toraja/` | a second complete short to copy: scanned PBR ground, a Sculta house, FastNoiseLite mountains, scenes with persistent casts, the one-take camera, buffalo |
 | `examples/pirate_ship/` | a complete 10 s shot to copy: set, lights, cast, acting, camera, checks |
 | `checkers/` | `camera_check.ts`, `contacts.ts` (no render needed); `flaw_scan.py`, `hit_scan.py`, `cam_dump.cjs` (on renders) |
 | `audio/` | `voice_prep.py`, `sound.py`, `sfxlib.py`, `loudness.py` |
@@ -92,6 +94,9 @@ Between stops, decide with the references and keep going.
 - One row per sentence: what the character does (one complete action), a face to camera in every beat, something happening every second, the camera move, the transition.
 
 ### Step 3. The set, with an approved still → `references/look_and_light.md`
+- Real materials: scanned CC0 PBR sets from Poly Haven through `pbrSet` (add them to `scripts/fetch_assets.mjs`); desaturate a scan in the shader when its colour is wrong (see `scanned` in `shorts/toraja/world.ts`). Material Maker crashes in this container (no GPU): use scans here, or maps exported on the user's computer.
+- Buildings and props with a clear shape: model them in Sculta (`npx sculta-3d@0.4.7 eval --scene --pivot base -o public/<short>/x.glb x.sculta`, UV `unwrap()`, named materials the scene replaces), as `shorts/toraja/assets/tongkonan.sculta`.
+- Far hills: one FastNoiseLite ring (ridged, domain-warped) rising out of the valley floor, not separate balls; sink the valley mesh under it so it never pokes through (`mountainGeo` in `shorts/toraja/world.ts`). Grass: ProcThreeTree grass cards (e.g. Cogon Grass) as instances, knee-high, never on the acting grounds.
 - Write the set's level spec first: every part with its detail, materials, lights and living elements. Then build it complete, once. Never build a basic version to improve later.
 - Build it from functions you can reuse (see `examples/pirate_ship/ship.ts`, `world.ts`, `props.ts`): `Builder`, `paintedWood`, `Ropes`, `cloth`, `inkOutline`, `Sea`.
 - Light: one preset per time of day (`examples/pirate_ship/lights.ts`): a strong warm key with a crisp shadow, a blue fill, a painted sky over a free HDRI. Neutral tone mapping. Night is blue and bright, never black. Light comes from sources you can see.
@@ -108,6 +113,8 @@ Between stops, decide with the references and keep going.
 - To see the skeleton: the `PirateShipSkeleton` composition, the `skeleton` prop, or `setSkeletonDebug(true)` from `kit/character/debug.ts`.
 
 ### Step 5. Animation → `references/acting_and_poses.md`
+- **Scenes keep their cast; nobody pops in or out.** Put the actors in scenes (`SCENES` in `shorts/toraja/shots.ts`), not in shots: a scene's cast stays the whole scene and moves by walking from mark to mark (`Mark` = [frame, place, turn]; `onMarks` walks with planted feet). A cast changes only where the camera sees neither cast or under a white flash; `checks.ts` tests it (`NO POPS`).
+- **Every sentence shows its process, not just its result.** Going somewhere = walking there; opening = hands on the lid, the lid rising; burying = digging, then the mound rising while the body sinks; a body lifted out = laid flat to upright over frames (`Lying.k`); new clothes = someone carrying them in and dressing. Animals walk in; they do not appear.
 - A pose is a pure function of the frame (`examples/pirate_ship/acting.ts`): same frame in, same pose out.
 - Tools: `stance()` (weight on one leg), `stepWalk()` (planted feet, 10.6 f per step), `talk()` (one mouth shape per syllable from the word times), `blinkAt()`, `faceChange()`, `ramp()`/`mix3()` for gestures.
 - **Always (the default for every short): expressions, bouncy head and breathing on every character**, as in `examples/pirate_ship/acting.ts`. Leave one out only when the user asks.
