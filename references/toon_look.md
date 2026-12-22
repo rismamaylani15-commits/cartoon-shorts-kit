@@ -70,8 +70,15 @@ splinters, sparks, flash, sun shaft; each has `.at(age in seconds)`). New places
 and an island, `examples/cell_and_field/sets.ts` a closed cell and open land.
 
 ## 4. The characters
-Cards drawn by code (`kit/drawn/`), one drawing per frame, at the size the shot needs. A round white head with a wide hat, a small bean body, thin black limbs with round
-ends, one even warm-black line (`#2b1a20`, never pure black).
+Cards drawn by code (`kit/drawn/`), one drawing per frame, at the size the shot needs. A white head with a wide hat, a small barrel body, thin black limbs with round
+ends, one warm-black line (`#2b1a20`, never pure black).
+- **The head is no circle.** Every head uses one template traced on the references (`kit/drawn/head.ts`): flat at the upper right, straight low sides, the chin a little to the left; the ink is thin on
+  the left (0.02 D) and thick on the right and under the chin (0.05 to 0.075 D). It does not mirror when the face turns.
+- **The body is a barrel, no cone** (`SHAPES`, `widthAt` in `body.ts`): 0.67 D wide at the middle, a flat hem with round corners, round shoulders that draw in to 0.5 D under the head, so there is a small
+  dent where the head sits on the body. `npm run test:shape` holds both to the measured numbers.
+- **One soft crescent of shade on every head** (`CRESCENT` in `build.ts`): the face is flat, then a lavender band (× 0.91, 0.885, 0.945) follows the outline from the right to under the chin, full for
+  0.05 D and gone after 0.14 D. It stays on the right of the picture when the head tilts and follows full cheeks. The light of the scene only tints the head. A low sun (`rim`) also makes the face
+  violet at the top and warm at the bottom.
 - `CAST` in `cast.ts` has the people of the three references as data. **Copy one and change it** for your own short: a hat, a base colour and two or three
   layers make a new person. A published short needs its own people, not the reference channel's.
 - Eyes: `lid` (calm), `dot`, `O` (shock), `arc` (happy), `chevron` (squeezed shut), `shine` (greed: big black eyes full of light). Mouths: `gnash` (straining), `line`, `smirk`, `smile`, `grin`, `lens`, `o`, `teeth`, `wavy`, `frown`. `sweat` adds drops. `wear.glasses`: `round`, `shades`, `aviator`, `monocle`, `mask` (a burglar's black band).

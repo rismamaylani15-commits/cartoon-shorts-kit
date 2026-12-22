@@ -4,10 +4,11 @@
 //   const g = buildDrawn(pose, NAVY, { cam: camInD, k: pixelsPerD });
 import * as THREE from "three";
 import { DIM, solvePose, type Face, type Pose3, type V3 } from "../character/skeleton";
-import { LOOK_GLSL, U, look, mixHex, rgb } from "../toon/look";
+import { LOOK_GLSL, U, hex, look, mixHex, rgb } from "../toon/look";
 import { drawBody, type BodyPlan } from "./body";
 import { drawFeatures, type FaceWear } from "./face";
 import { drawHat, hatBack, hatDrop, type Hat } from "./hats";
+import { FACE, HEAD, edgeAt, headPath } from "./head";
 import { LINE, type Ctx, type P2 } from "./pen";
 
 /** proportions measured on the reference: body 0.92 D under the chin, legs 1.2 D, arms 0.95 D */
@@ -56,19 +57,11 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
     return t * t * (3 - 2 * t);
   };
 
-/** the head: a slightly uneven circle, its ink thin at the upper left and fat at the lower right */
-const headPath = (x: Ctx, g: number, dx = 0, dy = 0, cheeks: Face["cheeks"] = [0, 0]) => {
-  for (let i = 0; i <= 72; i++) {
-    const a = (i / 72) * Math.PI * 2,
-      puff = cheeks[1] * Math.exp(-(((a - 0.66) / 0.31) ** 2)) + cheeks[0] * Math.exp(-(((a - Math.PI + 0.66) / 0.31) ** 2)), // stuffed cheeks: low on the sides
-      l = 1 + 0.009 * Math.cos(2 * a + 0.7) + 0.007 * Math.cos(3 * a + 1.1) + 0.29 * puff,
-      X = dx + Math.cos(a) * (0.5 - g) * l,
-      Y = dy + Math.sin(a) * (0.487 - g) * l;
-    i ? x.lineTo(X, Y) : x.moveTo(X, Y);
-  }
-  x.closePath();
-};
-const paintHead = (x: Ctx, pose: Pose3, st: DrawnStyle, rel: number, rim?: string) => {
+/** the painter's shade on every head: a flat face and one soft lavender crescent along the outline, low on the right (about 0.05 D deep, then
+ *  0.09 D of fade), measured on ten heads of the reference in day, street, night and dusk light. The light part is a smaller copy of the
+ *  face's own edge moved up and left, so the crescent follows full cheeks; it stays on the right of the picture when the head tilts. */
+const CRESCENT = { move: [-0.057, -0.058] as P2, inset: 0.0165, soft: 0.047, color: "#e8e2f1" };
+const paintHead = (x: Ctx, pose: Pose3, st: DrawnStyle, rel: number, tilt: number, rim?: string) => {
   const s = Math.sin(rel),
     c = Math.cos(rel),
     skin = st.skin ?? "#fcf7f3",
@@ -76,21 +69,32 @@ const paintHead = (x: Ctx, pose: Pose3, st: DrawnStyle, rel: number, rim?: strin
   st.hats.forEach((h) => hatBack(x, h, s));
   x.fillStyle = LINE;
   x.beginPath();
-  headPath(x, 0, 0, 0, pose.face.cheeks);
+  headPath(x, HEAD, 0, [0, 0], pose.face.cheeks);
   x.fill();
   x.save();
   x.beginPath();
-  headPath(x, 0.0415, -0.0175, -0.019, pose.face.cheeks);
+  headPath(x, FACE, 0, [0, 0], pose.face.cheeks);
   x.clip();
-  x.fillStyle = skin;
+  const { move, inset, soft, color } = CRESCENT,
+    dark = rgb(skin).multiply(rgb(color)),
+    onScreen = ([a, b]: P2): P2 => [a * Math.cos(tilt) + b * Math.sin(tilt), b * Math.cos(tilt) - a * Math.sin(tilt)], // undoes the head's tilt
+    to = onScreen(move);
+  x.fillStyle = hex(dark);
   x.fillRect(-1, -1, 2, 2);
-  const g = x.createRadialGradient(-0.12, -0.14, 0.28, -0.07, -0.08, 0.62);
-  g.addColorStop(0, "rgba(214,196,220,0)");
-  g.addColorStop(0.55, "rgba(218,202,224,0.3)");
-  g.addColorStop(1, "rgba(190,166,200,0.75)");
-  x.fillStyle = g;
-  x.fillRect(-1, -1, 2, 2);
+  for (let k = 1 / 16; k <= 1; k += 1 / 16) {
+    x.fillStyle = hex(dark.clone().lerp(rgb(skin), ss(0, 1, k)));
+    x.beginPath();
+    headPath(x, FACE, inset + soft * (2 * k - 1), to, pose.face.cheeks);
+    x.fill();
+  }
   if (rim) {
+    const g = x.createLinearGradient(...onScreen([0, -0.3]), ...onScreen([0, 0.4])); // a low sun lights the face from below: violet on top
+    g.addColorStop(0, "#e6ebff");
+    g.addColorStop(1, "#ffffff");
+    x.globalCompositeOperation = "multiply";
+    x.fillStyle = g;
+    x.fillRect(-1, -1, 2, 2);
+    x.globalCompositeOperation = "source-over";
     x.strokeStyle = rim;
     x.lineWidth = 0.04;
     x.lineCap = "butt";
@@ -99,7 +103,7 @@ const paintHead = (x: Ctx, pose: Pose3, st: DrawnStyle, rel: number, rim?: strin
       [2.15, 2.75],
     ]) {
       x.beginPath();
-      x.ellipse(-0.0175, -0.019, 0.455, 0.442, 0, a, b);
+      for (let i = 0; i <= 12; i++) x.lineTo(...edgeAt(FACE, a + ((b - a) * i) / 12, 0, [0, 0], pose.face.cheeks));
       x.stroke();
     }
   }
@@ -108,7 +112,7 @@ const paintHead = (x: Ctx, pose: Pose3, st: DrawnStyle, rel: number, rim?: strin
     x.save();
     x.globalAlpha = front;
     x.beginPath();
-    headPath(x, -0.02, 0, 0, pose.face.cheeks);
+    headPath(x, HEAD, -0.02, [0, 0], pose.face.cheeks);
     x.clip();
     drawFeatures(
       x,
@@ -227,7 +231,8 @@ export const buildDrawn = (pose: Pose3, st: DrawnStyle, env: DrawnEnv): THREE.Gr
       return new THREE.Color().setRGB(v.x, v.y, v.z, THREE.SRGBColorSpace);
     };
 
-  const card = (o: THREE.Vector3, size: number, order: number, pale: number, paint: (x: Ctx) => void) => {
+  /** flat: the light does not shade it (the head: its crescent is painted) */
+  const card = (o: THREE.Vector3, size: number, order: number, pale: number, flat: boolean, paint: (x: Ctx) => void) => {
     const c = document.createElement("canvas");
     c.width = c.height = Math.max(32, Math.round(size * K));
     const x = c.getContext("2d")!,
@@ -245,7 +250,7 @@ export const buildDrawn = (pose: Pose3, st: DrawnStyle, env: DrawnEnv): THREE.Gr
       uniforms: {
         uMap: { value: tex },
         uL: { value: rgb(mixHex(look.character.light, "#ffffff", pale)) },
-        uS: { value: rgb(mixHex(look.character.shade, "#ffffff", pale)) },
+        uS: { value: rgb(mixHex(flat ? look.character.light : look.character.shade, "#ffffff", pale)) },
         uR: { value: R },
         uU: { value: Uc },
         uF: { value: F },
@@ -271,7 +276,7 @@ export const buildDrawn = (pose: Pose3, st: DrawnStyle, env: DrawnEnv): THREE.Gr
       h = Math.hypot(...d) || 1;
     return { p: to2(a.p, mid), n: [-d[1] / h, d[0] / h] as P2 };
   };
-  card(mid, pose.fat ? 2.3 : 1.9, 0, 0.35, (x) =>
+  card(mid, pose.fat ? 2.3 : 1.9, 0, 0.35, false, (x) =>
     drawBody(x, st.body, spine, Math.sin(bodyRel), M.chin + 0.1, look.character.rim, pose.fat, pose.loot),
   );
 
@@ -279,13 +284,13 @@ export const buildDrawn = (pose: Pose3, st: DrawnStyle, env: DrawnEnv): THREE.Gr
   const hs = pose.head?.squash ?? 1,
     up2: P2 = [jt.headAxis.dot(R), jt.headAxis.dot(Uc)],
     tilt = Math.atan2(up2[0], up2[1]);
-  card(lift(jt.head, 0.1), 2.5, 0.2, 0, (x) => {
+  card(lift(jt.head, 0.1), 2.5, 0.2, 0, true, (x) => {
     x.rotate(tilt);
     x.translate(0, 0.487);
     x.scale(1 / Math.sqrt(hs), hs);
     x.translate(0, -0.487);
     if (st.faceScale) x.scale(st.faceScale, st.faceScale);
-    paintHead(x, pose, st, headRel, look.character.rim);
+    paintHead(x, pose, st, headRel, tilt, look.character.rim);
   });
 
   // --- limbs
@@ -329,9 +334,10 @@ export const buildDrawn = (pose: Pose3, st: DrawnStyle, env: DrawnEnv): THREE.Gr
     const inFront = Math.max(ss(-0.13, -0.04, sdp), ss(-0.02, 0.12, hd)),
       arm = pose.rubber?.[sd] ? [sh, ...pose.rubber[sd]!.map((v) => new THREE.Vector3(...v))] : bend(sh, el, ha, 0.55);
     const ka = (1 - inFront) * 0.9,
+      over = ss(0.4, 0.6, inFront), // before or behind the body: hardly ever half-way, or the shoulder pokes through the shirt
       L = arm.map((p) => {
         const d = depth(p);
-        return lift(p, (Math.max(d, 0.05) - d) * inFront + (Math.min(d, -0.05) - d) * (1 - inFront) * (Math.abs(to2(p, mid)[0]) < 0.4 ? 1 : 0));
+        return lift(p, (Math.max(d, 0.05) - d) * over + (Math.min(d, -0.05) - d) * (1 - over) * (Math.abs(to2(p, mid)[0]) < 0.4 ? 1 : 0));
       });
     tube(L, M.stroke * 1.02, ink(ka));
     const H = L[L.length - 1],

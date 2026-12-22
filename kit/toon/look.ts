@@ -10,7 +10,7 @@ export const rgb = (h: string) => {
   const c = parseInt(h.slice(1), 16);
   return new THREE.Vector3(((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255);
 };
-const hex = (v: THREE.Vector3) =>
+export const hex = (v: THREE.Vector3) =>
   "#" +
   [v.x, v.y, v.z]
     .map((n) =>
