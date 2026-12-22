@@ -1,0 +1,747 @@
+// KIT · DRAWN · HATS AND HAIR of the references, painted in head space (D, y down, origin = centre of the head, radius 0.5 × 0.485).
+// s = where the face points on screen (−1 left … +1 right): fronts (visor, badge) go there, backs (knot, tail) the other way.
+import { mixHex } from "../toon/look";
+import { LINE, disc, patch, poly, sheen, type Ctx, type P2 } from "./pen";
+
+export type Hat =
+  | { t: "bandana"; color: string; dots?: string; knot?: boolean }
+  | {
+      t: "brim";
+      /** half width, height and roundness (0 flat … 1 dome) */ crown: [number, number, number];
+      brim: [number, number];
+      color: string;
+      brimColor?: string;
+      band?: string;
+      bandH?: number;
+      y?: number;
+      tilt?: number;
+      sideburn?: string;
+      ragged?: boolean;
+    }
+  | { t: "knit"; color: string; tail?: "flop" | "pom" }
+  | { t: "pirate"; color?: string; trim?: string }
+  | { t: "kepi"; color: string }
+  | { t: "cop"; color?: string; hair?: string }
+  | { t: "flatcap"; color: string }
+  | { t: "turban"; color: string; hair: string; feather?: string }
+  | { t: "visor"; color: string }
+  | { t: "hair"; style: "tuft" | "crop" | "bald" | "bob" | "side"; color: string }
+  | { t: "lamp" };
+
+/** black straw hat of the navy sailor, boater, bowler and farmer hat: the same drawing with other numbers */
+export const HATS = {
+  sailor: { t: "brim", crown: [0.31, 0.25, 0.85], brim: [0.54, 0.062], color: "#2b2934", band: "#f1cdb9", bandH: 0.045, sideburn: "#3a2a2c" },
+  straw: { t: "brim", crown: [0.33, 0.26, 0.8], brim: [0.55, 0.075], color: "#f3ead9", band: "#26222c", bandH: 0.06, sideburn: "#4a2f26" },
+  boater: {
+    t: "brim",
+    crown: [0.2, 0.21, 0.06],
+    brim: [0.31, 0.034],
+    color: "#6a3a26",
+    band: "#ead3a6",
+    bandH: 0.075,
+    brimColor: "#33262a",
+    y: -0.44,
+    tilt: 0.02,
+  },
+  bowler: { t: "brim", crown: [0.35, 0.28, 1], brim: [0.46, 0.05], color: "#54382f", band: "#2c2228", bandH: 0.045, y: -0.27, tilt: 0.12 },
+  farmer: { t: "brim", crown: [0.32, 0.32, 0.85], brim: [0.8, 0.15], color: "#e8b75a", band: "#2f5aa8", bandH: 0.08, y: -0.27, ragged: true },
+} satisfies Record<string, Hat>;
+
+const dome = (x: Ctx, w: number, y0: number, h: number, r: number) => {
+  const y1 = y0 - h;
+  x.moveTo(-w, y0);
+  x.bezierCurveTo(-w * (1 + 0.04 * r), y0 - h * (0.55 + 0.35 * (1 - r)), -w * (0.94 - 0.24 * r), y1, -w * 0.9 * (1 - 0.72 * r), y1);
+  x.lineTo(w * 0.9 * (1 - 0.72 * r), y1);
+  x.bezierCurveTo(w * (0.94 - 0.24 * r), y1, w * (1 + 0.04 * r), y0 - h * (0.55 + 0.35 * (1 - r)), w, y0);
+};
+const glint = (x: Ctx, cx: number, cy: number, rx: number, ry: number, a0: number, a1: number, w: number, c: string) => {
+  x.save();
+  x.strokeStyle = c;
+  x.lineCap = "round";
+  x.lineWidth = w;
+  x.beginPath();
+  x.ellipse(cx, cy, rx, ry, 0, a0, a1);
+  x.stroke();
+  x.restore();
+};
+const PI = Math.PI;
+
+/** hair and cloth behind the head: painted before it */
+export const hatBack = (x: Ctx, o: Hat, s: number) => {
+  const b = s > 0 ? -1 : 1;
+  if (o.t === "turban" || (o.t === "hair" && o.style === "bob")) {
+    const c = o.t === "turban" ? o.hair : o.color;
+    patch(
+      x,
+      () => {
+        x.moveTo(-0.5, -0.25);
+        x.bezierCurveTo(-0.62, 0.05, -0.6, 0.28, -0.44, 0.3);
+        x.lineTo(0.44 + 0.1 * b * Math.abs(s), 0.3);
+        x.bezierCurveTo(0.62, 0.28, 0.66, 0.02, 0.5, -0.25);
+        x.closePath();
+      },
+      c,
+      0.03,
+      () => sheen(x, -0.6, -0.3, 0.6, 0.4),
+    );
+  }
+};
+
+export const drawHat = (x: Ctx, o: Hat, s: number) => {
+  const b = s > 0 ? -1 : 1,
+    f = -b,
+    side = Math.min(1, Math.abs(s) * 1.4);
+  x.save();
+  switch (o.t) {
+    case "bandana": {
+      if (o.knot !== false && Math.abs(s) > 0.22) {
+        // knot and two tails at the back
+        const X = b * 0.485,
+          Y = -0.2,
+          dk = mixHex(o.color, "#5a1016", 0.4);
+        for (const [dx, dy, w] of [
+          [0.15, 0.13, 0.034],
+          [0.05, 0.2, 0.034],
+        ] as const)
+          patch(
+            x,
+            () => {
+              x.moveTo(X, Y - 0.02);
+              x.quadraticCurveTo(X + b * dx * 0.9, Y + dy * 0.2, X + b * dx, Y + dy);
+              x.lineTo(X + b * (dx - w * 1.6), Y + dy - 0.008);
+              x.quadraticCurveTo(X + b * dx * 0.3, Y + dy * 0.45, X, Y + 0.02);
+              x.closePath();
+            },
+            dk,
+            0.013,
+          );
+        patch(x, () => disc(x, X, Y, 0.05, 0.042, b * 0.5), mixHex(o.color, "#5a1016", 0.15), 0.017);
+      }
+      const path = () => {
+        x.moveTo(-0.478, -0.065);
+        x.bezierCurveTo(-0.5, -0.31, -0.32, -0.505, 0, -0.505);
+        x.bezierCurveTo(0.32, -0.505, 0.5, -0.31, 0.478, -0.08);
+        x.quadraticCurveTo(0, -0.14, -0.478, -0.065);
+        x.closePath();
+      };
+      patch(x, path, o.color, 0.026, () => {
+        sheen(x, -0.35, -0.6, 0.45, 0.05, 0.1, 0.2);
+        glint(x, 0, -0.03, 0.455, 0.445, PI * 1.12, PI * 1.56, 0.04, "rgba(255,190,160,0.42)");
+        glint(x, 0, -0.03, 0.47, 0.462, PI * 1.2, PI * 1.45, 0.012, "rgba(255,235,220,0.5)");
+        x.fillStyle = o.dots ?? "#ffe4c4";
+        const k = 0.1 * s;
+        for (const [px, py] of [
+          [-0.01, -0.44],
+          [-0.24, -0.36],
+          [-0.095, -0.305],
+          [0.075, -0.3],
+          [0.225, -0.345],
+          [-0.385, -0.185],
+          [-0.235, -0.215],
+          [0.205, -0.2],
+          [-0.29, -0.088],
+          [0.385, -0.17],
+          [0.06, -0.135],
+        ] as P2[]) {
+          const u = px + k;
+          if (Math.abs(u) > 0.44) continue;
+          x.beginPath();
+          disc(x, u, py + 0.03 * Math.abs(k), 0.0225 * Math.sqrt(1 - u * u), 0.0225);
+          x.fill();
+        }
+      });
+      break;
+    }
+    case "brim": {
+      const y = o.y ?? -0.285,
+        [w, h, r] = o.crown,
+        [bx, by] = o.brim,
+        bc = o.brimColor ?? o.color;
+      if (o.sideburn && side > 0.2) {
+        x.fillStyle = o.sideburn;
+        x.beginPath();
+        x.moveTo(b * 0.4, -0.27);
+        x.lineTo(b * 0.47, -0.27);
+        x.lineTo(b * 0.488, -0.06);
+        x.lineTo(b * 0.452, -0.13);
+        x.lineTo(b * 0.445, -0.075);
+        x.lineTo(b * 0.41, -0.17);
+        x.closePath();
+        x.fill();
+      }
+      x.translate(0, y);
+      x.rotate((o.tilt ?? 0) * (s || 1));
+      const brim = () => {
+        if (!o.ragged) return disc(x, 0, 0, bx, by);
+        const n = 26;
+        for (let i = 0; i <= n; i++) {
+          const a = (i / n) * PI * 2,
+            q = 1 + (i % 2 ? 0.014 : -0.01);
+          i ? x.lineTo(Math.cos(a) * bx * q, Math.sin(a) * by * q) : x.moveTo(Math.cos(a) * bx * q, 0);
+        }
+        x.closePath();
+      };
+      patch(x, brim, bc, 0.024, () => {
+        const g = x.createLinearGradient(0, -by, 0, by);
+        g.addColorStop(0, "rgba(20,10,25,0.35)");
+        g.addColorStop(0.45, "rgba(255,255,255,0)");
+        g.addColorStop(0.62, "rgba(255,240,235,0.32)");
+        g.addColorStop(1, "rgba(20,10,25,0.25)");
+        x.fillStyle = g;
+        x.fillRect(-1, -1, 2, 2);
+      });
+      patch(
+        x,
+        () => {
+          dome(x, w, 0, h, r);
+          x.quadraticCurveTo(0, by * 0.95, -w, 0);
+          x.closePath();
+        },
+        o.color,
+        0.024,
+        () => {
+          sheen(x, -w, -h, w, 0.05, 0.12, 0.35);
+          if (o.band) {
+            const bh = o.bandH ?? 0.05;
+            x.fillStyle = o.band;
+            x.beginPath();
+            x.moveTo(-w - 0.05, -bh - 0.012);
+            x.quadraticCurveTo(0, by * 0.95 - bh - 0.012, w + 0.05, -bh - 0.012);
+            x.lineTo(w + 0.05, -0.012);
+            x.quadraticCurveTo(0, by * 0.95 - 0.012, -w - 0.05, -0.012);
+            x.closePath();
+            x.fill();
+            x.fillStyle = "rgba(40,10,30,0.25)";
+            x.fillRect(w * 0.45, -bh - 0.06, w, bh + 0.2);
+          }
+          x.fillStyle = "rgba(255,246,240,0.6)";
+          x.beginPath();
+          x.ellipse(-w * 0.58, -h * 0.62, 0.05, 0.02, -0.75, 0, 7);
+          x.fill();
+          x.fillStyle = "rgba(255,246,240,0.3)";
+          x.beginPath();
+          x.ellipse(-w * 0.12, -h * 0.84, 0.1, 0.016, -0.08, 0, 7);
+          x.fill();
+        },
+      );
+      break;
+    }
+    case "knit": {
+      x.save();
+      x.scale(b, 1);
+      const dk = mixHex(o.color, "#3a0d18", 0.25);
+      if (o.tail === "pom") {
+        patch(
+          x,
+          () => {
+            x.moveTo(0.05, -0.52);
+            x.bezierCurveTo(0.35, -0.6, 0.55, -0.5, 0.62, -0.26);
+            x.lineTo(0.5, -0.24);
+            x.bezierCurveTo(0.48, -0.34, 0.4, -0.36, 0.3, -0.34);
+            x.closePath();
+          },
+          o.color,
+          0.026,
+          () => sheen(x, 0, -0.7, 0.6, -0.1, 0.2, 0.35),
+        );
+      }
+      patch(
+        x,
+        () => {
+          x.moveTo(-0.485, -0.17);
+          x.bezierCurveTo(-0.52, -0.4, -0.32, -0.54, 0, -0.55);
+          if (o.tail === "flop") {
+            x.bezierCurveTo(0.24, -0.6, 0.56, -0.56, 0.63, -0.4);
+            x.bezierCurveTo(0.65, -0.3, 0.55, -0.27, 0.485, -0.32);
+          } else x.bezierCurveTo(0.3, -0.54, 0.5, -0.42, 0.49, -0.3);
+          x.lineTo(0.485, -0.17);
+          x.quadraticCurveTo(0, -0.115, -0.485, -0.17);
+          x.closePath();
+        },
+        o.color,
+        0.026,
+        () => {
+          sheen(x, -0.4, -0.6, 0.45, -0.1, 0.22, 0.32);
+          x.strokeStyle = dk;
+          x.lineWidth = 0.011;
+          x.beginPath();
+          for (let i = -12; i <= 12; i++) {
+            const u = i * 0.04;
+            x.moveTo(u, -0.29 - 0.02 * (i % 2));
+            x.lineTo(u * 1.02, -0.1);
+          }
+          x.stroke();
+          x.strokeStyle = "rgba(43,20,28,0.75)";
+          x.lineWidth = 0.013;
+          x.beginPath();
+          x.moveTo(-0.5, -0.29);
+          x.quadraticCurveTo(0, -0.25, 0.5, -0.3);
+          x.stroke();
+        },
+      );
+      if (o.tail === "pom")
+        patch(
+          x,
+          () => disc(x, 0.6, -0.21, 0.075),
+          "#fbf3ec",
+          0.024,
+          () => sheen(x, 0.52, -0.3, 0.68, -0.12, 0, 0.25),
+        );
+      x.restore();
+      break;
+    }
+    case "pirate": {
+      const c = o.color ?? "#3c2f3a",
+        trim = o.trim ?? "#d99a2e",
+        e = 0.04 * s;
+      patch(
+        x,
+        () => {
+          x.moveTo(-0.38, -0.38);
+          x.bezierCurveTo(-0.4, -0.56, -0.22, -0.665, 0.0, -0.665);
+          x.bezierCurveTo(0.22, -0.665, 0.4, -0.56, 0.38, -0.38);
+          x.closePath();
+        },
+        c,
+        0.026,
+        () => {
+          sheen(x, -0.3, -0.7, 0.35, -0.35, 0.16, 0.3);
+          glint(x, 0, -0.4, 0.31, 0.22, PI * 1.15, PI * 1.5, 0.018, "rgba(255,220,230,0.2)");
+        },
+      );
+      patch(
+        x,
+        () => {
+          x.moveTo(-0.6, -0.475);
+          x.quadraticCurveTo(0, -0.075, 0.6, -0.475);
+          x.bezierCurveTo(0.46, -0.36, 0.4, -0.36, 0.32, -0.42);
+          x.bezierCurveTo(0.2, -0.495, 0.1, -0.49, 0, -0.465);
+          x.bezierCurveTo(-0.1, -0.49, -0.2, -0.495, -0.32, -0.42);
+          x.bezierCurveTo(-0.4, -0.36, -0.46, -0.36, -0.6, -0.475);
+          x.closePath();
+        },
+        mixHex(c, "#000000", 0.08),
+        0.026,
+        () => {
+          sheen(x, -0.3, -0.5, 0.4, -0.2, 0.14, 0.25);
+          x.strokeStyle = trim;
+          x.lineWidth = 0.034;
+          x.beginPath();
+          x.moveTo(-0.6, -0.482);
+          x.quadraticCurveTo(0, -0.094, 0.6, -0.482);
+          x.stroke();
+          x.strokeStyle = "rgba(255,230,150,0.5)";
+          x.lineWidth = 0.008;
+          x.beginPath();
+          x.moveTo(-0.5, -0.428);
+          x.quadraticCurveTo(-0.2, -0.29, 0.0, -0.298);
+          x.stroke();
+        },
+      );
+      x.fillStyle = "#e9dfe2";
+      x.beginPath();
+      disc(x, e, -0.53, 0.06, 0.055);
+      x.fill();
+      x.fillRect(e - 0.03, -0.5, 0.06, 0.036);
+      x.fillStyle = c;
+      x.beginPath();
+      disc(x, e - 0.022, -0.53, 0.0125);
+      disc(x, e + 0.022, -0.53, 0.0125);
+      x.fill();
+      break;
+    }
+    case "kepi": {
+      x.scale(f, 1); // the front is at +x
+      const bx = 0.3 * side;
+      patch(
+        x,
+        () => {
+          x.moveTo(-0.485, -0.15);
+          x.lineTo(-0.46, -0.585);
+          x.quadraticCurveTo(0, -0.63, 0.27, -0.56);
+          x.quadraticCurveTo(0.35, -0.53, 0.38, -0.44);
+          x.lineTo(0.475, -0.2);
+          x.quadraticCurveTo(0, -0.12, -0.485, -0.15);
+          x.closePath();
+        },
+        o.color,
+        0.028,
+        () => {
+          sheen(x, 0.45, -0.65, -0.45, -0.1, 0.3, 0.28);
+          glint(x, 0, 0.3, 0.42, 0.86, PI * 1.46, PI * 1.76, 0.022, "rgba(210,225,255,0.45)");
+          x.strokeStyle = mixHex(o.color, "#0a0a22", 0.5);
+          x.lineWidth = 0.03;
+          x.beginPath();
+          x.moveTo(-0.5, -0.19);
+          x.quadraticCurveTo(0, -0.16, 0.5, -0.24);
+          x.stroke();
+        },
+      );
+      patch(
+        x,
+        () => {
+          x.moveTo(-0.1 + bx, -0.175);
+          x.quadraticCurveTo(0.24 + bx, -0.245, 0.46 + bx * 0.8, -0.205);
+          x.quadraticCurveTo(0.35 + bx * 0.6, -0.14, -0.08 + bx, -0.145);
+          x.closePath();
+        },
+        "#2c2b36",
+        0.017,
+        () => glint(x, 0.25 + bx, -0.12, 0.2, 0.08, PI * 1.2, PI * 1.7, 0.012, "rgba(255,255,255,0.5)"),
+      );
+      x.strokeStyle = LINE;
+      x.lineCap = "round";
+      for (const w of [0.034, 0.02]) {
+        x.lineWidth = w;
+        x.beginPath();
+        for (const d of [-1, 1]) {
+          x.moveTo(bx * 0.55 - 0.045, -0.4 - d * 0.034);
+          x.lineTo(bx * 0.55 + 0.045, -0.4 + d * 0.034);
+        }
+        x.stroke();
+        x.strokeStyle = "#f2c02c";
+      }
+      break;
+    }
+    case "cop": {
+      const c = o.color ?? "#2f3344",
+        u = f * 0.26 * side;
+      if (o.hair) {
+        x.save();
+        x.beginPath();
+        x.ellipse(0, 0, 0.475, 0.462, 0, 0, 7);
+        x.clip();
+        x.fillStyle = o.hair;
+        x.beginPath();
+        x.moveTo(b * 0.5, -0.3);
+        x.lineTo(b * 0.5, 0.02);
+        x.quadraticCurveTo(b * 0.34, 0.06, b * 0.2, -0.04);
+        x.lineTo(b * 0.08, -0.25);
+        x.closePath();
+        x.fill();
+        x.strokeStyle = LINE;
+        x.lineWidth = 0.012;
+        x.stroke();
+        x.restore();
+      }
+      patch(
+        x,
+        () => {
+          x.moveTo(-0.49, -0.24);
+          x.bezierCurveTo(-0.6, -0.34, -0.64, -0.45, -0.5, -0.5);
+          x.quadraticCurveTo(0, -0.64, 0.5, -0.5);
+          x.bezierCurveTo(0.64, -0.45, 0.6, -0.34, 0.49, -0.24);
+          x.quadraticCurveTo(0, -0.34, -0.49, -0.24);
+          x.closePath();
+        },
+        c,
+        0.028,
+        () => {
+          sheen(x, -0.4, -0.6, 0.5, -0.2, 0.25, 0.3);
+          glint(x, 0, -0.22, 0.5, 0.3, PI * 1.2, PI * 1.55, 0.026, "rgba(215,225,255,0.35)");
+        },
+      );
+      patch(
+        x,
+        () => {
+          x.moveTo(-0.495, -0.27);
+          x.quadraticCurveTo(0, -0.375, 0.495, -0.27);
+          x.lineTo(0.49, -0.165);
+          x.quadraticCurveTo(0, -0.27, -0.49, -0.165);
+          x.closePath();
+        },
+        mixHex(c, "#000000", 0.35),
+        0.022,
+      );
+      patch(
+        x,
+        () => {
+          x.moveTo(u - 0.38, -0.205);
+          x.quadraticCurveTo(u, -0.29, u + 0.38, -0.205);
+          x.quadraticCurveTo(u + 0.34, -0.09, u, -0.105);
+          x.quadraticCurveTo(u - 0.34, -0.09, u - 0.38, -0.205);
+          x.closePath();
+        },
+        "#20212c",
+        0.02,
+        () => glint(x, u - 0.05, -0.05, 0.26, 0.12, PI * 1.2, PI * 1.6, 0.02, "rgba(230,235,255,0.55)"),
+      );
+      x.strokeStyle = "#e0ae35";
+      x.lineWidth = 0.018;
+      x.beginPath();
+      x.moveTo(u - 0.37, -0.212);
+      x.quadraticCurveTo(u, -0.297, u + 0.37, -0.212);
+      x.stroke();
+      patch(
+        x,
+        () => {
+          const X = u * 0.8,
+            Y = -0.415;
+          x.moveTo(X, Y - 0.075);
+          x.lineTo(X + 0.055, Y - 0.05);
+          x.quadraticCurveTo(X + 0.055, Y + 0.035, X, Y + 0.07);
+          x.quadraticCurveTo(X - 0.055, Y + 0.035, X - 0.055, Y - 0.05);
+          x.closePath();
+        },
+        "#f0c23c",
+        0.012,
+        () => sheen(x, u - 0.06, -0.5, u + 0.06, -0.34, 0.4, 0.3),
+      );
+      break;
+    }
+    case "flatcap": {
+      patch(
+        x,
+        () => {
+          x.moveTo(-0.49, -0.2);
+          x.bezierCurveTo(-0.6, -0.36, -0.42, -0.55, 0, -0.555);
+          x.bezierCurveTo(0.42, -0.55, 0.6, -0.36, 0.49, -0.2);
+          x.quadraticCurveTo(0, -0.33, -0.49, -0.2);
+          x.closePath();
+        },
+        o.color,
+        0.028,
+        () => {
+          sheen(x, -0.4, -0.6, 0.45, -0.15, 0.24, 0.3);
+          x.strokeStyle = "rgba(30,15,30,0.4)";
+          x.lineWidth = 0.011;
+          x.beginPath();
+          for (const u of [-0.75, -0.38, 0, 0.38, 0.75]) {
+            x.moveTo(0, -0.555);
+            x.quadraticCurveTo(u * 0.6, -0.5, u * 0.66, -0.22);
+          }
+          x.stroke();
+        },
+      );
+      patch(
+        x,
+        () => {
+          const u = f * 0.2 * side;
+          x.moveTo(u - 0.34, -0.245);
+          x.quadraticCurveTo(u, -0.35, u + 0.34, -0.245);
+          x.quadraticCurveTo(u + 0.2, -0.16, u, -0.185);
+          x.quadraticCurveTo(u - 0.2, -0.16, u - 0.34, -0.245);
+          x.closePath();
+        },
+        mixHex(o.color, "#1a1020", 0.3),
+        0.02,
+      );
+      x.fillStyle = LINE;
+      x.beginPath();
+      disc(x, 0, -0.565, 0.026, 0.016);
+      x.fill();
+      break;
+    }
+    case "turban": {
+      if (o.feather) {
+        x.save();
+        x.translate(b * 0.12, -0.45);
+        x.rotate(b * 0.35);
+        patch(
+          x,
+          () => {
+            x.moveTo(0, 0);
+            x.bezierCurveTo(-0.13, -0.12, -0.1, -0.4, 0.06, -0.52);
+            x.bezierCurveTo(0.14, -0.36, 0.1, -0.12, 0, 0);
+          },
+          o.feather!,
+          0.016,
+          () => {
+            x.strokeStyle = "rgba(60,40,70,0.35)";
+            x.lineWidth = 0.008;
+            x.beginPath();
+            x.moveTo(0, 0);
+            x.quadraticCurveTo(-0.02, -0.25, 0.05, -0.5);
+            for (let i = 1; i < 8; i++) {
+              const t = -i * 0.06;
+              x.moveTo(0, t);
+              x.lineTo(-0.1, t - 0.05);
+              x.moveTo(0.01, t);
+              x.lineTo(0.1, t - 0.04);
+            }
+            x.stroke();
+          },
+        );
+        x.restore();
+      }
+      patch(
+        x,
+        () => {
+          x.moveTo(-0.5, -0.09);
+          x.bezierCurveTo(-0.55, -0.36, -0.33, -0.54, 0, -0.54);
+          x.bezierCurveTo(0.33, -0.54, 0.55, -0.36, 0.5, -0.12);
+          x.quadraticCurveTo(0, -0.24, -0.5, -0.09);
+          x.closePath();
+        },
+        o.color,
+        0.028,
+        () => {
+          sheen(x, -0.35, -0.6, 0.45, -0.05, 0.25, 0.3);
+          x.strokeStyle = "rgba(60,5,40,0.45)";
+          x.lineWidth = 0.013;
+          x.beginPath();
+          for (const q of [0.0, 0.1, 0.19]) {
+            x.moveTo(-0.52, -0.2 - q);
+            x.quadraticCurveTo(0, -0.33 - q * 1.1, 0.52, -0.2 - q);
+          }
+          x.stroke();
+        },
+      );
+      break;
+    }
+    case "visor": {
+      patch(
+        x,
+        () => {
+          x.moveTo(-0.5, -0.12);
+          x.quadraticCurveTo(0, -0.24, 0.5, -0.12);
+          x.lineTo(0.485, -0.2);
+          x.quadraticCurveTo(0, -0.33, -0.485, -0.2);
+          x.closePath();
+        },
+        mixHex(o.color, "#0b1c14", 0.35),
+        0.02,
+      );
+      patch(
+        x,
+        () => {
+          const u = f * 0.12 * side;
+          x.moveTo(u - 0.45, -0.19);
+          x.quadraticCurveTo(u, -0.31, u + 0.45, -0.19);
+          x.quadraticCurveTo(u + 0.6, -0.1, u + 0.42, -0.1);
+          x.quadraticCurveTo(u, -0.2, u - 0.42, -0.1);
+          x.quadraticCurveTo(u - 0.6, -0.1, u - 0.45, -0.19);
+          x.closePath();
+        },
+        o.color,
+        0.022,
+        () => {
+          sheen(x, -0.4, -0.3, 0.45, -0.05, 0.35, 0.25);
+          glint(x, 0, 0.1, 0.4, 0.3, PI * 1.25, PI * 1.5, 0.016, "rgba(255,255,255,0.6)");
+        },
+      );
+      break;
+    }
+    case "hair": {
+      const c = o.color;
+      if (o.style === "bald") {
+        x.save();
+        x.beginPath();
+        x.ellipse(0, 0, 0.475, 0.462, 0, 0, 7);
+        x.clip();
+        patch(
+          x,
+          () =>
+            poly(x, [
+              [b * 0.52, -0.3],
+              [b * 0.3, -0.36],
+              [b * 0.34, -0.2],
+              [b * 0.4, -0.02],
+              [b * 0.52, 0.05],
+            ]),
+          c,
+          0.009,
+        );
+        x.restore();
+        break;
+      }
+      if (o.style === "side") {
+        x.save();
+        x.beginPath();
+        x.ellipse(0, 0, 0.475, 0.462, 0, 0, 7);
+        x.clip();
+        x.fillStyle = c;
+        x.beginPath();
+        x.moveTo(b * 0.6, -0.6);
+        x.lineTo(b * 0.6, 0.03);
+        x.quadraticCurveTo(b * 0.36, 0.06, b * 0.27, -0.12);
+        x.quadraticCurveTo(b * 0.02, -0.18, f * 0.5, -0.28);
+        x.lineTo(f * 0.5, -0.6);
+        x.fill();
+        x.strokeStyle = LINE;
+        x.lineWidth = 0.014;
+        x.stroke();
+        x.restore();
+        break;
+      }
+      if (o.style === "tuft")
+        patch(
+          x,
+          () => {
+            x.moveTo(b * 0.02, -0.46);
+            x.bezierCurveTo(b * -0.05, -0.6, b * 0.03, -0.72, b * 0.12, -0.78);
+            x.bezierCurveTo(b * 0.2, -0.66, b * 0.2, -0.54, b * 0.15, -0.44);
+            x.closePath();
+          },
+          c,
+          0.026,
+          () => sheen(x, -0.1, -0.8, 0.2, -0.4, 0.3, 0.25),
+        );
+      const low = o.style === "bob" ? 0.02 : -0.08;
+      patch(
+        x,
+        () => {
+          x.moveTo(-0.49, low);
+          x.bezierCurveTo(-0.53, -0.34, -0.32, -0.51, 0, -0.512);
+          x.bezierCurveTo(0.32, -0.51, 0.53, -0.34, 0.49, low + 0.02);
+          if (o.style === "tuft") {
+            const n = 9;
+            for (let i = 0; i < n; i++) {
+              const u0 = 0.49 - (0.98 * i) / n,
+                u1 = 0.49 - (0.98 * (i + 1)) / n,
+                um = (u0 + u1) / 2,
+                y = (u: number) => -0.17 - 0.1 * (1 - (u / 0.49) ** 2) + 0.09 * Math.abs(u);
+              x.quadraticCurveTo(um, y(um) + 0.055, u1, i === n - 1 ? low : y(u1));
+            }
+          } else {
+            x.quadraticCurveTo(0.4 * 1, -0.14, 0.31 - 0.1 * f, -0.2);
+            x.quadraticCurveTo(0.12, -0.235, -0.05 - 0.1 * f, -0.2);
+            x.quadraticCurveTo(-0.3, -0.16, -0.49, low);
+          }
+          x.closePath();
+        },
+        c,
+        0.024,
+        () => {
+          sheen(x, -0.35, -0.6, 0.45, 0, 0.14, 0.3);
+          glint(x, 0, 0, 0.42, 0.44, PI * 1.56, PI * 1.85, 0.03, "rgba(255,225,190,0.4)");
+        },
+      );
+      break;
+    }
+    case "lamp": {
+      const u = f * 0.2 * side;
+      patch(
+        x,
+        () => {
+          x.moveTo(-0.51, -0.13);
+          x.quadraticCurveTo(0, -0.28, 0.51, -0.13);
+          x.lineTo(0.505, -0.2);
+          x.quadraticCurveTo(0, -0.355, -0.505, -0.2);
+          x.closePath();
+        },
+        "#f3efe8",
+        0.018,
+        () => sheen(x, -0.4, -0.3, 0.5, -0.1, 0, 0.25),
+      );
+      patch(
+        x,
+        () => x.roundRect(u - 0.055, -0.33, 0.11, 0.13, 0.03),
+        "#8f939c",
+        0.018,
+        () => sheen(x, u - 0.06, -0.33, u + 0.06, -0.2, 0.4, 0.3),
+      );
+      x.fillStyle = "#fff6cf";
+      x.beginPath();
+      disc(x, u, -0.262, 0.032);
+      x.fill();
+      break;
+    }
+  }
+  x.restore();
+};
+/** hats that come down to the brows: the face sits a little lower under them */
+export const hatDrop = (hats: Hat[]) =>
+  hats.some((h) => ["bandana", "knit", "cop", "turban", "kepi", "visor", "flatcap"].includes(h.t) || (h.t === "hair" && h.style === "tuft"))
+    ? 0.045
+    : 0;

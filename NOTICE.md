@@ -22,6 +22,9 @@ The script downloads them from Poly Haven's own file server, `https://dl.polyhav
 | Asset | Poly Haven page | Saved as |
 |---|---|---|
 | Montserrat (caption font, variable weight; SIL Open Font Licence 1.1, Copyright 2011 The Montserrat Project Authors) | https://github.com/google/fonts/tree/main/ofl/montserrat | `public/fonts/Montserrat.ttf` |
+| Libre Franklin (caption font of the toon look, variable weight; SIL Open Font Licence 1.1, The Libre Franklin Project Authors) | https://github.com/google/fonts/tree/main/ofl/librefranklin | `public/fonts/LibreFranklin.ttf` |
+| Rye (painted signs; SIL Open Font Licence 1.1, Nicole Fally) | https://github.com/google/fonts/tree/main/ofl/rye | `public/fonts/Rye.ttf` |
+| Cinzel (painted signs; SIL Open Font Licence 1.1, The Cinzel Project Authors) | https://github.com/google/fonts/tree/main/ofl/cinzel | `public/fonts/Cinzel.ttf` |
 | Rough Linen (texture: diffuse, normal GL, roughness, 1k) | https://polyhaven.com/a/rough_linen | `public/tex/rough_linen_{col,nor,rough}_1k.jpg` |
 | Kloppenheim 06 (Pure Sky) (HDRI, 2k) | https://polyhaven.com/a/kloppenheim_06_puresky | `public/sky/kloppenheim_06_puresky_2k.hdr` |
 | Rogland Moonlit Night (HDRI, 2k) | https://polyhaven.com/a/rogland_moonlit_night | `public/sky/rogland_moonlit_night_2k.hdr` |
@@ -45,10 +48,12 @@ The script downloads them from Poly Haven's own file server, `https://dl.polyhav
 - `references/sound_and_subtitles.md` suggests **Montserrat ExtraBold** for subtitles (SIL Open Font Licence, Google Fonts).
   The example does not need it: it uses the system fonts Arial Black / Arial.
 
-## The one image in the kit
+## The images in the kit
+`docs/toon_still.jpg` shows four frames of the cannonballs example, rendered by the kit itself (MIT).
 `docs/example_still.jpg` is frame 120 of the example, rendered by the kit itself (MIT, like the code). Its sky is the
 Poly Haven HDRI above (CC0).
 
 ## What is NOT in the kit
 - No voices, no sound effects and no music: bring your own (your voice or a voice tool you have the rights to use; a CC0 sound library).
-- No frames, images or audio from any other channel. Characters, stories and designs in the example are invented.
+- No frames, images or audio from any other channel. The toon look and the people in `kit/drawn/cast.ts` were measured on and drawn after reference videos;
+  for a published short, change them into your own (a hat, a colour and two layers make a new person).

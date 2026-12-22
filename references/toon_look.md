@@ -1,0 +1,92 @@
+# The toon look: painted world, drawn characters, realistic movement
+
+Purpose: make a short that looks like the three reference videos (pirate cannonballs, prison tunnel, mirror and horse race). Read this
+file for the set, the characters and the movement; `look_and_light.md` and `character_sheet.md` describe the older PBR look.
+
+Complete example to copy: `examples/cannonballs/` (four shots, 15 s: deck by day, hold, beach battery with furnace, deck at dusk).
+
+## 1. How the look works
+- **Paint is light.** Every colour is painted in a canvas texture. The light only multiplies it by three tints: `lit`, `shade` (side turned
+  away from the sun) and `cast` (cast shadow). No tone mapping, no HDRI, no PBR. What you paint is the pixel you get.
+- **One `Look` per time of day** (`kit/toon/look.ts`): `DAY`, `DUSK`, `CABIN`, `EMBER`, `NIGHT`, `ROOM`, `SUNSET`. `mixLook(a, b, k)` moves from
+  one to the other. `setLook(look, { t, glows })` once per frame changes every material, the sky, the sea and the characters.
+- **Lamps, fire and blasts are glows** (at most 4 per frame): `{ pos, color, strength, reach }`. They add warm light to the paint around them.
+- **Depth comes from three things:** cast shadows, soft contact shade in every corner (`renderToon`, `kit/toon/ao.ts`) and painted seams that catch
+  the light (`relief` in `toon()`). They make the world read as real 3D while the colours stay flat and clean.
+- **Ink:** `inkAll(group, { px })` draws the brown outline. World 2.6 px at 1080 wide, the hero prop 4.2 px, far things none.
+
+## 2. Measured colours (reference frames, sRGB)
+| Place | Lit | Shade | Notes |
+|---|---|---|---|
+| Sky, day | top `#4a9be0`, middle `#6db6f3`, low `#b6d4ed` | | horizon band `#ffe6c3` |
+| Sea, day | far `#7fbacc`, `#60b4ce` | near `#066e91` | short pale strokes, no foam noise |
+| Rock | `#edc498` to `#ebd1b5` | `#726990` to `#c1a7ab` | peach light, lavender shade |
+| Deck | `#d19d63`, `#bc895c` | cast `#a77852` | rail `#c39155`, red hull `#ce4e23` |
+| Ship gun | `#cdd0e0` to `#fbe8cf` | middle `#697086` to `#81859b`, low `#40485a` | a bright band high on the barrel |
+| Oak barrel | `#c17e4e` | `#874c22` | |
+| Hold | wall `#ce814a`, floor `#d19458` | beam `#7c451f` to `#995c28` | warm lamp |
+| Brick furnace | `#cb5523`, cream mortar | ceiling inside `#3a170a` | inside `#feae5f`, `#f68e4f`; hot ball `#cf6f34` |
+| Flagstone | `#d1baa0` | | |
+| Deck, dusk | `#a06046` | `#674949` | bulwark `#9d2512` to `#832811` |
+| Rock, sea and sky, dusk | rock `#f29463`, `#de8b6b` | sea `#7c5161` to `#4f3452` | sky `#7b4d70` at the top to `#ff9c78` |
+
+Captions (`ToonCaptions`): Libre Franklin 900, white, 76 px at 1080 wide, black outline 6 px and a hard shadow, baseline at 71.6 % of the height, one
+or two words at a time.
+
+Compare by measuring: put your frame beside a reference frame at 540x960 and read the same patch in both. More than ~12 levels off in a channel is visible.
+
+## 3. The world is closed
+**No world may be cut off.** A character, a prop or a set that ends in nothing breaks the picture at once.
+- Build every set so the camera can turn 360°: a ship has a bow, a stern, both rails and a hull below; a room has four walls and a ceiling; an island
+  slopes into the sea all round; the sky dome and the sea go everywhere.
+- `mountSun()` clears the picture with magenta. **Magenta on screen = a hole.** Run `python checkers/world_holes.py video.mp4`: it must say PASS.
+- Before animating, look at the set once in every direction (8 stills, 45° apart, from the camera's place).
+- Whatever leaves the frame leaves on purpose. Heads, hats and hands stay clear of the frame edge; if they do not, move the camera back or open the lens
+  (`fov` 60 to 70, vertical), do not shrink the character.
+- Things far away melt into `fog` before they end.
+
+Pieces: `world.ts` (sky, clouds, sea, sea stacks, arch, waterfall, island, palms, jungle, far range), `props.ts` (guns, barrels, chest, crates, rope,
+bulwark, shrouds, sails, flags, far ship, furnace), `tex.ts` (planks, bricks, flagstones, fort stones, grass, sand, sailcloth, signs), `fx.ts` (blast, smoke,
+splinters, sparks, flash, sun shaft; each has `.at(age in seconds)`). New places are made of the same functions: `examples/cannonballs/sets.ts` shows a ship, a room
+and an island.
+
+## 4. The characters
+Cards drawn by code (`kit/drawn/`), one drawing per frame, at the size the shot needs. A round white head with a wide hat, a small bean body, thin black limbs with round
+ends, one even warm-black line (`#2b1a20`, never pure black).
+- `CAST` in `cast.ts` has the people of the three references as data. **Copy one and change it** for your own short: a hat, a base colour and two or three
+  layers make a new person. A published short needs its own people, not the reference channel's.
+- Eyes: `lid` (calm), `dot`, `O` (shock), `arc` (happy), `chevron` (squeezed shut). Mouths: `line`, `smirk`, `smile`, `grin`, `lens`, `o`, `teeth`, `wavy`, `frown`. `sweat` adds drops.
+- `stageActors(scene).show(camera, height, [{ pose, style }])` every frame. Positions in D (0.5 m); `toD()` converts metres.
+
+## 5. Realistic movement
+`perform(script, t)` (`kit/drawn/perform.ts`) turns a few key poses into a body that moves like one. Never key every frame by hand.
+```ts
+const script: Script = { seed: 4, keys: [
+  { t: 0, at: [-0.6, -3], turn: -2.5, weight: 0.5 },                       // stands, weight on the right leg
+  { t: 0.97, turn: -0.45, k: 1.7, hip: 1.05, handR: [0.62, 1.25, 0.05] },  // snaps round, hand up
+  { t: 1.9, at: [0.04, -2.1], lean: [0.05, 0.12] },                         // walks there: real steps
+], hits: [{ t: 0.97, dir: [0.35, 0.7] }], jumps: [{ t: 1.12, h: 0.26 }], words };
+```
+- What it does for you: anticipation before a big move, hips first and hands last, a small overshoot and a settle, planted feet, heel-to-toe steps with the hips
+  over the standing leg, ballistic jumps, a push from every hit, breathing, weight shifts, blinks and talking mouths.
+- What you do: one key per beat (0.5 to 1.2 s apart), eyes and head on the thing that matters, `k` for the energy (0.6 heavy, 1 natural, 1.7 startled).
+- **A hand that holds something** uses `handRAt` / `handLAt` (a world point). For a thing that moves, set the hands from the thing after `perform` (see `fix` in `film.ts`, the ladle).
+- Things obey the same physics: a gun recoils and rolls back (`swing`), a mug thrown up falls at g, splinters bounce on the floor.
+- `npm run test:perform` must say PASS on every line after any change to it.
+
+## 6. Order of work for a new toon short
+1. Copy `examples/cannonballs/` to `shorts/<name>/`. Write the shot list in `film.ts`: set, look, camera stations, actors, effects.
+2. Build the sets in `sets.ts`, closed on every side. One still per set, beside a reference frame.
+3. Write the actors' keys on the word times of the voice. Then effects and camera kicks on the same seconds.
+4. Render without captions at `--scale=0.5`, run `world_holes.py` and `flaw_scan.py` (cuts and hits go in the meta file), look at one contact sheet.
+5. Final render with captions.
+
+## 7. Traps found while building it
+| Symptom | Cause | Fix |
+|---|---|---|
+| Bricks or boards run the wrong way | the grain follows the longest side of a part | `level: true` on the texture (courses stay horizontal) |
+| A room is dark everywhere | its ceiling casts a shadow on all of it | parts of a room do not cast; only props and people do |
+| Pieces of one wall show seams | each part starts its own texture | give them one shared UV, no ink between them |
+| A texture is stretched or banded | the toon shader ignores the texture's own `repeat` | set the UVs on the geometry (`rep()`) |
+| A character is cut by the frame edge | narrow lens in a small room | `fov` 60 to 70 and the camera at an angle to the wall |
+| A hole in the hull looks like a flower | regular shards | uneven angles and lengths (`breach`) |

@@ -1,0 +1,404 @@
+// KIT · TOON LOOK. The light and the materials of the painted cartoon look: every colour is painted, the light only tints it.
+// Measured on the reference (references/toon_look.md): one warm key, a cool violet shade on curved things, brown cast shadows, no tone
+// mapping, no HDRI. Colours are read and written in sRGB as they are: what you paint is the pixel you get.
+//   setLook(mixLook(DAY, DUSK, k));                     // every frame: shared by every toon material, sky, sea and rock
+//   const m = toon({ map: deckTex() }), g = metal("steel");
+import * as THREE from "three";
+
+export type V3 = [number, number, number];
+export const rgb = (h: string) => {
+  const c = parseInt(h.slice(1), 16);
+  return new THREE.Vector3(((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255);
+};
+const hex = (v: THREE.Vector3) =>
+  "#" +
+  [v.x, v.y, v.z]
+    .map((n) =>
+      Math.round(255 * Math.min(1, Math.max(0, n)))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("");
+export const mixHex = (a: string, b: string, k: number) => hex(rgb(a).lerp(rgb(b), k));
+
+/** One time of day. lit / shade / cast multiply the painted colour: lit side, side turned away from the sun, and cast shadow. */
+export interface Look {
+  sun: V3;
+  lit: string;
+  shade: string;
+  cast: string;
+  /** extra tint of floors and tops: the colour the sky throws down on them (1 = none; may pass 1) */ up?: V3;
+  sky: [number, string][]; // gradient stops: height (0 = horizon, 1 = straight up) and colour
+  fog: string;
+  fogD: [number, number]; // far things melt into this colour (m)
+  sea: { far: string; mid: string; near: string; stroke: string; dark: string };
+  cloud: { top: string; low: string };
+  ink: string;
+  character: { light: string; shade: string; rim?: string; ink: string }; // tint of the skin and clothes, their shaded side, and the glowing rim of a low sun
+}
+export const DAY: Look = {
+  sun: [-0.45, 0.8, 0.42],
+  lit: "#ffffff",
+  shade: "#8c7f9c",
+  cast: "#c79e92",
+  sky: [
+    [0, "#ffe6c3"],
+    [0.045, "#fde7ca"],
+    [0.1, "#e1e1da"],
+    [0.15, "#bdd9f2"],
+    [0.21, "#8ac6f8"],
+    [0.4, "#5aa5e7"],
+    [0.68, "#3f90dc"],
+    [1, "#2b79c8"],
+  ],
+  fog: "#a9d3ee",
+  fogD: [30, 420],
+  sea: { far: "#8fcbd8", mid: "#29a2c1", near: "#066a92", stroke: "#a8dcea", dark: "#157c9c" },
+  cloud: { top: "#fdfcff", low: "#c3bfe2" },
+  ink: "#2a1812",
+  character: { light: "#ffffff", shade: "#ffffff", ink: "#2b1a20" },
+};
+export const DUSK: Look = {
+  sun: [0.72, 0.42, 0.5],
+  lit: "#dda6aa",
+  shade: "#7a5884",
+  cast: "#a0a4d4",
+  up: [0.7, 0.79, 1.11],
+  sky: [
+    [0, "#ffac6a"],
+    [0.06, "#ff9c78"],
+    [0.14, "#e37e84"],
+    [0.25, "#a4587c"],
+    [0.4, "#713c70"],
+    [0.65, "#4c2869"],
+    [1, "#341d5c"],
+  ],
+  fog: "#e08a86",
+  fogD: [40, 520],
+  sea: { far: "#a85a6a", mid: "#3b2a50", near: "#101540", stroke: "#8f7fae", dark: "#241c46" },
+  cloud: { top: "#f0b0a8", low: "#a86a94" },
+  ink: "#25101a",
+  character: { light: "#d9adb0", shade: "#ab88ac", rim: "#f58a1c", ink: "#2b1216" },
+};
+/** below deck: warm lamp light, no sky */
+export const CABIN: Look = { ...DAY, sun: [-0.35, 0.85, 0.5], lit: "#fff2e4", shade: "#a8806e", cast: "#b48a84", fog: "#7d4a28", fogD: [9, 30] };
+/** in front of an open furnace: orange everywhere */
+export const EMBER: Look = {
+  ...CABIN,
+  lit: "#ffc58a",
+  shade: "#a8492c",
+  cast: "#a84a28",
+  fog: "#5c1c0a",
+  fogD: [4, 16],
+  character: { light: "#ffd9b8", shade: "#e08a5a", rim: "#ff8a24", ink: "#2b1216" },
+};
+/** blue night inside: warm lamp light comes from glows, light characters stay readable */
+export const NIGHT: Look = {
+  ...CABIN,
+  sun: [0.4, 0.75, 0.55],
+  lit: "#7f86c8",
+  shade: "#39408e",
+  cast: "#6a6fc0",
+  sky: [
+    [0, "#4a4f9c"],
+    [0.2, "#2f3690"],
+    [0.5, "#1f2674"],
+    [1, "#121750"],
+  ],
+  fog: "#232a78",
+  fogD: [8, 60],
+  sea: { far: "#3a4694", mid: "#1f2a6e", near: "#0d1440", stroke: "#7f8fd8", dark: "#131a50" },
+  cloud: { top: "#7f86c8", low: "#3c438f" },
+  ink: "#14122e",
+  character: { light: "#dcd8f2", shade: "#7d80c4", ink: "#1b1530" },
+};
+/** a pale room with hard sun through a window (light the patches with a sun that passes through real openings) */
+export const ROOM: Look = {
+  ...DAY,
+  sun: [0.62, 0.62, 0.48],
+  lit: "#fff4dc",
+  shade: "#8f93b4",
+  cast: "#8b90b8",
+  fog: "#b9c3d6",
+  fogD: [10, 60],
+  character: { light: "#fffdf6", shade: "#dcd8ec", ink: "#2b1a20" },
+};
+/** pink and violet sunset over open land */
+export const SUNSET: Look = {
+  ...DUSK,
+  sun: [-0.6, 0.42, 0.55],
+  lit: "#ffd9c2",
+  shade: "#7a5c94",
+  cast: "#8f78a8",
+  sky: [
+    [0, "#ffa95e"],
+    [0.07, "#ff8a5e"],
+    [0.16, "#f7647a"],
+    [0.28, "#d95a96"],
+    [0.42, "#9a4aa4"],
+    [0.65, "#5b339a"],
+    [1, "#35257c"],
+  ],
+  fog: "#f08a7a",
+  character: { light: "#ffe6d6", shade: "#d9a8bc", ink: "#2b1a20" },
+};
+
+const ONE: V3 = [1, 1, 1];
+export const mixLook = (a: Look, b: Look, k: number): Look => {
+  if (k <= 0) return a;
+  if (k >= 1) return b;
+  const n = (x: number, y: number) => x + (y - x) * k,
+    c = (x: string, y: string) => mixHex(x, y, k),
+    at = (L: Look, h: number) => {
+      const s = L.sky;
+      let i = 0;
+      while (i < s.length - 2 && h > s[i + 1][0]) i++;
+      return mixHex(s[i][1], s[i + 1][1], Math.min(1, Math.max(0, (h - s[i][0]) / (s[i + 1][0] - s[i][0]))));
+    };
+  const hs = [...new Set([...a.sky, ...b.sky].map((s) => s[0]))]
+    .sort((x, y) => x - y)
+    .filter((_, i, l) => l.length <= 8 || i % Math.ceil(l.length / 8) === 0 || i === l.length - 1)
+    .slice(0, 7);
+  if (hs[hs.length - 1] !== 1) hs.push(1);
+  return {
+    sun: [n(a.sun[0], b.sun[0]), n(a.sun[1], b.sun[1]), n(a.sun[2], b.sun[2])],
+    lit: c(a.lit, b.lit),
+    shade: c(a.shade, b.shade),
+    cast: c(a.cast, b.cast),
+    up: [0, 1, 2].map((i) => n((a.up ?? ONE)[i], (b.up ?? ONE)[i])) as V3,
+    sky: hs.map((h) => [h, c(at(a, h), at(b, h))]),
+    fog: c(a.fog, b.fog),
+    fogD: [n(a.fogD[0], b.fogD[0]), n(a.fogD[1], b.fogD[1])],
+    sea: {
+      far: c(a.sea.far, b.sea.far),
+      mid: c(a.sea.mid, b.sea.mid),
+      near: c(a.sea.near, b.sea.near),
+      stroke: c(a.sea.stroke, b.sea.stroke),
+      dark: c(a.sea.dark, b.sea.dark),
+    },
+    cloud: { top: c(a.cloud.top, b.cloud.top), low: c(a.cloud.low, b.cloud.low) },
+    ink: c(a.ink, b.ink),
+    character: {
+      light: c(a.character.light, b.character.light),
+      shade: c(a.character.shade, b.character.shade),
+      rim: b.character.rim && k > 0.6 ? b.character.rim : a.character.rim && k < 0.4 ? a.character.rim : undefined,
+      ink: c(a.character.ink, b.character.ink),
+    },
+  };
+};
+
+/** a warm lamp, fire or blast: it adds its colour to the painted colour around it (m) */
+export type Glow = { pos: V3; color: string; strength: number; reach: number };
+const NG = 4;
+/** uniforms shared (by reference) by every material of the look */
+export const U = {
+  uSun: { value: new THREE.Vector3(...DAY.sun).normalize() },
+  uLit: { value: rgb(DAY.lit) },
+  uShadeC: { value: rgb(DAY.shade) },
+  uCast: { value: rgb(DAY.cast) },
+  uUp: { value: new THREE.Vector3(1, 1, 1) },
+  uFogC: { value: rgb(DAY.fog) },
+  uFogD: { value: new THREE.Vector2(...DAY.fogD) },
+  uTime: { value: 0 },
+  uSkyC: { value: Array.from({ length: 8 }, () => new THREE.Vector3()) },
+  uSkyH: { value: new Array(8).fill(1) as number[] },
+  uSeaFar: { value: rgb(DAY.sea.far) },
+  uSeaMid: { value: rgb(DAY.sea.mid) },
+  uSeaNear: { value: rgb(DAY.sea.near) },
+  uSeaStroke: { value: rgb(DAY.sea.stroke) },
+  uSeaDark: { value: rgb(DAY.sea.dark) },
+  uCloudT: { value: rgb(DAY.cloud.top) },
+  uCloudL: { value: rgb(DAY.cloud.low) },
+  uAo: { value: null as THREE.Texture | null },
+  uAoS: { value: new THREE.Vector2(1, 1) },
+  uAoK: { value: 0 }, // written by renderToon (ao.ts)
+  uGlowP: { value: Array.from({ length: NG }, () => new THREE.Vector4(0, 0, 0, 1)) },
+  uGlowC: { value: Array.from({ length: NG }, () => new THREE.Vector3()) },
+};
+export let look: Look = DAY;
+export const setLook = (l: Look, o: { t?: number; glows?: Glow[] } = {}) => {
+  look = l;
+  U.uSun.value.set(...l.sun).normalize();
+  U.uLit.value.copy(rgb(l.lit));
+  U.uShadeC.value.copy(rgb(l.shade));
+  U.uCast.value.copy(rgb(l.cast));
+  U.uUp.value.set(...(l.up ?? ONE));
+  U.uFogC.value.copy(rgb(l.fog));
+  U.uFogD.value.set(...l.fogD);
+  for (let i = 0; i < 8; i++) {
+    const s = l.sky[Math.min(i, l.sky.length - 1)];
+    U.uSkyC.value[i].copy(rgb(s[1]));
+    U.uSkyH.value[i] = i < l.sky.length ? s[0] : 2 + i;
+  }
+  U.uSeaFar.value.copy(rgb(l.sea.far));
+  U.uSeaMid.value.copy(rgb(l.sea.mid));
+  U.uSeaNear.value.copy(rgb(l.sea.near));
+  U.uSeaStroke.value.copy(rgb(l.sea.stroke));
+  U.uSeaDark.value.copy(rgb(l.sea.dark));
+  U.uCloudT.value.copy(rgb(l.cloud.top));
+  U.uCloudL.value.copy(rgb(l.cloud.low));
+  if (o.t !== undefined) U.uTime.value = o.t;
+  for (let i = 0; i < NG; i++) {
+    const g = o.glows?.[i];
+    U.uGlowP.value[i].set(...(g?.pos ?? [0, 0, 0]), g?.reach ?? 1);
+    U.uGlowC.value[i].copy(g ? rgb(g.color).multiplyScalar(g.strength) : new THREE.Vector3());
+  }
+};
+
+const VERT = /* glsl */ `varying vec2 vUv; varying vec3 vWp; varying vec3 vWn; varying vec3 vCol;
+#include <common>
+#include <shadowmap_pars_vertex>
+void main(){
+  vUv = uv; vCol = vec3(1.0);
+  #ifdef USE_INSTANCING_COLOR
+    vCol = instanceColor.rgb;
+  #endif
+  #ifdef USE_COLOR
+    vCol *= color.rgb;
+  #endif
+  #include <beginnormal_vertex>
+  #include <defaultnormal_vertex>
+  #include <begin_vertex>
+  #include <project_vertex>
+  #include <worldpos_vertex>
+  #include <shadowmap_vertex>
+  vec4 wp = vec4(transformed, 1.0);
+  #ifdef USE_INSTANCING
+    wp = instanceMatrix * wp;
+  #endif
+  vWp = (modelMatrix * wp).xyz; vWn = normalize((vec4(transformedNormal, 0.0) * viewMatrix).xyz);
+}`;
+export const LOOK_GLSL = /* glsl */ `uniform vec3 uSun, uLit, uShadeC, uCast, uFogC; uniform vec2 uFogD; uniform vec4 uGlowP[${NG}]; uniform vec3 uGlowC[${NG}];
+vec3 fogged(vec3 c, vec3 wp, float k){ float d = distance(cameraPosition, wp); return mix(c, uFogC, k * 0.92 * smoothstep(uFogD.x, uFogD.y, d)); }
+vec3 glows(vec3 base, vec3 wp, vec3 N){ vec3 o = vec3(0.0); for (int i = 0; i < ${NG}; i++) { vec3 d = uGlowP[i].xyz - wp; float r = length(d), a = 1.0 - smoothstep(0.0, uGlowP[i].w, r); o += (base * 0.75 + 0.12) * uGlowC[i] * a * a * smoothstep(-0.35, 0.6, dot(N, d / max(r, 1e-3))); } return o; }`;
+const FRAG = /* glsl */ `uniform vec3 uColor; uniform sampler2D uMap; uniform float uUseMap, uFlat, uMetal, uSpec, uFogK, uGlow, uOpacity; uniform vec3 uHi, uMidC, uLow, uTint, uDark, uUp; uniform vec2 uRep, uAoS; uniform float uUseDark, uAoK, uRelief; uniform sampler2D uAo;
+varying vec2 vUv; varying vec3 vWp; varying vec3 vWn; varying vec3 vCol;
+#include <common>
+#include <bsdfs>
+#include <lights_pars_begin>
+#include <shadowmap_pars_fragment>
+#include <shadowmask_pars_fragment>
+${LOOK_GLSL}
+void main(){
+  vec4 tx = uUseMap > 0.5 ? texture2D(uMap, vUv * uRep) : vec4(1.0); if (tx.a < 0.5) discard;
+  vec3 base = uColor * tx.rgb * vCol, N = normalize(vWn); if (!gl_FrontFacing) N = -N;
+  vec3 V = normalize(cameraPosition - vWp);
+  if (uRelief > 0.0) {   // the paint has depth: seams, cracks and grain catch the light like real wood, brick and rock
+    vec2 q = vUv * uRep, e = 1.2 / vec2(textureSize(uMap, 0)); vec3 K = vec3(0.35, 0.5, 0.15); float h0 = dot(tx.rgb, K); vec3 dx = dFdx(vWp), dy = dFdy(vWp); vec2 ux = dFdx(q), uy = dFdy(q);
+    float far = smoothstep(26.0, 6.0, length(vWp - cameraPosition) * 1.0); float hx = dot(texture2D(uMap, q + ux).rgb, K) - h0, hy = dot(texture2D(uMap, q + uy).rgb, K) - h0;
+    vec3 r1 = cross(dy, N), r2 = cross(N, dx); float det = dot(dx, r1); vec3 g = sign(det) * (hx * r1 + hy * r2); N = normalize(abs(det) * N - g * uRelief * 0.03 * mix(0.35, 1.0, far)); }
+  float nl = dot(N, uSun), sh = getShadowMask();
+  vec3 c;
+  if (uMetal > 0.5) {
+    // gun metal: a cream band on top, blue-grey in the middle, navy underneath, and a faint bounce at the very bottom
+    float t = 0.5 + 0.5 * nl; c = mix(uLow, uMidC, smoothstep(0.12, 0.52, t)); c = mix(c, mix(uMidC, uHi, 0.4), smoothstep(0.6, 0.86, t)); c = mix(c, uHi, smoothstep(0.86, 0.985, t)); c = mix(c, uMidC * 0.95, 0.35 * smoothstep(0.14, 0.0, t));
+    c *= mix(vec3(0.4, 0.38, 0.46), vec3(1.0), smoothstep(0.05, 0.86, dot(N, V)));   // the sides turn away into the dark, as on a painted barrel
+    c *= tx.rgb * uTint * uLit; sh = mix(1.0, sh, 0.55);
+  } else {
+    float lit = mix(smoothstep(-0.75, 0.45, nl), smoothstep(-0.25, 0.3, nl) * 0.55 + 0.45 * smoothstep(-0.2, 0.9, nl), uFlat);
+    c = uUseDark > 0.5 ? mix(uDark * tx.rgb * vCol * mix(vec3(1.0), uLit, 0.85), base * uLit, lit) : base * mix(uShadeC, uLit, lit); sh = mix(1.0, sh, smoothstep(-0.05, 0.12, nl));
+  }
+  c *= mix(uCast, vec3(1.0), sh); if (uMetal < 0.5) c *= mix(vec3(1.0), uUp, smoothstep(0.5, 0.95, N.y));
+  if (uAoK > 0.0) { float ao = texture2D(uAo, gl_FragCoord.xy * uAoS).x; c *= mix(vec3(0.42, 0.27, 0.32), vec3(1.0), mix(1.0, ao, uAoK)); }
+  if (uSpec > 0.0) { float h = max(dot(N, normalize(normalize(uSun) + V)), 0.0); c += uSpec * (0.32 * smoothstep(0.86, 0.985, h) + 0.6 * smoothstep(0.985, 0.992, h)) * uLit; }
+  c += glows(base, vWp, N);
+  c = mix(c, base, uGlow);
+  gl_FragColor = vec4(fogged(c, vWp, uFogK), uOpacity);
+}`;
+
+export interface ToonOpts {
+  color?: string;
+  map?: THREE.Texture;
+  repeat?: [number, number];
+  /** the colour of its shaded side, when it is not just a darker base (rock: peach and lavender) */ shade?: string;
+  /** boxes and planks: each face one even tone */ flat?: boolean;
+  /** depth of the painted seams and grain (1 = real; 0 = flat paint). Default 1 with a map */ relief?: number;
+  /** a round highlight (iron balls, pots) */ spec?: number;
+  /** 0-1: ignores the light (embers, windows, signs) */ glow?: number;
+  fog?: number;
+  side?: THREE.Side;
+  opacity?: number;
+  vertexColors?: boolean;
+}
+const make = (o: ToonOpts, m?: { hi: string; mid: string; low: string; tint?: string }) => {
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: VERT,
+    fragmentShader: FRAG,
+    lights: true,
+    side: o.side ?? THREE.FrontSide,
+    transparent: (o.opacity ?? 1) < 1,
+    vertexColors: o.vertexColors ?? false,
+    uniforms: {
+      ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),
+      uColor: { value: rgb(o.color ?? "#ffffff") },
+      uMap: { value: o.map ?? null },
+      uUseMap: { value: o.map ? 1 : 0 },
+      uRep: { value: new THREE.Vector2(...(o.repeat ?? [1, 1])) },
+      uFlat: { value: o.flat ? 1 : 0 },
+      uMetal: { value: m ? 1 : 0 },
+      uSpec: { value: o.spec ?? 0 },
+      uFogK: { value: o.fog ?? 1 },
+      uGlow: { value: o.glow ?? 0 },
+      uOpacity: { value: o.opacity ?? 1 },
+      uHi: { value: rgb(m?.hi ?? "#ffffff") },
+      uMidC: { value: rgb(m?.mid ?? "#888888") },
+      uLow: { value: rgb(m?.low ?? "#222222") },
+      uTint: { value: rgb(m?.tint ?? "#ffffff") },
+      uDark: { value: rgb(o.shade ?? "#000000") },
+      uUseDark: { value: o.shade ? 1 : 0 },
+      uRelief: { value: o.map ? (o.relief ?? 1) * (o.glow && o.glow > 0.6 ? 0 : 1) : 0 },
+    },
+  });
+  Object.assign(mat.uniforms, U);
+  mat.userData.toon = true;
+  return mat;
+};
+export const toon = (o: ToonOpts) => make(o);
+const METALS = {
+  steel: { hi: "#efe6de", mid: "#737a91", low: "#343a4e" }, // ship cannons
+  iron: { hi: "#6f7686", mid: "#454b5b", low: "#1f222e" }, // coast guns, funnels, carriages
+  brass: { hi: "#fff0ae", mid: "#dba62e", low: "#7a4d10" }, // tankards, name plates, spyglass
+  hoop: { hi: "#7f7f94", mid: "#5d5e74", low: "#35354a" }, // barrel hoops, chest bands
+};
+export const metal = (kind: keyof typeof METALS, o: ToonOpts = {}) => make(o, METALS[kind]);
+
+/** the sun that casts the shadows (it only casts: the colours come from the look). Call fit() every frame with the point the shot looks at. */
+export const mountSun = (scene: THREE.Scene, gl: THREE.WebGLRenderer, map = 2048) => {
+  gl.shadowMap.enabled = true;
+  gl.shadowMap.type = THREE.PCFShadowMap;
+  gl.toneMapping = THREE.NoToneMapping;
+  scene.environment = null;
+  gl.setClearColor("#ff00ff", 1); // magenta = a hole in the world: a set must close on every side (checkers/world_holes.py looks for it)
+
+  const sun = new THREE.DirectionalLight("#ffffff", 1);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(map, map);
+  sun.shadow.radius = 3.5;
+  sun.shadow.bias = -0.0006;
+  sun.shadow.normalBias = 0.025;
+  scene.add(sun, sun.target);
+  return {
+    sun,
+    fit: (focus: THREE.Vector3, r = 7) => {
+      const c = sun.shadow.camera,
+        t = (2 * r) / map,
+        d = U.uSun.value;
+      const ex = new THREE.Vector3(0, 1, 0).cross(d).normalize(),
+        ey = d.clone().cross(ex),
+        x = Math.round(focus.dot(ex) / t) * t,
+        y = Math.round(focus.dot(ey) / t) * t; // snapped to a texel: the edge does not shimmer
+      const f = ex.multiplyScalar(x).addScaledVector(ey, y).addScaledVector(d, focus.dot(d));
+      sun.target.position.copy(f);
+      sun.position.copy(f).addScaledVector(d, 40);
+      c.left = -r;
+      c.right = r;
+      c.top = r;
+      c.bottom = -r;
+      c.near = 1;
+      c.far = 90;
+      c.updateProjectionMatrix();
+      sun.updateMatrixWorld();
+      sun.target.updateMatrixWorld();
+    },
+  };
+};

@@ -1,0 +1,339 @@
+// KIT · DRAWN · CHARACTER. A drawn character of the reference, posed by the kit's own Pose3: the head, the hat, the face and the painted
+// bean are drawn with the pen on two cards that face the camera; the arms and legs are ink lines in 3D, so hands really hold things and
+// feet really stand. The limbs on the far side are paler. Units: D (put the group in a <group scale={D_SCALE}>).
+//   const g = buildDrawn(pose, NAVY, { cam: camInD, k: pixelsPerD });
+import * as THREE from "three";
+import { DIM, solvePose, type Pose3, type V3 } from "../character/skeleton";
+import { LOOK_GLSL, U, look, mixHex, rgb } from "../toon/look";
+import { drawBody, type BodyPlan } from "./body";
+import { drawFeatures, type FaceWear } from "./face";
+import { drawHat, hatBack, hatDrop, type Hat } from "./hats";
+import { LINE, type Ctx, type P2 } from "./pen";
+
+/** proportions measured on the reference: body 0.92 D under the chin, legs 1.2 D, arms 0.95 D */
+export const DRAWN_DIM: typeof DIM = {
+  ...DIM,
+  spineLen: 1.14,
+  chin: 0.92,
+  thigh: 0.62,
+  shin: 0.6,
+  upperArm: 0.5,
+  forearm: 0.46,
+  stroke: 0.03,
+  hand: 0.066,
+  foot: 0.17,
+  shoulderS: 0.79,
+  shoulderX: 0.215,
+  hipS: 0.06,
+  hipX: 0.125,
+};
+
+export interface DrawnStyle {
+  hats: Hat[];
+  body: BodyPlan;
+  wear?: FaceWear;
+  skin?: string;
+  /** bare face: eyes and mouth further apart for a big head … */ faceScale?: number;
+  /** ink of the limbs when they are not black (bare or sleeved arms) */ sleeve?: string;
+}
+export interface DrawnEnv {
+  cam: V3;
+  /** canvas pixels per D: about the size of one D on the final picture */ k?: number;
+}
+
+const CARD_V = /* glsl */ `varying vec2 vUv; varying vec3 vWp; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vWp = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const CARD_F = /* glsl */ `uniform sampler2D uMap; uniform vec3 uL, uS, uR, uU, uF; varying vec2 vUv; varying vec3 vWp;
+${LOOK_GLSL}
+void main(){ vec4 t = texture2D(uMap, vUv); if (t.a < 0.04) discard; vec2 p = vUv * 2.0 - 1.0; vec3 c = t.rgb * mix(uL, uS, smoothstep(-0.1, 0.75, dot(p, vec2(0.62, -0.5))));
+  vec3 N = normalize(uR * p.x * 1.5 + uU * p.y * 1.5 + uF); c += glows(t.rgb, vWp, N) * 0.8; gl_FragColor = vec4(fogged(c, vWp, 1.0), t.a); }`;
+const ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); // seen by the sun only: the head and the body throw their shadow
+const HEAD_GEO = new THREE.SphereGeometry(0.5, 20, 14),
+  CARD_GEO = new THREE.PlaneGeometry(1, 1),
+  BALL = new THREE.SphereGeometry(1, 14, 10);
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
+  ss = (a: number, b: number, v: number) => {
+    const t = clamp((v - a) / (b - a));
+    return t * t * (3 - 2 * t);
+  };
+
+/** the head: a slightly uneven circle, its ink thin at the upper left and fat at the lower right */
+const headPath = (x: Ctx, g: number, dx = 0, dy = 0) => {
+  for (let i = 0; i <= 72; i++) {
+    const a = (i / 72) * Math.PI * 2,
+      l = 1 + 0.009 * Math.cos(2 * a + 0.7) + 0.007 * Math.cos(3 * a + 1.1),
+      X = dx + Math.cos(a) * (0.5 - g) * l,
+      Y = dy + Math.sin(a) * (0.487 - g) * l;
+    i ? x.lineTo(X, Y) : x.moveTo(X, Y);
+  }
+  x.closePath();
+};
+const paintHead = (x: Ctx, pose: Pose3, st: DrawnStyle, rel: number, rim?: string) => {
+  const s = Math.sin(rel),
+    c = Math.cos(rel),
+    skin = st.skin ?? "#fcf7f3",
+    front = ss(-0.45, -0.05, c);
+  st.hats.forEach((h) => hatBack(x, h, s));
+  x.fillStyle = LINE;
+  x.beginPath();
+  headPath(x, 0);
+  x.fill();
+  x.save();
+  x.beginPath();
+  headPath(x, 0.0415, -0.0175, -0.019);
+  x.clip();
+  x.fillStyle = skin;
+  x.fillRect(-1, -1, 2, 2);
+  const g = x.createRadialGradient(-0.12, -0.14, 0.28, -0.07, -0.08, 0.62);
+  g.addColorStop(0, "rgba(214,196,220,0)");
+  g.addColorStop(0.55, "rgba(218,202,224,0.3)");
+  g.addColorStop(1, "rgba(190,166,200,0.75)");
+  x.fillStyle = g;
+  x.fillRect(-1, -1, 2, 2);
+  if (rim) {
+    x.strokeStyle = rim;
+    x.lineWidth = 0.04;
+    x.lineCap = "butt";
+    for (const [a, b] of [
+      [0.22, 0.95],
+      [2.15, 2.75],
+    ]) {
+      x.beginPath();
+      x.ellipse(-0.0175, -0.019, 0.455, 0.442, 0, a, b);
+      x.stroke();
+    }
+  }
+  x.restore();
+  if (front > 0.01) {
+    x.save();
+    x.globalAlpha = front;
+    x.beginPath();
+    headPath(x, -0.02);
+    x.clip();
+    drawFeatures(
+      x,
+      pose.face,
+      st.wear ?? {},
+      0.2 * clamp(s * 1.15, -1, 1),
+      hatDrop(st.hats) + (pose.head?.faceY ?? 0),
+      0.72 + 0.28 * Math.max(0, c),
+      skin,
+    );
+    x.restore();
+  }
+  const hy = pose.head?.hatY ?? 0,
+    ht = pose.head?.hatTilt ?? 0;
+  x.save();
+  x.translate(0, -hy);
+  x.rotate(ht);
+  st.hats.forEach((h) => drawHat(x, h, s));
+  x.restore();
+  if (front > 0.01 && pose.face.cigar) {
+    const l = pose.face.cigar.side ?? 1;
+    x.save();
+    x.translate(0.25 * s + l * 0.05, 0.185);
+    x.rotate(l * 0.12 + (pose.face.cigar.ang ?? 0));
+    x.fillStyle = LINE;
+    x.beginPath();
+    x.roundRect(l > 0 ? 0 : -0.21, -0.026, 0.21, 0.052, 0.02);
+    x.fill();
+    x.fillStyle = pose.face.cigar.kind === "cigar" ? "#8a4f2b" : "#fdfaf4";
+    x.beginPath();
+    x.roundRect(l > 0 ? 0.008 : -0.202, -0.015, 0.192, 0.03, 0.012);
+    x.fill();
+    x.restore();
+  }
+};
+
+/** a limb: straight pieces with a round bend at the joint */
+const bend = (a: THREE.Vector3, j: THREE.Vector3, b: THREE.Vector3, k = 0.62) => {
+  const p: THREE.Vector3[] = [a.clone()],
+    A = j.clone().lerp(a, k),
+    B = j.clone().lerp(b, k);
+  for (let i = 1; i < 3; i++) p.push(a.clone().lerp(A, i / 3));
+  for (let i = 0; i <= 8; i++) {
+    const t = i / 8,
+      u = 1 - t;
+    p.push(
+      A.clone()
+        .multiplyScalar(u * u)
+        .addScaledVector(j, 2 * u * t)
+        .addScaledVector(B, t * t),
+    );
+  }
+  for (let i = 1; i < 3; i++) p.push(B.clone().lerp(b, i / 3));
+  p.push(b.clone());
+  return p;
+};
+
+export const buildDrawn = (pose: Pose3, st: DrawnStyle, env: DrawnEnv): THREE.Group => {
+  const M = DRAWN_DIM,
+    group = new THREE.Group(),
+    trash: { dispose(): void }[] = [],
+    cam = new THREE.Vector3(...env.cam),
+    K = clamp(env.k ?? 320, 60, 900);
+  const O = new THREE.Vector3(pose.hips[0], pose.hips[1] + 0.6, pose.hips[2]),
+    F = cam.clone().sub(O).normalize(),
+    R = new THREE.Vector3(0, 1, 0).cross(F);
+  if (R.lengthSq() < 1e-6) R.set(1, 0, 0);
+  R.normalize();
+  const Uc = F.clone().cross(R);
+  const jt = solvePose(pose, F, M),
+    to2 = (p: THREE.Vector3, o: THREE.Vector3): P2 => {
+      const d = p.clone().sub(o);
+      return [d.dot(R), -d.dot(Uc)];
+    };
+  const camAz = Math.atan2(F.x, F.z),
+    bodyRel = pose.turn - camAz,
+    headRel = pose.turn + (pose.head?.turn ?? 0) - camAz;
+  /** moves a point towards the camera (D): it stays on the same pixel */
+  const lift = (p: THREE.Vector3, d: number) => p.clone().addScaledVector(cam.clone().sub(p).normalize(), d);
+  const near = LINE,
+    far = mixHex("#75606c", look.character.ink, 0.12),
+    tint = rgb(look.character.light),
+    ink = (k: number) => {
+      const v = rgb(mixHex(look.character.ink || near, far, k * 0.85));
+      if (k > 0) v.multiply(tint.clone().lerp(new THREE.Vector3(1, 1, 1), 0.3));
+      return new THREE.Color().setRGB(v.x, v.y, v.z, THREE.SRGBColorSpace);
+    };
+
+  const card = (o: THREE.Vector3, size: number, order: number, pale: number, paint: (x: Ctx) => void) => {
+    const c = document.createElement("canvas");
+    c.width = c.height = Math.max(32, Math.round(size * K));
+    const x = c.getContext("2d")!,
+      k = c.width / size;
+    x.setTransform(k, 0, 0, k, c.width / 2, c.width / 2);
+    paint(x);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.anisotropy = 4;
+    const m = new THREE.ShaderMaterial({
+      vertexShader: CARD_V,
+      fragmentShader: CARD_F,
+      transparent: true,
+      side: THREE.DoubleSide,
+      uniforms: {
+        uMap: { value: tex },
+        uL: { value: rgb(mixHex(look.character.light, "#ffffff", pale)) },
+        uS: { value: rgb(mixHex(look.character.shade, "#ffffff", pale)) },
+        uR: { value: R },
+        uU: { value: Uc },
+        uF: { value: F },
+      },
+    });
+    Object.assign(m.uniforms, U);
+    const me = new THREE.Mesh(CARD_GEO, m);
+    me.position.copy(o);
+    me.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(R, Uc, F));
+    me.scale.set(size, size, 1);
+    me.renderOrder = order;
+    trash.push(tex, m);
+    group.add(me);
+    return me;
+  };
+
+  // --- body
+  const mid = jt.spine(0.42).p;
+  const spine = (s: number) => {
+    const t = clamp(s / M.spineLen),
+      a = jt.spine(t),
+      d: P2 = [a.tan.dot(R), -a.tan.dot(Uc)],
+      h = Math.hypot(...d) || 1;
+    return { p: to2(a.p, mid), n: [-d[1] / h, d[0] / h] as P2 };
+  };
+  card(mid, 1.9, 0, 0.35, (x) => drawBody(x, st.body, spine, Math.sin(bodyRel), M.chin + 0.1, look.character.rim));
+
+  // --- head, on top of the neck
+  const hs = pose.head?.squash ?? 1,
+    up2: P2 = [jt.headAxis.dot(R), jt.headAxis.dot(Uc)],
+    tilt = Math.atan2(up2[0], up2[1]);
+  card(lift(jt.head, 0.1), 2.5, 0.2, 0, (x) => {
+    x.rotate(tilt);
+    x.translate(0, 0.487);
+    x.scale(1 / Math.sqrt(hs), hs);
+    x.translate(0, -0.487);
+    if (st.faceScale) x.scale(st.faceScale, st.faceScale);
+    paintHead(x, pose, st, headRel, look.character.rim);
+  });
+
+  // --- limbs
+  const tube = (p: THREE.Vector3[], r: number, col: THREE.Color) => {
+    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p, false, "centripetal"), 30, r, 7),
+      m = new THREE.MeshBasicMaterial({ color: col, toneMapped: false });
+    const me = new THREE.Mesh(g, m);
+    me.castShadow = true;
+    trash.push(g, m);
+    group.add(me);
+    for (const e of [p[0], p[p.length - 1]]) {
+      const b = new THREE.Mesh(BALL, m);
+      b.position.copy(e);
+      b.scale.setScalar(r);
+      group.add(b);
+    }
+    return m;
+  };
+  const depth = (p: THREE.Vector3) => p.clone().sub(mid).dot(F);
+  for (const sd of ["R", "L"] as const) {
+    const hip = jt[`hip${sd}`],
+      away = -depth(hip) + -depth(jt[`hip${sd === "R" ? "L" : "R"}`]) * -1,
+      k = ss(0.09, 0.2, away),
+      knee = jt[`knee${sd}`],
+      an = jt[`ankle${sd}`],
+      toe = jt[`toe${sd}`];
+    // hips hide behind the bean, the rest keeps its real depth (a sitting thigh comes out in front)
+    const pts = bend(hip, knee, an).map((p, i, l) => lift(p, -(0.06 + Math.max(0, depth(hip))) * (1 - i / (l.length - 1)) ** 2 - 0.03 * k));
+    const m = tube(pts, M.stroke, ink(k));
+    m.userData.leg = sd;
+    tube(
+      [an, an.clone().lerp(toe, 0.5), toe].map((p) => lift(p, -0.03 * k)),
+      M.stroke * 0.96,
+      ink(k),
+    );
+    const sh = jt[`shoulder${sd}`],
+      el = jt[`elbow${sd}`],
+      ha = jt[`hand${sd}`],
+      hd = depth(ha),
+      sdp = depth(sh);
+    const inFront = Math.max(ss(-0.13, -0.04, sdp), ss(-0.02, 0.12, hd)),
+      arm = pose.rubber?.[sd] ? [sh, ...pose.rubber[sd]!.map((v) => new THREE.Vector3(...v))] : bend(sh, el, ha, 0.55);
+    const ka = (1 - inFront) * 0.9,
+      L = arm.map((p) => {
+        const d = depth(p);
+        return lift(p, (Math.max(d, 0.05) - d) * inFront + (Math.min(d, -0.05) - d) * (1 - inFront) * (Math.abs(to2(p, mid)[0]) < 0.4 ? 1 : 0));
+      });
+    tube(L, M.stroke * 1.02, ink(ka));
+    const H = L[L.length - 1],
+      f = new THREE.Mesh(BALL, new THREE.MeshBasicMaterial({ color: ink(ka), toneMapped: false }));
+    f.position.copy(H);
+    f.scale.setScalar(M.hand * (pose.rubber?.fist ?? 1));
+    f.castShadow = true;
+    trash.push(f.material as THREE.Material);
+    group.add(f);
+    if (ka < 0.5) {
+      const d = new THREE.Mesh(
+        BALL,
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(look.character.rim ? "#a8653a" : "#8d7a72"), toneMapped: false }),
+      );
+      d.position
+        .copy(H)
+        .addScaledVector(F, M.hand * 0.93)
+        .addScaledVector(R, -0.012)
+        .addScaledVector(Uc, 0.018);
+      d.scale.setScalar(0.011);
+      trash.push(d.material as THREE.Material);
+      group.add(d);
+    }
+  }
+  // --- shadow casters
+  const hc = new THREE.Mesh(HEAD_GEO, ghost),
+    bc = new THREE.Mesh(BALL, ghost);
+  hc.position.copy(jt.head);
+  bc.position.copy(jt.spine(0.4).p);
+  bc.scale.set(0.32, 0.52, 0.32);
+  bc.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), jt.spine(0.4).tan);
+  hc.castShadow = bc.castShadow = true;
+  group.add(hc, bc);
+  group.userData.trash = trash;
+  group.userData.joints = jt;
+  return group;
+};
+export const disposeDrawn = (g: THREE.Object3D) => (g.userData.trash as { dispose(): void }[] | undefined)?.forEach((d) => d.dispose());

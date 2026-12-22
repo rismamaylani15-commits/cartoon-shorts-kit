@@ -1,6 +1,6 @@
 ---
 name: cartoon-shorts-kit
-description: Make vertical 55-70 s story shorts (1080x1920, 30 fps) of flat 2D "card" characters inside a detailed painted 3D world, with narration, word-by-word subtitles, very quiet music and sound effects on the frame, rendered with three.js inside Remotion. Use it when the user asks for a cartoon short or vertical video with 2D characters in a 3D world, a history or science fable told as a short, an idea or a script for one, or says "use the cartoon shorts kit".
+description: Make vertical 55-70 s story shorts (1080x1920, 30 fps) of flat 2D "card" characters inside a detailed painted 3D world (toon look with ink lines and round-headed drawn characters by default), with narration, word-by-word subtitles, very quiet music and sound effects on the frame, rendered with three.js inside Remotion. Use it when the user asks for a cartoon short or vertical video with 2D characters in a 3D world, a history or science fable told as a short, an idea or a script for one, or says "use the cartoon shorts kit".
 ---
 
 # Cartoon shorts: 2D card characters in a painted 3D world
@@ -13,10 +13,21 @@ the world is built in code with three.js and turned into video by Remotion, fram
 not like a channel's thirtieth video. The checkers only WARN: they measure and say PASS or FAIL, they never fix anything.
 If something fails, show the failing line and the number; never invent a fix you have not tested.
 
+## Two looks: pick one before anything else
+- **Toon look (the default for a new short)**: a painted 3D world with brown ink, clean flat colour and soft contact shade; round-headed drawn
+  characters; movement from key poses with real weight. Matches the reference videos (pirate cannonballs, prison tunnel, mirror and horse race).
+  **Read `references/toon_look.md`** and copy `examples/cannonballs/`. It replaces steps 3, 4 and 5 below; script, voice, camera, sound and
+  delivery stay the same.
+- **PBR look (the older one)**: scanned materials and HDRI skies, `examples/pirate_ship/` and `shorts/toraja/`. Use it when the user asks for it or
+  continues a short made with it. Steps 3, 4 and 5 below describe this one. Do not mix the two in one short.
+
+**In both: no world may be cut off.** The set closes on every side the camera can see (`references/toon_look.md`, section 3), and in the toon look
+`python checkers/world_holes.py <video>` must say PASS.
+
 ## Working rules (they save usage and rounds)
 1. Read only the reference for the step you are in. Never read the whole kit or the same file twice.
 2. Files over ~300 lines: `grep -n` and line ranges, never the whole file.
-3. Do not rewrite `kit/`. Copy `examples/pirate_ship/` to `shorts/<name>/` inside the working copy (same depth, so the
+3. Do not rewrite `kit/`. Copy the example of your look (`examples/cannonballs/` or `examples/pirate_ship/`) to `shorts/<name>/` inside the working copy (same depth, so the
    `../../kit/` imports keep working) and change only your video's files. If the character system itself needs a change,
    explain it and ask first.
 4. Never open a frame at full resolution: make a contact sheet ~800 px wide and look at it once; crop only the detail you judge.
@@ -46,14 +57,17 @@ Between stops, decide with the references and keep going.
 |---|---|
 | `references/script.md` | idea recipe, script formula, the G checklist |
 | `references/production_sheet.md` | one row per sentence: action, face, camera, transition |
-| `references/look_and_light.md` | measured look targets, light per place, ink, set detail |
+| `references/toon_look.md` | **the toon look**: measured colours, closed worlds, drawn characters, realistic movement, order of work |
+| `references/look_and_light.md` | PBR look: measured look targets, light per place, ink, set detail |
 | `references/character_sheet.md` | the measured character: proportions in head widths, line, colour, shading, movement |
 | `references/character_techniques.md` | face shade that follows the light, clothes on a cylinder, skeleton with planted feet |
 | `references/acting_and_poses.md` | poses, faces, emotions, chain reactions, the big exaggeration |
 | `references/camera_and_cuts.md` | lens, movement, hook, transitions, loop |
 | `references/sound_and_subtitles.md` | voice, word timings, sound, subtitles, languages, delivery |
 | `references/known_errors.md` | symptom → cause → fix |
-| `kit/character/` | the character system (`build.ts`, `skeleton.ts`, `motion.ts`, `paint.ts`, `hats.ts`, `props3.ts`, `debug.ts`, `expressions.ts`) |
+| `kit/toon/` | the toon world: `look.ts` (times of day, painted materials, lamps), `tex.ts` (painted textures), `ink.ts`, `ao.ts` (contact shade), `world.ts` (sky, sea, rocks, plants), `props.ts`, `fx.ts` (blast, smoke, splinters), `ToonFilm.tsx` (Remotion component and captions) |
+| `kit/drawn/` | the toon characters: `cast.ts` (people as data), `perform.ts` (key poses to realistic movement, `npm run test:perform`), `stage.ts`, `build.ts`, `face.ts`, `hats.ts`, `body.ts` |
+| `kit/character/` | the PBR look's character system (`build.ts`, `skeleton.ts`, `motion.ts`, `paint.ts`, `hats.ts`, `props3.ts`, `debug.ts`, `expressions.ts`) |
 | `kit/headball/` | the bouncy head: the head springs like a ball on steps, syllables, blinks and turns (`headball.ts`, tests in `headball.test.ts`) |
 | `docs/HYBRID_ENGINE.md` | audit, architecture and status of the hybrid engine work (what is done, what is only planned) |
 | `kit/` | set toolkit: `light.ts`, `sea.ts`, `ink.ts`, `painted_wood.ts`, `materials.ts`, `builder.ts`, `rope.ts`, `cloth.ts` |
@@ -63,8 +77,9 @@ Between stops, decide with the references and keep going.
 | `tools/trees/` | trees and shrubs from ProcThreeTree (recipes by species) exported as GLB into `public/trees/` (`npm run trees`), loaded with `GLTFLoader` |
 | `tools/animals/` | animals from procedural-animals (fork: `rismamaylani15-commits/threejs-procedural-animals`, MIT): `bake.mjs` bakes individuals with `variant` and `overrides` into `.animal` files (e.g. the Toraja water buffalo = an Angus cow, greyed, wide horns); the film rebuilds them per frame (see `Buffalo` in `shorts/toraja/Toraja.tsx`) |
 | `shorts/toraja/` | a second complete short to copy: scanned PBR ground, a Sculta house, FastNoiseLite mountains, scenes with persistent casts, the one-take camera, buffalo |
-| `examples/pirate_ship/` | a complete 10 s shot to copy: set, lights, cast, acting, camera, checks |
-| `checkers/` | `camera_check.ts`, `contacts.ts` (no render needed); `flaw_scan.py`, `hit_scan.py`, `cam_dump.cjs` (on renders) |
+| `examples/cannonballs/` | **toon look**: four shots in 15 s (deck by day, hold, beach battery and furnace, deck at dusk) to copy |
+| `examples/pirate_ship/` | PBR look: a complete 10 s shot to copy: set, lights, cast, acting, camera, checks |
+| `checkers/` | `camera_check.ts`, `contacts.ts` (no render needed); `flaw_scan.py`, `hit_scan.py`, `cam_dump.cjs`, `world_holes.py` (on renders) |
 | `audio/` | `voice_prep.py`, `sound.py`, `sfxlib.py`, `loudness.py` |
 
 ## The flow
@@ -93,7 +108,7 @@ Between stops, decide with the references and keep going.
 ### Step 2. Production sheet → `references/production_sheet.md`
 - One row per sentence: what the character does (one complete action), a face to camera in every beat, something happening every second, the camera move, the transition.
 
-### Step 3. The set, with an approved still → `references/look_and_light.md`
+### Step 3. The set, with an approved still (PBR look) → `references/look_and_light.md`
 - Real materials: scanned CC0 PBR sets from Poly Haven through `pbrSet` (add them to `scripts/fetch_assets.mjs`); desaturate a scan in the shader when its colour is wrong (see `scanned` in `shorts/toraja/world.ts`). Material Maker crashes in this container (no GPU): use scans here, or maps exported on the user's computer.
 - Buildings and props with a clear shape: model them in Sculta (`npx sculta-3d@0.4.7 eval --scene --pivot base -o public/<short>/x.glb x.sculta`, UV `unwrap()`, named materials the scene replaces), as `shorts/toraja/assets/tongkonan.sculta`.
 - Far hills: one FastNoiseLite ring (ridged, domain-warped) rising out of the valley floor, not separate balls; sink the valley mesh under it so it never pokes through (`mountainGeo` in `shorts/toraja/world.ts`). Grass: ProcThreeTree grass cards (e.g. Cogon Grass) as instances, knee-high, never on the acting grounds.
@@ -103,7 +118,7 @@ Between stops, decide with the references and keep going.
 - Put everything in `layout.ts` as numbers (marks, sizes, timing, camera): the scene and the checkers read the same numbers.
 - Render ONE still at 540x960, look at it, then one at 1080. **Stop 3:** the user approves the still before anything moves.
 
-### Step 4. The characters → `references/character_sheet.md`, `references/character_techniques.md`
+### Step 4. The characters (PBR look) → `references/character_sheet.md`, `references/character_techniques.md`
 - `cast.ts` is data only: a `Style3` (clothes in layers, hat or hair, at most one mark on the face) and a resting `Face`. 2-4 big saturated shapes per character; invented designs, never another series' characters.
 - Unit: D = one head width. The characters hang from the set in a group scaled to `D_SCALE` (0.5 m per D in the example).
 - Built in: face shade that follows the site light (`applySiteLight`), clothes painted on an invisible cylinder, a skeleton with two-bone IK and planted feet, staged face changes (`faceChange`).
@@ -112,7 +127,7 @@ Between stops, decide with the references and keep going.
 - Clothes layers: `vneck`, `strap` (diagonal shoulder strap), `buckle` (with an optional star); hats: `pirate` (wide brim, optional skull `badge`); hair: `sides` with `back: false` (sideburns only, under a bandana or hat).
 - To see the skeleton: the `PirateShipSkeleton` composition, the `skeleton` prop, or `setSkeletonDebug(true)` from `kit/character/debug.ts`.
 
-### Step 5. Animation → `references/acting_and_poses.md`
+### Step 5. Animation (PBR look) → `references/acting_and_poses.md`
 - **Scenes keep their cast; nobody pops in or out.** Put the actors in scenes (`SCENES` in `shorts/toraja/shots.ts`), not in shots: a scene's cast stays the whole scene and moves by walking from mark to mark (`Mark` = [frame, place, turn]; `onMarks` walks with planted feet). A cast changes only where the camera sees neither cast or under a white flash; `checks.ts` tests it (`NO POPS`).
 - **Every sentence shows its process, not just its result.** Going somewhere = walking there; opening = hands on the lid, the lid rising; burying = digging, then the mound rising while the body sinks; a body lifted out = laid flat to upright over frames (`Lying.k`); new clothes = someone carrying them in and dressing. Animals walk in; they do not appear.
 - A pose is a pure function of the frame (`examples/pirate_ship/acting.ts`): same frame in, same pose out.

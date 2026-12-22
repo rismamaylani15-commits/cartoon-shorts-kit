@@ -9,8 +9,8 @@ export type V3 = [number, number, number];
 /** Foot: p = ankle (end of the leg stroke), heading = where the hook points (rad, 0 = +z), toe = hook pitch (rad, + = toe down). */
 export interface Foot { p: V3; heading: number; toe?: number }
 
-export type Eyes = "lid" | "moon" | "line" | "chevron" | "O" | "arc" | "blank" | "ring" | "big";   // big: huge shiny eyes (creature)   // blank / ring: the "power glare" gag
-export type Mouth = "frown" | "lens" | "smirk" | "line" | "wavy" | "teeth" | "o" | "laugh" | "smile" | "talk";
+export type Eyes = "lid" | "moon" | "line" | "chevron" | "O" | "arc" | "blank" | "ring" | "big" | "dot";   // dot: two plain ovals (kit/drawn) // big: huge shiny eyes (creature)   // blank / ring: the "power glare" gag
+export type Mouth = "frown" | "lens" | "smirk" | "line" | "wavy" | "teeth" | "o" | "laugh" | "smile" | "talk" | "grin";   // grin: a wide row of teeth (kit/drawn)
 /** Mouth shape while talking (sheet §6): width and height in D; teeth, tongue, round = flags. */
 export interface MouthShape { w: number; h: number; teeth?: number; tongue?: number; round?: number }
 export interface Face {
@@ -35,7 +35,8 @@ export interface Face {
   cigar?: { t: number; side?: 1 | -1; ang?: number; smoke?: number; ember?: number; nose?: number; kind?: "cigar" | "cigarette"; unlit?: boolean };   // ember 0-1 = glows (a puff); nose 0-1 = smoke out of the nose
   // cigar in the corner of the mouth: t = frame (moves the smoke), ang = pitch (rad), smoke = 0-1
   rig?: FaceRig;       // kit/face: continuous facial rig; when set, the face is drawn by kit/face/draw.ts from these controls (identity fields above still apply)
-  look?: [number, number];                                    // "big" eyes: pupil offset (−1..1)
+  look?: [number, number];                                    // "big" eyes (kit/drawn: every eye): pupil offset (−1..1)
+  sweat?: number;                                             // kit/drawn: a sweat drop on the temple, 0..1 = how far it slid
 }
 
 export interface Pose3 {
@@ -96,8 +97,7 @@ export interface Joints {
   toeR: THREE.Vector3; toeL: THREE.Vector3;
 }
 
-export function solvePose(pose: Pose3, toCam: THREE.Vector3): Joints {
-  const M = DIM;
+export function solvePose(pose: Pose3, toCam: THREE.Vector3, M: typeof DIM = DIM): Joints {
   const P0 = v(pose.hips);
   const [ax, az] = pose.lean ?? [0, 0];
   const dir = new THREE.Vector3(Math.sin(ax), Math.cos(ax) * Math.cos(az), Math.sin(az) * Math.cos(ax)).normalize();

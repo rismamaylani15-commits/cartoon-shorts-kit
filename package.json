@@ -12,12 +12,17 @@
     "render:test": "remotion render examples/pirate_ship/index.ts PirateShip out/test.mp4 --scale=0.5 --gl=angle --concurrency=2 --timeout=120000",
     "render:clean": "remotion render examples/pirate_ship/index.ts PirateShipNoCaptions out/clean.mp4 --scale=0.5 --gl=angle --concurrency=2 --timeout=120000",
     "render": "remotion render examples/pirate_ship/index.ts PirateShip out/pirate_ship.mp4 --gl=angle --concurrency=2 --timeout=120000",
+    "studio:toon": "remotion studio examples/cannonballs/index.tsx",
+    "still:toon": "remotion still examples/cannonballs/index.tsx Cannonballs out/toon.png --frame=160 --scale=0.5 --gl=angle --timeout=120000",
+    "render:toon": "remotion render examples/cannonballs/index.tsx Cannonballs out/cannonballs.mp4 --gl=angle --concurrency=2 --timeout=120000",
+    "render:toon-clean": "remotion render examples/cannonballs/index.tsx CannonballsNoCaptions out/toon_clean.mp4 --scale=0.5 --gl=angle --concurrency=2 --timeout=120000",
     "check": "esbuild examples/pirate_ship/checks.ts --bundle --platform=node --outfile=out/checks.cjs --log-level=error && node out/checks.cjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test:headball": "esbuild kit/headball/headball.test.ts --bundle --platform=node --outfile=out/headball.test.cjs --log-level=error && node out/headball.test.cjs",
     "trees": "node tools/trees/build.mjs",
     "test:noise": "esbuild kit/noise.test.ts --bundle --platform=node --outfile=out/noise.test.cjs --log-level=error && node out/noise.test.cjs",
     "test:face": "esbuild kit/face/face.test.ts --bundle --platform=node --outfile=out/face.test.cjs --log-level=error && node out/face.test.cjs",
+    "test:perform": "esbuild kit/drawn/perform.test.ts --bundle --platform=node --outfile=out/perform.test.cjs --log-level=error && node out/perform.test.cjs",
     "test:camera": "esbuild kit/camera/moves.test.ts --bundle --platform=node --outfile=out/camera.test.cjs --log-level=error && node out/camera.test.cjs"
   },
   "dependencies": {

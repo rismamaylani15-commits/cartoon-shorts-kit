@@ -1,0 +1,507 @@
+// KIT · DRAWN · FACE. The features of the reference: a straight lid with a half pupil hanging from it, brows that float, a small tilted
+// mouth; rings and gritted teeth for fear, ^ ^ for joy, > < for pain. It draws the kit's own `Face`, so expressionAt, talk and faceChange act it.
+import type { Face } from "../character/skeleton";
+import { drawRigFace } from "../face/draw";
+import { LINE, disc, patch, pen, type Ctx } from "./pen";
+
+/** what the character always wears on the face */
+export interface FaceWear {
+  mustache?: { kind: "handlebar" | "walrus" | "thin"; color?: string };
+  glasses?: "round" | "monocle" | "shades" | "aviator";
+  /** pushed up on the forehead */ up?: boolean;
+  beard?: string;
+  stubble?: boolean;
+  mole?: boolean;
+  patch?: 1 | -1;
+}
+
+const MAROON = "#5a1a22",
+  TONGUE = "#e8646a",
+  TEETH = "#fffaf2";
+
+export const drawFeatures = (x: Ctx, face: Face, wear: FaceWear, dx: number, dy: number, comp: number, skin: string) => {
+  x.save();
+  x.lineCap = "round";
+  x.lineJoin = "round";
+  x.strokeStyle = LINE;
+  x.fillStyle = LINE;
+  if (wear.stubble) {
+    x.fillStyle = "rgba(90,70,80,0.35)";
+    for (let i = 0; i < 46; i++) {
+      const a = 0.25 + (i / 46) * 2.6,
+        r = 0.3 + (0.1 * ((i * 37) % 11)) / 11;
+      x.beginPath();
+      disc(x, dx * 1.2 + Math.cos(a) * r * 0.95, 0.03 + Math.sin(a) * r, 0.0055);
+      x.fill();
+    }
+    x.fillStyle = LINE;
+  }
+  if (face.rig) drawRigFace(x, face, face.rig, dx, dy, comp, skin, false);
+  else {
+    eyes(x, face, wear, dx, dy, comp);
+    mouth(x, face, dx, dy, comp);
+  }
+  wears(x, face, wear, dx, dy, comp);
+  if (face.sweat) {
+    const q = face.sweat,
+      X = 0.3 * comp + dx * 0.6,
+      Y = -0.2 + 0.12 * q;
+    patch(
+      x,
+      () => {
+        x.moveTo(X, Y - 0.095);
+        x.bezierCurveTo(X + 0.02, Y - 0.04, X + 0.055, Y, X + 0.045, Y + 0.03);
+        x.bezierCurveTo(X + 0.035, Y + 0.07, X - 0.035, Y + 0.07, X - 0.045, Y + 0.03);
+        x.bezierCurveTo(X - 0.055, Y, X - 0.02, Y - 0.04, X, Y - 0.095);
+      },
+      "#9fd4f2",
+      0.011,
+      () => {
+        x.fillStyle = "rgba(255,255,255,0.85)";
+        x.beginPath();
+        disc(x, X - 0.016, Y + 0.015, 0.012, 0.022);
+        x.fill();
+      },
+    );
+  }
+  x.restore();
+};
+
+const SEP = 0.255;
+const eyes = (x: Ctx, face: Face, wear: FaceWear, dx: number, dy: number, comp: number) => {
+  const ey = -0.035 + (face.eyesY ?? 0) + dy,
+    open = 1 - Math.min(1, Math.max(0, face.blink ?? 0)),
+    [lx, ly] = face.look ?? [0, 0];
+  for (const s of [-1, 1] as const) {
+    if (wear.patch === s) continue;
+    x.save();
+    x.translate(dx + (s * SEP * comp) / 2, ey);
+    x.scale((0.55 + 0.45 * comp) * (face.eyeScale ?? 1), face.eyeScale ?? 1);
+    if (face.brows) {
+      const lift = s > 0 ? (face.brows.lift ?? 0) : 0,
+        up = face.eyes === "O" || face.eyes === "ring" || face.eyes === "big" ? 0.075 : 0;
+      x.save();
+      x.translate(s * 0.012, -0.105 - up - face.brows.height - lift);
+      x.rotate(s * face.brows.ang);
+      pen(x, [-0.072, 0.005], [0, -0.008 - lift * 0.5], [0.072, 0.003], 0.029, 0.6);
+      x.restore();
+    }
+    const kind = open < 0.1 ? "shut" : face.eyes,
+      px = lx * 0.03,
+      py = ly * 0.025;
+    if (kind === "shut") pen(x, [-0.08, -0.004], [0, 0.022], [0.08, -0.004], 0.022);
+    else if (kind === "lid" || kind === "moon") {
+      const h = (kind === "moon" ? 0.07 + 0.04 * (face.lid ?? 0.75) : 0.108) * open;
+      x.beginPath();
+      x.moveTo(px - 0.047, -0.004);
+      x.bezierCurveTo(px - 0.054, h * 0.75, px - 0.033, h, px, h);
+      x.bezierCurveTo(px + 0.033, h, px + 0.054, h * 0.75, px + 0.047, -0.004);
+      x.closePath();
+      x.fill();
+      if (open > 0.5) {
+        x.fillStyle = "#f6eef0";
+        x.beginPath();
+        disc(x, px - 0.014, 0.026, 0.0125);
+        x.fill();
+        x.fillStyle = LINE;
+      }
+      pen(x, [-0.088, 0.002], [0, -0.008], [0.09, -0.002], 0.025, 0.85);
+    } else if (kind === "line") pen(x, [-0.08, 0], [0, 0.003], [0.08, 0], 0.022);
+    else if (kind === "arc") pen(x, [-0.078, 0.036], [0, 0.036 - 0.15 * open], [0.078, 0.036], 0.023, 0.85);
+    else if (kind === "chevron") {
+      x.lineWidth = 0.023;
+      x.beginPath();
+      x.moveTo(s * 0.075, -0.06 * open);
+      x.lineTo(-s * 0.068, 0.008);
+      x.lineTo(s * 0.078, 0.058 * open);
+      x.stroke();
+    } else if (kind === "dot") {
+      x.beginPath();
+      disc(x, px, py + 0.02, 0.031, 0.05 * open);
+      x.fill();
+      x.fillStyle = "#f6eef0";
+      x.beginPath();
+      disc(x, px - 0.009, py + 0.002, 0.008);
+      x.fill();
+      x.fillStyle = LINE;
+    } else {
+      // O, ring, blank, big: a wide-open ring with a small pupil
+      const r = kind === "big" ? 0.118 : 0.103;
+      x.fillStyle = "#fffdfa";
+      x.lineWidth = 0.021;
+      x.beginPath();
+      disc(x, 0, 0, r, r * open);
+      x.fill();
+      x.stroke();
+      x.fillStyle = LINE;
+      if (kind !== "blank") {
+        const p = kind === "big" ? 0.055 : 0.036;
+        x.beginPath();
+        disc(x, lx * (r - p - 0.012), ly * (r - p - 0.012) * open, p, p * Math.min(1, open * 1.2));
+        x.fill();
+        x.fillStyle = "#fffdfa";
+        x.beginPath();
+        disc(x, lx * (r - p - 0.012) - p * 0.25, ly * (r - p - 0.012) - p * 0.3, p * 0.32);
+        x.fill();
+        x.fillStyle = LINE;
+      }
+    }
+    x.restore();
+  }
+};
+
+const mouth = (x: Ctx, face: Face, dx: number, dy: number, comp: number) => {
+  const k = face.mouthScale ?? 1,
+    o = face.mouthOpen ?? 1;
+  x.save();
+  x.translate(1.25 * dx + (face.mouthX ?? 0) * comp, 0.172 + (face.mouthY ?? 0) + dy * 1.1);
+  x.rotate(face.mouthTilt ?? 0);
+  x.scale((0.6 + 0.4 * comp) * k, 0.6 + 0.4 * k);
+  x.fillStyle = LINE;
+  const fill = (path: () => void) => {
+    x.beginPath();
+    path();
+    x.closePath();
+    x.fill();
+  };
+  const crescent = (w: number, a: number, b: number, up = 0) =>
+    fill(() => {
+      x.moveTo(-w, up);
+      x.quadraticCurveTo(0, a, w, -up);
+      x.quadraticCurveTo(0.004, b, -w, up);
+    });
+  /** an open mouth: dark inside, tongue, a strip of teeth */
+  const openMouth = (w: number, h: number, teeth: number, tongue: number, round = false, top = 0.028) => {
+    const path = () => {
+      if (round) disc(x, 0, h * 0.32, w, h * 0.62);
+      else {
+        x.moveTo(-w, -0.012);
+        x.quadraticCurveTo(0, top, w, -0.024);
+        x.bezierCurveTo(w * 1.02, h * 0.5, w * 0.6, h, w * 0.02, h);
+        x.bezierCurveTo(-w * 0.6, h, -w * 1.02, h * 0.5, -w, -0.012);
+      }
+    };
+    patch(x, path, MAROON, 0.012, () => {
+      if (tongue) {
+        x.fillStyle = TONGUE;
+        x.beginPath();
+        disc(x, w * 0.08, h * 1.04, w * 0.68, h * 0.44);
+        x.fill();
+      }
+      if (teeth) {
+        x.fillStyle = TEETH;
+        x.beginPath();
+        x.moveTo(-w, -0.06);
+        x.lineTo(w, -0.06);
+        x.lineTo(w, teeth * 0.6);
+        x.quadraticCurveTo(0, teeth + 0.02, -w, teeth * 0.8);
+        x.fill();
+      }
+    });
+  };
+  switch (face.mouth) {
+    case "lens":
+      x.scale(1.2, 1.2);
+      fill(() => {
+        x.moveTo(-0.052, -0.014);
+        x.quadraticCurveTo(0.004, -0.03, 0.05, 0.002);
+        x.quadraticCurveTo(0.056, 0.026, 0.026, 0.028);
+        x.quadraticCurveTo(-0.026, 0.024, -0.052, -0.014);
+      });
+      break;
+    case "smirk":
+      fill(() => {
+        x.moveTo(-0.07, 0.014);
+        x.quadraticCurveTo(0.012, 0.02, 0.072, -0.034);
+        x.quadraticCurveTo(0.034, 0.058, -0.03, 0.044);
+        x.quadraticCurveTo(-0.062, 0.034, -0.07, 0.014);
+      });
+      break;
+    case "smile":
+      crescent(0.08, 0.03, 0.086);
+      break;
+    case "frown":
+      pen(x, [-0.07, 0.024], [0, -0.05], [0.07, 0.024], 0.021, 0.8);
+      break;
+    case "line":
+      pen(x, [-0.05, 0], [0, 0.004], [0.052, -0.002], 0.021, 0.8);
+      break;
+    case "wavy":
+      x.lineWidth = 0.022;
+      x.beginPath();
+      x.moveTo(-0.082, 0.022);
+      x.quadraticCurveTo(-0.05, -0.036, -0.004, 0.004);
+      x.quadraticCurveTo(0.038, -0.034, 0.082, 0.024);
+      x.stroke();
+      break;
+    case "o":
+      x.fillStyle = MAROON;
+      x.lineWidth = 0.014;
+      x.beginPath();
+      disc(x, 0, 0.006, 0.03, 0.036 * o);
+      x.fill();
+      x.stroke();
+      break;
+    case "teeth": {
+      // gritted: a rounded square with a grid
+      const w = 0.098,
+        h = 0.078 * (0.55 + 0.45 * o);
+      x.fillStyle = TEETH;
+      x.lineWidth = 0.021;
+      x.beginPath();
+      x.roundRect(-w, -h * 0.75, w * 2, h * 2, 0.05);
+      x.fill();
+      x.stroke();
+      x.lineWidth = 0.0125;
+      x.beginPath();
+      for (const i of [-0.5, 0, 0.5]) {
+        x.moveTo(i * w, -h * 0.72);
+        x.lineTo(i * w, h * 1.22);
+      }
+      for (const j of [0.0, 0.5]) {
+        x.moveTo(-w, h * j);
+        x.lineTo(w, h * j);
+      }
+      x.stroke();
+      break;
+    }
+    case "laugh":
+      openMouth(0.118, 0.17 * o, 0.045, 1);
+      break;
+    case "grin": {
+      // a wide row of teeth, corners up
+      const w = 0.19,
+        h = 0.115 * o;
+      patch(
+        x,
+        () => {
+          x.moveTo(-w, -0.03);
+          x.quadraticCurveTo(0, 0.028, w, -0.036);
+          x.quadraticCurveTo(w * 0.6, h, 0, h);
+          x.quadraticCurveTo(-w * 0.6, h, -w, -0.03);
+        },
+        MAROON,
+        0.0125,
+        () => {
+          x.fillStyle = TEETH;
+          x.beginPath();
+          x.moveTo(-w, -0.06);
+          x.lineTo(w, -0.06);
+          x.lineTo(w * 0.86, h * 0.3);
+          x.quadraticCurveTo(0, h * 0.92, -w * 0.86, h * 0.32);
+          x.closePath();
+          x.fill();
+          x.lineWidth = 0.009;
+          x.stroke();
+          x.beginPath();
+          for (let i = -3; i <= 3; i++) {
+            x.moveTo(i * 0.047, -0.04);
+            x.lineTo(i * 0.044, h * 0.66);
+          }
+          x.stroke();
+        },
+      );
+      x.lineWidth = 0.016;
+      x.beginPath();
+      x.moveTo(-w - 0.012, -0.044);
+      x.lineTo(-w + 0.012, -0.012);
+      x.moveTo(w + 0.012, -0.05);
+      x.lineTo(w - 0.012, -0.018);
+      x.stroke();
+      break;
+    }
+    case "talk": {
+      const t = face.talk ?? { w: 0.1, h: 0 };
+      if (t.h < 0.018) pen(x, [-t.w / 2, 0], [0, 0.005], [t.w / 2, 0], 0.021, 0.8);
+      else openMouth(t.w / 2, t.h * 1.05, t.teeth ? Math.min(0.034, t.h * 0.35) : 0, t.tongue ? 1 : 0, !!t.round, -0.012);
+    }
+  }
+  x.restore();
+};
+
+const wears = (x: Ctx, face: Face, w: FaceWear, dx: number, dy: number, comp: number) => {
+  const ey = -0.035 + (face.eyesY ?? 0) + dy,
+    ex = (s: number) => dx + (s * SEP * comp) / 2,
+    mx = 1.25 * dx + (face.mouthX ?? 0) * comp,
+    my = 0.172 + dy * 1.1;
+  if (w.patch) {
+    const px = ex(w.patch),
+      k = w.patch * 0.5;
+    x.strokeStyle = "#241d28";
+    x.lineWidth = 0.026;
+    x.beginPath();
+    x.moveTo(px - 0.8, ey - 0.8 * k);
+    x.lineTo(px + 0.8, ey + 0.8 * k);
+    x.stroke();
+    x.fillStyle = "#241d28";
+    x.beginPath();
+    x.moveTo(px - 0.1, ey - 0.05);
+    x.quadraticCurveTo(px, ey - 0.09, px + 0.1, ey - 0.05);
+    x.quadraticCurveTo(px + 0.1, ey + 0.06, px, ey + 0.105);
+    x.quadraticCurveTo(px - 0.1, ey + 0.06, px - 0.1, ey - 0.05);
+    x.fill();
+    x.strokeStyle = "rgba(255,255,255,0.25)";
+    x.lineWidth = 0.012;
+    x.beginPath();
+    x.moveTo(px - 0.066, ey - 0.028);
+    x.quadraticCurveTo(px - 0.02, ey - 0.055, px + 0.04, ey - 0.046);
+    x.stroke();
+  }
+  if (w.beard) {
+    const k = 0.7 + 0.3 * comp;
+    patch(
+      x,
+      () => {
+        x.moveTo(mx - 0.36 * k, my - 0.1);
+        x.quadraticCurveTo(mx - 0.2 * k, my + 0.02, mx - 0.1, my - 0.03);
+        x.quadraticCurveTo(mx, my + 0.05, mx + 0.1, my - 0.03);
+        x.quadraticCurveTo(mx + 0.2 * k, my + 0.02, mx + 0.36 * k, my - 0.1);
+        x.bezierCurveTo(mx + 0.38 * k, my + 0.2, mx + 0.16, my + 0.33, mx, my + 0.36);
+        x.bezierCurveTo(mx - 0.16, my + 0.33, mx - 0.38 * k, my + 0.2, mx - 0.36 * k, my - 0.1);
+      },
+      w.beard,
+      0.013,
+    );
+    mouth(x, face, dx, dy + 0.03, comp);
+  }
+  if (w.mustache) {
+    const m = w.mustache,
+      c = m.color ?? "#fbf4ef";
+    x.save();
+    x.translate(mx, my - 0.05);
+    x.scale(0.6 + 0.4 * comp, 1);
+    if (m.kind === "thin") {
+      x.fillStyle = x.strokeStyle = m.color ?? LINE;
+      for (const s of [-1, 1]) pen(x, [s * 0.008, 0.004], [s * 0.05, -0.03], [s * 0.105, 0.026], 0.022, 0.4);
+    } else if (m.kind === "walrus")
+      patch(
+        x,
+        () => {
+          x.moveTo(0, -0.05);
+          x.bezierCurveTo(0.08, -0.07, 0.13, 0, 0.175, 0.085);
+          x.bezierCurveTo(0.11, 0.072, 0.07, 0.045, 0, 0.034);
+          x.bezierCurveTo(-0.07, 0.045, -0.11, 0.072, -0.175, 0.085);
+          x.bezierCurveTo(-0.13, 0, -0.08, -0.07, 0, -0.05);
+        },
+        c,
+        0.015,
+        () => sheenSmall(x),
+      );
+    else
+      patch(
+        x,
+        () => {
+          for (const s of [-1, 1]) {
+            x.moveTo(0, -0.018);
+            x.bezierCurveTo(s * 0.05, -0.062, s * 0.11, -0.03, s * 0.145, 0.004);
+            x.bezierCurveTo(s * 0.175, 0.026, s * 0.205, -0.01, s * 0.186, -0.046);
+            x.bezierCurveTo(s * 0.25, -0.03, s * 0.225, 0.065, s * 0.15, 0.056);
+            x.bezierCurveTo(s * 0.1, 0.05, s * 0.05, 0.03, 0, 0.03);
+            x.closePath();
+          }
+        },
+        c,
+        0.014,
+      );
+    x.restore();
+  }
+  if (w.mole) {
+    x.fillStyle = LINE;
+    x.beginPath();
+    disc(x, mx + 0.17 * comp, my - 0.03, 0.012);
+    x.fill();
+  }
+  if (w.glasses === "round") {
+    const u = w.up ? -0.24 : 0,
+      r = w.up ? 0.07 : 0.098,
+      d = w.up ? 0.7 : 1;
+    x.strokeStyle = LINE;
+    x.lineWidth = 0.015;
+    for (const s of [-1, 1]) {
+      x.fillStyle = "rgba(215,232,246,0.35)";
+      x.beginPath();
+      disc(x, dx + (s * SEP * comp * d) / 2 + (w.up ? 0.06 : 0), ey + 0.02 + u, r * (0.55 + 0.45 * comp), r);
+      x.fill();
+      x.stroke();
+    }
+    if (w.up) {
+      x.beginPath();
+      x.moveTo(dx + 0.04, ey + u + 0.01);
+      x.quadraticCurveTo(dx + 0.06, ey + u - 0.015, dx + 0.08, ey + u + 0.01);
+      x.stroke();
+    }
+  }
+  if (w.glasses === "monocle") {
+    x.strokeStyle = "#c9962e";
+    x.lineWidth = 0.02;
+    x.beginPath();
+    disc(x, ex(1), ey + 0.02, 0.1 * (0.55 + 0.45 * comp), 0.1);
+    x.stroke();
+    x.lineWidth = 0.009;
+    x.beginPath();
+    x.moveTo(ex(1) + 0.09 * comp, ey + 0.06);
+    x.quadraticCurveTo(ex(1) + 0.17 * comp, ey + 0.25, ex(1) + 0.1 * comp, ey + 0.47);
+    x.stroke();
+  }
+  if (w.glasses === "shades" || w.glasses === "aviator") {
+    const av = w.glasses === "aviator",
+      rim = av ? "#d9a032" : "#17131a";
+    x.strokeStyle = rim;
+    x.lineWidth = 0.018;
+    x.beginPath();
+    x.moveTo(ex(-1) - 0.1, ey - 0.02);
+    x.lineTo(-0.5, ey - 0.05);
+    x.moveTo(ex(1) + 0.1, ey - 0.02);
+    x.lineTo(0.5, ey - 0.05);
+    x.moveTo(ex(-1), ey - 0.03);
+    x.lineTo(ex(1), ey - 0.03);
+    x.stroke();
+    for (const s of [-1, 1]) {
+      const X = ex(s),
+        a = 0.105 * (0.55 + 0.45 * comp);
+      const path = () =>
+        av
+          ? (x.moveTo(X - a, ey - 0.05),
+            x.quadraticCurveTo(X, ey - 0.075, X + a, ey - 0.05),
+            x.quadraticCurveTo(X + a * 0.95, ey + 0.08, X, ey + 0.085),
+            x.quadraticCurveTo(X - a * 0.95, ey + 0.08, X - a, ey - 0.05))
+          : x.roundRect(X - a, ey - 0.055, 2 * a, 0.115, 0.018);
+      x.save();
+      x.lineWidth = 0.02;
+      x.beginPath();
+      path();
+      const g = x.createLinearGradient(0, ey - 0.06, 0, ey + 0.08);
+      if (av) {
+        g.addColorStop(0, "#3f7fc4");
+        g.addColorStop(0.45, "#a9d6ea");
+        g.addColorStop(0.55, "#f0a24a");
+        g.addColorStop(1, "#b0532a");
+      } else {
+        g.addColorStop(0, "#2c2833");
+        g.addColorStop(1, "#141018");
+      }
+      x.fillStyle = g;
+      x.fill();
+      x.clip();
+      x.strokeStyle = "rgba(255,255,255,0.8)";
+      x.lineWidth = 0.016;
+      for (const u of [-0.03, 0.012]) {
+        x.beginPath();
+        x.moveTo(X + u + 0.02, ey - 0.045);
+        x.lineTo(X + u - 0.012, ey + 0.045);
+        x.stroke();
+      }
+      x.restore();
+      x.beginPath();
+      path();
+      x.stroke();
+    }
+  }
+};
+const sheenSmall = (x: Ctx) => {
+  const g = x.createLinearGradient(0, -0.06, 0, 0.08);
+  g.addColorStop(0, "rgba(255,255,255,0.35)");
+  g.addColorStop(1, "rgba(30,10,30,0.3)");
+  x.fillStyle = g;
+  x.fillRect(-0.3, -0.1, 0.6, 0.3);
+};

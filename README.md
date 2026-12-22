@@ -3,6 +3,11 @@
 A free kit for making vertical animated story shorts with Claude: flat 2D "card" characters inside a painted 3D world,
 built in code with **three.js** and turned into video by **Remotion**.
 
+It has two looks: the **toon look** (default: painted colours, ink lines, round-headed drawn characters, realistic movement; example
+`examples/cannonballs/`, guide `references/toon_look.md`) and the older **PBR look** (scanned materials and HDRI skies; example `examples/pirate_ship/`).
+
+![The toon look: four frames of the cannonballs example](docs/toon_still.jpg)
+
 It has four parts:
 - **a skill** (`SKILL.md` + `references/`) that walks Claude through the whole short: script, production sheet, set, characters, animation, camera, review, checkers, render;
 - **a character system** (`kit/character/`): a 3D skeleton with planted feet under a flat drawing, clothes that turn on an invisible cylinder, a face shade that follows the light, staged face changes, mouths from word timings;
@@ -85,6 +90,8 @@ Optional: `run render:test` renders the whole 10 s example at 540x960 to `out/te
 card), and `run studio` opens the example in your web browser, where you can scrub through it. The flicker checker for
 videos is explained in `examples/pirate_ship/README.md`.
 
+For the toon look: `run still:toon` renders one frame to `out/toon.png`, `run render:toon` the 15 s example, `run studio:toon` opens it in the browser.
+
 ### 3. Ask for a short
 Start Claude Code **in the `my-shorts` folder** (in the same terminal: `claude`) and ask:
 *"Use the cartoon shorts kit to make a 60-second short about …"*.
@@ -117,10 +124,13 @@ cartoon-shorts-kit/
 ├── references/               measured rules per step (script, look, characters, acting, camera, sound, known errors)
 ├── kit/
 │   ├── character/            skeleton.ts, build.ts, paint.ts, motion.ts, hats.ts, props3.ts, debug.ts, Character3.tsx
+│   ├── toon/                 toon look: painted materials, ink, contact shade, sky, sea, rocks, props, effects
+│   ├── drawn/                toon characters: cast, faces, hats, bodies, realistic movement
 │   └── *.ts                  set toolkit: light, sea, ink, painted wood, materials, builder, rope, cloth
-├── examples/pirate_ship/     layout.ts (numbers), cast.ts, acting.ts, ship.ts, props.ts, lights.ts, world.ts,
+├── examples/cannonballs/     toon look: film.ts (shots), sets.ts, index.tsx
+├── examples/pirate_ship/     PBR look: layout.ts (numbers), cast.ts, acting.ts, ship.ts, props.ts, lights.ts, world.ts,
 │                             PirateShip.tsx, Root.tsx, index.ts, checks.ts
-├── checkers/                 camera_check.ts, contacts.ts, flaw_scan.py, hit_scan.py, cam_dump.cjs
+├── checkers/                 camera_check.ts, contacts.ts, flaw_scan.py, hit_scan.py, cam_dump.cjs, world_holes.py
 ├── audio/                    voice_prep.py, sound.py, sfxlib.py, loudness.py
 ├── scripts/fetch_assets.mjs  downloads the CC0 assets
 ├── docs/example_still.jpg    what `npm run still` should give you
@@ -146,8 +156,8 @@ download the size shown and save it with the name in the last column:
 - The example is one 10 s shot, not a whole short. A short is many shots like it, cut to the voice.
 - No voices, music or sound effects are included. Build your own CC0 sound library (`audio/sfxlib.py` indexes it).
 - **No production layer yet:** there is no system for a whole short's shot list, transitions, beats or captions. The example has one shot; the cut-to-the-voice part is up to you (the references describe how, the code does not do it).
-- **Outdoor, nautical sets only.** The example world is a ship at sea. There is no kit for interiors, city streets or crowds; you build those yourself.
-- **Shadows are blobs.** Characters get soft contact shadows (a blob under the body, pushed away from the light, and one under each planted foot), not true silhouette shadows.
+- **Few ready sets.** Toon look: a ship by day and at dusk, its hold, a beach battery. PBR look: a ship at sea. Prisons, streets, race tracks and crowds you build yourself from the same pieces (the light presets and the characters for them are there).
+- **Shadows are blobs in the PBR look** (toon characters cast their own shape). Characters get soft contact shadows (a blob under the body, pushed away from the light, and one under each planted foot), not true silhouette shadows.
 - Rendering uses your computer. Measured on a PC with an RTX 3060 Ti (8 GB), an i5-12400F and 16 GB of RAM: one test frame
   in ~25 s (most of it is preparing the code) and the 10 s example at 540x960 in ~25-30 s, using ~3 GB of RAM. Without the
   graphics card (`--gl=swangle --concurrency=1`) 30 frames took ~65 s, so the example takes several minutes. A full 60 s short at 1080x1920 with your own,

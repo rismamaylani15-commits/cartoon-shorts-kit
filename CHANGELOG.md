@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2 (2026-12-22)
+A second look, measured on three reference videos, and now the default for new shorts.
+
+- **Toon look** (`kit/toon/`): painted colours tinted by one light per time of day (7 presets that mix), brown ink lines, soft contact shade, painted
+  seams with relief, sky, sea, rocks, plants, ship and fort props, blasts, smoke and splinters. No scans and no HDRI: nothing to download but fonts.
+- **Drawn characters** (`kit/drawn/`): round heads, wide hats, small bodies, thin black limbs, drawn again for every frame at the size of the shot.
+  The people of the references come as data to copy and change.
+- **Realistic movement** (`kit/drawn/perform.ts`): a few key poses become springs with anticipation, overshoot and settle, real steps with planted feet,
+  ballistic jumps, pushes, breathing and blinks. A pure function of the time, with its own test (`npm run test:perform`).
+- **Closed worlds**: the picture is cleared with magenta, so a missing wall shows; `checkers/world_holes.py` finds it in a render.
+- **New example** `examples/cannonballs/`: four shots in 15 s. **New reference** `references/toon_look.md`.
+
 ## 1.1 (2026-12-13)
 Fixes reported by a viewer of the demo video. Thank you.
 
