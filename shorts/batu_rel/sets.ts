@@ -9,7 +9,7 @@ import { plants, type PlantName } from "../../kit/toon/plants";
 import { board, contact, mesh } from "../../kit/toon/props";
 import { model } from "../../kit/toon/models";
 import { CORR, RUNS, T, X, ease, hash, latAt, machineX, rainAt, sinkAt, strainAt, sunY } from "./layout";
-import { RAIL_TOP, buildTrack } from "./track";
+import { RAIL_TOP, buildTrack, crushed } from "./track";
 import { buildCut, facePlane } from "./cutaway";
 
 export const DECK = 0.55; // height of the platforms
@@ -22,8 +22,8 @@ const hill = (x: number, z: number) => {
   return -0.015 + Math.min(1, d / 45) ** 1.6 * (5 + 15 * n + 9 * m) + Math.min(1, e / 90) ** 1.5 * (17 + 7 * Math.sin(z * 0.045 + 1));
 };
 const land = () => {
-  const g = new THREE.Group(), tex = paint("lawn"), far = paint("fields"),
-    near = toon({ map: tex.map, color: "#a4cc8c", relief: 0.4 }), wide = toon({ map: far.map, color: "#d6efc0" });
+  const g = new THREE.Group(), tex = paint("turf"), far = paint("fields"),
+    near = toon({ map: tex.map, color: "#e2efd2" }), wide = toon({ map: far.map, color: "#d6efc0" });
   for (const [z0, z1, nz, m, size] of [[CORR, 16, 2, near, tex.size], [-16, -CORR, 2, near, tex.size], [16, 260, 34, wide, far.size], [-260, -16, 34, wide, far.size], [-CORR, CORR, 2, near, tex.size]] as const) {
     for (const [x0, x1] of z0 === -CORR ? [[-260, -160], [420, 640]] : [[-260, 640]]) {
       const nx = Math.round((x1 - x0) / 9), geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, nx, nz).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0, (z0 + z1) / 2), P = geo.attributes.position, U = geo.attributes.uv;
@@ -40,17 +40,19 @@ const land = () => {
 const free = (x: number, z: number) => !(z > 0 && z < 11 && x > 58 && x < 80) && !(z < 0 && z > -8 && ((x > -11 && x < 9) || (x > 105 && x < 127)));
 
 const station = (x0: number) => {
-  const g = new THREE.Group(), stone = paint("block"), flag = paint("flagstone"), wall = paint("plaster"), wood = paint("cabin_wall"),
+  const g = new THREE.Group(), stone = paint("concrete"), flag = paint("concrete"), tile = paint("roof_tiles"), wall = paint("plaster"), wood = paint("cabin_wall"),
     ink = (o: THREE.Object3D, px = 2.4) => (inkAll(o, { px }), o);
-  g.add(ink(board(18, DECK, 3.4, toon({ map: stone.map, color: "#e9dfe0", flat: true, relief: 0.6 }), stone, [0, DECK / 2 - 0.02, -3.45])));
-  g.add(ink(board(18.1, 0.08, 3.5, toon({ map: flag.map, color: "#f4e9dc", relief: 0.6 }), flag, [0, DECK - 0.04, -3.45])));
+  g.add(ink(board(18, DECK, 3.4, toon({ map: stone.map, color: "#d9d0c6", flat: true }), stone, [0, DECK / 2 - 0.02, -3.45])));
+  g.add(ink(board(18.1, 0.08, 3.5, toon({ map: flag.map, color: "#fff4e4" }), flag, [0, DECK - 0.04, -3.45])));
   const line = board(18, 0.012, 0.16, toon({ color: "#ffd23a" }), null, [0, DECK + 0.004, -1.98]);
   line.userData.noInk = true;
   g.add(line);
   // the little station house
   g.add(ink(board(8, 2.7, 2.2, toon({ map: wall.map, color: "#fff0d6", flat: true }), wall, [-1.2, DECK + 1.35, -6.2])), ink(board(8.05, 0.7, 2.25, toon({ map: wood.map, color: "#3f8f8a", flat: true }), wood, [-1.2, DECK + 0.35, -6.2])));
   const roof = new THREE.Shape([[-1.65, 0], [1.65, 0], [0, 1.15]].map((p) => new THREE.Vector2(...(p as [number, number]))));
-  g.add(ink(mesh(new THREE.ExtrudeGeometry(roof, { depth: 8.8, bevelEnabled: false }), toon({ color: "#d4553a", flat: true }), [-5.6, DECK + 2.65, -6.2], [0, Math.PI / 2, 0])));
+  const hood = mesh(new THREE.ExtrudeGeometry(roof, { depth: 8.8, bevelEnabled: false }), toon({ map: tile.map, color: "#ffe0d0", flat: true }), [-5.6, DECK + 2.65, -6.2], [0, Math.PI / 2, 0]), hp = hood.geometry.attributes.position, hu = hood.geometry.attributes.uv;
+  for (let i = 0; i < hu.count; i++) hu.setXY(i, hp.getZ(i) / tile.size[0], (hp.getY(i) * 1.75) / tile.size[1]);
+  g.add(ink(hood));
   for (const x of [-4, -1.6, 0.8]) {
     const door = x === -1.6;
     g.add(ink(board(0.95, door ? 1.9 : 1.0, 0.08, toon({ color: "#fff8ec" }), null, [x, DECK + (door ? 0.95 : 1.45), -5.08])), ink(board(0.75, door ? 1.75 : 0.8, 0.1, toon({ color: door ? "#7d4a30" : "#8fd0ee", glow: door ? 0 : 0.25 }), null, [x, DECK + (door ? 0.9 : 1.45), -5.07])));
@@ -80,14 +82,14 @@ const thermometer = () => {
       for (let i = 0; i <= 20; i++) { const y = 1080 - i * 45, big = i % 5 === 0; x.lineWidth = big ? 14 : 7; x.beginPath(); x.moveTo(300, y); x.lineTo(big ? 372 : 340, y); x.stroke(); if (big && i) x.fillText(String(20 + (i / 5) * 10), 386, y); }
       x.fillText("°C", 370, 90);
     }),
-    red = toon({ color: "#ff3b22", glow: 0.45, spec: 0.6 }), dark = toon({ color: "#8a4a30" });
-  const back = board(W + 0.14, H + 0.14, 0.1, dark, null, [0, H / 2 + 0.35, -0.06]), plate = mesh(new THREE.PlaneGeometry(W, H), toon({ map: face.map }), [0, H / 2 + 0.35, 0]),
+    red = toon({ color: "#ff3b22", glow: 0.45, spec: 0.6 }), wood = paint("old_wood"), dark = toon({ map: wood.map, color: "#e09a72" });
+  const back = board(W + 0.14, H + 0.14, 0.1, dark, wood, [0, H / 2 + 0.35, -0.06]), plate = mesh(new THREE.PlaneGeometry(W, H), toon({ map: face.map }), [0, H / 2 + 0.35, 0]),
     glass = mesh(new THREE.CapsuleGeometry(0.075, 1.95, 8, 20), toon({ color: "#e6f4fb", spec: 0.8 }), [-0.12, 1.75, 0.03]), bulb = mesh(new THREE.SphereGeometry(0.2, 26, 20), red, [-0.12, 0.72, 0.06]),
     col = mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 18).translate(0, 0.5, 0), red, [-0.12, 0.72, 0.1]);
   glass.scale.z = 0.5;
   plate.userData.noInk = true;
   for (const o of [back, glass, bulb, col]) inkAll(o, { px: 3, edges: false });
-  g.add(back, plate, glass, bulb, col, ...[-0.4, 0.4].map((x) => { const p = board(0.09, 0.5, 0.09, dark, null, [x, 0.2, -0.06]); inkAll(p, { px: 2.6 }); return p; }));
+  g.add(back, plate, glass, bulb, col, ...[-0.4, 0.4].map((x) => { const p = board(0.09, 0.5, 0.09, dark, wood, [x, 0.2, -0.06]); inkAll(p, { px: 2.6 }); return p; }));
   const y = (deg: number) => 0.35 + H * (1 - (1080 - (deg - 20) * 22.5) / 1456); // where the plate says so
   return { g, set: (deg: number) => { col.scale.y = y(deg) - 0.72; } };
 };
@@ -108,8 +110,8 @@ const ruler = () => {
   g.add(b, f, ...[-0.95, 0.95].map((x) => { const p = board(0.08, 0.5, 0.08, toon({ color: "#8a4a30" }), null, [x, 0.12, -0.07]); inkAll(p, { px: 2.4 }); return p; }));
   g.position.set(RULE.x + 20 * RULE.k, 0, RULE.z);
   // the rail that grows, on two blocks; its end carries the flag with the answer
-  const rail = new THREE.Group(), steel = metal("steel", { spec: 0.5 }), L = 9;
-  for (const [h, w, y] of [[0.04, 0.2, 0], [0.13, 0.05, 0.05], [0.07, 0.12, 0.15]]) rail.add(board(L, h, w, steel, null, [-L / 2, y, 0]));
+  const rail = new THREE.Group(), steel = metal("steel", { map: paint("train_steel").map, spec: 0.5, relief: 0.4 }), L = 9;
+  for (const [h, w, y] of [[0.04, 0.2, 0], [0.13, 0.05, 0.05], [0.07, 0.12, 0.15]]) rail.add(board(L, h, w, steel, paint("train_steel"), [-L / 2, y, 0]));
   inkAll(rail, { px: 3 });
   const sg = signTex("36 cm", { w: 0.66, h: 0.3, back: "#e23c2a", ink: "#fffaf0", face: "roman" }), flag = new THREE.Group(), p = board(0.035, 0.95, 0.035, metal("iron"), null, [0, 0.62, 0]), q = board(0.66, 0.3, 0.03, toon({ color: "#e23c2a" }), null, [0, 1.13, 0]), s = mesh(new THREE.PlaneGeometry(0.66, 0.3), toon({ map: sg.map }), [0, 1.13, 0.02]);
   s.userData.noInk = true;
@@ -118,7 +120,7 @@ const ruler = () => {
   flag.position.set(-0.02, 0, 0);
   rail.add(flag);
   const root = new THREE.Group();
-  for (const x of [64.2, 65.9]) { const m = board(0.24, 0.17, 0.6, toon({ map: paint("beam").map, color: "#e0a272" }), paint("beam"), [x, 0.085, RULE.z + 0.3]); inkAll(m, { px: 2.4 }); root.add(m); }
+  for (const x of [64.2, 65.9]) { const m = board(0.24, 0.17, 0.6, toon({ map: paint("old_wood").map, color: "#e8cdb8" }), paint("old_wood"), [x, 0.085, RULE.z + 0.3]); inkAll(m, { px: 2.4 }); root.add(m); }
   root.add(g, rail);
   return { g: root, set: (cm: number, t: number) => { rail.position.set(RULE.x + cm * RULE.k, 0.2, RULE.z + 0.3); flag.scale.setScalar(Math.max(0.001, ease((cm - 34.5) / 1.5) * (1 + 0.16 * Math.exp(-6 * Math.max(0, t - T.grow - 1.5)) * Math.sin(t * 22)))); } };
 };
@@ -144,6 +146,26 @@ const theSun = () => {
   return { g, rays };
 };
 
+/** the coats of the train and the machine, from Material Maker: plates with rivets and rust for the body, sooty steel for roof and running gear.
+ *  The paint lies on the model by height, so the dust is always at the bottom */
+const coat = (name: string) => {
+  const body = paint("train_paint"), steel = paint("train_steel"), P = (color: string) => toon({ map: body.map, color, flat: true, spec: 0.25 }), I = metal("iron", { map: steel.map, color: "#ffffff" }),
+    g = model(name, { px: 2.6, line: 1.1, mats: { loco_red: P("#ec4a30"), loco_cream: P("#fff0d0"), loco_dark: P("#a83424"), loco_roof: toon({ map: steel.map, color: "#a3a7b8", flat: true }), tamper_yellow: P("#ffc62e"), tamper_red: P("#e8503a"), tamper_dark: toon({ map: steel.map, color: "#5a5e6c", flat: true }), iron: I, hoop: I } });
+  g.traverse((o) => {
+    const me = o as THREE.Mesh, k = me.userData.paint as string;
+    if (!me.isMesh || !/^(loco|tamper|iron|hoop)/.test(k ?? "") || me.geometry.userData.laid) return;
+    const G = me.geometry, Q = G.attributes.position, N = G.attributes.normal, uv = new Float32Array(Q.count * 2), m = /roof|dark|iron|hoop/.test(k) && k !== "loco_dark" ? steel : body;
+    for (let i = 0; i < Q.count; i++) {
+      const up = Math.abs(N.getY(i)) > 0.7, end = Math.abs(N.getX(i)) > 0.7;
+      uv[2 * i] = (end ? Q.getZ(i) + 0.93 : Q.getX(i)) / m.size[0];
+      uv[2 * i + 1] = up ? 0.5 + (0.4 * Q.getZ(i)) / m.size[1] : (Q.getY(i) - 0.78) / m.size[1];
+    }
+    G.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    G.userData.laid = true;
+  });
+  return g;
+};
+
 const RAIN = 420;
 export const line = () => {
   const g = new THREE.Group(), track = buildTrack(), cut = buildCut();
@@ -162,7 +184,7 @@ export const line = () => {
   g.add(telegraph(Array.from({ length: 13 }, (_, i) => [-60 + i * 24, 0, 8.5] as V3), 6.2));
 
   // the mud
-  const mudM = toon({ map: paint("sand").map, color: "#84553a", spec: 0.45, opacity: 0, relief: 0.8 }), mud = new THREE.Mesh(new THREE.PlaneGeometry(17, 3.9, 1, 1).rotateX(-Math.PI / 2), mudM);
+  const mudM = toon({ map: paint("soil").map, color: "#8d6248", spec: 0.45, opacity: 0 }), mud = new THREE.Mesh(new THREE.PlaneGeometry(17, 3.9, 1, 1).rotateX(-Math.PI / 2), mudM);
   mud.position.set(X.mud - 0.4, 0.012, 0);
   mud.receiveShadow = true;
   mud.userData.noInk = true;
@@ -172,8 +194,8 @@ export const line = () => {
   const puddles = Array.from({ length: 13 }, (_, i) => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 30).rotateX(-Math.PI / 2), toon({ color: i % 2 ? "#9db9cf" : "#b08a6c", spec: 0.6, side: THREE.DoubleSide })); m.position.set(X.mud - 4.5 + 9 * hash(i + 5), 0.02 + 0.001 * i, (hash(i + 25) * 2 - 1) * 1.7); m.userData.noInk = true; g.add(m); return m; });
 
   // trains, the machine
-  const trains = [0, 1].map(() => { const cars = ["loco", "coach", "coach"].map((n) => model(n, { px: 3 })); g.add(...cars); return cars; });
-  const tamper = model("tamper", { px: 3 }), tines = tamper.getObjectByName("tines")!, y0 = tines.position.y;
+  const trains = [0, 1].map(() => { const cars = ["loco", "coach", "coach"].map(coat); g.add(...cars); return cars; });
+  const tamper = coat("tamper"), tines = tamper.getObjectByName("tines")!, y0 = tines.position.y;
   g.add(tamper);
 
   const th = thermometer(), ru = ruler(), sun = theSun();
@@ -182,15 +204,13 @@ export const line = () => {
   g.add(th.g, ru.g, sun.g);
 
   // the guards of the held track: big stones with a face, shoulder to the sleepers
-  const guards = Array.from({ length: 5 }, (_, i) => {
-    const o = new THREE.Group(), geo = new THREE.IcosahedronGeometry(0.25, 0), P = geo.attributes.position;
-    for (let j = 0; j < P.count; j++) { const h = hash(Math.round(P.getX(j) * 50) + Math.round(P.getY(j) * 70) * 3 + Math.round(P.getZ(j) * 90) * 7 + i); P.setXYZ(j, P.getX(j) * (0.95 + 0.3 * h), P.getY(j) * (0.85 + 0.2 * h), P.getZ(j)); }
-    geo.computeVertexNormals();
-    const b = mesh(geo, toon({ color: ["#b9b3c4", "#cfc3bd", "#a49db2"][i % 3], shade: "#7a7390", flat: true })), f = facePlane("tough", 0.3);
-    f.position.set(0, 0.01, 0.29);
+  const rock = paint("granite"), guards = Array.from({ length: 6 }, (_, i) => {
+    const o = new THREE.Group(), geo = crushed(20 + i), b = mesh(geo, toon({ map: rock.map, color: ["#fff8f0", "#fff2e4", "#f0eae6"][i % 3], shade: "#7b7880", flat: true })), f = facePlane("tough", 0.27);
+    b.scale.setScalar(0.195);
+    f.position.set(0, 0.0, 0.225);
     o.add(b, f);
-    inkAll(b, { px: 3, line: 1.6, angle: 20 });
-    o.position.set(82.9 + i * SLEEP, 0.36, -1.3);
+    inkAll(b, { px: 2.4, line: 1.1, angle: 20 });
+    o.position.set(82.7 + i * 0.44, 0.4, -1.3);
     g.add(o);
     return o;
   });
@@ -228,7 +248,8 @@ export const line = () => {
     ru.set(36 * ease((t - T.grow) / 1.75), t);
     guards.forEach((q, i) => {
       const e = strainAt(t);
-      q.rotation.set(0, Math.atan2(82 - q.position.x, -2.95 + 1.3), 0.05 * e * Math.sin(t * 43 + i));
+      q.lookAt(82, 1.0, -2.75);
+      q.rotateZ(0.05 * e * Math.sin(t * 43 + i));
       q.position.z = -1.3 + 0.03 * e + 0.008 * e * Math.sin(t * 57 + 2 * i);
       q.scale.setScalar(1 + 0.05 * e * Math.sin(t * 8 + i));
     });
@@ -262,4 +283,3 @@ export const line = () => {
   };
   return g;
 };
-const SLEEP = 0.62;

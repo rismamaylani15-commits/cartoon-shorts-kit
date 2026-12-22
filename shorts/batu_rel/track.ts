@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { metal, toon, type V3 } from "../../kit/toon/look";
 import { inkAll } from "../../kit/toon/ink";
-import { paint, paintTex, rng } from "../../kit/toon/tex";
+import { paint, rng } from "../../kit/toon/tex";
 import { board, mesh } from "../../kit/toon/props";
 import { CORR, SLAB, T, X, ease, goneAt, latAt, loadAt, sinkAt, slabY, strainAt } from "./layout";
 
@@ -10,7 +10,8 @@ export const RAIL_Z = 0.55,
   RAIL_TOP = 0.49,
   SLEEPER = 0.62;
 const HEAP = 0.29,
-  STONES = ["#a7a3b4", "#bdb5bb", "#8d8798", "#cbbfba", "#9a94a8", "#b0a7a4"],
+  SEE = 19, // m: loose stones are laid this far ahead of the camera
+  STONES = ["#c9c7c6", "#dcd6cf", "#a8a6a8", "#e6ddd1", "#b8b0a8", "#d0c3b4"],
   RIVER = ["#d9c7a4", "#a9bccb", "#c79f7d", "#e6dccb", "#93a5a9", "#b98d86"];
 /** height of the pile of stones over the ground */
 export const heap = (z: number) => HEAP * (1 - ease((Math.abs(z) - 1.12) / 0.66));
@@ -26,43 +27,25 @@ const strip = (x0: number, x1: number, z0: number, z1: number, y: number, m: THR
   me.userData.noInk = true;
   return me;
 };
-const pebbles = () =>
-  paintTex("ballast", 768, 768, [1.6, 1.6], (x, r) => {
-    x.fillStyle = "#6f6979";
-    x.fillRect(0, 0, 768, 768);
-    for (let i = 0; i < 620; i++) {
-      const X0 = r() * 768, Y0 = r() * 768, R = 15 + 17 * r(), n = 5 + Math.floor(r() * 3), a0 = r() * 6, c = STONES[Math.floor(r() * 6)], q = Array.from({ length: n }, () => 0.72 + 0.4 * r());
-      for (const dx of [-768, 0, 768]) for (const dy of [-768, 0, 768]) {
-        if (X0 + dx < -40 || X0 + dx > 808 || Y0 + dy < -40 || Y0 + dy > 808) continue;
-        x.beginPath();
-        q.forEach((k, j) => x.lineTo(X0 + dx + Math.cos(a0 + (j / n) * 6.283) * R * k, Y0 + dy + Math.sin(a0 + (j / n) * 6.283) * R * k));
-        x.closePath();
-        x.fillStyle = c;
-        x.fill();
-        x.strokeStyle = "#3b2f38";
-        x.lineWidth = 3.5;
-        x.stroke();
-      }
-    }
-  });
-
+/** crushed rock: a ball cut by random planes, so it has flat broken faces and sharp edges. A river stone: a smooth flat ball. UVs lie flat on every face */
 const stoneGeo = (seed: number, round: boolean) => {
-  const g = round ? new THREE.IcosahedronGeometry(1, 2) : new THREE.IcosahedronGeometry(1, 0),
-    P = g.attributes.position,
-    v = new THREE.Vector3();
+  const g = new THREE.IcosahedronGeometry(1, round ? 2 : 1).toNonIndexed(), P = g.attributes.position, U = g.attributes.uv, v = new THREE.Vector3(), r = rng(seed * 31 + 5),
+    cuts = Array.from({ length: 11 }, () => ({ n: new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).normalize(), d: 0.62 + 0.3 * r() }));
   for (let i = 0; i < P.count; i++) {
-    v.fromBufferAttribute(P, i);
-    if (!round) {
-      const k = Math.sin(v.x * 12.9 + v.y * 78.2 + v.z * 37.7 + seed * 5.1) * 437.5, h = k - Math.floor(k);
-      v.multiplyScalar(0.72 + 0.5 * h);
-    }
-    v.y *= round ? 0.78 : 0.86;
-    P.setXYZ(i, v.x, v.y, v.z);
+    v.fromBufferAttribute(P, i).normalize();
+    if (!round) v.multiplyScalar(cuts.reduce((k, c) => { const q = v.dot(c.n); return q > 0.05 ? Math.min(k, c.d / q) : k; }, 1.12));
+    P.setXYZ(i, v.x * (round ? 1 : 1.12), v.y * (round ? 0.78 : 0.9), v.z);
   }
   g.computeVertexNormals();
-  if (round) for (let i = 0; i < P.count; i++) g.attributes.normal.setXYZ(i, ...(v.fromBufferAttribute(P, i).normalize().toArray() as V3));
+  const N = g.attributes.normal;
+  for (let i = 0; i < P.count; i++) {
+    const n = [N.getX(i), N.getY(i), N.getZ(i)].map(Math.abs), k = n.indexOf(Math.max(...n)), q = [P.getX(i), P.getY(i), P.getZ(i)];
+    U.setXY(i, (round ? 0.07 : 0.13) * q[(k + 1) % 3] + 0.31 * seed, (round ? 0.07 : 0.13) * q[(k + 2) % 3] + 0.17 * seed);
+  }
+  if (round) for (let i = 0; i < P.count; i++) N.setXYZ(i, ...(v.fromBufferAttribute(P, i).normalize().toArray() as V3));
   return g;
 };
+export const crushed = (seed: number) => stoneGeo(seed, false);
 interface Stone { p: V3; s: number; q: THREE.Euler; r: number[] }
 interface Chunk { x0: number; x1: number; round: boolean; list: Stone[]; im: THREE.InstancedMesh }
 
@@ -92,7 +75,7 @@ const railGeo = (x0: number, x1: number, z: number) => {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
   g.setAttribute("normal", new THREE.Float32BufferAttribute(n, 3));
-  g.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array((p.length / 3) * 2), 2));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(Array.from({ length: p.length / 3 }, (_, i) => [0.3 + (p[3 * i + 1] - RAIL_TOP + 0.08) * 0.5 + (p[3 * i + 2] - z) * 0.5, p[3 * i] / 2.4]).flat(), 2));
   g.setIndex(id);
   return g;
 };
@@ -100,26 +83,27 @@ const railGeo = (x0: number, x1: number, z: number) => {
 export const buildTrack = () => {
   const g = new THREE.Group(),
     slab = new THREE.Group(),
-    sand = paint("sand"),
-    lawn = paint("lawn"),
-    peb = pebbles(),
-    dirtM = toon({ map: sand.map, color: "#c9a478", relief: 0.5 }),
-    grassM = toon({ map: lawn.map, color: "#a4cc8c", relief: 0.4 }),
-    fillM = toon({ map: peb.map });
+    sand = paint("soil"),
+    lawn = paint("turf"),
+    peb = paint("ballast"),
+    rock = paint("granite"),
+    dirtM = toon({ map: sand.map, color: "#e6d2bd" }),
+    grassM = toon({ map: lawn.map, color: "#e2efd2" }),
+    fillM = toon({ map: peb.map, color: "#d2ccc8" });
   g.add(slab);
   // ground of the corridor: grass, and a bed of bare earth under the track
   for (const [a, b, to] of [[-160, SLAB[0], g], [SLAB[0], SLAB[1], slab], [SLAB[1], 420, g]] as const) {
     to.add(strip(a, b, -CORR, -2.0, 0, grassM, lawn.size), strip(a, b, 2.0, CORR, 0, grassM, lawn.size), strip(a, b, -2.0, 2.0, 0.005, dirtM, sand.size));
   }
   // the pit: walls of earth round the sunken slab
-  const soil = toon({ map: sand.map, color: "#a87650", shade: "#8a6a72", flat: true, relief: 0.6 });
+  const soil = toon({ map: sand.map, color: "#c79a78", shade: "#8a7470", flat: true });
   g.add(board(10, 2.2, 0.1, soil, sand, [39, -1.1, -CORR - 0.05]), board(10, 2.2, 0.1, soil, sand, [39, -1.1, CORR + 0.05]), board(0.1, 2.2, 2 * CORR, soil, sand, [SLAB[0] - 0.05, -1.11, 0]));
 
   // under the loose stones: a painted heap, so that no gap shows the ground
   const fills: { me: THREE.Mesh; x0: number; x1: number }[] = [],
     fill = (x0: number, x1: number, to: THREE.Object3D) => {
-      const z = [-1.78, -1.45, -1.12, 1.12, 1.45, 1.78], p: number[] = [], uv: number[] = [], id: number[] = [];
-      z.forEach((q) => { for (const x of [x0, x1]) { p.push(x, Math.max(0.012, heap(q) - 0.04), q); uv.push(x / 1.6, q / 1.6); } });
+      const z = [-1.78, -1.67, -1.56, -1.45, -1.34, -1.23, -1.12, 1.12, 1.23, 1.34, 1.45, 1.56, 1.67, 1.78], p: number[] = [], uv: number[] = [], id: number[] = [];
+      z.forEach((q) => { for (const x of [x0, x1]) { p.push(x, Math.max(0.012, heap(q) - 0.06), q); uv.push(x / peb.size[0], q / peb.size[1]); } });
       for (let i = 0; i < z.length - 1; i++) id.push(2 * i, 2 * i + 2, 2 * i + 1, 2 * i + 1, 2 * i + 2, 2 * i + 3);
       const b = new THREE.BufferGeometry();
       b.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
@@ -139,25 +123,26 @@ export const buildTrack = () => {
   fill(79, 420, g);
 
   // the loose stones
-  const geos = [1, 2, 3].map((s) => stoneGeo(s, false)),
+  const geos = [1, 2, 3, 4].map((s) => stoneGeo(s, false)),
     ball = stoneGeo(1, true),
-    stoneM = toon({ color: "#ffffff", shade: "#7d7690" }),
-    ballM = toon({ color: "#ffffff", spec: 0.35 }),
+    stoneM = toon({ map: rock.map, shade: "#7b7880" }),
+    ballM = toon({ map: rock.map, spec: 0.2, relief: 0.5 }),
     chunks: Chunk[] = [],
     loose = new THREE.Group(),
     c = new THREE.Color(),
     lay = (x0: number, x1: number, round: boolean, to: THREE.Object3D) => {
-      const r = rng(Math.round(x0 * 7 + 900)), list: Stone[] = [], gap = round ? 0.225 : 0.185;
+      const r = rng(Math.round(x0 * 7 + 900)), list: Stone[] = [], gap = round ? 0.15 : 0.09;
       for (const layer of round ? [0, 1] : [0])
         for (let x = x0 + gap / 2; x < x1; x += gap)
           for (let z = -1.72; z <= 1.72; z += gap) {
-            const s = round ? 0.1 + 0.05 * r() : 0.085 + 0.055 * r() ** 2, X0 = x + (r() - 0.5) * gap * 0.8, Z0 = z + (r() - 0.5) * gap * 0.8,
+            const s = round ? 0.062 + 0.036 * r() : 0.044 + 0.034 * r() ** 2, X0 = x + (r() - 0.5) * gap * 0.8, Z0 = z + (r() - 0.5) * gap * 0.8,
               onS = Math.abs(((((X0 / SLEEPER) % 1) + 1) % 1) - 0.5) * SLEEPER < 0.13 + s * 0.6 && Math.abs(Z0) < 1.06;
             const q = new THREE.Euler(r() * 6, r() * 6, r() * 6), e = [r(), r(), r(), r()];
             if (onS && layer === (round ? 1 : 0)) continue;
-            if (Math.abs(Math.abs(Z0) - RAIL_Z) < 0.07 + s * 0.7 && layer === (round ? 1 : 0)) continue;
-            const H = heap(Z0);
-            list.push({ p: [X0, round ? Math.max(s * 0.7, H * (layer ? 0.86 : 0.3)) : Math.max(s * 0.4, H - s * 0.35), Z0], s, q, r: e });
+            const byRail = Math.abs(Math.abs(Z0) - RAIL_Z) < 0.07 + s * 0.7;
+            if (byRail && layer === 1) continue;
+            const H = heap(Z0) - (byRail && !round ? Math.max(0, s - 0.03) : 0); // tucked under the foot of the rail
+            list.push({ p: [X0, round ? Math.max(s * 0.7, H * (layer ? 0.9 : 0.45)) : Math.max(s * 0.4, H - s * 0.15), Z0], s, q, r: e });
           }
       const vs = round ? [ball] : geos;
       vs.forEach((geo, k) => {
@@ -173,20 +158,20 @@ export const buildTrack = () => {
   for (let x = 22; x < 34 - 0.1; x += 3) lay(x, x + 3, true, loose);
   for (let x = SLAB[0]; x < SLAB[1]; x += 2.5) lay(x, x + 2.5, false, slab);
   for (const [a, b] of [[44.3, 58], [79, 134]]) for (let x = a; x < b - 0.1; x += 3) lay(x, Math.min(b, x + 3), false, loose);
-  inkAll(loose, { px: 1.7, edges: false });
-  slab.children.filter((o) => (o as THREE.InstancedMesh).isInstancedMesh).forEach((o) => inkAll(o, { px: 1.7, edges: false }));
+  inkAll(loose, { px: 1.0, edges: false });
+  slab.children.filter((o) => (o as THREE.InstancedMesh).isInstancedMesh).forEach((o) => inkAll(o, { px: 1.0, edges: false }));
   g.add(loose);
 
   // sleepers and rails
-  const N0 = Math.floor(-70 / SLEEPER), N1 = Math.floor(230 / SLEEPER), beam = paint("beam"),
-    sg = board(0.24, 0.17, 2.1, toon({ map: beam.map, color: "#e2a878", flat: true }), beam).geometry,
-    sleepers = new THREE.InstancedMesh(sg, toon({ map: beam.map, color: "#e0a272", flat: true, relief: 0.6 }), N1 - N0),
+  const N0 = Math.floor(-70 / SLEEPER), N1 = Math.floor(230 / SLEEPER), beam = paint("old_wood"),
+    sg = board(0.24, 0.17, 2.1, toon({ map: beam.map, color: "#e8cdb8", flat: true }), beam).geometry,
+    sleepers = new THREE.InstancedMesh(sg, toon({ map: beam.map, color: "#e8cdb8", flat: true }), N1 - N0),
     plates = new THREE.InstancedMesh(new THREE.BoxGeometry(0.15, 0.03, 0.26), metal("iron"), 2 * (N1 - N0));
   sleepers.castShadow = sleepers.receiveShadow = plates.receiveShadow = true;
   sleepers.frustumCulled = plates.frustumCulled = false;
   g.add(sleepers, plates);
   const rails = [[-160, SLAB[0]], [SLAB[0], SLAB[1]], [SLAB[1], 420]].flatMap(([a, b]) => [-1, 1].map((s) => {
-    const me = mesh(railGeo(a, b, s * RAIL_Z), metal("steel", { spec: 0.5 }));
+    const me = mesh(railGeo(a, b, s * RAIL_Z), metal("steel", { map: paint("train_steel").map, spec: 0.5, relief: 0.4 }));
     me.userData = { side: s, base: (me.geometry.attributes.position.array as Float32Array).slice(), noEdges: true };
     me.frustumCulled = false;
     g.add(me);
@@ -204,7 +189,7 @@ export const buildTrack = () => {
       f.me.scale.y = Math.max(0.01, k);
     }
     for (const q of chunks) {
-      const near = q.x1 > camX - 9 && q.x0 < camX + 26, late = q.round ? t < T.pour : t > goneAt(Math.max(Math.abs(q.x0), Math.abs(q.x1)) * Math.sign(22 - q.x0)) + 0.7 && q.x0 < 22;
+      const near = q.x1 > camX - 6 && q.x0 < camX + SEE, late = q.round ? t < T.pour : t > goneAt(Math.max(Math.abs(q.x0), Math.abs(q.x1)) * Math.sign(22 - q.x0)) + 0.7 && q.x0 < 22;
       q.im.visible = near && !late;
       if (!q.im.visible) continue;
       q.list.forEach((s, i) => {
@@ -239,13 +224,13 @@ export const buildTrack = () => {
           if (x > 90 && x < 101) {
             // before the machine: thrown about and too low; behind it: back in place
             const mx = X.machine + 3.9 - Math.max(0, t - T.tamp), m = 1 - ease((x - mx + 0.5) / 1.3) , w = m * ease((x - 90) / 1.5);
-            y -= 0.12 * w * (Math.abs(z) < 1.1 ? 1 : 0);
+            y -= 0.025 * w * (Math.abs(z) < 1.1 ? 1 : 0);
             z += w * (s.r[2] - 0.5) * 0.5 + w * Math.sign(z) * 0.18 * s.r[1];
             y = Math.max(y, s.s * 0.4);
           }
         }
         o.position.set(x, y, z);
-        o.scale.setScalar(Math.max(1e-4, k));
+        o.scale.setScalar(Math.max(1e-4, k * (1 - ease((x - camX - SEE + 4) / 4)))); // farther on, the painted bed is enough
         o.updateMatrix();
         q.im.setMatrixAt(i, o.matrix);
       });

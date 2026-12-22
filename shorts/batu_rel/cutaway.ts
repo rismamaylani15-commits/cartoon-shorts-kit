@@ -46,32 +46,34 @@ const clip = (poly: P[], a: P, b: P): P[] => {
 };
 
 export const buildCut = () => {
-  const g = new THREE.Group(), r = rng(31), seeds: P[] = [];
-  for (let tries = 0; seeds.length < 74 && tries < 9000; tries++) {
+  const g = new THREE.Group(), rock = paint("granite"), r = rng(31), seeds: P[] = [];
+  for (let tries = 0; seeds.length < 150 && tries < 14000; tries++) {
     const v = LOW + (TOP - LOW) * r(), u = (r() * 2 - 1) * halfW(v);
-    if (seeds.every((s) => Math.hypot(s[0] - u, (s[1] - v) * 1.1) > 0.215)) seeds.push([u, v]);
+    if (seeds.every((s) => Math.hypot(s[0] - u, (s[1] - v) * 1.1) > 0.152)) seeds.push([u, v]);
   }
   const outline: P[] = [[-halfW(TOP), TOP], [-halfW(LOW), LOW], [halfW(LOW), LOW], [halfW(TOP), TOP]],
     cells = seeds.map((s) => seeds.reduce((p, o) => (o === s ? p : clip(p, s, o)), outline)),
-    TINT = ["#a7a3b4", "#c2b9bf", "#8f899b", "#d0c4bd", "#9c96ab", "#b8aeaa"],
+    TINT = ["#c9c7c6", "#e0d8d0", "#aeabad", "#ece2d6", "#bcb4ac", "#d6c8b8"],
     big = [...cells.keys()].sort((a, b) => area(cells[b]) - area(cells[a])).filter((i) => Math.abs(seeds[i][0]) < 0.95 && seeds[i][1] > -0.55).slice(0, 5);
   // rock: x of the picture = z of the world (we look along +x: +z is on the right)
   const stones = cells.map((poly, i) => {
     const s = seeds[i], sh = new THREE.Shape(poly.map((p) => { const q = shrink(p, s, poly); return new THREE.Vector2(q[0] - s[0], q[1] - s[1]); })),
-      geo = new THREE.ExtrudeGeometry(sh, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.012, bevelSegments: 1 }),
-      m = toon({ color: TINT[i % 6], shade: "#7a7390", flat: true }), me = mesh(geo, m);
+      geo = new THREE.ExtrudeGeometry(sh, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.008, bevelSegments: 1 }),
+      m = toon({ map: rock.map, color: big.includes(i) ? "#fff6ea" : TINT[i % 6], shade: "#7b7880", flat: true }), me = mesh(geo, m);
+    const uv = geo.attributes.uv;
+    for (let j = 0; j < uv.count; j++) uv.setXY(j, uv.getX(j) / rock.size[0] + hash(i), uv.getY(j) / rock.size[1] + hash(i + 9));
     me.rotation.y = -Math.PI / 2; // shape x → z, extrusion → −x
     const o = new THREE.Group();
     o.add(me);
     o.position.set(X.cut + 0.17, s[1], s[0]);
-    inkAll(me, { px: 2.6, line: 1.2, angle: 30 });
+    inkAll(me, { px: 2, line: 0.9, angle: 30 });
     const k = big.indexOf(i);
-    if (k >= 0) { const f = facePlane("tough", 0.2); f.rotation.y = -Math.PI / 2; f.position.set(-0.206, 0, 0); o.add(f); }
+    if (k >= 0) { const f = facePlane("tough", 0.185); f.rotation.y = -Math.PI / 2; f.position.set(-0.206, 0, 0); o.add(f); }
     g.add(o);
-    return { o, m, s, base: rgb(TINT[i % 6]), d: Math.min(...[-0.55, 0.55].map((z) => Math.hypot(s[0] - z, (s[1] - TOP) * 1.0))), cone: Math.abs(s[0]) < 0.95 + (TOP - s[1]) * 0.75 };
+    return { o, m, s, base: rgb(big.includes(i) ? "#fff6ea" : TINT[i % 6]), d: Math.min(...[-0.55, 0.55].map((z) => Math.hypot(s[0] - z, (s[1] - TOP) * 1.0))), cone: Math.abs(s[0]) < 0.95 + (TOP - s[1]) * 0.75 };
   });
   // behind the gaps, below and beside: dark, fine gravel, earth, a turf edge
-  const sand = paint("sand"), earth = toon({ map: sand.map, color: "#a87650", shade: "#8a6a72", flat: true, relief: 0.7 }), clay = toon({ map: sand.map, color: "#cfa87c", flat: true, relief: 0.7 }),
+  const sand = paint("soil"), earth = toon({ map: sand.map, color: "#c79a78", shade: "#8a7470", flat: true }), clay = toon({ map: sand.map, color: "#efd6b8", flat: true }),
     side = (z0: number, z1: number, y0: number, y1: number, m: THREE.Material, dx = 0) => board(0.3, y1 - y0, Math.abs(z1 - z0), m, sand, [X.cut + 0.16 + dx, (y0 + y1) / 2, (z0 + z1) / 2]);
   const dark = mesh(new THREE.ShapeGeometry(new THREE.Shape(outline.map((p) => new THREE.Vector2(p[0] * 0.98, p[1] - 0.03)))), toon({ color: "#4a3b46", glow: 0.5, side: THREE.DoubleSide }), [X.cut + 0.2, 0, 0], [0, -Math.PI / 2, 0]);
   dark.userData.noInk = true;
@@ -79,14 +81,14 @@ export const buildCut = () => {
   for (const s of [-1, 1]) {
     const sh = new THREE.Shape([[s * halfW(0.0), 0.0], [s * CORR, 0.0], [s * CORR, LOW], [s * halfW(LOW), LOW]].map((p) => new THREE.Vector2(...(p as P)))),
       me = mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.3, bevelEnabled: false }), earth);
-    const U = me.geometry.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) / 4, U.getY(i) / 4);
+    const U = me.geometry.attributes.uv; for (let i = 0; i < U.count; i++) U.setXY(i, U.getX(i) / 2.6, U.getY(i) / 2.6);
     me.rotation.y = -Math.PI / 2;
     me.position.x = X.cut + 0.31;
     g.add(me, board(0.34, 0.07, CORR - 1.95, toon({ color: "#5fae48", flat: true }), null, [X.cut + 0.15, 0.0, s * (CORR + 1.95) / 2]));
     inkAll(me, { px: 2 });
   }
   // pebbles in the gravel layer
-  const pr = rng(5), pg = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), toon({ color: "#ffffff" }), 90), q = new THREE.Object3D(), c = new THREE.Color();
+  const pr = rng(5), pg = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), toon({ map: rock.map }), 90), q = new THREE.Object3D(), c = new THREE.Color();
   for (let i = 0; i < 90; i++) {
     const soil = i > 62;
     q.position.set(X.cut + 0.0, soil ? LOW - 0.4 - 0.5 * pr() : LOW - 0.04 - 0.22 * pr(), (pr() * 2 - 1) * 2.9);
@@ -172,5 +174,5 @@ export const buildCut = () => {
 };
 const area = (p: P[]) => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - a[1] * b[0]; }, 0)) / 2;
 /** a corner pulled in towards the middle of its stone by a fixed gap */
-const shrink = (p: P, s: P, _poly: P[]): P => { const d = Math.hypot(p[0] - s[0], p[1] - s[1]) || 1, k = Math.max(0.2, 1 - 0.034 / d); return [s[0] + (p[0] - s[0]) * k, s[1] + (p[1] - s[1]) * k]; };
+const shrink = (p: P, s: P, _poly: P[]): P => { const d = Math.hypot(p[0] - s[0], p[1] - s[1]) || 1, k = Math.max(0.2, 1 - 0.024 / d); return [s[0] + (p[0] - s[0]) * k, s[1] + (p[1] - s[1]) * k]; };
 export type { V3 };
