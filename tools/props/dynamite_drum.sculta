@@ -1,0 +1,4 @@
+# Steel drum full of dynamite, 0.95 m tall, 0.3 m radius, its lid off, the red sticks and their fuses looking out
+wall = revolve([(0, 0), (0.29, 0), (0.29, 0.3), (0.308, 0.315), (0.29, 0.33), (0.29, 0.6), (0.308, 0.615), (0.29, 0.63), (0.29, 0.88), (0.305, 0.89), (0.305, 0.91), (0.265, 0.91), (0.265, 0.7), (0, 0.7)], segs=56) | mat("drum_yellow", color=(0.95, 0.62, 0.1), roughness=0.45)
+sticks = cyl(0.045, 0.42, segs=20, at=[(0.17 * cos(i * pi / 3.5), 0.17 * sin(i * pi / 3.5), 0.84 + 0.03 * (i % 3)) for i in range(7)] + [(0.06, 0.03, 0.9), (-0.06, -0.02, 0.88)]) | mat("dynamite_red", color=(0.86, 0.15, 0.12))
+fuses = cyl(0.008, 0.12, segs=8, at=[(0.17 * cos(i * pi / 3.5), 0.17 * sin(i * pi / 3.5), 1.1 + 0.03 * (i % 3)) for i in range(7)] + [(0.06, 0.03, 1.16), (-0.06, -0.02, 1.14)]) | mat("rope", color=(0.9, 0.82, 0.6))

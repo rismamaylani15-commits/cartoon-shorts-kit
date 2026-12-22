@@ -18,9 +18,17 @@ shirt, noodles, talking, a doughnut, coffee). Each is one flying take.
 - **Material Maker only on ground, sand, walls, concrete, asphalt, dirt roads, stone and wood.** These are graphs (`tools/materials/`, exported to `public/mat/`), painted in few flat tones with their
   own normal map: `paint(name)` in `tex.ts` (`asphalt` and `dirt_road` for roads). Everything else (metal, cloth, paper, food, leaves, glossy paint) is plain colour. A new one is a function in
   `graphs.py`; `npm run materials` exports it. The few woven things (`sail`, `wicker`, `gingham`) are drawn by hand in `tex.ts`.
-- **Coats.** `toon({ color, coat: "wood" })` lays a near-white coat over the colour: `wood`, `earth` (ground, sand, stone), `concrete` or `wall` (`COATS` in `look.ts`), in metres from three sides, so any
+- **Coats.** `toon({ color, coat: "wood" })` lays a near-white coat over the colour: `wood`, `earth` (ground, sand), `stone`, `cement` (concrete), `wall` or `burlap` (sandbags only) (`COATS` in `look.ts`), in metres from three sides, so any
   shape works without UVs. Without `coat` the thing is plain. A Sculta part gets its coat from the name of its material (`coatOf` in `models.ts`: "easel" is wood, "gravel" is earth, "pillow" is
-  plain), so name materials after what they are. Boards: `board(w, h, d, wood("#8a4a26"), paint("wood"), at)`, the grain runs along each board. `npm run test:coat`.
+  plain), so name materials after what they are. Boards: `board(w, h, d, wood("#8a4a26"), paint("wood"), at)`, the grain runs along each board. Things made in
+  code wear theirs at `coatK` 1.5, Sculta things at 1.9. `npm run test:coat`.
+- **DEFAULTS for every new short (the user asked for them; leave one out only when asked):**
+  1. **Material Maker covers ground, sand, walls, concrete, asphalt, dirt roads, stone and wood, and nothing else** (the rule above). On Sculta things it shows plainly: `model()` lays it at `coatK: 1.9` with deeper relief.
+  2. **Ground and rock wear Material Maker too**: `land({ paint, height })`, `rock()`, `mesa()` in `kit/toon/terrain.ts` (paints `desert`, `sand`, `soil`, `turf`, `cliff`; coat "stone"). Never a plain colour.
+  3. **Every animal comes from procedural-animals**: a recipe in `tools/animals/bake_toon.mjs`, `npm run animals`, then `animal(name)` from `kit/toon/animals.ts` (24 species; not in the list = take the nearest one and say so). Never modelled by hand.
+  4. **Natural shape and natural movement come from FastNoiseLite** (`kit/noise.ts`): `hills()` and `roughen()` for terrain and rock, `noise()` and `wobble()` for fire, smoke, liquid, drifting sparks and sway. No sums of sines, no `Math.random`.
+  5. **Vehicles and heavy machines come from threejs-worldgen** (`threejs-vehicles`): a line in `tools/vehicles/build.mjs`, `npm run vehicles`, then `loadVehicles(url, ["tractor"])` in the film's `init`, `model("tractor")`, and `drive(v, metres, steer)` rolls the wheels. **They wear no Material Maker coat** (the user asked for it): clean flat paint and ink.
+     It has cars, pickups, trucks with trailers, tractors, trains, boats, aircraft and rockets, but no crane, bulldozer or excavator of its own: put a Sculta arm on a tractor or truck (`lift_boom` in `shorts/api_dinamit`) and say so. They are full size: people here are about 1.4 m, so scale to 0.5-0.6.
 - **Real shapes.** Things are modelled in Sculta (`tools/props/*.sculta`): `model(name, { px })` in `models.ts` loads one, the name of each material picks its paint. A new thing: write the
   `.sculta` file, `npm run props <name>`, `PREVIEW=dir` to see it. Do not build a stand-in from boxes in code.
 - **Real plants.** Palms, figs, bananas, oaks, bushes and ferns are grown with ProcThreeTree (`tools/plants/`): `plant(name, { at, h })` and `plants([names], n, seed, place)` in `plants.ts`.

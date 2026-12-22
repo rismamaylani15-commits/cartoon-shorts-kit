@@ -22,6 +22,9 @@ If something fails, show the failing line and the number; never invent a fix you
 - **PBR look (the older one)**: scanned materials and HDRI skies, `examples/pirate_ship/` and `shorts/toraja/`. Use it when the user asks for it or
   continues a short made with it. Steps 3, 4 and 5 below describe this one. Do not mix the two in one short.
 
+**Defaults of the toon look, in every new short:** Material Maker covers only ground, sand, walls, concrete, asphalt, dirt roads, stone and wood; every animal comes from
+procedural-animals, vehicles and heavy machines from threejs-worldgen (clean paint, no Material Maker coat), natural shape and movement come from FastNoiseLite (`references/toon_look.md`, "DEFAULTS").
+
 **The camera is ONE FLYING TAKE by default, in both looks**: no hard cut. The camera flies into an opening of a story object (a breach, a window, the mouth of a furnace, a hole in the
 floor) and the next place is already alive inside it. A cut is an exception that needs a reason from the story (step 6).
 
@@ -77,13 +80,16 @@ Between stops, decide with the references and keep going.
 | `kit/` | set toolkit: `light.ts`, `sea.ts`, `ink.ts`, `painted_wood.ts`, `materials.ts`, `builder.ts`, `rope.ts`, `cloth.ts` |
 | `kit/camera/moves.ts` | camera stations: rest with a creep, FLY (S-curve) and land on the beat, orbit, impact kick; `pathAt()` one take: a smooth path through every station, no cut; `dash()` the quick rhythm of the toon look; `cameraStats()` measures flying %, flights, first flight, cuts/min (`npm run test:camera`). `tools/camera_ref/measure.py` measures the same on a reference video |
 | `kit/face/` | rigged face (optional): continuous controls for each eye, lid, brow, cheek, jaw and lip; 12 blended expressions; blinks, saccades and gaze; viseme lip sync; reactions to head turns and body events; MediaPipe retarget (`npm run test:face`, test scene `examples/face_test`) |
-| `kit/noise.ts` | FastNoiseLite helpers (`noise`, `tileable`, `wobble`, `paintPixels`): textures, terrain, living motion; deterministic (`npm run test:noise`) |
+| `kit/toon/terrain.ts`, `kit/toon/animals.ts` | **defaults of the toon look**: ground and rock (FastNoiseLite shape, Material Maker skin); animals from procedural-animals (`npm run animals`) |
+| `tools/vehicles/` | vehicles and heavy machines from threejs-worldgen (Apache-2.0; `npm run vehicles` writes `public/vehicles/*.glb`, `npm run test:vehicles`); `loadVehicles`, `drive` in `kit/toon/models.ts` |
+| `kit/noise.ts` | FastNoiseLite helpers (`noise`, `tileable`, `wobble`, `roughen`, `paintPixels`): textures, terrain, living motion; deterministic (`npm run test:noise`) |
 | `tools/trees/` | trees and shrubs from ProcThreeTree (recipes by species) exported as GLB into `public/trees/` (`npm run trees`), loaded with `GLTFLoader` |
-| `tools/materials/` | the painted materials and the 4 coats of the toon look (only ground, sand, walls, concrete, asphalt, dirt roads, stone and wood), made with **Material Maker** (`graphs.py` writes the node graphs, `npm run materials` exports them to `public/mat/`) |
-| `tools/props/` | the things of the toon look, modelled in **Sculta** (`*.sculta`, `npm run props` writes `public/props/*.glb`; the name of a material picks its paint, its coat (wood, earth, concrete, wall) or a plain colour) |
+| `tools/materials/` | the painted materials and the coats of the toon look (only ground, sand, walls, concrete, asphalt, dirt roads, stone and wood), made with **Material Maker** (`graphs.py` writes the node graphs, `npm run materials` exports them to `public/mat/`) |
+| `tools/props/` | the things of the toon look, modelled in **Sculta** (`*.sculta`, `npm run props` writes `public/props/*.glb`; the name of a material picks its paint, its coat (wood, earth, stone, cement, wall) or a plain colour) |
 | `tools/plants/` | the plants of the toon look, grown with **ProcThreeTree** (`npm run plants` writes `public/plants/*.glb`) |
 | `tools/animals/` | animals from procedural-animals (fork: `rismamaylani15-commits/threejs-procedural-animals`, MIT): `bake.mjs` bakes individuals with `variant` and `overrides` into `.animal` files (e.g. the Toraja water buffalo = an Angus cow, greyed, wide horns); the film rebuilds them per frame (see `Buffalo` in `shorts/toraja/Toraja.tsx`) |
 | `shorts/toraja/` | a second complete short to copy: scanned PBR ground, a Sculta house, FastNoiseLite mountains, scenes with persistent casts, the one-take camera, buffalo |
+| `shorts/api_dinamit/` | **toon look**, a whole short of 69 s: a burning oil well in the desert, with terrain, an animal, fire, water and oil |
 | `examples/cannonballs/` | **toon look**: four places in one take of 18 s (deck by day, hold, beach battery and furnace, deck at dusk) to copy |
 | `examples/cell_and_field/` | **toon look**: a prison cell from day to night and a hilltop from day to sunset, one take of 10 s, to copy |
 | `examples/acting/` | **toon look**: one take of 16 s with the small acts of the references: money stuffed into a shirt, noodles, talking, a doughnut, coffee |

@@ -123,13 +123,13 @@ export function pathAt(st: Station[], f: number, look = 12): Cam {
 }
 
 /** DASH AND DRIFT, the rhythm of the references: most of the way to a station is flown in a dash of about 0.6 s that lands on its frame, the rest is a
- *  slow drift before it. Gives the frame to ask pathAt for: pathAt(st, dash(st, f)). `travel` on a station = the frames of its dash (default 18) */
+ *  slow drift before it. Gives the frame to ask pathAt for: pathAt(st, dash(st, f)). `travel` on a station = the frames of its dash (default 18, more for a far one, so the picture stays readable) */
 export function dash(st: Station[], f: number, drift = 0.22): number {
   const i = st.findIndex((s, j) => j < st.length - 1 && f >= s.f && f < st[j + 1].f);
   if (i < 0) return f;
   const h = st[i + 1].f - st[i].f,
     u = (f - st[i].f) / h,
-    n = Math.min(1, (st[i + 1].travel ?? 18) / h);
+    n = Math.min(1, (st[i + 1].travel ?? Math.max(18, motionPx(st[i], st[i + 1]) / 75)) / h);
   return st[i].f + h * (drift * u + (1 - drift) * smooth((u - 1 + n) / n));
 }
 
@@ -229,7 +229,7 @@ export function flyOut(c: Cam, u: number, push = 0.6): Cam {
 }
 /** how far the picture moves from one frame to the next, in pixels of a 1920-px-tall frame: where the point looked at goes, plus the zoom and the
  *  travel towards it at the middle of the frame's radius (560 px) */
-export function motionPx(a: Cam, b: Cam): number {
+export function motionPx(a: Omit<Cam, "roll">, b: Omit<Cam, "roll">): number {
   const see = unit(b.target.map((v, i) => v - b.pos[i])),
     to = a.target.map((v, i) => v - b.pos[i]),
     was = unit(to);

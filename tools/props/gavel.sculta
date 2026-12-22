@@ -1,0 +1,4 @@
+# Gavel, handle along X to the origin, head at x = 0.42
+handle = cyl(0.02, 0.42, segs=16, axis=x, at=(0.2, 0, 0)) | mat("gavel_wood", color=(0.6, 0.31, 0.16))
+head = cyl(0.075, 0.26, segs=32, at=(0.42, 0, 0)) | add(cyl(0.085, 0.045, segs=32, at=[(0.42, 0, -0.11), (0.42, 0, 0.11)])) | mat("gavel_wood", color=(0.5, 0.24, 0.12))
+ring = cyl(0.079, 0.03, segs=32, at=(0.42, 0, 0)) | mat("brass", color=(0.86, 0.65, 0.18), metallic=1)

@@ -1,0 +1,5 @@
+# The giant tap that shuts a well: stands on z = 0, mouth at 1.35 m, a red wheel (group "wheel", radius 0.62) in front at 0.7 m
+body = revolve([(0.17, 0), (0.4, 0), (0.4, 0.12), (0.26, 0.14), (0.26, 0.36), (0.42, 0.5), (0.42, 0.9), (0.26, 1.04), (0.26, 1.21), (0.38, 1.23), (0.38, 1.35), (0.17, 1.35), (0.17, 0)], segs=48) | mat("valve_green", color=(0.16, 0.48, 0.42), metallic=1)
+bolts = cyl(0.028, 0.18, segs=6, at=[(0.33 * cos(i * pi / 4), 0.33 * sin(i * pi / 4), 0.1) for i in range(8)] + [(0.33 * cos(i * pi / 4), 0.33 * sin(i * pi / 4), 1.27) for i in range(8)]) | mat("steel", color=(0.7, 0.72, 0.8), metallic=1)
+stem = cyl(0.07, 0.5, segs=22, axis=y, at=(0, -0.5, 0.7)) | add(cyl(0.2, 0.08, segs=30, axis=y, at=(0, -0.42, 0.7))) | mat("steel", color=(0.7, 0.72, 0.8), metallic=1)
+wheel = revolve([(0.62 + 0.05 * cos(a * pi / 6), 0.05 * sin(a * pi / 6)) for a in range(13)], segs=56) | add(cyl(0.028, 0.6, segs=14, axis=x, at=(0.31, 0, 0)) | radial(5)) | add(cyl(0.12, 0.13, segs=26)) | rot(90, 0, 0) | move(0, -0.78, 0.7) | mat("wheel_red", color=(0.88, 0.17, 0.13)) | group("wheel", pivot=(0, -0.78, 0.7))

@@ -230,6 +230,149 @@ def coals():
     return g.finish(al, g.over(g.color(b, (0, "#000000"), (0.5, "#ffffff")), g.noise(30, 30, 4), None, 0.25), 1.4, 0.05, 14, 14)
 
 
+def grain(g, al):
+    """what makes a stone a stone: cloudy tone, pale feldspar, dark mica, a little rust, hair cracks. Returns the paint and its fine height"""
+    al = g.over(al, g.color(g.noise(5, 5, 5, 0.65), (0.25, "#77736f"), (0.5, "#b9b5b0"), (0.75, "#f2eee8")), None, 0.5)
+    al = g.over(al, g.flat("#a9764c"), g.mask(g.noise(6, 7, 5, 0.6), 0.6, 0.74), 0.34)
+    al = g.over(al, g.flat("#fffaf2"), g.mask(g.noise(62, 62, 4, 0.7), 0.6, 0.67), 0.6)
+    al = g.over(al, g.flat("#2b2a30"), g.mask(g.noise(78, 78, 4, 0.7), 0.655, 0.71), 0.6)
+    fine = g.noise(70, 70, 4, 0.7)
+    al = g.over(al, g.color(fine, (0.25, "#4c4a4c"), (0.75, "#ffffff")), None, 0.2)
+    net = g.add("voronoi2", scale_x=5, scale_y=6, stretch_x=1, stretch_y=1, intensity=1, randomness=1)
+    crack = g.shaky(g.times(g.mask(g.out(net, 1), 0.022, 0.006), g.mask(g.noise(5, 5, 3), 0.55, 0.62)), 0.05, 14, 14)
+    al = g.over(al, g.flat("#4a4446"), crack, 0.42)
+    rough = g.over(g.color(g.noise(9, 9, 6, 0.7), (0.15, "#303030"), (0.85, "#e8e8e8")), fine, None, 0.35)
+    return al, g.over(rough, g.flat("#000000"), crack, 0.4)
+
+
+def granite():
+    """the broken face of one stone, light and neutral (each stone gets its own tint)"""
+    g = G(41)
+    return g.finish(*grain(g, g.flat("#cfcac4")), 1.5, 0)
+
+
+def ballast():
+    """a bed of small crushed stones seen from above: every stone its own grey, its own slope, dark gaps"""
+    g = G(43)
+    v = g.add("voronoi2", scale_x=23, scale_y=23, stretch_x=1, stretch_y=1, intensity=0.9, randomness=1)
+    edge, cell = g.out(v, 1), g.out(v, 2)
+    r = g.add("fill_to_random_grey2", cell, edgecolor=0.5)
+    al = g.color(r, (0, "#7d7a7a"), (0.3, "#a8a4a0"), (0.6, "#c4bdb4"), (0.8, "#8f8b8c"), (1, "#d8d2c8"))
+    al, rough = grain(g, al)
+    lift = g.color(edge, (0, "#000000"), (0.05, "#404040"), (0.16, "#c8c8c8"), (0.5, "#ffffff"))
+    al = g.over(al, g.color(edge, (0, "#2a2426"), (0.02, "#5d5552"), (0.075, "#ffffff"), (1, "#ffffff")), None, 1, 2)
+    return g.finish(al, g.over(lift, rough, None, 0.35), 1.5, 0.014, 26, 26)
+
+
+def train_paint():
+    """painted steel plates of a carriage, light and neutral (the model gives the colour): plate joints, rivets, scratches, rust that runs down, dust below.
+    One repeat = 3.7 m of the side, from the sole bar to the roof"""
+    g = G(47)
+    down = g.add("gradient", repeat=1, rotate=90, mirror=False, gradient=grad((0, "#000000"), (1, "#ffffff")))
+    p = g.add("bricks3", pattern=0, repeat=1, rows=1, columns=4, row_offset=0, mortar=0.0025, bevel=0.006, round=0, corner=0.1)
+    al = tones(g, g.out(p, 1), "#f0ece6", 0.035)
+    al = g.over(al, g.color(g.noise(4, 5, 5, 0.65), (0.25, "#b5aea6"), (0.6, "#ffffff")), None, 0.35, 2)
+    streak = g.add("transform2", g.hair(4, 110), translate_x=0, translate_y=0, rotate=90, scale_x=1, scale_y=1, mode=1)
+    al = g.over(al, g.flat("#6a5248"), g.times(g.mask(streak, 0.55, 0.85), g.mask(g.noise(9, 3, 4), 0.42, 0.62)), 0.42)
+    rust = g.times(g.mask(g.noise(15, 9, 6, 0.7), 0.63, 0.7), g.mask(g.noise(4, 4, 3), 0.45, 0.58))
+    al = g.over(al, g.color(g.noise(40, 40, 4), (0.3, "#7a3a1c"), (0.7, "#c26a30")), rust, 0.75)
+    chip = g.mask(g.noise(60, 50, 4, 0.7), 0.71, 0.74)
+    al = g.over(al, g.flat("#5c5450"), chip, 0.6)
+    rivet = g.add("voronoi2", scale_x=48, scale_y=26, stretch_x=1, stretch_y=1, intensity=1, randomness=0)
+    edge = g.add("bricks3", pattern=0, repeat=1, rows=1, columns=4, row_offset=0, mortar=0.008, bevel=0.03, round=0, corner=0.1)
+    near = g.color(edge, (0, "#000000"), (0.3, "#000000"), (0.4, "#ffffff"), (0.95, "#ffffff"), (1, "#000000"))
+    dots = g.times(g.mask(rivet, 0.34, 0.24), near)
+    al = g.over(al, g.flat("#6b625e"), dots, 0.6)
+    al = g.over(al, g.flat("#3a2f2e"), g.mask(p, 0.3, 0.05), 0.8)
+    al = g.over(al, g.color(g.noise(8, 8, 4), (0.3, "#6e5540"), (0.7, "#94775a")), g.times(g.mask(down, 0.55, 1.0), g.mask(g.noise(14, 6, 5), 0.25, 0.7)), 0.8)
+    h = g.over(g.color(p, (0, "#202020"), (0.4, "#b0b0b0"), (1, "#b8b8b8")), g.flat("#ffffff"), dots, 0.9)
+    h = g.over(h, g.flat("#606060"), g.add("math", chip, rust, op=13, default_in1=0, default_in2=0, clamp=False), 0.3)
+    return g.finish(al, g.over(h, g.noise(30, 30, 4), None, 0.1), 0.9, 0)
+
+
+def train_steel():
+    """bare worked steel for the roof and the parts below: ribs, soot, rust, oil"""
+    g = G(53)
+    p = g.add("bricks3", pattern=0, repeat=1, rows=1, columns=5, row_offset=0, mortar=0.006, bevel=0.03, round=0, corner=0.1)
+    al = g.color(g.noise(6, 6, 6, 0.7), (0.25, "#8e8a88"), (0.5, "#cbc6c0"), (0.75, "#f0ebe4"))
+    al = g.over(al, g.color(g.noise(44, 44, 4), (0.3, "#6e341a"), (0.7, "#b8632e")), g.mask(g.noise(9, 9, 6, 0.7), 0.56, 0.68), 0.55)
+    al = g.over(al, g.flat("#2c282c"), g.mask(g.noise(5, 7, 5, 0.6), 0.58, 0.8), 0.32)
+    al = g.over(al, g.flat("#fffaf0"), g.mask(g.hair(6, 120), 0.8, 0.95), 0.22)
+    al = g.over(al, g.flat("#2e2628"), g.mask(p, 0.5, 0.05), 0.6)
+    return g.finish(al, g.over(g.color(p, (0, "#202020"), (1, "#c0c0c0")), g.noise(24, 24, 5, 0.7), None, 0.3), 1.0, 0)
+
+
+def soil():
+    """trodden earth beside a railway: clods, fine grit, small stones, damp patches (light: the set tints it)"""
+    g = G(59)
+    al = g.color(g.noise(5, 5, 7, 0.68), (0.25, "#7d5a3e"), (0.5, "#a98058"), (0.75, "#cfab80"))
+    grit = g.noise(80, 80, 4, 0.75)
+    al = g.over(al, g.color(grit, (0.25, "#4a3222"), (0.75, "#f2dcb8")), None, 0.3)
+    v = g.add("voronoi2", scale_x=34, scale_y=34, stretch_x=1, stretch_y=1, intensity=1, randomness=1)
+    some = g.mask(g.add("fill_to_random_grey2", g.out(v, 2), edgecolor=0), 0.72, 0.76)
+    peb = g.times(g.mask(g.out(v, 1), 0.22, 0.3), some)
+    al = g.over(al, g.color(g.add("fill_to_random_grey2", g.out(v, 2), edgecolor=0), (0.72, "#8f8680"), (1, "#d6ccc0")), peb, 0.85)
+    al = g.over(al, g.flat("#4e3626"), g.mask(g.noise(4, 4, 5), 0.6, 0.78), 0.4)
+    h = g.over(g.color(g.noise(12, 12, 7, 0.72), (0.2, "#202020"), (0.8, "#a0a0a0")), g.flat("#f0f0f0"), peb, 0.6)
+    return g.finish(al, g.over(h, grit, None, 0.2), 1.6, 0.012, 20, 20)
+
+
+def turf():
+    """short grass from above: blades in every direction, dry tips, dark roots, bare spots"""
+    g = G(61)
+    al = g.color(g.noise(6, 6, 5, 0.6), (0.25, "#2f5a22"), (0.55, "#4d8230"), (0.8, "#739c3c"))
+    h = g.flat("#202020")
+    for i, (deg, x, y, c) in enumerate(((90, 26, 150, "#82b044"), (38, 24, 140, "#3a6a24"), (-34, 26, 150, "#9cc253"), (72, 22, 130, "#5c9434"), (-65, 24, 150, "#b4c868"))):
+        b = g.add("transform2", g.hair(x, y), translate_x=0.13 * i, translate_y=0.21 * i, rotate=deg, scale_x=1, scale_y=1, mode=1)
+        m = g.times(g.mask(g.shaky(b, 0.03, 12, 12), 0.6, 0.78), g.mask(g.noise(18 + 3 * i, 16, 3), 0.36, 0.56))
+        al = g.over(al, g.flat(c), m, 0.8)
+        h = g.over(h, g.flat("#%02x%02x%02x" % ((90 + 38 * i,) * 3)), m, 0.9)
+    al = g.over(al, g.flat("#1f3f1a"), g.mask(g.noise(30, 30, 4, 0.7), 0.6, 0.72), 0.45)
+    al = g.over(al, g.flat("#a89a5a"), g.mask(g.noise(7, 7, 6, 0.65), 0.62, 0.76), 0.3)
+    return g.finish(al, h, 1.1, 0)
+
+
+def roof_tiles():
+    """old clay tiles, light (the set tints them): each its own tone, shadow under the next row, lichen"""
+    g = G(67)
+    p = g.add("bricks3", pattern=0, repeat=1, rows=10, columns=10, row_offset=0.5, mortar=0.012, bevel=0.08, round=0.1, corner=0.1)
+    uv = g.add("decompose", g.add("fill_to_uv2", g.out(p, 1), mode=0))
+    al = tones(g, g.out(p, 1), "#d9927a", 0.2)
+    al = g.over(al, g.color(g.noise(30, 30, 5, 0.7), (0.25, "#7c4a3c"), (0.75, "#ffffff")), None, 0.35, 2)
+    al = g.over(al, g.flat("#54302a"), g.mask(g.out(uv, 1), 0.34, 0.0), 0.55)
+    al = g.over(al, g.flat("#b9b58c"), g.mask(g.noise(16, 16, 6, 0.7), 0.6, 0.7), 0.5)
+    al = g.over(al, g.flat("#3a2424"), g.mask(p, 0.35, 0.05), 0.85)
+    h = g.over(g.color(p, (0, "#000000"), (0.8, "#d0d0d0"), (1, "#f0f0f0")), g.color(g.out(uv, 1), (0, "#303030"), (1, "#ffffff")), None, 0.8, 2)
+    return g.finish(al, g.over(h, g.noise(50, 50, 4), None, 0.12), 1.5, 0.008, 12, 12)
+
+
+def old_wood():
+    """a tarred sleeper that lay outside for years: long cracks along the grain, grey crust, brown below"""
+    g = G(71)
+    al = g.color(g.hair(5, 90), (0.2, "#5e4334"), (0.5, "#94705a"), (0.8, "#c4a48a"))
+    al = g.over(al, g.flat("#a9a19a"), g.mask(g.noise(4, 22, 5, 0.65), 0.52, 0.7), 0.5)
+    crack = g.times(g.mask(g.shaky(g.hair(4, 60), 0.02, 6, 20), 0.34, 0.24), g.mask(g.noise(5, 14, 3), 0.4, 0.55))
+    al = g.over(al, g.flat("#241714"), crack, 0.85)
+    al = g.over(al, g.flat("#2e211e"), g.mask(g.noise(7, 9, 5), 0.62, 0.75), 0.4)
+    h = g.over(g.color(g.hair(5, 90), (0.2, "#808080"), (0.8, "#f0f0f0")), g.flat("#000000"), crack, 0.95)
+    return g.finish(al, h, 1.6, 0)
+
+
+def concrete():
+    """cast concrete slabs of a platform: pores, stains, a chipped joint"""
+    g = G(73)
+    p = g.add("bricks3", g.color(g.noise(16, 16, 4), (0.2, "#505050"), (0.7, "#ffffff")), pattern=0, repeat=1, rows=3, columns=3, row_offset=0, mortar=0.01, bevel=0.02, round=0.02, corner=0.1)
+    al = tones(g, g.out(p, 1), "#d8d0c4", 0.05)
+    al = g.over(al, g.color(g.noise(4, 4, 7, 0.68), (0.25, "#8d857c"), (0.7, "#ffffff")), None, 0.5, 2)
+    fine = g.noise(75, 75, 4, 0.75)
+    al = g.over(al, g.color(fine, (0.25, "#5f5a55"), (0.75, "#ffffff")), None, 0.18)
+    pore = g.mask(g.noise(95, 95, 3, 0.7), 0.71, 0.75)
+    al = g.over(al, g.flat("#4c4642"), pore, 0.6)
+    al = g.over(al, g.flat("#463e3a"), g.mask(p, 0.4, 0.05), 0.8)
+    h = g.over(g.over(g.color(p, (0, "#101010"), (1, "#c0c0c0")), g.flat("#404040"), pore, 0.6), fine, None, 0.15)
+    return g.finish(al, h, 0.9, 0.004, 14, 14)
+
+
 def cliff():
     """a rock face in light tones (the set gives the colour): tall broken slabs, brush strokes down, long ink cracks. One repeat = 10 x 20 m"""
     g = G(4)
@@ -299,6 +442,23 @@ def dots(g, n, r, rare=0.62):
     return g.times(g.mask(v, r, r * 0.7), g.mask(g.noise(14, 14, 3), rare, rare + 0.05))
 
 
+def coat_burlap():
+    """sacking: a coarse open weave you can count, thick and thin threads, slubs, dust and damp stains"""
+    g = G(73)
+    al = g.color(g.noise(5, 5, 5), (0.25, "#c9bfb0"), (0.5, "#e2d9ca"), (0.75, "#fbf4e6"))
+    weave = g.add("weave2", columns=36, rows=36, width_x=0.8, width_y=0.8, stitch=1)
+    al = g.over(al, g.flat("#4e4034"), g.mask(weave, 0.5, 0.0), 0.75)
+    al = g.over(al, g.color(weave, (0.3, "#b5a690"), (1, "#ffffff")), None, 0.5, 2)
+    across = g.hair(3, 36)
+    up = g.add("transform2", g.hair(3, 36), translate_x=0, translate_y=0, rotate=90, scale_x=1, scale_y=1, mode=1)
+    al = g.over(al, g.flat("#fffaf0"), g.mask(across, 0.64, 0.8), 0.45)
+    al = g.over(al, g.flat("#7d6a56"), g.mask(up, 0.64, 0.8), 0.4)
+    al = g.over(al, g.flat("#6b5442"), g.mask(g.noise(4, 4, 6, 0.65), 0.56, 0.72), 0.42)
+    al = g.over(al, g.flat("#574434"), g.mask(g.noise(26, 26, 4, 0.7), 0.7, 0.74), 0.4)
+    h = g.over(g.color(weave, (0, "#000000"), (1, "#ffffff")), g.noise(7, 7, 4), None, 0.3)
+    return g.finish(al, h, 1.3, 0.02, 14, 14)
+
+
 def coat_earth():
     """soil, rubble and stone: soft lumps with darker hollows, crumbs"""
     g = G(37)
@@ -311,7 +471,7 @@ def coat_earth():
     return g.finish(al, g.over(lump, g.flat("#ffffff"), crumbs, 0.35), 1.1, 0.03, 11, 11)
 
 
-def coat_concrete():
+def coat_cement():
     """cast concrete: pale clouds, a few water stains, small air holes"""
     g = G(41)
     al = g.color(g.noise(4, 4, 5), (0.25, "#d9d7d8"), (0.5, "#e8e6e4"), (0.75, "#f8f6f1"))
@@ -359,6 +519,42 @@ def dirt_road():
     return g.finish(al, g.over(g.color(g.noise(12, 12, 4), (0.2, "#505050"), (0.8, "#a0a0a0")), g.flat("#ffffff"), pebble), 0.8, 0.012)
 
 
+def coat_stone():
+    """boulders and rock faces: broken slabs in tones, layers, long cracks, mineral grain (the thing gives the colour)"""
+    g = G(67)
+    slab = g.add("voronoi2", scale_x=5, scale_y=6, stretch_x=1, stretch_y=1, intensity=1, randomness=1)
+    al = g.color(g.add("fill_to_random_grey2", g.out(slab, 2), edgecolor=0.5), (0, "#bdb0ac"), (0.5, "#dcd2cb"), (1, "#f6efe6"))
+    al = g.over(al, g.color(g.noise(3, 26, 5, 0.6), (0.3, "#8d7c7a"), (0.55, "#ffffff")), None, 0.45, 2)
+    al = g.over(al, g.flat("#fffaf0"), g.mask(g.noise(18, 9, 5), 0.58, 0.7), 0.5)
+    crack = g.times(g.mask(g.out(slab, 1), 0.04, 0.012), g.mask(g.noise(5, 5, 3), 0.4, 0.5))
+    fine = g.times(g.mask(g.out(g.add("voronoi2", scale_x=13, scale_y=11, stretch_x=1, stretch_y=1, intensity=1, randomness=1), 1), 0.035, 0.012), g.mask(g.noise(6, 6, 3), 0.5, 0.58))
+    al = g.over(al, g.flat("#4a363c"), crack, 0.8)
+    al = g.over(al, g.flat("#5a444a"), fine, 0.55)
+    specks = dots(g, 70, 0.14, 0.58)
+    al = g.over(al, g.flat("#5c4c4e"), specks, 0.45)
+    h = g.over(g.color(g.out(slab, 1), (0, "#000000"), (0.12, "#a8a8a8"), (1, "#ffffff")), g.noise(16, 16, 6, 0.65), None, 0.45)
+    return g.finish(al, h, 1.5, 0.05, 9, 9)
+
+
+def desert():
+    """dry ground: wind ripples, grit, cracked patches, half-buried stones (light: the set tints it). One repeat = 5 m"""
+    g = G(71)
+    al = g.color(g.noise(4, 4, 7, 0.62), (0.25, "#c9a071"), (0.5, "#e3c18e"), (0.75, "#f6deb2"))
+    ripple = g.noise(4, 21, 5, 0.55)
+    al = g.over(al, g.flat("#a97b50"), g.times(g.mask(ripple, 0.54, 0.66), g.mask(g.noise(3, 3, 3), 0.42, 0.6)), 0.4)
+    al = g.over(al, g.flat("#fff0cc"), g.times(g.mask(ripple, 0.46, 0.34), g.mask(g.noise(3, 3, 3), 0.42, 0.6)), 0.35)
+    mud = g.add("voronoi2", scale_x=20, scale_y=20, stretch_x=1, stretch_y=1, intensity=1, randomness=0.9)
+    crack = g.times(g.mask(g.out(mud, 1), 0.05, 0.015), g.mask(g.noise(4, 4, 4), 0.55, 0.63))
+    al = g.over(al, g.flat("#7a5236"), crack, 0.7)
+    v = g.add("voronoi2", scale_x=38, scale_y=38, stretch_x=1, stretch_y=1, intensity=1, randomness=1)
+    tone_ = g.add("fill_to_random_grey2", g.out(v, 2), edgecolor=0)
+    peb = g.times(g.mask(g.out(v, 1), 0.2, 0.28), g.times(g.mask(tone_, 0.76, 0.79), g.mask(g.noise(5, 5, 3), 0.45, 0.55)))
+    al = g.over(al, g.color(tone_, (0.76, "#9a6f56"), (0.9, "#c79a78"), (1, "#e6cba6")), peb, 0.95)
+    al = g.over(al, g.flat("#805a3c"), dots(g, 96, 0.13, 0.5), 0.45)
+    h = g.over(g.over(g.color(ripple, (0, "#606060"), (1, "#a0a0a0")), g.flat("#ffffff"), peb, 0.7), g.flat("#101010"), crack, 0.8)
+    return g.finish(al, h, 1.2, 0.012, 20, 20)
+
+
 # name: (graph, metres one repeat covers [u, v], level = its courses always lie flat)
 LIST = {
     "deck": (lambda: boards("#d6a263", "#70431f", seed=1), [3.2, 1.52], 0),
@@ -379,6 +575,16 @@ LIST = {
     "painted_floor": (lambda: painted_floor("#6b3c4d"), [3, 3], 0),
     "lawn": (lawn, [4, 4], 0),
     "coal": (coals, [1.6, 1.6], 0),
+    "desert": (desert, [5, 5], 0),
+    "granite": (granite, [0.6, 0.6], 0),
+    "ballast": (ballast, [1.7, 1.7], 0),
+    "train_paint": (train_paint, [3.7, 2.0], 1),
+    "train_steel": (train_steel, [2.4, 2.0], 1),
+    "soil": (soil, [2.6, 2.6], 0),
+    "turf": (turf, [2.2, 2.2], 0),
+    "roof_tiles": (roof_tiles, [2.6, 2.6], 1),
+    "old_wood": (old_wood, [2.1, 0.9], 0),
+    "concrete": (concrete, [3.6, 3.6], 1),
     "cliff": (cliff, [10, 20], 0),
     "fields": (fields, [150, 150], 0),
     "asphalt": (asphalt, [4, 4], 0),
@@ -388,8 +594,10 @@ LIST = {
 }
 COATS = {
     "wood": (lambda: boards("#e9e1d9", "#85756c", rows=4, joints=False, streak=1.1, vary=0.03, line_w=0.008, seed=33), [1.6, 0.8], 0),
+    "stone": (coat_stone, [1.3, 1.3], 0),
+    "burlap": (coat_burlap, [0.42, 0.42], 0),   # sandbags only
     "earth": (coat_earth, [0.7, 0.7], 0),
-    "concrete": (coat_concrete, [2.4, 2.4], 0),
+    "cement": (coat_cement, [2.4, 2.4], 0),
     "wall": (coat_wall, [2.4, 2.4], 0),
 }
 LIST.update(COATS)

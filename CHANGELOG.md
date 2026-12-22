@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.6 (2026-12-22)
+- **New defaults of the toon look** (`references/toon_look.md`, "DEFAULTS"): Sculta things show their Material Maker coat plainly (`coatK`, new coat "worn"); ground and rock wear Material Maker
+  (`kit/toon/terrain.ts`, new paint `desert`, new coat "stone"); every animal comes from procedural-animals (`kit/toon/animals.ts`, `npm run animals`); natural shape and movement come from
+  FastNoiseLite (`roughen` in `kit/noise.ts`). `npm run test:coat`, `npm run test:animals`. Shorts made earlier come out with stronger coats on their Sculta things when rendered again.
+- **Vehicles and heavy machines come from threejs-worldgen** (github.com/AskAlice/threejs-worldgen, Apache-2.0): 11 models in `public/vehicles`, `tools/vehicles/build.mjs`, `npm run test:vehicles`. They keep their own clean paint, without a Material Maker coat.
+- New coat "burlap" and a sandbag; things made in code show their coat at 1.5.
+- New shorts: `shorts/pulpen/` (why a pen cap has a hole) and `shorts/api_dinamit/` (an oil fire put out with dynamite).
+
+## 1.5 (2026-12-22)
+- **New short to copy: `shorts/batu_rel/`** (toon look, Indonesian, 63 s, one flying take): why the stones under a railway are loose. `checks.ts` fails when a person comes or goes in view.
+- Nine Material Maker paints: granite, ballast, train paint and steel, soil, turf, roof tiles, old wood, concrete. Four Sculta models: locomotive, coach, track machine, platform bench.
+- `@react-three/rapier` and `sculta-3d` are dependencies.
+
 ## 1.4 (2026-12-22)
 - **Every object and every surface wears a Material Maker material.** What had only a plain colour (metals, mugs, blankets, bread, frames, window bars, moss, rubble, rails, doors) now gets one of 8
   near-white **coats** by itself and keeps its colour. A Sculta part gets it from the name of its material (`coatOf` in `kit/toon/models.ts`), the rest of the world from `toon({ coat })` in

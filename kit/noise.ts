@@ -3,7 +3,9 @@
 //   const n = noise({ seed: 3, freq: 0.02, octaves: 4 });  n(x, y) → -1..1      n(x, y, z) for 3D
 //   const t = tileable(n, W, H);  t(x, y) repeats seamlessly every W × H (for textures that wrap)
 //   const w = wobble(7, 0.03);  w(frame) → -1..1, a slow smooth wander (flags, idle sway)
+//   roughen(geometry, { seed: 4, freq: 2, amp: 0.15 })   pushes the skin of a rock, a mesa, a lump in and out along its own normals
 import FastNoiseLite from "fastnoise-lite";
+import type { BufferGeometry } from "three";
 
 export type NoiseOpts = { seed?: number; freq?: number; type?: "simplex" | "perlin" | "cellular" | "value";
   octaves?: number; fractal?: "fbm" | "ridged"; gain?: number; lacunarity?: number;
@@ -40,4 +42,12 @@ export function paintPixels(c: HTMLCanvasElement, fn: (x: number, y: number) => 
   const g = c.getContext("2d")!, img = g.createImageData(c.width, c.height), d = img.data;
   for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const [r, gg, b, a] = fn(x, y), i = 4 * (y * c.width + x); d[i] = r; d[i + 1] = gg; d[i + 2] = b; d[i + 3] = a; }
   g.putImageData(img, 0, 0);
+}
+
+/** a natural skin for modelled ground and rock: every vertex moves along its direction from the middle axis or point, by amp × its size */
+export function roughen<G extends BufferGeometry>(g: G, o: NoiseOpts & { amp?: number; /** keep the heights (cliffs, trunks) */ level?: boolean } = {}): G {
+  const n = noise({ octaves: 4, freq: 1, ...o }), P = g.attributes.position, amp = o.amp ?? 0.15;
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = 1 + amp * n(x, y, z); P.setXYZ(i, x * k, o.level ? y : y * k, z * k); }
+  g.computeVertexNormals();
+  return g;
 }

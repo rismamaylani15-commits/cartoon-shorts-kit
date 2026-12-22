@@ -1,0 +1,4 @@
+# The boss's big white hat; the head goes in at z = 0, 0.62 m across
+brim = revolve([(0.0, 0.0), (0.2, 0.0), (0.3, 0.03), (0.37, 0.085), (0.375, 0.1), (0.3, 0.05), (0.2, 0.022), (0.0, 0.022)], segs=56) | mat("felt", color=(0.97, 0.93, 0.84))
+crown = loft([(0.01, [(0.235 * cos(a * pi / 12), 0.2 * sin(a * pi / 12)) for a in range(24)]), (0.16, [(0.215 * cos(a * pi / 12), 0.185 * sin(a * pi / 12)) for a in range(24)]), (0.27, [(0.185 * cos(a * pi / 12), 0.15 * sin(a * pi / 12)) for a in range(24)]), (0.3, [(0.13 * cos(a * pi / 12), 0.09 * sin(a * pi / 12)) for a in range(24)])]) | mat("felt", color=(0.97, 0.93, 0.84))
+band = loft([(0.02, [(0.24 * cos(a * pi / 12), 0.206 * sin(a * pi / 12)) for a in range(24)]), (0.08, [(0.232 * cos(a * pi / 12), 0.2 * sin(a * pi / 12)) for a in range(24)])]) | mat("leather", color=(0.6, 0.2, 0.14))

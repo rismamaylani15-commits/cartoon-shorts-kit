@@ -24,7 +24,7 @@ This plan extends `kit/character` and does not replace it.
 | Sculta (`sculta-3d@0.4.7`, WASM CLI) | procedural geometry, GLB export | runs here with `npx`; GPL-3.0, used as a separate program (its output files are yours) |
 | Material Maker 1.8 | procedural PBR maps | CLI export exists (`--export-material -t <target> -o <dir>`), but it **crashes (Segmentation fault) in this container** on software OpenGL and on software Vulkan (lavapipe). It needs a real GPU: export the maps on a PC, the adapter then loads the PNGs |
 | React Spring | elastic motion | not used: it runs on wall-clock time, so Remotion frames would not be repeatable. Springs are integrated per frame instead (see `kit/headball`) |
-| Rapier (`@react-three/rapier`) | physics | possible later, only stepped with a fixed step from frame 0 (deterministic); not added yet |
+| Rapier (`@react-three/rapier`) | physics | installed (1.5.0, for React 18), no scene uses it yet; only step it with a fixed step from frame 0 (deterministic) |
 | Theatre.js | keyframe timelines | optional; not added yet |
 | Postprocessing | bloom, DOF, grading | not added yet |
 | MediaPipe | video motion reference | a Python tracker already exists in the Ricks package (`templates/cinematic_motion/tools/video2motion.py`); not wired to this kit yet |

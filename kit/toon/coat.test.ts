@@ -4,6 +4,7 @@ import fs from "node:fs";
 import * as THREE from "three";
 import { COATS, metal, setCoat, toon } from "./look";
 import { coatOf } from "./models";
+import { hills, rock } from "./terrain";
 
 const index = JSON.parse(fs.readFileSync("public/mat/index.json", "utf8")) as Record<string, { coat?: boolean }>,
   laid = (m: THREE.ShaderMaterial) => m.defines.COAT as number,
@@ -39,14 +40,15 @@ for (const m of [
 
 // Material Maker covers only ground, sand, walls, concrete, asphalt, dirt roads, stone and wood: a new material must be one of these
 const ONLY: Record<string, string> = {
-  ground: "earth lawn fields",
+  ground: "earth lawn fields soil turf desert",
   sand: "sand",
   wall: "wall plaster brick brick_hot",
-  concrete: "concrete block painted_floor",
+  concrete: "concrete cement block painted_floor",
   asphalt: "asphalt",
   dirt_road: "dirt_road",
-  stone: "flagstone cliff coal",
-  wood: "wood deck hull_red hull_dark cabin_wall cabin_floor beam crate mast staves bark palm_bark",
+  stone: "stone flagstone cliff coal granite ballast",
+  wood: "wood deck hull_red hull_dark cabin_wall cabin_floor beam crate mast staves bark palm_bark old_wood",
+  by_name_only: "burlap train_paint train_steel roof_tiles", // asked for in one film: sandbags, and the train and station of shorts/batu_rel
 };
 assert.deepEqual(Object.keys(index).sort(), Object.values(ONLY).join(" ").split(" ").sort(), "public/mat holds only these kinds");
 
@@ -55,14 +57,28 @@ for (const [n, metallic, c] of [
   ["pole", 0, "wood"],
   ["pole_iron", 0, undefined],
   ["wood", 1, undefined],
-  ["rock", 0, "earth"],
-  ["pavement", 0, "concrete"],
+  ["rock_dark", 0, "stone"],
+  ["pavement", 0, "cement"],
   ["house_wall", 0, "wall"],
   ["pillow", 0, undefined],
   ["dough", 0, undefined],
   ["cardboard", 0, undefined],
   ["leaves", 0, undefined],
+  ["soil", 0, "earth"],
+  ["burlap", 0, "burlap"],
+  ["tractor_red", 0, undefined],
+  ["valve_green", 1, undefined],
 ] as const)
   assert.equal(coatOf(n, metallic), c, n);
+
+// the defaults: what is made in Sculta shows its coat plainly, rock wears stone
+assert(fs.readFileSync("kit/toon/models.ts", "utf8").includes("coatK: 1.9"), "the Sculta models wear a plain coat");
+const r = rock([0, 0, 0], [1, 1, 1], 2),
+  same = rock([0, 0, 0], [1, 1, 1], 2);
+assert.equal(laid(r.material as ReturnType<typeof toon>), 3, "a rock wears a Material Maker coat");
+assert.deepEqual(r.geometry.attributes.position.array, same.geometry.attributes.position.array, "the same seed gives the same rock");
+for (const n of ["desert", "cliff"]) assert(index[n] && !index[n].coat, `the ground needs the paint ${n}`);
+const flat = hills({ at: [0, 0], flat: 10 });
+assert.equal(flat(5, 5), 0, "people act on flat ground");
 
 console.log(`coat: PASS (${COATS.length} coats)`);

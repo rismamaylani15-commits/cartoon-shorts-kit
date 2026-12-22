@@ -1,4 +1,6 @@
 // KIT · TOON MODELS. The things of the sets, modelled in Sculta (tools/props/*.sculta → public/props/*.glb) and painted here with the kit's paints.
+// Vehicles and heavy machines come from threejs-worldgen instead (tools/vehicles/build.mjs → public/vehicles/*.glb) and wear no coat: loadVehicles(url, ["tractor"]), then
+// model("tractor") and drive(v, metres, steer).
 //   const b = model("barrel", { px: HERO_INK, hide: ["well"] });      a ready, inked copy; its parts keep their Sculta names: b.getObjectByName("head")
 // The name of its Sculta material says what a part is: steel, iron, brass, hoop, gold (metals), dark; the name of a paint in public/mat (its colour then
 // tints the paint); any other name = its own plain colour, and on wood, stone, earth, concrete and walls the Material Maker coat (coatOf: "easel" → wood,
@@ -38,8 +40,10 @@ const STOCK: Record<string, () => THREE.Material> = {
 const KINDS: [string, Coat?][] = [
   ["iron|steel|brass|gold|gilt|silver|copper|tin|metal|chain|blade|bead|bright|forge"], // before wood: a pole_iron is no wood
   ["wood|wooden|easel|pole|spar|stick|rail|hull|stripe|plank|board|cork|handle", "wood"],
-  ["stone|rock|earth|dirt|soil|clay|ash|sand|gravel", "earth"],
-  ["concrete|cement|pavement|sidewalk|kerb", "concrete"],
+  ["stone|rock|boulder|cliff|granite|marble|slab", "stone"],
+  ["earth|dirt|soil|clay|ash|mud|sand|gravel", "earth"],
+  ["concrete|cement|pavement|sidewalk|kerb", "cement"],
+  ["burlap|sandbag|jute", "burlap"],
   ["wall|plaster|stucco", "wall"],
 ];
 /** the coat of a Sculta material that is no paint, by a word of its name; none on metal, cloth, china, food … */
@@ -140,60 +144,75 @@ const layPaint = (g: THREE.BufferGeometry, t: Tex, seed: number) => {
 };
 
 const models = new Map<string, THREE.Group>();
-/** loads every model of public/props. toonFilm does it in init, after loadPaints */
-export const loadModels = async (url: (p: string) => string) => {
-  if (models.size) return;
-  const res = await fetch(url("props/index.json"));
-  if (!res.ok) throw new Error("public/props is missing: npm run props");
+const loadAll = async (url: (p: string) => string, dir: string, how: string, only?: string[]) => {
+  const res = await fetch(url(`${dir}/index.json`));
+  if (!res.ok) throw new Error(`public/${dir} is missing: ${how}`);
   const ld = new GLTFLoader();
   await Promise.all(
-    ((await res.json()) as string[]).map(async (n) => {
-      const g = (await ld.loadAsync(url(`props/${n}.glb`))).scene;
-      g.updateMatrixWorld(true);
-      const made = new Map<THREE.Material, THREE.Material>();
-      let seed = 1;
-      g.traverse((o) => {
-        const me = o as THREE.Mesh;
-        if (!me.isMesh) return;
-        const src = me.material as THREE.MeshStandardMaterial,
-          geo = me.geometry.index ? me.geometry.toNonIndexed() : me.geometry,
-          own = hasPaint(src.name) && !STOCK[src.name],
-          coat = own || STOCK[src.name] ? undefined : coatOf(src.name, src.metalness),
-          t = own ? paint(src.name) : coat === "wood" ? paint(coat) : null; // wood lies along each piece; the other coats need no UVs
-        me.geometry = geo;
-        if (t) layPaint(geo, t, seed++);
-        else if (!geo.attributes.uv) geo.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
-        if (!made.has(src)) {
-          // boards and boxes take one even tone a face, round things a soft one: read from the normals
-          const P = geo.attributes.position,
-            Q = geo.attributes.normal,
-            v = [0, 1, 2].map(() => new THREE.Vector3());
-          let even = 0;
-          for (let i = 0; i < P.count; i += 3) {
-            v.forEach((w, k) => w.fromBufferAttribute(P, i + k));
-            even += Number(v[1].sub(v[0]).cross(v[2].sub(v[0])).normalize().dot(v[0].fromBufferAttribute(Q, i)) > 0.999);
+    (only ?? ((await res.json()) as string[]))
+      .filter((n) => !models.has(n))
+      .map(async (n) => {
+        const g = (await ld.loadAsync(url(`${dir}/${n}.glb`))).scene;
+        g.updateMatrixWorld(true);
+        const made = new Map<THREE.Material, THREE.Material>();
+        let seed = 1;
+        g.traverse((o) => {
+          const me = o as THREE.Mesh;
+          if (!me.isMesh) return;
+          const src = me.material as THREE.MeshStandardMaterial,
+            geo = me.geometry.index ? me.geometry.toNonIndexed() : me.geometry,
+            bare = dir === "vehicles", // vehicles keep their own clean paint: no Material Maker
+            own = !bare && hasPaint(src.name) && !STOCK[src.name],
+            coat = bare || own || STOCK[src.name] ? undefined : coatOf(src.name, src.metalness),
+            t = own ? paint(src.name) : coat === "wood" ? paint(coat) : null; // wood lies along each piece; the other coats need no UVs
+          me.geometry = geo;
+          if (t) layPaint(geo, t, seed++);
+          else if (!geo.attributes.uv)
+            geo.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
+          if (!made.has(src)) {
+            // boards and boxes take one even tone a face, round things a soft one: read from the normals
+            const P = geo.attributes.position,
+              Q = geo.attributes.normal,
+              v = [0, 1, 2].map(() => new THREE.Vector3());
+            let even = 0;
+            for (let i = 0; i < P.count; i += 3) {
+              v.forEach((w, k) => w.fromBufferAttribute(P, i + k));
+              even += Number(v[1].sub(v[0]).cross(v[2].sub(v[0])).normalize().dot(v[0].fromBufferAttribute(Q, i)) > 0.999);
+            }
+            const m =
+              STOCK[src.name]?.() ??
+              toon({
+                map: own ? t!.map : undefined,
+                coat,
+                coatK: 1.9, // modelled things show their Material Maker coat plainly: the default for everything made in Sculta
+                relief: own ? 1 : 1.8,
+                repeat: coat === "wood" ? [1, 1] : undefined,
+                color: "#" + src.color.getHexString(),
+                flat: even * 3 > P.count * 0.5,
+                spec: src.roughness < 0.5 ? 1.2 - 2 * src.roughness : 0,
+              });
+            made.set(src, m);
           }
-          const m =
-            STOCK[src.name]?.() ??
-            toon({
-              map: own ? t!.map : undefined,
-              coat,
-              repeat: coat === "wood" ? [1, 1] : undefined,
-              color: "#" + src.color.getHexString(),
-              flat: even * 3 > P.count * 0.5,
-              spec: src.roughness < 0.5 ? 1.2 - 2 * src.roughness : 0,
-            });
-          made.set(src, m);
-        }
-        me.material = made.get(src)!;
-        me.userData.paint = src.name;
-        me.userData.noInk = src.name === "dark"; // bolts and gaps are black already
-        me.castShadow = me.receiveShadow = true;
-      });
-      models.set(n, g);
-    }),
+          me.material = made.get(src)!;
+          me.userData.paint = src.name;
+          me.userData.noInk = src.name === "dark"; // bolts and gaps are black already
+          me.castShadow = me.receiveShadow = true;
+        });
+        models.set(n, g);
+      }),
   );
 };
+/** loads every model of public/props. toonFilm does it in init, after loadPaints */
+export const loadModels = (url: (p: string) => string) => loadAll(url, "props", "npm run props");
+/** loads vehicles and heavy machines of threejs-worldgen (tools/vehicles, public/vehicles); a film names the ones it uses, before film.init. Then model("tractor") */
+export const loadVehicles = (url: (p: string) => string, names: string[]) => loadAll(url, "vehicles", "npm run vehicles", names);
+/** a vehicle after `metres` of road (+ = forwards), its front wheels turned by `steer` radians: every wheel rolls by its own size */
+export const drive = (v: THREE.Object3D, metres: number, steer = 0) =>
+  v.traverse((o) => {
+    if (o.userData.steer) o.rotation.y = steer * o.userData.steer;
+    const s = o.userData.spin as { axis: 0 | 1 | 2; rate: number; by: string } | undefined;
+    if (s?.by === "distance") o.rotation[(["x", "y", "z"] as const)[s.axis]] = metres * s.rate;
+  });
 /** a copy of a model. hide: parts left out; mats: other materials for some names; px and line: width of the outline and of the lines inside it */
 export const model = (
   name: string,
@@ -201,7 +220,11 @@ export const model = (
 ) => {
   const src = models.get(name);
   if (!src)
-    throw new Error(models.size ? `no model "${name}" in public/props, it has: ${[...models.keys()].join(", ")}` : "loadModels() has not run");
+    throw new Error(
+      models.size
+        ? `no model "${name}" is loaded (a vehicle? loadVehicles), there are: ${[...models.keys()].join(", ")}`
+        : "loadModels() has not run",
+    );
   const g = src.clone(true);
   o.hide?.forEach((n) => g.getObjectByName(n)!.removeFromParent());
   g.traverse((q) => {

@@ -1,0 +1,4 @@
+# What is left of the well: a scorched pipe with a bolted flange, its mouth at 1.0 m, in a broken concrete ring
+ring = cyl(1.0, 0.22, segs=10, at=(0, 0, 0.11)) | cut(cyl(0.5, 0.6, segs=40)) | mat("concrete", color=(0.62, 0.58, 0.55))
+pipe_ = revolve([(0.17, 0), (0.25, 0), (0.25, 0.45), (0.33, 0.45), (0.33, 0.55), (0.25, 0.55), (0.25, 0.88), (0.4, 0.88), (0.4, 1.0), (0.17, 1.0), (0.17, 0)], segs=48) | mat("iron", color=(0.3, 0.27, 0.3), metallic=1)
+bolts = cyl(0.03, 0.2, segs=6, at=[(0.335 * cos(i * pi / 5), 0.335 * sin(i * pi / 5), 0.94) for i in range(10)]) | mat("steel", color=(0.7, 0.72, 0.8), metallic=1)

@@ -1,0 +1,16 @@
+// The baked animals are whole and move: npm run test:animals
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const index = JSON.parse(fs.readFileSync("public/animals/index.json", "utf8")) as Record<string, { n: number; frames: number; index: number; scale: number; eyes: number[][][] }>;
+assert(Object.keys(index).length, "no animal is baked");
+for (const [name, b] of Object.entries(index)) {
+  const buf = fs.readFileSync(`public/animals/${name}.bin`), at = b.n * 6 * b.frames, bin = new Uint8Array(buf).buffer;
+  assert.equal(buf.length, at + b.index * 2 + b.n * 3, `${name}: the file is cut short`);
+  assert(new Uint16Array(bin, at, b.index).every((i) => i < b.n), `${name}: a triangle points outside the mesh`);
+  assert.equal(b.eyes.length, b.frames, `${name}: eyes for every frame`);
+  const P = new Int16Array(bin, 0, at / 2), size = b.n * 3, step = (f: number) => { let m = 0; for (let i = 0; i < size; i++) m = Math.max(m, Math.abs(P[(f + 1) * size + i] - P[f * size + i])); return m / b.scale; };
+  const steps = Array.from({ length: b.frames - 1 }, (_, f) => step(f));
+  assert(Math.min(...steps) > 0.001 && Math.max(...steps) < 0.2, `${name}: it stands still or jumps (${Math.min(...steps)} to ${Math.max(...steps)} m a frame)`);
+}
+console.log(`animals: PASS (${Object.keys(index).join(", ")})`);

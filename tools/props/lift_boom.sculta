@@ -1,0 +1,5 @@
+# Lifting boom for a tractor, to -Y; the group "boom" turns about (0, -0.8, 1.1), its tip is 4.74 m away, 18.4 degrees up. The frame stands on the tractor's nose
+frame = box(0.09, 0.09, 0.62, at=[(-0.33, -0.8, 0.84), (0.33, -0.8, 0.84)]) | add(box(0.75, 0.12, 0.1, at=(0, -0.8, 0.55))) | mat("machine_frame", color=(0.95, 0.68, 0.14))
+pin = cyl(0.06, 0.82, segs=20, axis=x, at=(0, -0.8, 1.1)) | mat("steel", color=(0.55, 0.57, 0.65), metallic=1)
+_beam = box(0.07, 4.74, 0.07, at=[(-0.24, -2.37, 0), (0.24, -2.37, 0)]) | add(box(0.5, 0.07, 0.07, at=[(0, -0.6 * i, 0) for i in range(1, 8)])) | add(box(0.05, 4.1, 0.05, at=(0, -2.05, 0.4))) | add(box(0.05, 0.05, 0.42, at=[(0, -0.6 * i, 0.2) for i in range(1, 7)])) | add(box(0.56, 0.16, 0.16, at=(0, -4.74, 0)))
+boom = _beam | rot(-18.43, 0, 0) | move(0, -0.8, 1.1) | mat("boom_yellow", color=(0.95, 0.68, 0.14), metallic=1) | group("boom", pivot=(0, -0.8, 1.1))
