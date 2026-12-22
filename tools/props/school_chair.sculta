@@ -1,0 +1,4 @@
+# School chair, seat at 0.36 m, back to 0.78 m; the sitter looks to -Y
+seat = box(0.44, 0.4, 0.03, at=(0, 0, 0.345)) | bevel(vertical, 0.04) | mat("chair_wood", color=(0.86, 0.6, 0.34))
+back_ = box(0.42, 0.03, 0.2, at=(0, 0.2, 0.68)) | mat("chair_wood", color=(0.86, 0.6, 0.34))
+legs = box(0.03, 0.03, 0.34, at=[(-0.18, -0.16, 0.17), (0.18, -0.16, 0.17)]) | add(box(0.03, 0.03, 0.78, at=[(-0.18, 0.18, 0.39), (0.18, 0.18, 0.39)])) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
