@@ -28,6 +28,7 @@
     "test:face": "esbuild kit/face/face.test.ts --bundle --platform=node --outfile=out/face.test.cjs --log-level=error && node out/face.test.cjs",
     "test:perform": "esbuild kit/drawn/perform.test.ts --bundle --platform=node --outfile=out/perform.test.cjs --log-level=error && node out/perform.test.cjs",
     "test:camera": "esbuild kit/camera/moves.test.ts --bundle --platform=node --outfile=out/camera.test.cjs --log-level=error && node out/camera.test.cjs",
+    "test:coat": "esbuild kit/toon/coat.test.ts --bundle --platform=node --outfile=out/coat.test.cjs --log-level=error && node out/coat.test.cjs",
     "test:take": "esbuild kit/toon/take.test.ts --bundle --platform=node --outfile=out/take.test.cjs --log-level=error && node out/take.test.cjs"
   },
   "dependencies": {

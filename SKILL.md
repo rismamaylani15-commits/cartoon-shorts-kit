@@ -79,8 +79,8 @@ Between stops, decide with the references and keep going.
 | `kit/face/` | rigged face (optional): continuous controls for each eye, lid, brow, cheek, jaw and lip; 12 blended expressions; blinks, saccades and gaze; viseme lip sync; reactions to head turns and body events; MediaPipe retarget (`npm run test:face`, test scene `examples/face_test`) |
 | `kit/noise.ts` | FastNoiseLite helpers (`noise`, `tileable`, `wobble`, `paintPixels`): textures, terrain, living motion; deterministic (`npm run test:noise`) |
 | `tools/trees/` | trees and shrubs from ProcThreeTree (recipes by species) exported as GLB into `public/trees/` (`npm run trees`), loaded with `GLTFLoader` |
-| `tools/materials/` | the painted materials of the toon look, made with **Material Maker** (`graphs.py` writes the node graphs, `npm run materials` exports them to `public/mat/`) |
-| `tools/props/` | the things of the toon look, modelled in **Sculta** (`*.sculta`, `npm run props` writes `public/props/*.glb`; the name of a material picks its paint) |
+| `tools/materials/` | the painted materials and the 8 automatic coats of the toon look, made with **Material Maker** (`graphs.py` writes the node graphs, `npm run materials` exports them to `public/mat/`) |
+| `tools/props/` | the things of the toon look, modelled in **Sculta** (`*.sculta`, `npm run props` writes `public/props/*.glb`; the name of a material picks its paint, or the coat that suits it: no part is left bare) |
 | `tools/plants/` | the plants of the toon look, grown with **ProcThreeTree** (`npm run plants` writes `public/plants/*.glb`) |
 | `tools/animals/` | animals from procedural-animals (fork: `rismamaylani15-commits/threejs-procedural-animals`, MIT): `bake.mjs` bakes individuals with `variant` and `overrides` into `.animal` files (e.g. the Toraja water buffalo = an Angus cow, greyed, wide horns); the film rebuilds them per frame (see `Buffalo` in `shorts/toraja/Toraja.tsx`) |
 | `shorts/toraja/` | a second complete short to copy: scanned PBR ground, a Sculta house, FastNoiseLite mountains, scenes with persistent casts, the one-take camera, buffalo |

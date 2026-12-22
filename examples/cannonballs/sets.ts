@@ -26,6 +26,7 @@ import {
   shipCannon,
   shrouds,
   spar,
+  wood,
 } from "../../kit/toon/props";
 
 const PI = Math.PI;
@@ -127,8 +128,8 @@ export const pirateDeck = () => {
   near.rotation.y = PI;
   g.add(far, near);
   g.add(
-    mesh(new THREE.BoxGeometry(L, 0.05, 0.14), toon({ color: "#8a4a26", flat: true }), [x0 + L / 2, 0.025, -DECK_Z + 0.12]),
-    mesh(new THREE.BoxGeometry(L, 0.05, 0.14), toon({ color: "#8a4a26", flat: true }), [x0 + L / 2, 0.025, DECK_Z - 0.12]),
+    board(L, 0.05, 0.14, wood("#8a4a26"), paint("wood"), [x0 + L / 2, 0.025, -DECK_Z + 0.12]),
+    board(L, 0.05, 0.14, wood("#8a4a26"), paint("wood"), [x0 + L / 2, 0.025, DECK_Z - 0.12]),
   );
   // bow: the deck narrows in three bends, the rail follows it
   const bow: [number, number][] = [
@@ -218,7 +219,7 @@ export const pirateDeck = () => {
   );
   for (const s of [-1, 1]) g.add(board(4.4, H, 0.12, wall, red, [qx, H / 2, s * DECK_Z * 0.97]));
   g.add(board(0.12, H, DECK_Z * 1.86, wall, red, [x0 - 4.36, H / 2, 0]));
-  g.add(board(0.08, 1.5, 0.84, toon({ color: "#7a4526", flat: true }), null, [x0 + 0.14, 0.76, 0]));
+  g.add(board(0.08, 1.5, 0.84, wood("#7a4526"), paint("wood"), [x0 + 0.14, 0.76, 0]));
   for (const z of [-0.47, 0.47]) g.add(board(0.12, 1.6, 0.1, beam, bt, [x0 + 0.15, 0.8, z]));
   g.add(board(0.12, 0.1, 1.04, beam, bt, [x0 + 0.15, 1.62, 0]), mesh(new THREE.SphereGeometry(0.035, 12, 8), mat.gold(), [x0 + 0.21, 0.76, 0.3]));
   for (const s of [-1, 1]) {

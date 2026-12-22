@@ -17,6 +17,11 @@ shirt, noodles, talking, a doughnut, coffee). Each is one flying take.
   the light (`relief` in `toon()`). They make the world read as real 3D while the colours stay flat and clean.
 - **Real materials, painted.** Boards, bricks, stone, plaster, iron, bark and cloth are Material Maker graphs (`tools/materials/`, 25 of them in `public/mat/`), painted in few flat tones with
   their own normal map: `paint(name)` in `tex.ts`. A new one is a function in `graphs.py`; `npm run materials` exports it.
+- **Nothing is bare.** Whatever has no paint of its own gets a Material Maker **coat** by itself: `toon({ color })` and `metal(kind)` wear one of 8 near-white coats that keep the colour of the
+  thing (`COATS` in `look.ts`: metal, paint, wood, cloth, paper, food, earth, leaf). It is laid in metres from three sides, so any shape works without UVs. Say what a thing is made of with
+  `toon({ color, coat: "cloth" })`; left out it is "paint" ("metal" for `metal()`). Boards: `board(w, h, d, wood("#8a4a26"), paint("wood"), at)`, the grain runs along each board. A Sculta part
+  gets its coat from the name of its material (`coatOf` in `models.ts`: "easel" is wood, "pillow" is cloth, "dough" is food), so name materials after what they are. Light (glow over 0.6),
+  see-through things and `coat: false` (blades of grass) stay without. The coats are quiet on purpose: the references are few, big, clean shapes. `npm run test:coat`.
 - **Real shapes.** Things are modelled in Sculta (`tools/props/*.sculta`): `model(name, { px })` in `models.ts` loads one, the name of each material picks its paint. A new thing: write the
   `.sculta` file, `npm run props <name>`, `PREVIEW=dir` to see it. Do not build a stand-in from boxes in code.
 - **Real plants.** Palms, figs, bananas, oaks, bushes and ferns are grown with ProcThreeTree (`tools/plants/`): `plant(name, { at, h })` and `plants([names], n, seed, place)` in `plants.ts`.

@@ -48,7 +48,8 @@ export const cell = () => {
     board(0.9, 0.06, 0.3, toon({ color: "#ffffff", glow: 1 }), null, [cx, H - 0.03, 3.7]),
   );
   const vent = new THREE.Group().add(board(0.52, 0.24, 0.03, dark, null));
-  for (let i = 0; i < 5; i++) vent.add(board(0.46, 0.02, 0.03, toon({ color: "#8ea4bd", flat: true }), null, [0, -0.08 + 0.04 * i, 0.012]));
+  for (let i = 0; i < 5; i++)
+    vent.add(board(0.46, 0.02, 0.03, toon({ color: "#8ea4bd", coat: "metal", flat: true }), null, [0, -0.08 + 0.04 * i, 0.012]));
   g.add(put(vent, [-0.35, 2.85, Z0 + 0.02]));
   inkAll(g, { px: 1.8 });
   const win = slitWindow(0.24, 1.35);
@@ -60,7 +61,7 @@ export const cell = () => {
   // the bunk along the left wall, a reading lamp on its near post
   g.add(put(bunk({ L: 2, w: 0.82 }), [X0 + 0.47, 0, -0.85]), contact(X0 + 0.5, -0.85, 0.6, 0.006, 0.4, 1.15));
   const lamp = new THREE.Group(),
-    black = toon({ color: "#2c3038" });
+    black = toon({ color: "#2c3038", coat: "metal" });
   lamp.add(
     mesh(
       new THREE.TubeGeometry(
@@ -127,7 +128,7 @@ export const field = () => {
   path.userData.noInk = true;
   g.add(path);
   const onPath = (x: number, z: number, m = 0) => Math.abs(x) < 9 && Math.abs(z - mid(x)) < half(x) + m,
-    stones = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 6), toon({ color: "#ffffff" }), 90),
+    stones = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 6), toon({ color: "#ffffff", coat: "earth" }), 90),
     o = new THREE.Object3D(),
     c = new THREE.Color();
   for (let i = 0; i < 90; i++) {

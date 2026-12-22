@@ -2,10 +2,10 @@
 // brush streaks, brown hand-drawn lines of uneven width, and a normal map. Only lettering, flags and the like are drawn here, on a canvas.
 // `size` = the metres one repeat covers.   const t = paint("deck");   toon({ map: t.map, repeat: rep(t, 4, 2) })
 import * as THREE from "three";
-import { rgb } from "./look";
+import { rgb, setCoat, type Coat } from "./look";
 
-/** size = metres one repeat covers. level: courses that always lie flat (bricks, cut stone), however long the wall is. row: height of one board (m) */
-export type Tex = { map: THREE.Texture; size: [number, number]; level?: boolean; row?: number };
+/** size = metres one repeat covers. level: courses that always lie flat (bricks, cut stone), however long the wall is. row: height of one board (m). coat: near-white, takes the colour of the thing (look.ts) */
+export type Tex = { map: THREE.Texture; size: [number, number]; level?: boolean; row?: number; coat?: boolean };
 type Ctx = CanvasRenderingContext2D;
 /** repeats of a texture over w × h metres */
 export const rep = (t: Tex, w: number, h: number): [number, number] => [w / t.size[0], h / t.size[1]];
@@ -54,13 +54,14 @@ export const paint = (name: string): Tex => {
   if (!t) throw new Error(paints.size ? `no material "${name}" in public/mat, it has: ${[...paints.keys()].join(", ")}` : "loadPaints() has not run");
   return t;
 };
-export const hasPaint = (name: string) => paints.has(name);
+/** a paint with its own colours (not a coat) */
+export const hasPaint = (name: string) => paints.has(name) && !paints.get(name)!.coat;
 /** loads them all, each with its normal map in map.userData.nor. toonFilm does it in init */
 export const loadPaints = async (url: (p: string) => string) => {
   if (paints.size) return;
   const res = await fetch(url("mat/index.json"));
   if (!res.ok) throw new Error("public/mat is missing: npm run materials");
-  const index = (await res.json()) as Record<string, { size: [number, number]; level: boolean; row?: number }>,
+  const index = (await res.json()) as Record<string, { size: [number, number]; level: boolean; row?: number; coat?: boolean }>,
     ld = new THREE.TextureLoader(),
     get = async (n: string) => {
       const t = await ld.loadAsync(url(`mat/${n}.webp`));
@@ -75,7 +76,10 @@ export const loadPaints = async (url: (p: string) => string) => {
       return [n, { map, ...i }];
     }),
   );
-  all.forEach(([n, t]) => paints.set(n, t));
+  all.forEach(([n, t]) => {
+    paints.set(n, t);
+    if (t.coat) setCoat(n as Coat, t.map, t.size);
+  });
 };
 
 /** lettering for signs, crates and plates. face: "stencil" (Rye), "roman" (Cinzel). Call signFonts() inside delayRender first. */

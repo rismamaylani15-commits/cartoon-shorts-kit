@@ -153,7 +153,7 @@ const shot: Shot<"cell"> = {
       sticks = chopsticks(),
       snack = ([0, 1, 2] as const).map(donut),
       coffee = mug(),
-      noodle = toon({ color: "#fbd76c", spec: 0.4 }),
+      noodle = toon({ color: "#fbd76c", coat: "food", spec: 0.4 }),
       strands = [-1, 0, 1].map((i) => {
         const m = new THREE.Mesh(
           new THREE.TubeGeometry(

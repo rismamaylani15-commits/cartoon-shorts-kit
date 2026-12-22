@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4 (2026-12-22)
+- **Every object and every surface wears a Material Maker material.** What had only a plain colour (metals, mugs, blankets, bread, frames, window bars, moss, rubble, rails, doors) now gets one of 8
+  near-white **coats** by itself and keeps its colour. A Sculta part gets it from the name of its material (`coatOf` in `kit/toon/models.ts`), the rest of the world from `toon({ coat })` in
+  `kit/toon/look.ts`; no UVs needed. Only light, glass panes that glow and blades of grass stay without. `npm run test:coat`.
+
 ## 1.3 (2026-12-22)
 Closer to the references: real things, real plants, real acting, and no cuts.
 
