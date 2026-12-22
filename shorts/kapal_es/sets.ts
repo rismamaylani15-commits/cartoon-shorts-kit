@@ -10,8 +10,9 @@ import { hills, land, rock } from "../../kit/toon/terrain";
 import { plants } from "../../kit/toon/plants";
 import { carrier, iceBlock, iceMat, metres, tube } from "./things";
 
-const PI = Math.PI, flat = <T extends THREE.Object3D>(m: T, shade = false) => { m.userData.noInk = m.userData.noAO = true; m.castShadow = shade; return m; };
-const clouds = (g: THREE.Object3D, n: number, d: number, y: number, at: V3 = [0, 0, 0]) => { for (let i = 0; i < n; i++) { const a = (i / n) * 2 * PI + 0.3; g.add(cloud([at[0] + Math.sin(a) * d, y + 14 * (i % 3), at[2] - Math.cos(a) * d], 48 + 16 * (i % 2), i + 2)); } };
+const PI = Math.PI;
+export const flat = <T extends THREE.Object3D>(m: T, shade = false) => { m.userData.noInk = m.userData.noAO = true; m.castShadow = shade; return m; };
+export const clouds = (g: THREE.Object3D, n: number, d: number, y: number, at: V3 = [0, 0, 0]) => { for (let i = 0; i < n; i++) { const a = (i / n) * 2 * PI + 0.3; g.add(cloud([at[0] + Math.sin(a) * d, y + 14 * (i % 3), at[2] - Math.cos(a) * d], 48 + 16 * (i % 2), i + 2)); } };
 
 // ---------- the Atlantic ----------
 export const SEA = -2.8, HOLE: V3 = [1.62, 0.026, 0.75], HUNT: V3 = [15, SEA, -5];
@@ -29,7 +30,7 @@ export const laut = () => {
 
 // ---------- the laboratory ----------
 export const VAT: V3 = [-1.55, 0, -0.1], VAT_R = 0.62, VAT_H = 0.62, TABLE_Y = 0.6, CLEAR_X = 1.35, PULP_X = 2.15, BZ = 0.0;
-const room = (x0: number, x1: number, z0: number, z1: number, h: number, wall: string, floor: string, wallC = "#ffffff", hole?: [number, number, number, number]) => {
+export const room = (x0: number, x1: number, z0: number, z1: number, h: number, wall: string, floor: string, wallC = "#ffffff", hole?: [number, number, number, number]) => {
   const g = new THREE.Group(), w = paint(wall), f = paint(floor), W = x1 - x0, D = z1 - z0, side = (a: number, b: number, p: V3, ry: number) => { const m = mesh(new THREE.PlaneGeometry(a, b), toon({ map: w.map, repeat: rep(w, a, b), color: wallC }), p); m.rotation.y = ry; flat(m); g.add(m); };
   g.add(flat(mesh(new THREE.PlaneGeometry(W, D).rotateX(-PI / 2), toon({ map: f.map, repeat: rep(f, W, D) }), [(x0 + x1) / 2, 0, (z0 + z1) / 2])), flat(mesh(new THREE.PlaneGeometry(W, D).rotateX(PI / 2), wood("#8a5a36"), [(x0 + x1) / 2, h, (z0 + z1) / 2])));
   if (hole) { const [a, b, c, d] = hole; side(a - x0, h, [(x0 + a) / 2, h / 2, z0], 0); side(x1 - b, h, [(x1 + b) / 2, h / 2, z0], 0); side(b - a, c, [(a + b) / 2, c / 2, z0], 0); side(b - a, h - d, [(a + b) / 2, (h + d) / 2, z0], 0); } else side(W, h, [(x0 + x1) / 2, h / 2, z0], 0);
@@ -37,8 +38,8 @@ const room = (x0: number, x1: number, z0: number, z1: number, h: number, wall: s
   const beam = toon({ color: "#6b4028", coat: "wood" }), trim = new THREE.Group(); for (let i = 0; i * 1.5 < W; i++) trim.add(mesh(new THREE.BoxGeometry(0.16, 0.2, D), beam, [x0 + 0.5 + i * 1.5, h - 0.1, (z0 + z1) / 2])); for (const z of [z0 + 0.03, z1 - 0.03]) trim.add(mesh(new THREE.BoxGeometry(W, 0.16, 0.06), beam, [(x0 + x1) / 2, 0.08, z])); inkAll(trim, { px: 2.6 }); trim.traverse((m) => (m.castShadow = false)); g.add(trim);
   return g;
 };
-const frame = (a: number, b: number, c: number, d: number, z: number, color = "#7a4a2c") => { const g = new THREE.Group(), m = toon({ color, coat: "wood" }), bar = (w: number, h: number, x: number, y: number) => g.add(mesh(new THREE.BoxGeometry(w, h, 0.12), m, [x, y, z])); bar(b - a + 0.2, 0.1, (a + b) / 2, c - 0.03); bar(b - a + 0.2, 0.1, (a + b) / 2, d + 0.03); bar(0.1, d - c, a - 0.03, (c + d) / 2); bar(0.1, d - c, b + 0.03, (c + d) / 2); bar(0.045, d - c, (a + b) / 2, (c + d) / 2); bar(b - a, 0.045, (a + b) / 2, (c + d) / 2); inkAll(g, { px: 2.6 }); return g; };
-const table = (x0: number, x1: number, z: number, d: number, y: number, color = "#a86a3c") => { const g = new THREE.Group(), m = toon({ color, coat: "wood" }); g.add(mesh(new THREE.BoxGeometry(x1 - x0, 0.07, d), m, [(x0 + x1) / 2, y - 0.035, z])); for (const x of [x0 + 0.1, x1 - 0.1]) for (const s of [-1, 1]) g.add(mesh(new THREE.BoxGeometry(0.08, y - 0.07, 0.08), m, [x, (y - 0.07) / 2, z + s * (d / 2 - 0.08)])); inkAll(g, { px: 3 }); return g; };
+export const frame = (a: number, b: number, c: number, d: number, z: number, color = "#7a4a2c") => { const g = new THREE.Group(), m = toon({ color, coat: "wood" }), bar = (w: number, h: number, x: number, y: number) => g.add(mesh(new THREE.BoxGeometry(w, h, 0.12), m, [x, y, z])); bar(b - a + 0.2, 0.1, (a + b) / 2, c - 0.03); bar(b - a + 0.2, 0.1, (a + b) / 2, d + 0.03); bar(0.1, d - c, a - 0.03, (c + d) / 2); bar(0.1, d - c, b + 0.03, (c + d) / 2); bar(0.045, d - c, (a + b) / 2, (c + d) / 2); bar(b - a, 0.045, (a + b) / 2, (c + d) / 2); inkAll(g, { px: 2.6 }); return g; };
+export const table = (x0: number, x1: number, z: number, d: number, y: number, color = "#a86a3c") => { const g = new THREE.Group(), m = toon({ color, coat: "wood" }); g.add(mesh(new THREE.BoxGeometry(x1 - x0, 0.07, d), m, [(x0 + x1) / 2, y - 0.035, z])); for (const x of [x0 + 0.1, x1 - 0.1]) for (const s of [-1, 1]) g.add(mesh(new THREE.BoxGeometry(0.08, y - 0.07, 0.08), m, [x, (y - 0.07) / 2, z + s * (d / 2 - 0.08)])); inkAll(g, { px: 3 }); return g; };
 export const lab = () => {
   const hole: [number, number, number, number] = [-2.3, -0.8, 1.35, 2.35], g = room(-3.3, 5.0, -2.3, 3.9, 3.3, "brick", "flagstone", "#ffffff", hole); g.add(skyDome(), frame(...hole, -2.28), table(0.75, 2.75, BZ, 0.72, TABLE_Y)); clouds(g, 3, 60, 14);
   // the vat: a tub of planks with hoops, full of water
