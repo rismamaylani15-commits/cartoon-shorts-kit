@@ -69,7 +69,7 @@ Cards drawn by code (`kit/drawn/`), one drawing per frame, at the size the shot 
 ends, one even warm-black line (`#2b1a20`, never pure black).
 - `CAST` in `cast.ts` has the people of the three references as data. **Copy one and change it** for your own short: a hat, a base colour and two or three
   layers make a new person. A published short needs its own people, not the reference channel's.
-- Eyes: `lid` (calm), `dot`, `O` (shock), `arc` (happy), `chevron` (squeezed shut). Mouths: `line`, `smirk`, `smile`, `grin`, `lens`, `o`, `teeth`, `wavy`, `frown`. `sweat` adds drops.
+- Eyes: `lid` (calm), `dot`, `O` (shock), `arc` (happy), `chevron` (squeezed shut), `shine` (greed: big black eyes full of light). Mouths: `gnash` (straining), `line`, `smirk`, `smile`, `grin`, `lens`, `o`, `teeth`, `wavy`, `frown`. `sweat` adds drops. `wear.glasses`: `round`, `shades`, `aviator`, `monocle`, `mask` (a burglar's black band).
 - `fat` and `loot` of a pose fill a shirt and let things poke out of it, `cheeks` of a face stuffs the cheeks, `bits` leaves crumbs, foam or noodles on the lips, `sweat` a drop. The acts below use them.
 - `stageActors(scene).show(camera, height, [{ pose, style }])` every frame. Positions in D (0.5 m); `toD()` converts metres.
 

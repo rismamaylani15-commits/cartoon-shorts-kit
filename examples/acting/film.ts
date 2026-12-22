@@ -41,6 +41,7 @@ const LOOT = stuff({ t: 0.55, side: -1, n: 3, reach: [-0.72, 0.5, 0] }),
 
 const THIEF: DrawnStyle = {
   hats: [...CAST.tunneler.hats, { t: "lamp" }],
+  wear: { glasses: "mask" },
   body: {
     shape: "round",
     base: "#f08a24",
@@ -57,8 +58,8 @@ const shot: Shot<"cell"> = {
   hits: [{ t: LOOT.beats.land, px: 8 }],
   cam: [
     st(0, [0.3, 1.14, 1.2], [0.02, 0.84, -1.15], 52),
-    st(LOOT.end - 0.4, [0.16, 1.1, 0.72], [-0.02, 0.86, -1.15], 52),
-    st(LOOT.end + 0.9, [0.14, 1.08, 0.66], [-0.02, 0.86, -1.15], 52),
+    st(LOOT.end - 0.4, [0.14, 1.1, 0.88], [-0.06, 0.86, -1.15], 52),
+    st(LOOT.end + 0.9, [0.12, 1.08, 0.84], [-0.06, 0.86, -1.15], 52),
     st(5.5, [0.72, 1.02, 0.7], [1.2, 0.82, -1.2], 50),
     st(SAID - 0.2, [0.86, 1.0, 0.3], [1.22, 0.84, -1.2], 50),
     st(SNACK + 0.3, [0.98, 1.12, 0.45], [2.02, 0.96, -0.74], 50),
@@ -70,8 +71,8 @@ const shot: Shot<"cell"> = {
       {
         seed: 5,
         keys: [
-          { t: 0, at: D(-0.12, -1.15), turn: 0.12, feet: { width: 0.24 }, face: { eyes: "dot", mouth: "line" }, look: [0.6, 0.3] },
-          { t: 0.18, face: { eyes: "dot", mouth: "grin", mouthScale: 0.8, brows: { ang: -0.2, height: 0.02 } } },
+          { t: 0, at: D(-0.12, -1.15), turn: 0.12, feet: { width: 0.24 }, face: { eyes: "lid", mouth: "line" }, look: [0.6, 0.3] },
+          { t: 0.18, face: { eyes: "shine", mouth: "grin", mouthScale: 0.85 } },
           {
             t: LOOT.end + 0.86,
             face: { eyes: "dot", mouth: "grin", mouthScale: 0.8, sweat: 0.6, brows: { ang: 0.2, height: 0.03 } },

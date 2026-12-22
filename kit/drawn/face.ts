@@ -7,7 +7,7 @@ import { LINE, disc, patch, pen, type Ctx } from "./pen";
 /** what the character always wears on the face */
 export interface FaceWear {
   mustache?: { kind: "handlebar" | "walrus" | "thin"; color?: string };
-  glasses?: "round" | "monocle" | "shades" | "aviator";
+  glasses?: "round" | "monocle" | "shades" | "aviator" | "mask"; // mask: a burglar's black band, the eyes sit in white holes
   /** a sunburnt nose with freckles */
   freckles?: boolean;
   /** pushed up on the forehead */ up?: boolean;
@@ -74,13 +74,31 @@ const SEP = 0.255;
 const eyes = (x: Ctx, face: Face, wear: FaceWear, dx: number, dy: number, comp: number) => {
   const ey = -0.035 + (face.eyesY ?? 0) + dy,
     open = 1 - Math.min(1, Math.max(0, face.blink ?? 0)),
-    [lx, ly] = face.look ?? [0, 0];
+    [lx, ly] = face.look ?? [0, 0],
+    mask = wear.glasses === "mask";
+  if (mask) {
+    const y = ey + 0.012;
+    x.fillStyle = "#1d1418";
+    x.beginPath();
+    x.moveTo(-0.6, y - 0.075);
+    x.quadraticCurveTo(dx - 0.33, y - 0.04, dx - 0.24, y - 0.085);
+    x.bezierCurveTo(dx - 0.1, y - 0.125, dx + 0.1, y - 0.125, dx + 0.24, y - 0.085);
+    x.quadraticCurveTo(dx + 0.33, y - 0.04, 0.6, y - 0.075);
+    x.lineTo(0.6, y - 0.015);
+    x.quadraticCurveTo(dx + 0.34, y + 0.02, dx + 0.25, y + 0.07);
+    x.bezierCurveTo(dx + 0.17, y + 0.125, dx + 0.06, y + 0.11, dx, y + 0.07);
+    x.bezierCurveTo(dx - 0.06, y + 0.11, dx - 0.17, y + 0.125, dx - 0.25, y + 0.07);
+    x.quadraticCurveTo(dx - 0.34, y + 0.02, -0.6, y - 0.015);
+    x.closePath();
+    x.fill();
+    x.fillStyle = LINE;
+  }
   for (const s of [-1, 1] as const) {
     if (wear.patch === s) continue;
     x.save();
     x.translate(dx + (s * SEP * comp) / 2, ey);
     x.scale((0.55 + 0.45 * comp) * (face.eyeScale ?? 1), face.eyeScale ?? 1);
-    if (face.brows) {
+    if (face.brows && !mask) {
       const lift = s > 0 ? (face.brows.lift ?? 0) : 0,
         up = face.eyes === "O" || face.eyes === "ring" || face.eyes === "big" ? 0.075 : 0;
       x.save();
@@ -92,7 +110,16 @@ const eyes = (x: Ctx, face: Face, wear: FaceWear, dx: number, dy: number, comp: 
     const kind = open < 0.1 ? "shut" : face.eyes,
       px = lx * 0.03,
       py = ly * 0.025;
-    if (kind === "shut") pen(x, [-0.08, -0.004], [0, 0.022], [0.08, -0.004], 0.022);
+    if (mask && kind !== "shine") {
+      x.fillStyle = "#fffdfa";
+      x.beginPath();
+      disc(x, 0, 0.014, 0.084);
+      x.fill();
+      x.fillStyle = LINE;
+      if (kind !== "O") x.scale(0.84, 0.84); // the lids stay inside the holes
+    }
+    if (kind === "shut" && mask) pen(x, [-0.1, 0.016], [0, 0.02], [0.1, 0.016], 0.02);
+    else if (kind === "shut") pen(x, [-0.08, -0.004], [0, 0.022], [0.08, -0.004], 0.022);
     else if (kind === "lid" || kind === "moon") {
       const h = (kind === "moon" ? 0.07 + 0.04 * (face.lid ?? 0.75) : 0.108) * open;
       x.beginPath();
@@ -125,6 +152,32 @@ const eyes = (x: Ctx, face: Face, wear: FaceWear, dx: number, dy: number, comp: 
       x.fillStyle = "#f6eef0";
       x.beginPath();
       disc(x, px - 0.009, py + 0.002, 0.008);
+      x.fill();
+      x.fillStyle = LINE;
+    } else if (kind === "shine") {
+      const r = 0.082;
+      x.beginPath();
+      disc(x, 0, 0.012, r + 0.012, (r + 0.012) * open);
+      x.fill();
+      x.strokeStyle = "rgba(255,253,250,0.75)";
+      x.lineWidth = 0.007;
+      x.beginPath();
+      disc(x, 0, 0.012, r, r * open);
+      x.stroke();
+      x.strokeStyle = LINE;
+      x.fillStyle = "#fffdfa";
+      for (const [a, b, q] of [
+        [0.022, -0.026, 0.024],
+        [-0.03, 0.03, 0.014],
+        [0.034, 0.03, 0.009],
+      ]) {
+        x.beginPath();
+        disc(x, a + px * 0.5, 0.012 + (b + py * 0.5) * open, q, q * open);
+        x.fill();
+      }
+      x.fillStyle = "rgba(255,206,92,0.9)"; // the gold in it
+      x.beginPath();
+      disc(x, -0.012 + px * 0.5, 0.012 + (0.048 + py * 0.3) * open, 0.03, 0.012 * open);
       x.fill();
       x.fillStyle = LINE;
     } else {
@@ -307,6 +360,36 @@ const mouth = (x: Ctx, face: Face, dx: number, dy: number, comp: number) => {
         x.moveTo(-w, h * j);
         x.lineTo(w, h * j);
       }
+      x.stroke();
+      break;
+    }
+    case "gnash": {
+      // straining: two rows of crooked teeth pressed together, wider below
+      const X = (i: number, j: number) => (i / 2 - 1) * (0.118 + 0.018 * j) + 0.007 * Math.sin(i * 2.1 + j * 3.3),
+        Y = (i: number, j: number) => -0.062 + 0.068 * j * (0.7 + 0.3 * o) + 0.011 * Math.sin(i * 2.7 + j * 1.9),
+        across = (j: number, back = false) => {
+          for (let k = 0; k <= 4; k++) {
+            const i = back ? 4 - k : k;
+            !back && !k ? x.moveTo(X(i, j), Y(i, j)) : x.lineTo(X(i, j), Y(i, j));
+          }
+        };
+      x.lineJoin = "round";
+      x.fillStyle = TEETH;
+      x.lineWidth = 0.019;
+      x.beginPath();
+      across(0);
+      across(2, true);
+      x.closePath();
+      x.fill();
+      x.stroke();
+      x.lineWidth = 0.013;
+      x.beginPath();
+      across(1);
+      for (const i of [1, 2, 3])
+        for (const j of [0, 1]) {
+          x.moveTo(X(i, j), Y(i, j));
+          x.lineTo(X(i, j + 1), Y(i, j + 1));
+        }
       x.stroke();
       break;
     }

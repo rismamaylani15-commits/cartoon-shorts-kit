@@ -111,7 +111,7 @@ export const stuff = (o: { t: number; side: Side; n?: number; every?: number; re
         [near]: [-s * 0.62, 0.3, 0.3],
         head: { turn: 0, tilt: 0 },
         look: [0, 0],
-        face: { eyes: "O", mouth: "teeth", mouthScale: 0.95, brows: { ang: -0.12, height: 0.03 }, sweat: 0.2 },
+        face: { eyes: "O", mouth: "gnash", brows: { ang: -0.12, height: 0.03 }, sweat: 0.7 },
       },
       { t: end + 0.3, k: 2.2, calm: true, hip: 0.94 }, // the last one lands
       { t: end + 0.5, k: 0.9, calm: true, hip: 1.05 },

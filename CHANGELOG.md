@@ -7,6 +7,7 @@ Closer to the references: real things, real plants, real acting, and no cuts.
   already alive inside it. `flyInto` / `flyOut` in `kit/camera/moves.ts`; `npm run test:take` checks 0 cuts and at most 60 px per frame. `cut: true` still gives a hard cut.
 - **Small acts** (`kit/drawn/actions.ts`): `stuff` (things go into the shirt: it swells, corners poke out, the cheeks blow up, one lands on the head), `eat` (bite, crumbs, chewing with a full
   cheek, swallow; noodles with sticks), `drink` (the cup tips further with every gulp). Timed on the references frame by frame, tested in `npm run test:perform`.
+- **New faces**: `shine` eyes (greed), a `gnash` mouth (straining) and a burglar's `mask` in `kit/drawn/face.ts`.
 - **Talking letter by letter** (`kit/drawn/speech.ts`): ten drawings of the mouth, a new one every 2-3 frames, in-between drawings, a nod and a brow on the word that carries the clause, blinks in the pauses.
 - **Things from Sculta** (`tools/props/`, 24 of them), **materials from Material Maker** (`tools/materials/`, 25) and **plants from ProcThreeTree** (`tools/plants/`), all in `public/`. The code-built stand-ins are gone.
 - **Sound** (`audio/film_sound.mjs`): a film lists its sounds on the seconds of the picture (`SOUND`), earshot and sfx-tool make them, the script mixes, checks and muxes.

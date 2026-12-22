@@ -9,8 +9,8 @@ export type V3 = [number, number, number];
 /** Foot: p = ankle (end of the leg stroke), heading = where the hook points (rad, 0 = +z), toe = hook pitch (rad, + = toe down). */
 export interface Foot { p: V3; heading: number; toe?: number }
 
-export type Eyes = "lid" | "moon" | "line" | "chevron" | "O" | "arc" | "blank" | "ring" | "big" | "dot";   // dot: two plain ovals (kit/drawn) // big: huge shiny eyes (creature)   // blank / ring: the "power glare" gag
-export type Mouth = "frown" | "lens" | "smirk" | "line" | "wavy" | "teeth" | "o" | "laugh" | "smile" | "talk" | "grin";   // grin: a wide row of teeth (kit/drawn)
+export type Eyes = "lid" | "moon" | "line" | "chevron" | "O" | "arc" | "blank" | "ring" | "big" | "dot" | "shine";   // dot: two plain ovals, shine: big black eyes full of light, greed (kit/drawn) // big: huge shiny eyes (creature)   // blank / ring: the "power glare" gag
+export type Mouth = "frown" | "lens" | "smirk" | "line" | "wavy" | "teeth" | "o" | "laugh" | "smile" | "talk" | "grin" | "gnash";   // grin: a wide row of teeth, gnash: two crooked rows pressed together, strain (kit/drawn)
 /** Mouth shape while talking (sheet §6): width and height in D; teeth, tongue, round = flags. */
 export interface MouthShape { w: number; h: number; teeth?: number; tongue?: number; round?: number; low?: number; lip?: number }   // kit/drawn: low = the lower row of teeth shows, lip = the upper lip is drawn (f, v)
 export interface Face {
