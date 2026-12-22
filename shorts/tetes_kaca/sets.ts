@@ -281,7 +281,7 @@ export const hall = () => {
   for (const z of [-2.1, 0.55, 3.2])
     for (const s of [-1, 1]) g.add(put(model("column", { px: 2.4, line: 1.4, angle: 60 }), [s * 3.2, 0, z]), contact(s * 3.2, z, 0.75));
   // the throne on two steps, a red wall cloth behind it, the carpet
-  const red = toon({ color: "#c22b3a", coat: "cloth", flat: true }),
+  const red = toon({ color: "#c22b3a", flat: true }),
     edge = gold();
   const seat = G();
   for (const [w, d, y] of [
@@ -292,7 +292,7 @@ export const hall = () => {
   seat.add(board(1.7, 3.1, 0.05, red, null, [0, 2.1, -HZ + 0.06]), board(1.95, 0.12, 0.12, edge, null, [0, 3.7, -HZ + 0.1]));
   for (const s of [-1, 1]) seat.add(board(0.06, 3.1, 0.06, edge, null, [s * 0.8, 2.1, -HZ + 0.07]));
   seat.add(board(1.25, 0.02, 6.2, red, null, [0, 0.012, 0.75]));
-  for (const s of [-1, 1]) seat.add(board(0.07, 0.024, 6.2, toon({ color: "#eab53a", coat: "cloth", flat: true }), null, [s * 0.55, 0.013, 0.75]));
+  for (const s of [-1, 1]) seat.add(board(0.07, 0.024, 6.2, toon({ color: "#eab53a", flat: true }), null, [s * 0.55, 0.013, 0.75]));
   inkAll(seat, { px: 2.2 });
   g.add(seat);
   const throne = put(model("throne", { px: 3, line: 1.4, angle: 45 }), [0, 0.36, -3.4]);
@@ -307,7 +307,7 @@ export const hall = () => {
   for (const y of [0.5, 1.35, 2.2]) door.add(board(2.05, 0.12, 0.13, metal("iron"), null, [0, y, 0]));
   inkAll(door, { px: 2.2 });
   g.add(put(door, [0, 0, HZ - 0.06], PI), put(flatSign("THRONE HALL", 1.5, 0.3), [0, 3.05, HZ - 0.06], PI));
-  const jail = G().add(board(0.95, 1.75, 0.06, toon({ color: "#2b2430", flat: true, coat: false }), null, [0, 0.875, 0]));
+  const jail = G().add(board(0.95, 1.75, 0.06, toon({ color: "#2b2430", flat: true }), null, [0, 0.875, 0]));
   for (let i = 0; i < 6; i++) jail.add(mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.75, 10), metal("iron"), [-0.4 + 0.16 * i, 0.875, 0.06]));
   jail.add(board(1.1, 0.1, 0.14, trim, null, [0, 1.8, 0.03]), board(0.95, 0.06, 0.08, metal("iron"), null, [0, 0.95, 0.06]));
   inkAll(jail, { px: 2.2 });
@@ -351,7 +351,7 @@ const glassware = (w: number, seed: number, big = 1) => {
     C = ["#3fae9a", "#e2632f", "#f2b22e", "#4d86d8", "#c8443c", "#7fc25a", "#8a6ad0", "#46b6d6"];
   for (let x = -w / 2 + 0.1; x < w / 2 - 0.05; ) {
     const s = (0.75 + 0.5 * r()) * big,
-      col = toon({ color: C[Math.floor(r() * C.length)], spec: 0.9, coat: false }),
+      col = toon({ color: C[Math.floor(r() * C.length)], spec: 0.9 }),
       k = r();
     if (k < 0.4) g.add(put(bottle(0.3 * s, C[Math.floor(r() * C.length)]), [x, 0, 0], r() * 6));
     else {
@@ -527,7 +527,7 @@ export const deep = () => {
     g.add(board(w - 0.05, H, 0.3, wood(tones[(i * 7) % 4]), paint("wood"), [Math.sin(a) * R, H / 2 - 0.2, Math.cos(a) * R], [0, a, 0], i * 0.37));
   }
   g.add(
-    mesh(new THREE.CylinderGeometry(R + 0.12, R + 0.12, H, 40, 1, true), toon({ color: "#17506e", side: THREE.DoubleSide, coat: false }), [
+    mesh(new THREE.CylinderGeometry(R + 0.12, R + 0.12, H, 40, 1, true), toon({ color: "#17506e", side: THREE.DoubleSide }), [
       0,
       H / 2 - 0.2,
       0,
@@ -553,7 +553,7 @@ export const deep = () => {
   g.add(top);
   // pebbles of broken glass from the first two drops
   const r = rng(9),
-    shards = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(1), toon({ color: "#ffffff", spec: 0.8, coat: false, flat: true }), 70),
+    shards = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(1), toon({ color: "#ffffff", spec: 0.8, flat: true }), 70),
     o = new THREE.Object3D(),
     c = new THREE.Color();
   for (let i = 0; i < 70; i++) {

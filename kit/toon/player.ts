@@ -16,7 +16,7 @@ import { stageActors } from "../drawn/stage";
 import { perform, type Script } from "../drawn/perform";
 import type { DrawnStyle } from "../drawn/build";
 import type { Pose3 } from "../character/skeleton";
-import { flyInto, flyOut, kick, motionPx, pathAt, type Cam, type Station } from "../camera/moves";
+import { dash, flyInto, flyOut, kick, motionPx, pathAt, type Cam, type Station } from "../camera/moves";
 
 export const FPS = 30;
 export interface Actor {
@@ -38,7 +38,7 @@ export interface Shot<S extends string = string> {
   /** the middle of the action and how far around it things cast shadows (m) */
   focus: V3;
   r?: number;
-  /** the opening this shot leaves through: its middle, the way it faces (default +Z), how near the camera goes (0.3 m), seconds of flight (1.8).
+  /** the opening this shot leaves through: its middle, the way it faces (default +Z), how near the camera goes (0.3 m), seconds of flight (1.2).
    *  build() names the mesh that opens: g.userData.gate = mesh */
   gate?: Gate;
   /** a hard cut to the next shot instead */
@@ -52,8 +52,8 @@ export interface Gate {
   near?: number;
   fly?: number;
 }
-/** a camera station at a second of the shot */
-export const st = (t: number, pos: V3, target: V3, fov: number): Station => ({ f: t * FPS, pos, target, fov }) as Station;
+/** a camera station at a second of the shot: the camera lands there on that second, after a dash of `travel` frames (18) */
+export const st = (t: number, pos: V3, target: V3, fov: number, travel?: number): Station => ({ f: t * FPS, pos, target, fov, travel });
 export const put = <T extends THREE.Object3D>(o: T, p: V3, ry = 0) => {
   o.position.set(...p);
   o.rotation.y = ry;
@@ -66,19 +66,19 @@ export const poseOf = (a: Actor, t: number, cam: V3 = [0, 1, 4]): Pose3 => {
   return a.fix ? a.fix(p, t, cam) : p;
 };
 
-const SETTLE = 0.9, // s: the new shot comes to rest
+const SETTLE = 0.6, // s: the new shot comes to rest
   soft = (v: number) => {
     const u = Math.min(1, Math.max(0, v));
     return u * u * (3 - 2 * u);
   },
-  flight = (s?: Shot) => (!s || s.cut ? 0 : s.gate ? (s.gate.fly ?? 1.8) : 0.8),
+  flight = (s?: Shot) => (!s || s.cut ? 0 : s.gate ? (s.gate.fly ?? 1.2) : 0.6),
   melt = (s: Shot) => (s.gate ? 8 : 12) / FPS;
 /** the camera of shot i at its second t (it may be a little before 0: seen through the opening of the shot before) */
 export const camOf = (shots: Shot[], i: number, t: number): Cam => {
   const s = shots[i],
     into = flight(shots[i - 1]),
     out = i < shots.length - 1 ? flight(s) : 0;
-  let c = pathAt(s.cam, t * FPS);
+  let c = pathAt(s.cam, dash(s.cam, t * FPS));
   if (into && t < SETTLE) c = flyOut(c, (t + into) / (into + SETTLE), s.enter);
   if (out && t > s.len - out) {
     const u = (t - s.len + out) / out,
@@ -87,7 +87,8 @@ export const camOf = (shots: Shot[], i: number, t: number): Cam => {
   }
   return c;
 };
-/** the take in numbers: hard cuts, and the picture's speed in px per frame (1920 tall) without the kicks */
+/** the take in numbers: hard cuts, and the picture's speed in px per frame (1920 tall) without the kicks: the top, the mean, and the share of fast frames
+ *  (over 16 px). The references: mean 11 to 21, fast 0.21 to 0.42 */
 export const takeStats = (shots: Shot[]) => {
   const px: { shot: number; t: number; px: number }[] = [];
   shots.forEach((s, i) => {
@@ -96,6 +97,8 @@ export const takeStats = (shots: Shot[]) => {
   return {
     cuts: shots.slice(0, -1).filter((s) => s.cut).length,
     seconds: shots.reduce((q, s) => q + s.len, 0),
+    mean: px.reduce((q, p) => q + p.px, 0) / px.length,
+    fast: px.filter((p) => p.px > 16).length / px.length,
     top: px.reduce((a, b) => (b.px > a.px ? b : a)),
   };
 };

@@ -1,5 +1,6 @@
 // KIT · TOON TEXTURES. The materials are painted in Material Maker (tools/materials): flat base colour, a small change of tone per piece, soft
-// brush streaks, brown hand-drawn lines of uneven width, and a normal map. Only lettering, flags and the like are drawn here, on a canvas.
+// brush streaks, brown hand-drawn lines of uneven width, and a normal map. They cover only ground, sand, walls, concrete, roads, stone and wood.
+// Lettering, flags, sailcloth, wicker and checked cloth are drawn here, on a canvas.
 // `size` = the metres one repeat covers.   const t = paint("deck");   toon({ map: t.map, repeat: rep(t, 4, 2) })
 import * as THREE from "three";
 import { rgb, setCoat, type Coat } from "./look";
@@ -47,6 +48,58 @@ export const paintTex = (key: string, W: number, H: number, size: [number, numbe
   cache.set(key, t);
   return t;
 };
+/** the cloth and the wicker, drawn by hand; paint() and the Sculta models know them by name like the paints of public/mat */
+const HAND: Record<string, () => Tex> = {
+  sail: () =>
+    paintTex("sail", 1024, 1024, [1, 1], (x, r) => {
+      x.fillStyle = "#e6d8c4";
+      x.fillRect(0, 0, 1024, 1024);
+      for (let i = 0; i < 9; i++) {
+        x.fillStyle = `rgba(${i % 2 ? "255,248,232" : "150,120,96"},${0.05 + 0.08 * r()})`; // each strip of canvas its own tone
+        x.fillRect((i * 1024) / 9, 0, 1024 / 9, 1024);
+        x.fillStyle = "rgba(110,95,85,0.6)";
+        x.fillRect((i * 1024) / 9 - 1.5, 0, 3, 1024);
+      }
+      x.fillStyle = "rgba(95,80,72,0.8)"; // the reef points
+      for (let i = 0; i < 16; i++)
+        for (const [y, h] of [
+          [84, 104],
+          [220, 32],
+        ])
+          x.fillRect(i * 64 + 14, y, 17, h);
+    }),
+  wicker: () => ({
+    ...paintTex("wicker", 768, 768, [0.36, 0.36], (x, r) => {
+      x.fillStyle = "#5f3517";
+      x.fillRect(0, 0, 768, 768);
+      for (let i = 0; i < 12; i++)
+        for (let j = 0; j < 12; j++) {
+          const flat = (i + j) % 2 > 0,
+            g = x.createLinearGradient(0, 0, flat ? 0 : 64, flat ? 64 : 0);
+          [
+            [0, "#8a5226"],
+            [0.35, "#c98a4c"],
+            [1, "#94592a"],
+          ].forEach(([k, c]) => g.addColorStop(k as number, c as string));
+          x.setTransform(1, 0, 0, 1, i * 64, j * 64);
+          x.fillStyle = g;
+          x.fillRect(flat ? 0 : 4, flat ? 4 : 0, flat ? 64 : 56, flat ? 56 : 64);
+          x.fillStyle = "rgba(95,53,23,0.35)";
+          for (let k = 0; k < 3; k++) flat ? x.fillRect(64 * r() * 0.4, 10 + 44 * r(), 38, 2) : x.fillRect(10 + 44 * r(), 64 * r() * 0.4, 2, 38);
+        }
+    }),
+    level: true,
+  }),
+  gingham: () => ({
+    ...paintTex("gingham", 256, 256, [0.12, 0.12], (x) => {
+      x.fillStyle = "#f6efe6";
+      x.fillRect(0, 0, 256, 256);
+      x.fillStyle = "rgba(214,40,46,0.6)";
+      for (const a of [64, 192]) (x.fillRect(a, 0, 64, 256), x.fillRect(0, a, 256, 64));
+    }),
+    level: true,
+  }),
+};
 /** the painted materials of public/mat (Material Maker graphs, tools/materials): boards, brick, stone, sand, bark … paint("deck") */
 const paints = new Map<string, Tex>();
 export const paint = (name: string): Tex => {
@@ -80,6 +133,7 @@ export const loadPaints = async (url: (p: string) => string) => {
     paints.set(n, t);
     if (t.coat) setCoat(n as Coat, t.map, t.size);
   });
+  for (const n in HAND) paints.set(n, HAND[n]());
 };
 
 /** lettering for signs, crates and plates. face: "stencil" (Rye), "roman" (Cinzel). Call signFonts() inside delayRender first. */

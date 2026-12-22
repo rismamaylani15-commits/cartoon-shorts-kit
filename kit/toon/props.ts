@@ -225,7 +225,7 @@ export const crate = (o: { w?: number; h?: number; d?: number; text?: string | s
   }
   if (o.straw) {
     const r = rng(5),
-      s = toon({ color: "#f0c566", coat: "leaf" });
+      s = toon({ color: "#f0c566" });
     for (let i = 0; i < 90; i++) {
       const a = new THREE.Vector3((r() - 0.5) * w * 0.86, h * 0.92, (r() - 0.5) * d * 0.8),
         b = a.clone().add(new THREE.Vector3((r() - 0.5) * 0.14, 0.04 + 0.08 * r(), (r() - 0.5) * 0.14)),
@@ -394,7 +394,7 @@ export const farShip = (o: { L?: number; stripe?: string; hull?: string; flag?: 
     g = new THREE.Group();
   b.scale.setScalar(L / 26);
   const yard = toon({ color: "#8a5a34", coat: "wood" }),
-    cl = toon({ color: "#e9dcc6", coat: "cloth", side: THREE.DoubleSide });
+    cl = toon({ color: "#e9dcc6", side: THREE.DoubleSide });
   [
     [-0.27, 0.42],
     [0.0, 0.56],
@@ -483,7 +483,7 @@ export const furnace = (o: { sign?: string } = {}) => {
   for (let i = 0; i < 6; i++) {
     const b = mesh(
       new THREE.SphereGeometry(0.11, 18, 12),
-      toon({ color: ["#cf6f34", "#c06a3a", "#a85f3c", "#94593f", "#8a5a44", "#8a6248"][i], coat: "metal", spec: 0.7, glow: 0.35 - 0.05 * i }),
+      toon({ color: ["#cf6f34", "#c06a3a", "#a85f3c", "#94593f", "#8a5a44", "#8a6248"][i], spec: 0.7, glow: 0.35 - 0.05 * i }),
       [0, y0 + 0.27, z - 0.6 - i * 0.52],
     );
     (g.userData.balls as THREE.Object3D[]).push(b);

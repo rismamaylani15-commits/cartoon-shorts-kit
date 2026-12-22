@@ -21,7 +21,7 @@
     "x": 0,
     "y": 0
    },
-   "seed_int": 253408
+   "seed_int": 348436
   },
   {
    "name": "colorize_1",
@@ -32,25 +32,25 @@
      "interpolation": 1,
      "points": [
       {
-       "r": 0.8862745098039215,
-       "g": 0.8784313725490196,
-       "b": 0.8862745098039215,
+       "r": 0.6627450980392157,
+       "g": 0.47058823529411764,
+       "b": 0.2980392156862745,
        "a": 1,
-       "pos": 0.2
+       "pos": 0.25
       },
       {
-       "r": 0.9254901960784314,
-       "g": 0.9215686274509803,
-       "b": 0.9254901960784314,
+       "r": 0.7411764705882353,
+       "g": 0.5450980392156862,
+       "b": 0.35294117647058826,
        "a": 1,
        "pos": 0.5
       },
       {
-       "r": 0.9725490196078431,
-       "g": 0.9686274509803922,
-       "b": 0.9568627450980393,
+       "r": 0.8156862745098039,
+       "g": 0.6352941176470588,
+       "b": 0.44313725490196076,
        "a": 1,
-       "pos": 0.8
+       "pos": 0.75
       }
      ]
     }
@@ -59,16 +59,16 @@
     "x": 230,
     "y": 0
    },
-   "seed_int": 358137
+   "seed_int": 453165
   },
   {
    "name": "uniform_2",
    "type": "uniform",
    "parameters": {
     "color": {
-     "r": 0.7764705882352941,
-     "g": 0.7568627450980392,
-     "b": 0.7764705882352941,
+     "r": 0.5411764705882353,
+     "g": 0.36470588235294116,
+     "b": 0.22745098039215686,
      "a": 1,
      "type": "Color"
     }
@@ -77,22 +77,22 @@
     "x": 460,
     "y": 0
    },
-   "seed_int": 462866
+   "seed_int": 557894
   },
   {
-   "name": "noise_anisotropic_3",
-   "type": "noise_anisotropic",
+   "name": "perlin_3",
+   "type": "perlin",
    "parameters": {
-    "scale_x": 4,
-    "scale_y": 120,
-    "smoothness": 1,
-    "interpolation": 1
+    "scale_x": 9,
+    "scale_y": 8,
+    "iterations": 4,
+    "persistence": 0.55
    },
    "node_position": {
     "x": 690,
     "y": 0
    },
-   "seed_int": 567595
+   "seed_int": 662623
   },
   {
    "name": "colorize_4",
@@ -114,7 +114,7 @@
        "g": 1.0,
        "b": 1.0,
        "a": 1,
-       "pos": 0.92
+       "pos": 0.66
       }
      ]
     }
@@ -123,29 +123,29 @@
     "x": 920,
     "y": 0
    },
-   "seed_int": 672324
+   "seed_int": 767352
   },
   {
    "name": "blend_5",
    "type": "blend",
    "parameters": {
     "blend_type": 0,
-    "amount": 0.18
+    "amount": 0.4
    },
    "node_position": {
     "x": 1150,
     "y": 0
    },
-   "seed_int": 777053
+   "seed_int": 872081
   },
   {
    "name": "uniform_6",
    "type": "uniform",
    "parameters": {
     "color": {
-     "r": 1.0,
-     "g": 1.0,
-     "b": 1.0,
+     "r": 0.8901960784313725,
+     "g": 0.7411764705882353,
+     "b": 0.5490196078431373,
      "a": 1,
      "type": "Color"
     }
@@ -154,22 +154,22 @@
     "x": 1380,
     "y": 0
    },
-   "seed_int": 881782
+   "seed_int": 976810
   },
   {
-   "name": "noise_anisotropic_7",
-   "type": "noise_anisotropic",
+   "name": "perlin_7",
+   "type": "perlin",
    "parameters": {
-    "scale_x": 3,
-    "scale_y": 40,
-    "smoothness": 1,
-    "interpolation": 1
+    "scale_x": 8,
+    "scale_y": 10,
+    "iterations": 4,
+    "persistence": 0.55
    },
    "node_position": {
     "x": 1610,
     "y": 0
    },
-   "seed_int": 986511
+   "seed_int": 1081539
   },
   {
    "name": "colorize_8",
@@ -191,7 +191,7 @@
        "g": 1.0,
        "b": 1.0,
        "a": 1,
-       "pos": 0.95
+       "pos": 0.69
       }
      ]
     }
@@ -200,53 +200,52 @@
     "x": 1840,
     "y": 0
    },
-   "seed_int": 1091240
+   "seed_int": 1186268
   },
   {
    "name": "blend_9",
    "type": "blend",
    "parameters": {
     "blend_type": 0,
-    "amount": 0.22
+    "amount": 0.45
    },
    "node_position": {
     "x": 0,
     "y": 190
    },
-   "seed_int": 1195969
+   "seed_int": 1290997
   },
   {
-   "name": "uniform_10",
-   "type": "uniform",
+   "name": "voronoi2_10",
+   "type": "voronoi2",
    "parameters": {
-    "color": {
-     "r": 0.7215686274509804,
-     "g": 0.6901960784313725,
-     "b": 0.7058823529411765,
-     "a": 1,
-     "type": "Color"
-    }
+    "scale_x": 26,
+    "scale_y": 26,
+    "stretch_x": 1,
+    "stretch_y": 1,
+    "intensity": 1,
+    "randomness": 1
    },
    "node_position": {
     "x": 230,
     "y": 190
    },
-   "seed_int": 1300698
+   "seed_int": 1395726
   },
   {
    "name": "perlin_11",
    "type": "perlin",
    "parameters": {
-    "scale_x": 13,
-    "scale_y": 11,
-    "iterations": 4,
+    "scale_x": 9,
+    "scale_y": 9,
+    "iterations": 3,
     "persistence": 0.55
    },
    "node_position": {
     "x": 460,
     "y": 190
    },
-   "seed_int": 1405427
+   "seed_int": 1500455
   },
   {
    "name": "colorize_12",
@@ -261,14 +260,14 @@
        "g": 0.0,
        "b": 0.0,
        "a": 1,
-       "pos": 0.62
+       "pos": 0.5
       },
       {
        "r": 1.0,
        "g": 1.0,
        "b": 1.0,
        "a": 1,
-       "pos": 0.7
+       "pos": 0.56
       }
      ]
     }
@@ -277,37 +276,53 @@
     "x": 690,
     "y": 190
    },
-   "seed_int": 1510156
+   "seed_int": 1605184
   },
   {
-   "name": "blend_13",
-   "type": "blend",
+   "name": "colorize_13",
+   "type": "colorize",
    "parameters": {
-    "blend_type": 0,
-    "amount": 0.13
+    "gradient": {
+     "type": "Gradient",
+     "interpolation": 1,
+     "points": [
+      {
+       "r": 1.0,
+       "g": 1.0,
+       "b": 1.0,
+       "a": 1,
+       "pos": 0.23
+      },
+      {
+       "r": 0.0,
+       "g": 0.0,
+       "b": 0.0,
+       "a": 1,
+       "pos": 0.26
+      }
+     ]
+    }
    },
    "node_position": {
     "x": 920,
     "y": 190
    },
-   "seed_int": 1614885
+   "seed_int": 1709913
   },
   {
-   "name": "voronoi2_14",
-   "type": "voronoi2",
+   "name": "math_14",
+   "type": "math",
    "parameters": {
-    "scale_x": 60,
-    "scale_y": 60,
-    "stretch_x": 1,
-    "stretch_y": 1,
-    "intensity": 1,
-    "randomness": 1
+    "op": 2,
+    "default_in1": 0,
+    "default_in2": 0,
+    "clamp": false
    },
    "node_position": {
     "x": 1150,
     "y": 190
    },
-   "seed_int": 1719614
+   "seed_int": 1814642
   },
   {
    "name": "colorize_15",
@@ -322,14 +337,14 @@
        "g": 1.0,
        "b": 1.0,
        "a": 1,
-       "pos": 0.08399999999999999
+       "pos": 0.3
       },
       {
        "r": 0.0,
        "g": 0.0,
        "b": 0.0,
        "a": 1,
-       "pos": 0.12
+       "pos": 0.33
       }
      ]
     }
@@ -338,56 +353,10 @@
     "x": 1380,
     "y": 190
    },
-   "seed_int": 1824343
+   "seed_int": 1919371
   },
   {
-   "name": "perlin_16",
-   "type": "perlin",
-   "parameters": {
-    "scale_x": 14,
-    "scale_y": 14,
-    "iterations": 3,
-    "persistence": 0.55
-   },
-   "node_position": {
-    "x": 1610,
-    "y": 190
-   },
-   "seed_int": 1929072
-  },
-  {
-   "name": "colorize_17",
-   "type": "colorize",
-   "parameters": {
-    "gradient": {
-     "type": "Gradient",
-     "interpolation": 1,
-     "points": [
-      {
-       "r": 0.0,
-       "g": 0.0,
-       "b": 0.0,
-       "a": 1,
-       "pos": 0.67
-      },
-      {
-       "r": 1.0,
-       "g": 1.0,
-       "b": 1.0,
-       "a": 1,
-       "pos": 0.7200000000000001
-      }
-     ]
-    }
-   },
-   "node_position": {
-    "x": 1840,
-    "y": 190
-   },
-   "seed_int": 2033801
-  },
-  {
-   "name": "math_18",
+   "name": "math_16",
    "type": "math",
    "parameters": {
     "op": 2,
@@ -396,19 +365,50 @@
     "clamp": false
    },
    "node_position": {
+    "x": 1610,
+    "y": 190
+   },
+   "seed_int": 2024100
+  },
+  {
+   "name": "uniform_17",
+   "type": "uniform",
+   "parameters": {
+    "color": {
+     "r": 0.4196078431372549,
+     "g": 0.27450980392156865,
+     "b": 0.18823529411764706,
+     "a": 1,
+     "type": "Color"
+    }
+   },
+   "node_position": {
+    "x": 1840,
+    "y": 190
+   },
+   "seed_int": 2128829
+  },
+  {
+   "name": "blend_18",
+   "type": "blend",
+   "parameters": {
+    "blend_type": 0,
+    "amount": 0.75
+   },
+   "node_position": {
     "x": 0,
     "y": 380
    },
-   "seed_int": 2138530
+   "seed_int": 2233558
   },
   {
    "name": "uniform_19",
    "type": "uniform",
    "parameters": {
     "color": {
-     "r": 0.5529411764705883,
-     "g": 0.5137254901960784,
-     "b": 0.5333333333333333,
+     "r": 0.796078431372549,
+     "g": 0.7098039215686275,
+     "b": 0.611764705882353,
      "a": 1,
      "type": "Color"
     }
@@ -417,35 +417,35 @@
     "x": 230,
     "y": 380
    },
-   "seed_int": 2243259
+   "seed_int": 2338287
   },
   {
    "name": "blend_20",
    "type": "blend",
    "parameters": {
     "blend_type": 0,
-    "amount": 0.3
+    "amount": 0.9
    },
    "node_position": {
     "x": 460,
     "y": 380
    },
-   "seed_int": 2347988
+   "seed_int": 2443016
   },
   {
-   "name": "noise_anisotropic_21",
-   "type": "noise_anisotropic",
+   "name": "perlin_21",
+   "type": "perlin",
    "parameters": {
-    "scale_x": 3,
-    "scale_y": 40,
-    "smoothness": 1,
-    "interpolation": 1
+    "scale_x": 12,
+    "scale_y": 12,
+    "iterations": 4,
+    "persistence": 0.55
    },
    "node_position": {
     "x": 690,
     "y": 380
    },
-   "seed_int": 2452717
+   "seed_int": 2547745
   },
   {
    "name": "colorize_22",
@@ -456,18 +456,18 @@
      "interpolation": 1,
      "points": [
       {
-       "r": 0.5019607843137255,
-       "g": 0.5019607843137255,
-       "b": 0.5019607843137255,
+       "r": 0.3137254901960784,
+       "g": 0.3137254901960784,
+       "b": 0.3137254901960784,
        "a": 1,
-       "pos": 0
+       "pos": 0.2
       },
       {
-       "r": 0.7058823529411765,
-       "g": 0.7058823529411765,
-       "b": 0.7058823529411765,
+       "r": 0.6274509803921569,
+       "g": 0.6274509803921569,
+       "b": 0.6274509803921569,
        "a": 1,
-       "pos": 1
+       "pos": 0.8
       }
      ]
     }
@@ -476,16 +476,16 @@
     "x": 920,
     "y": 380
    },
-   "seed_int": 2557446
+   "seed_int": 2652474
   },
   {
    "name": "uniform_23",
    "type": "uniform",
    "parameters": {
     "color": {
-     "r": 0.25098039215686274,
-     "g": 0.25098039215686274,
-     "b": 0.25098039215686274,
+     "r": 1.0,
+     "g": 1.0,
+     "b": 1.0,
      "a": 1,
      "type": "Color"
     }
@@ -494,20 +494,20 @@
     "x": 1150,
     "y": 380
    },
-   "seed_int": 2662175
+   "seed_int": 2757203
   },
   {
    "name": "blend_24",
    "type": "blend",
    "parameters": {
     "blend_type": 0,
-    "amount": 0.6
+    "amount": 1.0
    },
    "node_position": {
     "x": 1380,
     "y": 380
    },
-   "seed_int": 2766904
+   "seed_int": 2861932
   },
   {
    "name": "perlin_25",
@@ -522,7 +522,7 @@
     "x": 1610,
     "y": 380
    },
-   "seed_int": 2871633
+   "seed_int": 2966661
   },
   {
    "name": "warp_26",
@@ -536,7 +536,7 @@
     "x": 1840,
     "y": 380
    },
-   "seed_int": 2976362
+   "seed_int": 3071390
   },
   {
    "name": "warp_27",
@@ -550,7 +550,7 @@
     "x": 0,
     "y": 570
    },
-   "seed_int": 3081091
+   "seed_int": 3176119
   },
   {
    "name": "normal_map2_28",
@@ -558,14 +558,14 @@
    "parameters": {
     "param2": 0,
     "size": 11,
-    "strength": 0.22,
+    "strength": 0.8,
     "buffer": 1
    },
    "node_position": {
     "x": 230,
     "y": 570
    },
-   "seed_int": 3185820
+   "seed_int": 3280848
   },
   {
    "name": "Material",
@@ -602,7 +602,7 @@
    "to_port": 0
   },
   {
-   "from": "noise_anisotropic_3",
+   "from": "perlin_3",
    "from_port": 0,
    "to": "colorize_4",
    "to_port": 0
@@ -626,7 +626,7 @@
    "to_port": 2
   },
   {
-   "from": "noise_anisotropic_7",
+   "from": "perlin_7",
    "from_port": 0,
    "to": "colorize_8",
    "to_port": 0
@@ -656,46 +656,58 @@
    "to_port": 0
   },
   {
-   "from": "uniform_10",
+   "from": "voronoi2_10",
    "from_port": 0,
-   "to": "blend_13",
+   "to": "colorize_13",
    "to_port": 0
   },
   {
-   "from": "blend_9",
+   "from": "colorize_13",
    "from_port": 0,
-   "to": "blend_13",
-   "to_port": 1
+   "to": "math_14",
+   "to_port": 0
   },
   {
    "from": "colorize_12",
    "from_port": 0,
-   "to": "blend_13",
-   "to_port": 2
+   "to": "math_14",
+   "to_port": 1
   },
   {
-   "from": "voronoi2_14",
+   "from": "voronoi2_10",
    "from_port": 0,
    "to": "colorize_15",
    "to_port": 0
   },
   {
-   "from": "perlin_16",
-   "from_port": 0,
-   "to": "colorize_17",
-   "to_port": 0
-  },
-  {
    "from": "colorize_15",
    "from_port": 0,
-   "to": "math_18",
+   "to": "math_16",
    "to_port": 0
   },
   {
-   "from": "colorize_17",
+   "from": "colorize_12",
    "from_port": 0,
-   "to": "math_18",
+   "to": "math_16",
    "to_port": 1
+  },
+  {
+   "from": "uniform_17",
+   "from_port": 0,
+   "to": "blend_18",
+   "to_port": 0
+  },
+  {
+   "from": "blend_9",
+   "from_port": 0,
+   "to": "blend_18",
+   "to_port": 1
+  },
+  {
+   "from": "math_16",
+   "from_port": 0,
+   "to": "blend_18",
+   "to_port": 2
   },
   {
    "from": "uniform_19",
@@ -704,19 +716,19 @@
    "to_port": 0
   },
   {
-   "from": "blend_13",
+   "from": "blend_18",
    "from_port": 0,
    "to": "blend_20",
    "to_port": 1
   },
   {
-   "from": "math_18",
+   "from": "math_14",
    "from_port": 0,
    "to": "blend_20",
    "to_port": 2
   },
   {
-   "from": "noise_anisotropic_21",
+   "from": "perlin_21",
    "from_port": 0,
    "to": "colorize_22",
    "to_port": 0
@@ -734,7 +746,7 @@
    "to_port": 1
   },
   {
-   "from": "math_18",
+   "from": "math_14",
    "from_port": 0,
    "to": "blend_24",
    "to_port": 2

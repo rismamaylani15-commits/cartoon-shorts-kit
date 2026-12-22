@@ -28,8 +28,9 @@ const broadside: Shot = {
   r: 5,
   cam: [
     st(0, [-0.95, 1.6, 1.75], [-0.86, 1.2, -4], 62),
-    st(1.0, [-0.94, 1.48, 1.62], [-0.9, 1.1, -3], 63),
-    st(3.5, [-0.55, 1.6, 2.5], [-0.72, 1.05, -2.7], 63),
+    st(0.9, [-0.5, 1.42, 0.9], [-0.42, 1.12, -3], 60),
+    st(1.75, [-0.75, 1.65, 2.9], [-0.72, 1.05, -2.7], 64),
+    st(2.9, [-1.0, 1.4, 1.0], [-1.1, 1.05, -2.7], 62),
   ],
   hits: HITS.map((t) => ({ t, px: 16 })),
   actors: [
@@ -147,9 +148,10 @@ const toast: Shot = {
   hits: [{ t: MUG, px: 20 }],
   cam: [
     st(0, [0.95, 1.2, 2.95], [-0.3, 1.02, -0.6], 66),
-    st(1.25, [0.85, 1.12, 2.78], [-0.27, 1.05, -0.6], 66),
-    st(1.9, [0.78, 0.98, 2.88], [-0.3, 1.18, -0.6], 70),
-    st(3.7, [0.62, 1.05, 2.98], [-0.28, 1.12, -0.6], 68),
+    st(0.95, [0.35, 1.12, 1.75], [0.02, 1.1, -0.6], 62),
+    st(1.8, [0.78, 1.02, 3.0], [-0.3, 1.18, -0.6], 70),
+    st(2.8, [0.3, 1.12, 1.7], [0.04, 1.12, -0.6], 62),
+    st(3.8, [0.6, 1.1, 2.9], [-0.3, 1.12, -0.6], 68),
   ],
   actors: [
     {
@@ -217,7 +219,7 @@ const toast: Shot = {
       ),
       toon({ color: "#e8961e", spec: 0.9 }),
     );
-    const fm = toon({ color: "#fff6e4", coat: "food" });
+    const fm = toon({ color: "#fff6e4" });
     for (let i = 0; i < 9; i++) {
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 10), fm);
       b.position.set(0.055 * Math.cos(i * 2.4), 0.73 + 0.02 * (i % 3), 0.055 * Math.sin(i * 2.4));
@@ -263,12 +265,17 @@ const toast: Shot = {
 // ---------- 3 · the beach battery: round shot goes into the furnace, the camera follows it in ----------
 const heat: Shot = {
   len: 4.5,
-  gate: { at: [0, 0.82, 0.5], face: [0, 0.18, 1], near: 0.24, fly: 2.2 }, // into the red-hot shot
+  gate: { at: [0, 0.82, 0.5], face: [0, 0.18, 1], near: 0.24, fly: 1.3 }, // into the red-hot shot
   set: "fort",
   look: (t) => mixLook(DAY, EMBER, clamp((t - 2.3) / 0.8)),
   focus: [0, 0.8, 1.2],
   r: 6,
-  cam: [st(0, [1.25, 1.62, 5.5], [-0.5, 1.12, 0], 62), st(2.5, [0.7, 1.36, 4.3], [-0.2, 1.08, 0], 60)],
+  cam: [
+    st(0, [1.25, 1.62, 5.5], [-0.5, 1.12, 0], 62),
+    st(1.1, [0.1, 1.3, 3.8], [-0.9, 1.1, 0.3], 60),
+    st(2.1, [0.9, 1.5, 5.0], [-0.2, 1.05, 0], 62),
+    st(3.1, [0.6, 1.3, 3.9], [0.2, 1.0, 0], 60),
+  ],
   actors: [
     {
       style: CAST.blueCap,
@@ -319,7 +326,7 @@ const heat: Shot = {
   ],
   build: (g, set) => {
     const wood = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 1, 10), toon({ color: "#d8ad6a", coat: "wood" })),
-      cup = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.014, 8, 20), toon({ color: "#3d4152", coat: "metal" })),
+      cup = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.014, 8, 20), toon({ color: "#3d4152" })),
       ball = ironBall(0.1),
       rodG = new THREE.Group().add(wood, cup);
     inkAll(rodG, { px: 2.6, edges: false });
@@ -388,8 +395,10 @@ const fire: Shot = {
   ],
   cam: [
     st(0, [0.12, 1.45, 1.75], [0.1, 1.1, -2.7], 60),
-    st(1.5, [0.16, 1.6, 2.2], [0.24, 1.08, -2.7], 62),
-    st(4.2, [0.1, 1.95, 2.5], [0.34, 1.12, -2.9], 63),
+    st(0.9, [0.2, 1.36, 0.5], [0.26, 1.12, -2.7], 58),
+    st(1.7, [0.12, 1.6, 2.4], [0.24, 1.08, -2.7], 63),
+    st(2.7, [0.3, 1.45, 0.9], [0.4, 1.15, -2.9], 60),
+    st(3.8, [0.1, 1.95, 2.6], [0.34, 1.12, -2.9], 63),
   ],
   actors: [
     {

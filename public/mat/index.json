@@ -148,26 +148,19 @@
   ],
   "level": false
  },
- "sail": {
+ "asphalt": {
   "size": [
-   1,
-   1
+   4,
+   4
   ],
   "level": false
  },
- "wicker": {
+ "dirt_road": {
   "size": [
-   0.36,
-   0.36
+   3,
+   3
   ],
-  "level": true
- },
- "gingham": {
-  "size": [
-   0.12,
-   0.12
-  ],
-  "level": true
+  "level": false
  },
  "bark": {
   "size": [
@@ -183,22 +176,6 @@
   ],
   "level": false
  },
- "metal": {
-  "size": [
-   0.6,
-   0.6
-  ],
-  "level": false,
-  "coat": true
- },
- "paint": {
-  "size": [
-   1.6,
-   1.6
-  ],
-  "level": false,
-  "coat": true
- },
  "wood": {
   "size": [
    1.6,
@@ -208,30 +185,6 @@
   "coat": true,
   "row": 0.2
  },
- "cloth": {
-  "size": [
-   0.5,
-   0.5
-  ],
-  "level": false,
-  "coat": true
- },
- "paper": {
-  "size": [
-   0.24,
-   0.24
-  ],
-  "level": false,
-  "coat": true
- },
- "food": {
-  "size": [
-   0.14,
-   0.14
-  ],
-  "level": false,
-  "coat": true
- },
  "earth": {
   "size": [
    0.7,
@@ -240,10 +193,18 @@
   "level": false,
   "coat": true
  },
- "leaf": {
+ "concrete": {
   "size": [
-   0.5,
-   0.5
+   2.4,
+   2.4
+  ],
+  "level": false,
+  "coat": true
+ },
+ "wall": {
+  "size": [
+   2.4,
+   2.4
   ],
   "level": false,
   "coat": true

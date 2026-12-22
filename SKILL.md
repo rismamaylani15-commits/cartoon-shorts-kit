@@ -75,12 +75,12 @@ Between stops, decide with the references and keep going.
 | `kit/headball/` | the bouncy head: the head springs like a ball on steps, syllables, blinks and turns (`headball.ts`, tests in `headball.test.ts`) |
 | `docs/HYBRID_ENGINE.md` | audit, architecture and status of the hybrid engine work (what is done, what is only planned) |
 | `kit/` | set toolkit: `light.ts`, `sea.ts`, `ink.ts`, `painted_wood.ts`, `materials.ts`, `builder.ts`, `rope.ts`, `cloth.ts` |
-| `kit/camera/moves.ts` | camera stations: rest with a creep, FLY (S-curve) and land on the beat, orbit, impact kick; `pathAt()` one take: a smooth path through every station, no cut; `cameraStats()` measures flying %, flights, first flight, cuts/min (`npm run test:camera`). `tools/camera_ref/measure.py` measures the same on a reference video |
+| `kit/camera/moves.ts` | camera stations: rest with a creep, FLY (S-curve) and land on the beat, orbit, impact kick; `pathAt()` one take: a smooth path through every station, no cut; `dash()` the quick rhythm of the toon look; `cameraStats()` measures flying %, flights, first flight, cuts/min (`npm run test:camera`). `tools/camera_ref/measure.py` measures the same on a reference video |
 | `kit/face/` | rigged face (optional): continuous controls for each eye, lid, brow, cheek, jaw and lip; 12 blended expressions; blinks, saccades and gaze; viseme lip sync; reactions to head turns and body events; MediaPipe retarget (`npm run test:face`, test scene `examples/face_test`) |
 | `kit/noise.ts` | FastNoiseLite helpers (`noise`, `tileable`, `wobble`, `paintPixels`): textures, terrain, living motion; deterministic (`npm run test:noise`) |
 | `tools/trees/` | trees and shrubs from ProcThreeTree (recipes by species) exported as GLB into `public/trees/` (`npm run trees`), loaded with `GLTFLoader` |
-| `tools/materials/` | the painted materials and the 8 automatic coats of the toon look, made with **Material Maker** (`graphs.py` writes the node graphs, `npm run materials` exports them to `public/mat/`) |
-| `tools/props/` | the things of the toon look, modelled in **Sculta** (`*.sculta`, `npm run props` writes `public/props/*.glb`; the name of a material picks its paint, or the coat that suits it: no part is left bare) |
+| `tools/materials/` | the painted materials and the 4 coats of the toon look (only ground, sand, walls, concrete, asphalt, dirt roads, stone and wood), made with **Material Maker** (`graphs.py` writes the node graphs, `npm run materials` exports them to `public/mat/`) |
+| `tools/props/` | the things of the toon look, modelled in **Sculta** (`*.sculta`, `npm run props` writes `public/props/*.glb`; the name of a material picks its paint, its coat (wood, earth, concrete, wall) or a plain colour) |
 | `tools/plants/` | the plants of the toon look, grown with **ProcThreeTree** (`npm run plants` writes `public/plants/*.glb`) |
 | `tools/animals/` | animals from procedural-animals (fork: `rismamaylani15-commits/threejs-procedural-animals`, MIT): `bake.mjs` bakes individuals with `variant` and `overrides` into `.animal` files (e.g. the Toraja water buffalo = an Angus cow, greyed, wide horns); the film rebuilds them per frame (see `Buffalo` in `shorts/toraja/Toraja.tsx`) |
 | `shorts/toraja/` | a second complete short to copy: scanned PBR ground, a Sculta house, FastNoiseLite mountains, scenes with persistent casts, the one-take camera, buffalo |
@@ -158,11 +158,13 @@ Between stops, decide with the references and keep going.
 - **ONE FLYING TAKE is the default.** The whole short is one take: the camera travels from face to face inside a place, and flies through an opening into the next place. No hard cut.
   - Toon look: give a shot its `gate: { at, face, near, fly }` (the opening, in metres) and name the mesh that opens in `build` (`g.userData.gate = mesh`); `toonFilm` does the rest: the
     flight, the next place alive inside the opening, the landing. A shot without a gate dissolves on the motion. `cut: true` is a hard cut. `npm run test:take` measures it: 0 cuts, and the
-    picture never faster than 60 px per frame.
+    camera as quick as the references (picture speed 11 to 26 px per frame on average, over 16 px in at least 20 % of the frames), never faster than 130 px per frame.
+  - Toon look, rhythm: **dash and drift**. A station every 0.8 to 1.4 s, each a clearly different frame (close face, wide view, macro), about 500 px of picture travel apart. The player dashes
+    to a station in 18 frames, lands on its second and drifts on; `st(t, pos, target, fov, travel)` sets a longer dash for a far one. A slow camera is a fault.
   - PBR look: put every station in one list and use `pathAt()`; `flyInto()` and `flyOut()` (`kit/camera/moves.ts`) make the flights.
   - Choose each opening from the story: the hole the ball made, the furnace the ball goes into, the tunnel that was dug. Never a random door.
 - The camera is also a pure function of the frame (`shipCam` in `layout.ts`). On a moving object, define it in that object's local space.
-- A cut only when the story needs a jolt, and never more than 2 in a short. Moving in almost every frame, but slowly; slow pushes towards a face.
+- A cut only when the story needs a jolt, and never more than 2 in a short. Moving in almost every frame. PBR look: slow pushes towards a face; toon look: quick dashes with a drift between them.
 - Fisheye only on purpose (vertical field ≤ 112°); roll ≤ 18°.
 
 ### Step 7. Checkers, before any long render → `references/known_errors.md`

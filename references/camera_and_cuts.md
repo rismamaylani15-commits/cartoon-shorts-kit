@@ -25,6 +25,10 @@ Purpose: the measured lens, framing, camera-move and transition numbers of the t
 | Reaction hold | 1-4 per video, 12-31 f of still camera while the character changes every ≤ 8 f | two equal keys |
 | Follow the object | 1-3 per video, object in the central third | aim at the object |
 
+**Toon look, dash and drift (measured on the three toon references, px per frame at 1920 tall):** mean 11-21; the fastest quarter of the frames over 14-28, the fastest tenth over 26-51, single peaks
+63-131; 28-36 moves per minute of 0.63-0.73 s and 460-680 px each; under 1 px only 9-16 % of the time. So: a station every 0.8-1.4 s, each a clearly different frame, an 18-frame dash that lands on
+the word (`dash` in `kit/camera/moves.ts`, on by itself in the player) and a drift between them. `takeStats` gives `mean`, `fast` (share of frames over 16 px) and `top`; `npm run test:take` checks them.
+
 Rhythm: median shot 2.5-3.4 s (minimum 0.5 s); 10-18 transitions per minute; 17-30 framing changes per minute; first transition at 0.8-3.1 s.
 
 ## 3. Hook (0-3 s)
@@ -40,10 +44,10 @@ The whole video is one take. The camera flies into an opening of a story object,
 
 | Part of the flight | Number |
 |---|---|
-| Approach | 1.4-1.8 s; the distance to the opening shrinks by the same share on every frame, so it grows evenly; the camera swings round to face it |
+| Approach | 1.2 s; the distance to the opening shrinks by the same share on every frame, so it grows evenly; the camera swings round to face it |
 | Through | the opening fills the lens, the next picture has taken over within 8 f |
-| Landing | the camera comes from 0.6 m further back with a wider lens and rests after 0.9 s |
-| Speed | never more than 60 px per frame at 1920 px tall (`npm run test:take`) |
+| Landing | the camera comes from 0.6 m further back with a wider lens and rests after 0.6 s |
+| Speed | never more than 130 px per frame at 1920 px tall (`npm run test:take`) |
 | Sound | one long whoosh per flight, under the landing |
 
 Rules: the opening belongs to the story (the hole of the ball, the furnace, the tunnel, a window, a mouth), it is made or shown on a word BEFORE the camera goes for it, the people of the next place

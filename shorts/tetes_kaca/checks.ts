@@ -18,8 +18,13 @@ const s = takeStats(SHOTS),
     return Math.hypot(...c.pos.map((v, j) => v - q.gate!.at[j])) - (q.gate!.near ?? 0.3);
   });
 ok(s.cuts === 0 && SHOTS.slice(0, -1).every((q) => q.gate), `rule 2, one flying take: ${s.cuts} cuts, ${short.length} openings`);
-ok(s.top.px <= 60, `rule 2, picture speed: at most ${s.top.px.toFixed(0)} px per frame (limit 60), shot ${s.top.shot} at ${s.top.t.toFixed(2)} s`);
+ok(s.top.px <= 130, `rule 2, picture speed: at most ${s.top.px.toFixed(0)} px per frame (limit 130), shot ${s.top.shot} at ${s.top.t.toFixed(2)} s`);
 ok(Math.max(...short) < 0.08, `rule 2, every flight reaches its opening: ${Math.max(...short).toFixed(3)} m short`);
+
+ok(
+  s.mean >= 14 && s.mean <= 22 && s.fast >= 0.25,
+  `rule 3, a quick camera like the references: mean ${s.mean.toFixed(1)} px per frame (14 to 22), over 16 px in ${(100 * s.fast).toFixed(0)} % of the frames (at least 25)`,
+);
 
 const tail = s.seconds - end,
   hits = [...SOUND.cues.map(([q, t]) => film.starts[q] + t), s.seconds].sort((a, b) => a - b),

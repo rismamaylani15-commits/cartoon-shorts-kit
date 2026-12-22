@@ -241,7 +241,7 @@ export const grass = (n: number, seed: number, place: (i: number, r: () => numbe
     ),
   );
   g.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array((p.length / 3) * 2), 2));
-  const im = new THREE.InstancedMesh(g, toon({ color: "#ffffff", coat: false, vertexColors: true }), n),
+  const im = new THREE.InstancedMesh(g, toon({ color: "#ffffff", vertexColors: true }), n),
     o = new THREE.Object3D(),
     k = new THREE.Color();
   for (let i = 0; i < n; i++) {
@@ -263,12 +263,12 @@ export const grass = (n: number, seed: number, place: (i: number, r: () => numbe
 export const flowers = (n: number, seed: number, place: (i: number, r: () => number) => V3) => {
   const r = rng(seed),
     g = group(),
-    stem = toon({ color: "#3f7d34", coat: "leaf" }),
+    stem = toon({ color: "#3f7d34" }),
     eye = toon({ color: "#f2b632" });
   for (let i = 0; i < n; i++) {
     const p = place(i, r),
       h = 0.14 + 0.16 * r(),
-      m = toon({ color: ["#fbf7f2", "#e9649a", "#f08a3c", "#a06ad0", "#fbf7f2"][i % 5], coat: "leaf" }),
+      m = toon({ color: ["#fbf7f2", "#e9649a", "#f08a3c", "#a06ad0", "#fbf7f2"][i % 5] }),
       f = group(mesh(new THREE.CylinderGeometry(0.006, 0.006, h, 5), stem, [0, h / 2, 0]));
     for (let k = 0; k < 6; k++) {
       const a = (k / 6) * 2 * PI,
@@ -403,7 +403,7 @@ export const bigMirror = (o: { text?: string } = {}) => {
   sg.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
   sg.setIndex(id);
   sg.computeVertexNormals();
-  const sheet = mesh(sg, toon({ color: "#d8d0b8", coat: "cloth", shade: "#8f8a88", side: THREE.DoubleSide }));
+  const sheet = mesh(sg, toon({ color: "#d8d0b8", shade: "#8f8a88", side: THREE.DoubleSide }));
   g.add(sheet);
   inkAll(sheet, { px: HERO_INK * 0.8 });
   g.userData.sheet = sheet;

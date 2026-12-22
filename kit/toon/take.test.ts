@@ -16,7 +16,11 @@ for (const [name, shots] of [
   const s = takeStats(shots as never),
     { shot, t, px } = s.top;
   ok(s.cuts === 0, `${name}: ${s.cuts} hard cuts in ${s.seconds.toFixed(1)} s`);
-  ok(px <= 60, `${name}: the picture never moves faster than 60 px per frame (top ${px.toFixed(0)} at shot ${shot}, ${t.toFixed(2)} s)`);
+  ok(px <= 130, `${name}: the picture never moves faster than 130 px per frame (top ${px.toFixed(0)} at shot ${shot}, ${t.toFixed(2)} s)`);
+  ok(
+    s.mean >= 11 && s.mean <= 26 && s.fast >= 0.2,
+    `${name}: a quick camera like the references: mean ${s.mean.toFixed(1)} px per frame (11 to 26), over 16 px in ${(100 * s.fast).toFixed(0)} % of the frames (at least 20)`,
+  );
   let far = 0;
   shots.forEach((q, i) => {
     if (!q.gate) return;

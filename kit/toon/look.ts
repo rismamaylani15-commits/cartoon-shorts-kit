@@ -347,8 +347,9 @@ void main(){
   gl_FragColor = vec4(fogged(c, vWp, uFogK), uOpacity);
 }`;
 
-/** The coats: Material Maker paints in near-white (tools/materials) that take the colour of what they cover. Everything without a map gets one by itself. */
-export const COATS = ["metal", "paint", "wood", "cloth", "paper", "food", "earth", "leaf"] as const;
+/** The coats: Material Maker paints in near-white (tools/materials) that take the colour of what they cover. Material Maker covers ONLY ground, sand, walls,
+ * concrete, roads, stone and wood; metal, cloth, food, leaves and painted things are plain toon colour. */
+export const COATS = ["wood", "earth", "concrete", "wall"] as const;
 export type Coat = (typeof COATS)[number];
 type CoatU = { map: { value: THREE.Texture | null }; nor: { value: THREE.Texture | null }; rep: { value: THREE.Vector2 } };
 const coats = Object.fromEntries(
@@ -365,8 +366,8 @@ export interface ToonOpts {
   color?: string;
   map?: THREE.Texture;
   repeat?: [number, number];
-  /** what it is made of, when it has no map: its Material Maker coat, laid in metres without UVs, the grain along the thing's own Y. With `repeat` it lies by
-   * the UVs. Left out = "paint" ("metal" on metal()); false = none. Light (glow over 0.6) and see-through things have none */ coat?: Coat | false;
+  /** wood, earth (soil, sand, stone), concrete or wall (plaster), when it has no map: its Material Maker coat, laid in metres without UVs, the grain along the
+   * thing's own Y. With `repeat` it lies by the UVs. Left out = plain colour. Light (glow over 0.6) and see-through things have none */ coat?: Coat;
   /** the colour of its shaded side, when it is not just a darker base (rock: peach and lavender) */ shade?: string;
   /** boxes and planks: each face one even tone */ flat?: boolean;
   /** depth of the painted seams and grain (1 = real; 0 = flat paint). Default 1; needs the map's normal map (tex.ts paint) */ relief?: number;
@@ -378,7 +379,7 @@ export interface ToonOpts {
   vertexColors?: boolean;
 }
 const make = (o: ToonOpts, m?: { hi: string; mid: string; low: string; tint?: string }) => {
-  const c = o.map || o.coat === false || (o.glow ?? 0) > 0.6 || (o.opacity ?? 1) < 1 ? null : coats[o.coat ?? (m ? "metal" : "paint")],
+  const c = o.map || !o.coat || (o.glow ?? 0) > 0.6 || (o.opacity ?? 1) < 1 ? null : coats[o.coat],
     coat = c ? (o.repeat ? 2 : 3) : 0, // 2 = laid by the UVs, 3 = from three sides
     nor = c ? c.nor : { value: o.map?.userData.nor ?? null };
   const mat = new THREE.ShaderMaterial({

@@ -196,8 +196,8 @@ let M: { rock: THREE.Material; ledge: THREE.Material; vine: THREE.Material } | n
 const mats = () =>
   (M ??= {
     rock: toon({ map: paint("cliff").map, color: "#fbd2a6", shade: "#84789f", flat: true, fog: 0.5 }),
-    ledge: toon({ color: "#4f9d4c", coat: "leaf", shade: "#2c6a55", side: THREE.DoubleSide }),
-    vine: toon({ color: "#3f7f45", coat: "leaf", shade: "#2c5f50" }),
+    ledge: toon({ color: "#4f9d4c", shade: "#2c6a55", side: THREE.DoubleSide }),
+    vine: toon({ color: "#3f7f45", shade: "#2c5f50" }),
   });
 
 /** a pillar of stacked blocks: uneven corners, a notch between two blocks, flat faces */
