@@ -31,7 +31,7 @@ export const faceTex = (kind: "sulk" | "tough" | "calm" | "sun") =>
 /** the same shade as on the faces of the people: a soft crescent on the right and under the chin, to multiply with a colour */
 export const shadeMap = () =>
   paintTex("face_shade", 256, 256, [1, 1], (x) => {
-    const g = x.createRadialGradient(77, 64, 113, 77, 64, 205);
+    const g = x.createRadialGradient(100, 93, 132, 100, 93, 180);
     g.addColorStop(0, "#ffffff"); g.addColorStop(0.35, "#e6c4bc"); g.addColorStop(1, "#b98a90");
     x.fillStyle = g; x.fillRect(0, 0, 256, 256);
   }).map;

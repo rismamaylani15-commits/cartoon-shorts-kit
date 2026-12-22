@@ -85,7 +85,7 @@ const paintHead = (x: Ctx, pose: Pose3, st: DrawnStyle, rel: number, rim?: strin
   x.fillStyle = skin;
   x.fillRect(-1, -1, 2, 2);
   // the shade of the face: a soft crescent down the right side and under the chin
-  const g = x.createRadialGradient(-0.2, -0.25, 0.47, -0.2, -0.25, 0.8);
+  const g = x.createRadialGradient(-0.1, -0.125, 0.47, -0.1, -0.125, 0.64);
   g.addColorStop(0, "rgba(176,128,150,0)");
   g.addColorStop(0.28, "rgba(172,122,142,0.55)");
   g.addColorStop(1, "rgba(146,94,122,0.85)");
