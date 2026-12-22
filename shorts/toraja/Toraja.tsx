@@ -98,9 +98,11 @@ const bakes = Promise.all([1, 2, 3].map((n) => fetch(staticFile(`toraja/kerbau-$
 const seeded = (s: number) => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
 const Buffalo: React.FC = () => {
   const F = filmTime(useActingFrame()), { s } = shotAt(F), starts = s.world?.buffalo ?? [], { scene, invalidate } = useThree();
-  const [handle] = useState(() => delayRender("buffalo"));
   const key = starts.length ? Math.floor(F) : -1;
+  // every frame with buffalo holds the render until they are built and walked to this frame
+  const [first] = useState(() => delayRender("buffalo"));
   useEffect(() => {
+    const handle = key >= 0 ? delayRender(`buffalo f${key}`) : null;
     let alive = true; const made: { object: THREE.Object3D; dispose: () => void }[] = [];
     (async () => {
       try {
@@ -112,7 +114,7 @@ const Buffalo: React.FC = () => {
               for (let k = 0; k < Math.max(1, n); k++) a.update(1 / FPS); } finally { Math.random = rnd; }
             if (!alive) { a.dispose(); return; } scene.add(a.object); made.push(a); } }
       } catch (e) { console.error("buffalo", e); }
-      invalidate(); continueRender(handle);
+      invalidate(); if (handle !== null) continueRender(handle); continueRender(first);
     })();
     return () => { alive = false; made.forEach((a) => { scene.remove(a.object); a.dispose(); }); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
