@@ -11,7 +11,7 @@ Purpose: the ONLY planning document of a video, one row per script sentence; it 
 | Images (1-3) and scale | three scales per beat (medium/full, object macro, huge view); another scale before f40; never 6 s the same |
 | Camera | `fov` (74-113, base 87.7), height, move (smooth, whip, push, cut), pushes in the stretch |
 | Place and hero object | 4-6 places per video; one with the object that tells the joke (2-4 × the character) |
-| Transition and reason | hard cut (the main one, also inside a place), 6 f cross-fade (jump in time or light) or shape cross-fade; lands on the word that opens the clause (−2 to +8 f) |
+| Transition and reason | ONE FLYING TAKE: which opening of a story object the camera flies through into the next place (`references/camera_and_cuts.md` §4); inside a place it travels. A hard cut or a cross-fade only with a reason; lands on the word that opens the clause (−2 to +8 f) |
 | Pose and face | per word, from those the character kit already has (`kit/character/`); anything missing → "New" column |
 | Reaction and world | who reacts (+2..+6 f) and what moves in the world (−4..+8 f from the verb); ≥ 2 living things per shot |
 | Sound | one effect per movement, with its frame (becomes a cue of `audio/sound.py`) |

@@ -1,0 +1,3 @@
+# Two chopsticks, 0.21 m, held at the origin, the tips to +X and a little apart
+def stick(dz, tilt) = tube([(-0.055, 0, dz), (0.155, 0, dz * 0.4 + tilt)], r=0.0046)
+sticks = stick(0.009, 0.004) | add(stick(-0.009, -0.004)) | mat("stick", color=(0.72, 0.42, 0.2))

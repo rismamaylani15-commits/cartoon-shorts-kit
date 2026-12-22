@@ -1,5 +1,6 @@
 // KIT · DRAWN · BODY. The bean of the reference: a glossy painted torso swept along the spine, so stripes, belts and buttons bend with it.
 // Clothes are data: a base colour and layers in body space, u = −1 left edge … +1 right edge, s = D above the shirt hem (0 … 0.92 chin).
+import type { Pose3 } from "../character/skeleton";
 import { mixHex } from "../toon/look";
 import { LINE, disc, patch, type Ctx, type P2 } from "./pen";
 
@@ -21,7 +22,7 @@ export type Layer =
   | { t: "scarf"; color: string; collar?: string }
   | { t: "tie"; color: string; collar?: string }
   | { t: "bow"; color: string; dots?: string }
-  | { t: "collar"; color: string }
+  | { t: "collar"; color: string; tee?: string } // tee: the undershirt in the open collar
   | { t: "buttons"; color: string; n?: number; u?: number }
   | { t: "seam" }
   | { t: "pocket"; side: 1 | -1; s?: number; tip?: string }
@@ -38,15 +39,19 @@ export interface BodyPlan {
 /** the spine on the card: point and direction (up) at s, in D */
 export type Spine = (s: number) => { p: P2; n: P2 };
 
-export const widthAt = (o: (typeof SHAPES)[Shape], s: number) => {
+export const widthAt = (o: (typeof SHAPES)[Shape] & { fat?: number }, s: number) => {
   const r = 0.27,
-    k = s < o.belly ? 1 - 0.06 * ((o.belly - s) / o.belly) ** 2 : 1 + (o.top / o.low - 1) * Math.min(1, (s - o.belly) / (0.95 - o.belly)) ** 1.15;
+    e = Math.min(1, Math.max(0, s - o.belly) / (0.95 - o.belly)),
+    fat = Math.min(1, o.fat ?? 0),
+    in_ = e ** 1.15 * (1 - fat) + (1 - Math.sqrt(1 - e ** 2.1)) * fat, // a full shirt has round shoulders
+    k = s < o.belly ? 1 - 0.06 * ((o.belly - s) / o.belly) ** 2 : 1 + (o.top / o.low - 1) * in_;
   const c = s < r ? Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, (r - s) / r), 2.5))) : 1;
   return o.low * k * c;
 };
 
-export const drawBody = (x: Ctx, plan: BodyPlan, spine: Spine, side: number, top: number, rim?: string) => {
-  const sh = SHAPES[plan.shape],
+export const drawBody = (x: Ctx, plan: BodyPlan, spine: Spine, side: number, top: number, rim?: string, fat = 0, loot?: Pose3["loot"]) => {
+  const s0 = SHAPES[plan.shape],
+    sh = { low: s0.low + 0.42 * fat, top: s0.top + 0.1 * fat, belly: s0.belly + 0.03 * fat, fat }, // measured: 65 px wide empty, 135 px full
     N = 26;
   const q = (u: number, s: number): P2 => {
     const { p, n } = spine(s),
@@ -300,6 +305,15 @@ export const drawBody = (x: Ctx, plan: BodyPlan, spine: Spine, side: number, top
       case "bow":
         break; // over the outline, below
       case "collar":
+        if (l.tee) {
+          x.fillStyle = l.tee;
+          quad([
+            [mid - 0.42, 0.98],
+            [mid, 0.68],
+            [mid + 0.42, 0.98],
+          ]);
+          x.fill();
+        }
         for (const d of [-1, 1])
           patch(
             x,
@@ -562,6 +576,36 @@ export const drawBody = (x: Ctx, plan: BodyPlan, spine: Spine, side: number, top
     }
   } // a low sun: glowing strokes at the hem
   x.restore();
+  // banknotes (or cloth, letters …) that did not fit: out of the collar, between the buttons, out of the pocket
+  const OUT = [
+    [mid + 0.42, 0.87, 0.55],
+    [mid + 0.1, 0.6, -1.15],
+    [mid * 0.6 + 0.62, 0.63, -0.35],
+    [mid - 0.02, 0.47, 1.0],
+    [mid - 0.5, 0.88, -0.5],
+    [mid + 0.12, 0.34, -1.2],
+  ];
+  for (const [u, s, r] of OUT.slice(0, loot?.n ?? 0)) {
+    x.save();
+    x.translate(...q(u, s));
+    x.rotate(r);
+    patch(
+      x,
+      () => x.roundRect(-0.085, -0.045, 0.17, 0.09, 0.01),
+      loot!.color,
+      0.014,
+      () => {
+        x.strokeStyle = "rgba(255,255,240,0.65)";
+        x.lineWidth = 0.009;
+        x.strokeRect(-0.066, -0.028, 0.132, 0.056);
+        x.fillStyle = "rgba(20,70,40,0.55)";
+        x.beginPath();
+        disc(x, 0, 0, 0.018);
+        x.fill();
+      },
+    );
+    x.restore();
+  }
   for (const l of plan.layers)
     if (l.t === "bow") {
       const a = q(mid * 0.7, 0.83);

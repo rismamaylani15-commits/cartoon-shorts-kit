@@ -1,7 +1,10 @@
 // perform tests: the movement has to obey the body, not only look nice.   npm run test:perform → PASS/FAIL per test, exits 1 on any failure
 import { perform, settle, type Script } from "./perform";
-import { DRAWN_DIM as M } from "./build";
+import { DRAWN_DIM as M, headAt } from "./build";
 import type { Pose3, V3 } from "../character/skeleton";
+import { CAST } from "./cast";
+import { acted, drink, eat, stuff } from "./actions";
+import { line, lips, lipsOf, spread, stress } from "./speech";
 
 let fails = 0;
 const test = (name: string, ok: boolean, info = "") => {
@@ -93,4 +96,96 @@ test(
 );
 test("pure: any order gives the same pose", JSON.stringify(perform(S, 3.3)) === JSON.stringify((perform(S, 9), perform(S, 1), perform(S, 3.3))));
 test("the spring rests on its target", Math.abs(settle(3, 9, 0.7) - 1) < 1e-6 && settle(0, 9, 0.7) === 0);
+
+// ---------- speech ----------
+const say = spread("Great. You broke into the wrong bank, buddy.", 0.5),
+  L = line(say),
+  gapsOf = L.beats.slice(1).map((b, i) => b.f - L.beats[i].f);
+test(
+  "every mouth drawing stays 2 frames or more",
+  Math.min(...gapsOf) >= 2,
+  `shortest ${Math.min(...gapsOf)}, mean ${(gapsOf.reduce((a, b) => a + b) / gapsOf.length).toFixed(1)} f`,
+);
+{
+  let leap = 0;
+  for (let f = say[0].f0; f < L.end; f++) leap = Math.max(leap, (lips(f, say)?.h ?? 0) - (lips(f - 1, say)?.h ?? 0));
+  test("a mouth never springs open in one frame: there is a drawing in between", leap <= 0.0951, `largest step ${leap.toFixed(3)} D`);
+}
+test("m, b, p shut the lips, a word has one wide mouth", lipsOf("map").join("") === "MAM" && lipsOf("banana").filter((l) => l === "A").length === 1);
+test("the mouth rests before, between and after the words", lips(3, say) === null && lips(L.end, say) === null && lips(say[0].f1 + 2, say)?.h === 0);
+test("one word of each clause carries it", stress(say[0].f0 + 3, say) > 0.5 && L.strong.length === 3, L.strong.map((w) => w.t).join(" "));
+
+// ---------- acts: seen from the lens straight ahead ----------
+const CAM: V3 = [0, 1.1, 3],
+  camD = CAM.map((v) => v * 2) as V3;
+{
+  const act = stuff({ t: 0.5, side: -1, n: 3 }),
+    a = acted(CAST.tunneler, { seed: 5, keys: [{ t: 0, at: [0, 0] }] }, act),
+    at = (t: number) => a.fix(perform(a.script, t), t, CAM);
+  test(
+    "a load goes down the collar only between both hands on the chest",
+    act.beats.in.every((t) => {
+      const p = at(t - 1 / 30);
+      return d3(p.handR, p.handL) < 0.45 && Math.min(p.handR[2], p.handL[2]) > 0.3;
+    }),
+  );
+  test(
+    "the bundle is gone when the hands lie flat, and back for the next load",
+    act.beats.in.every((t) => !act.thing(at(t + 0.08), t + 0.08)) && !!act.thing(at(act.beats.grab[1] + 0.05), act.beats.grab[1] + 0.05),
+  );
+  const rest = [0.45, ...act.beats.in.map((t) => t + 0.5)].map((t) => at(t).fat ?? 0);
+  test(
+    "the shirt gets fuller with every load",
+    rest.every((v, i) => !i || v > rest[i - 1] + 0.15) && Math.abs(act.level(9) - 1) < 1e-3,
+    rest.map((v) => v.toFixed(2)).join(" "),
+  );
+  const back = stuff({ t: 0, side: 1, n: 3, out: true });
+  test("taken out again: the shirt is empty", back.level(0) === 1 && Math.abs(back.level(9)) < 1e-3);
+}
+{
+  const grip: [number, number] = [0.11, 0.25],
+    bite = eat({ t: 0.5, side: 1, bites: 2, from: [0.4, 0.9, 0.42], grip }),
+    cup = { r: 0.11, h: 0.21 },
+    sip = drink({ t: bite.end + 0.2, side: -1, cup }),
+    a = acted(CAST.guard, { seed: 5, keys: [{ t: 0, at: [0, 0], handR: [0.4, 0.86, 0.42], handL: [-0.36, 0.42, 0.5] }] }, bite, sip),
+    at = (t: number) => a.fix(perform(a.script, t), t, CAM),
+    off = (t: number, hand: "handR" | "handL", gx: number, gy: number) => {
+      const p = at(t),
+        h = headAt(p, CAST.guard, camD);
+      return d3(p[hand], h.at(h.mouth[0] - gx, h.mouth[1] + gy, 0.28));
+    };
+  const reach = bite.beats.bite.map((t) => off(t, "handR", ...grip));
+  test("the food is at the mouth when it is bitten", Math.max(...reach) < 0.06, reach.map((v) => v.toFixed(3)).join(" "));
+  test(
+    "the mouth is open before the bite, shut on it, and the piece is gone",
+    bite.beats.bite.every(
+      (t, i) =>
+        at(t - 0.06).face.talk!.h > 0.12 && (at(t + 0.06).face.talk?.h ?? 0) < 0.06 && bite.eaten(t - 0.02) === i && bite.eaten(t + 0.02) === i + 1,
+    ),
+  );
+  const chew = bite.beats.chew[0];
+  test(
+    "chewing: shut lips, a full cheek that gets empty",
+    at(chew + 0.1).face.talk!.h === 0 &&
+      at(chew + 0.1).face.cheeks![0] + at(chew + 0.1).face.cheeks![1] > at(chew + 0.8).face.cheeks![0] + at(chew + 0.8).face.cheeks![1],
+  );
+  const lipOff = sip.beats.gulp.map((t) => {
+    const r = sip.roll(t),
+      x = -2 * cup.r * Math.cos(r) - 0.5 * cup.h * Math.sin(r),
+      y = -2 * cup.r * Math.sin(r) + 0.5 * cup.h * Math.cos(r);
+    return off(t, "handL", x, y);
+  });
+  test("the lip of the cup is on the mouth at every gulp", Math.max(...lipOff) < 0.06, lipOff.map((v) => v.toFixed(3)).join(" "));
+  const tips = sip.beats.gulp.map((t) => Math.abs(sip.roll(t)));
+  test(
+    "the cup tips further with every gulp",
+    tips.every((v, i) => !i || v > tips[i - 1]),
+    tips.map((v) => v.toFixed(2)).join(" "),
+  );
+  let v = 0;
+  for (let t = 0.1; t < sip.end + 0.6; t += 1 / 60)
+    v = Math.max(v, 60 * d3(at(t).handR, at(t - 1 / 60).handR), 60 * d3(at(t).handL, at(t - 1 / 60).handL));
+  test("no jumps of the hands in an act", v < 24, `${v.toFixed(1)} D/s`);
+  test("acts are pure", JSON.stringify(at(1)) === JSON.stringify((at(4), at(1))));
+}
 process.exit(fails ? 1 : 0);

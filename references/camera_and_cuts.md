@@ -35,18 +35,32 @@ Rhythm: median shot 2.5-3.4 s (minimum 0.5 s); 10-18 transitions per minute; 17-
 - On the start of the 2nd sentence, a pull-back that reveals the world.
 - A sound hit on f0.
 
-## 4. Transitions
-Each video picks one family (cuts, cross-fades or trips) and keeps it. Transitions land on the word that opens the clause or names the new image (−2 to +8 f), never pinned to just any word.
+## 4. Transitions: ONE FLYING TAKE is the default
+The whole video is one take. The camera flies into an opening of a story object, the next place is already alive inside it, and it opens until it fills the lens. No hard cut.
+
+| Part of the flight | Number |
+|---|---|
+| Approach | 1.4-1.8 s; the distance to the opening shrinks by the same share on every frame, so it grows evenly; the camera swings round to face it |
+| Through | the opening fills the lens, the next picture has taken over within 8 f |
+| Landing | the camera comes from 0.6 m further back with a wider lens and rests after 0.9 s |
+| Speed | never more than 60 px per frame at 1920 px tall (`npm run test:take`) |
+| Sound | one long whoosh per flight, under the landing |
+
+Rules: the opening belongs to the story (the hole of the ball, the furnace, the tunnel, a window, a mouth), it is made or shown on a word BEFORE the camera goes for it, the people of the next place
+are already moving in it, and a new time of day comes with the flight or by `mixLook` while the camera rests. Inside a place the camera travels from face to face.
+Code: `gate` in a toon shot (`kit/toon/player.ts`), `flyInto` / `flyOut` in `kit/camera/moves.ts`.
+
+**The exception: cuts.** The reference videos cut too; use this table only when the user asks for cuts or the story needs a jolt (`cut: true`). Each video picks one family (cuts, cross-fades or trips) and keeps it. Transitions land on the word that opens the clause or names the new image (−2 to +8 f), never pinned to just any word.
 
 | Transition | Number |
 |---|---|
-| Hard cut (the main one) | 7-15 per video; 63 % of them INSIDE the same place (reverse shot, insert, axial jump, POV ↔ face); the new shot enters already moving |
+| Hard cut | 7-15 per video; 63 % of them INSIDE the same place (reverse shot, insert, axial jump, POV ↔ face); the new shot enters already moving |
 | Cross-fade (jump in time or light) | 6 f of blend (5-8); 13-16 f only if the voice says the time jump; 2-3 per video |
 | Match cut / shape cross-fade | 6 f; the shapes match (plate → car wheel): same position and size in frame for both objects |
 | Trip through a frame (window, door) | scale ×0.21 in 16 f; the camera crosses the frame centred (optional) |
 | Screen that turns out to be a monitor | pull-back of 20-27 f (optional) |
 
-Build each place at its own world offset (e.g. 200 m apart), so a change of place is a cut or a cross-fade, never a camera trip.
+PBR look: build each place at its own world offset (e.g. 200 m apart). Toon look: every set has its own scene, the player draws the next one inside the opening.
 
 ## 5. Loop
 The last shot ends with the same subject, centre, size and camera speed as f0. Check it with a strip of the last 12 f + the first 6 (one ~800 px sheet) and the mean per-pixel difference between the last frame and f0.

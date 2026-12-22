@@ -20,10 +20,15 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test:headball": "esbuild kit/headball/headball.test.ts --bundle --platform=node --outfile=out/headball.test.cjs --log-level=error && node out/headball.test.cjs",
     "trees": "node tools/trees/build.mjs",
+    "materials": "node tools/materials/build.mjs",
+    "props": "node tools/props/build.mjs",
+    "plants": "node tools/plants/build.mjs",
+    "sound": "node audio/film_sound.mjs",
     "test:noise": "esbuild kit/noise.test.ts --bundle --platform=node --outfile=out/noise.test.cjs --log-level=error && node out/noise.test.cjs",
     "test:face": "esbuild kit/face/face.test.ts --bundle --platform=node --outfile=out/face.test.cjs --log-level=error && node out/face.test.cjs",
     "test:perform": "esbuild kit/drawn/perform.test.ts --bundle --platform=node --outfile=out/perform.test.cjs --log-level=error && node out/perform.test.cjs",
-    "test:camera": "esbuild kit/camera/moves.test.ts --bundle --platform=node --outfile=out/camera.test.cjs --log-level=error && node out/camera.test.cjs"
+    "test:camera": "esbuild kit/camera/moves.test.ts --bundle --platform=node --outfile=out/camera.test.cjs --log-level=error && node out/camera.test.cjs",
+    "test:take": "esbuild kit/toon/take.test.ts --bundle --platform=node --outfile=out/take.test.cjs --log-level=error && node out/take.test.cjs"
   },
   "dependencies": {
     "@react-three/fiber": "8.17.10",

@@ -1,0 +1,5 @@
+# A coil of three-strand rope, 0.36 m radius: four turns, the end laid across the top, the tail on the floor
+def lobe(r, a) = r * (1 + 0.14 * cos(3 * a))
+_yarn = [(lobe(0.031, a * pi / 9) * cos(a * pi / 9), lobe(0.031, a * pi / 9) * sin(a * pi / 9)) for a in range(18)]
+def w(i) = 0.345 + 0.012 * sin(i * 0.13)
+coil = sweep(_yarn, [(0.52 - 0.03 * i, -0.62 + 0.062 * i, 0.034) for i in range(10)] + [(w(i) * cos(i * pi / 28), w(i) * sin(i * pi / 28), 0.034 + 0.072 * i / 56) for i in range(2, 219)] + bezier([(0.29, -0.187, 0.331), (0.37, -0.08, 0.335), (0.2, 0.17, 0.36), (-0.16, 0.06, 0.32)], segs=18), twist=9000) | smooth(80) | mat("rope", color=(0.85, 0.69, 0.41))

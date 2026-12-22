@@ -1,0 +1,10 @@
+# Oak barrel, 1 m tall, 0.36 m radius: 18 bent staves, four riveted hoops, a boarded head ("head", closed) and a dark inside ("well", open)
+def pr(t) = 0.36 * (0.8 + 0.2 * sin(pi * (0.06 + 0.88 * t)))
+_a = pi / 18 - 0.009
+staves = loft([(k / 10, [((pr(k / 10) - d) * cos(q * _a), (pr(k / 10) - d) * sin(q * _a)) for (d, q) in [(0, -1), (0, 0), (0, 1), (0.03, 1), (0.03, 0), (0.03, -1)]]) for k in range(11)]) | radial(18) | mat("staves", color=(1, 1, 1))
+backing = revolve([(pr(k / 10) - 0.012, k / 10) for k in range(1, 10)] + [(pr(k / 10) - 0.02, k / 10) for k in [9, 7, 5, 3, 1]] + [(pr(0.1) - 0.012, 0.1)], segs=36) | mat("dark", color=(0.16, 0.11, 0.13))
+def hoop(t) = revolve([(pr(t - 0.03) - 0.002, t - 0.03), (pr(t - 0.03) + 0.012, t - 0.03), (pr(t + 0.03) + 0.012, t + 0.03), (pr(t + 0.03) - 0.002, t + 0.03), (pr(t - 0.03) - 0.002, t - 0.03)], segs=72)
+hoops = hoop(0.05) | add(hoop(0.26)) | add(hoop(0.74)) | add(hoop(0.95)) | mat("hoop", color=(0.36, 0.37, 0.45), metallic=1)
+rivets = sphere(0.0115, segs=10, rings=6, at=[((pr(t) + 0.012) * cos(i * pi / 4 + 3 * t), (pr(t) + 0.012) * sin(i * pi / 4 + 3 * t), t) for (t, i) in [(0.05, 0), (0.05, 1), (0.05, 2), (0.05, 3), (0.05, 4), (0.05, 5), (0.05, 6), (0.05, 7), (0.26, 0), (0.26, 1), (0.26, 2), (0.26, 3), (0.26, 4), (0.26, 5), (0.26, 6), (0.26, 7), (0.74, 0), (0.74, 1), (0.74, 2), (0.74, 3), (0.74, 4), (0.74, 5), (0.74, 6), (0.74, 7), (0.95, 0), (0.95, 1), (0.95, 2), (0.95, 3), (0.95, 4), (0.95, 5), (0.95, 6), (0.95, 7)]]) | mat("dark", color=(0.16, 0.11, 0.13))
+head = box(0.1, 0.7, 0.022, at=[(-0.264 + 0.105 * i, 0, 0.955) for i in range(6)]) | intersect(cyl(0.274, 0.1, segs=48, at=(0, 0, 0.955))) | mat("crate", color=(1, 1, 1))
+well = cyl(0.31, 0.01, segs=36, z0=0.5) | mat("dark", color=(0.16, 0.11, 0.13))

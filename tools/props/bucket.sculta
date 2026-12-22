@@ -1,0 +1,12 @@
+# Wooden bucket, 0.24 m radius: 14 staves, two hoops, a wire bail with a wooden grip, "water" inside
+def br(z) = 0.192 + 0.048 * z / 0.348
+_a = pi / 14 - 0.012
+staves = loft([(z, [((br(z) - d) * cos(q * _a), (br(z) - d) * sin(q * _a)) for (d, q) in [(0, -1), (0, 0), (0, 1), (0.018, 1), (0.018, 0), (0.018, -1)]]) for z in [0, 0.174, 0.348]]) | radial(14) | mat("staves", color=(1, 0.9, 0.74))
+floor_ = cyl(0.18, 0.02, segs=36, z0=0.01) | mat("staves", color=(1, 0.9, 0.74))
+backing = revolve([(br(0.02) - 0.006, 0.02), (br(0.32) - 0.006, 0.32), (br(0.32) - 0.011, 0.32), (br(0.02) - 0.011, 0.02), (br(0.02) - 0.006, 0.02)], segs=42) | mat("dark", color=(0.16, 0.11, 0.13))
+def hoop(z) = revolve([(br(z) - 0.002, z), (br(z) + 0.008, z), (br(z + 0.03) + 0.008, z + 0.03), (br(z + 0.03) - 0.002, z + 0.03), (br(z) - 0.002, z)], segs=56)
+hoops = hoop(0.05) | add(hoop(0.245)) | mat("hoop", color=(0.36, 0.37, 0.45), metallic=1)
+ears = box(0.016, 0.05, 0.085, at=[(-0.243, 0, 0.33), (0.243, 0, 0.33)]) | mat("hoop", color=(0.36, 0.37, 0.45), metallic=1)
+bail = tube([(0.25 * cos(k * pi / 20), 0.16 * sin(k * pi / 20), 0.345 + 0.075 * sin(k * pi / 20)) for k in range(21)], r=0.0065) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+grip = cyl(0.015, 0.1, segs=14, axis=x, at=(0, 0.16, 0.42)) | mat("crate", color=(1, 1, 1))
+water = cyl(0.216, 0.004, segs=40, z0=0.288) | mat("water", color=(0.31, 0.64, 0.81), roughness=0.2)

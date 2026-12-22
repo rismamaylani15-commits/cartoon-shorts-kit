@@ -4,7 +4,7 @@ import { DAY, NIGHT, ROOM, SUNSET, mixHex, mixLook, rgb, type Look, type V3 } fr
 import { flash, halo, shaft, smoke, sparks, splinters, type Fx } from "../../kit/toon/fx";
 import { contact } from "../../kit/toon/props";
 import { floorHole, shovel } from "../../kit/toon/places";
-import { FPS, put, run, st, toonFilm, type Shot as AnyShot } from "../../kit/toon/player";
+import { FPS, put, run, st, toonFilm, type Shot as AnyShot, type Sound } from "../../kit/toon/player";
 import { toD } from "../../kit/drawn/stage";
 import { settle } from "../../kit/drawn/perform";
 import { CAST } from "../../kit/drawn/cast";
@@ -40,7 +40,8 @@ const tool = (t: number) => {
   };
 };
 const digs: Shot = {
-  len: 4.6,
+  len: 5.7,
+  gate: { at: [0.5, 0.02, 0.12], face: [0.1, 0.8, 0.6], near: 0.34, fly: 2.2 }, // down the hole and out into the field
   set: "cell",
   look: (t) => mixLook(day, dark, night(t)),
   focus: [0.1, 0.7, 0],
@@ -49,7 +50,7 @@ const digs: Shot = {
   cam: [
     st(0, [1.0, 1.5, 2.6], [0.04, 1.2, -0.7], 62),
     st(2.2, [0.96, 1.46, 2.42], [0.08, 1.1, -0.6], 62),
-    st(4.6, [0.8, 1.6, 2.2], [0.12, 0.96, -0.5], 62),
+    st(3.9, [0.82, 1.6, 2.1], [0.32, 0.62, -0.2], 62),
   ],
   actors: [
     {
@@ -140,6 +141,7 @@ const digs: Shot = {
     glint.position.set(HOLE[0], 0.03, HOLE[2]);
     for (const f of [...dirt, ...dust, ...star]) f.position.set(HOLE[0], 0.03, HOLE[2]);
     g.add(hole, contact(-0.18, -0.3, 0.42, 0.006, 0.3), spade, lit, beam, beam2, glint, ...dirt, ...dust, ...star);
+    g.userData.gate = hole.gate;
     const play = run([dirt, dust, star].flatMap((l) => l.map((f, i) => [f, BLOWS[i]] as [Fx, number])));
     return (t) => {
       play(t);
@@ -153,7 +155,7 @@ const digs: Shot = {
       const fl = n * (0.9 + 0.1 * Math.sin(t * 15) * Math.sin(t * 9.7));
       hole.heat(fl);
       glint.at(t);
-      glint.visible = n > 0.3;
+      glint.visible = n > 0.3 && t < 4.6; // no sparks right at the lens
       (lit.material as THREE.ShaderMaterial).uniforms.uA.value = 0.24 * fl;
       for (const [q, k] of [
         [beam, 0.4],
@@ -289,3 +291,31 @@ export const CAPTIONS = [
     ["till evening.", 3.4, 4.5],
   ]),
 ];
+/** the blows of the picture, heard: the same constants move both */
+export const SOUND: Sound = {
+  beds: [
+    [0, "room_tone/quiet", -15],
+    [0, "night/crickets", -14, 2.6],
+    [1, "forest/morning", -7],
+    [1, "wind/trees", -15],
+    [1, "night/crickets", -10, 2.7],
+  ],
+  cues: [
+    [0, 0.02, "cloth/rustle", -13, -0.1],
+    ...BLOWS.flatMap((t, i): Sound["cues"] => [
+      [0, t - 0.2, "whoosh/soft", -12, 0, i],
+      [0, t, "land/dirt", 0, 0.1, -i],
+      [0, t, "hit/metal", -10, 0.1, 4 - i],
+      [0, t + 0.02, "break/rock", -9 + 3 * i, 0.1, 2 - i],
+    ]),
+    [0, 2.3, "step/gravel", -12, 0.2],
+    [0, 2.62, "step/gravel", -9, 0.1, -2],
+    [0, 2.75, "shine/sweep", -13, 0.1],
+    [0, 3.3, "sfx:knock_01", -13, -0.2],
+    [1, 0.7, "cloth/rustle", -14, -0.3],
+    [1, GLINT, "shine/glint", -4, 0.3],
+    [1, GLINT + 0.05, "sfx:chime_01", -12, 0.3],
+    [1, 2.6, "step/grass", -12, -0.3],
+    [1, 3.5, "sfx:pop_01", -14, -0.3],
+  ],
+};

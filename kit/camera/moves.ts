@@ -98,3 +98,27 @@ export function cameraStats(camAt: (f: number) => Cam, frames: number, cuts: num
   return { flying: ns.reduce((a, b) => a + b, 0) / fly.length, flights: flights.length, median, longest: (ns[ns.length - 1] ?? 0) / fps,
     long3: ns.filter((n) => n >= 3 * fps).length, first: flights.length ? flights[0].f0 / fps : Infinity, cutsPerMin: cuts.filter((c) => c > 0).length / (frames / fps / 60), list: flights };
 }
+
+const unit = (v: number[]): V3 => { const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+const smooth = (t: number) => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 - 2 * u); };
+/** ONE FLYING TAKE, the way out: from where the camera is into an opening of a story object (a hole, a window, a fire), u = 0..1.
+ *  It swings round to face the opening, and the distance shrinks by the same share on every frame, so the opening grows evenly until it fills the lens. */
+export function flyInto(c: Cam, g: { at: V3; face?: V3; near?: number }, u: number): Cam {
+  const q = Math.min(1, Math.max(0, u)), e = q < 0.5 ? (q * q) / 0.75 : (q - 0.25) / 0.75;   // starts from rest, then a steady speed to the end
+  const from = c.pos.map((v, i) => v - g.at[i]), D = Math.hypot(...from), r = D ** (1 - e) * (g.near ?? 0.3) ** e;
+  const dir = unit(lerp3(unit(from), unit(g.face ?? [0, 0, 1]), smooth(q))), pos = g.at.map((v, i) => v + dir[i] * r) as V3;
+  const look = unit(lerp3(unit(c.target.map((v, i) => v - c.pos[i])), unit(g.at.map((v, i) => v - pos[i])), smooth(q / 0.9)));
+  return { ...c, pos, target: pos.map((v, i) => v + look[i] * r) as V3 };
+}
+/** the way in: the camera comes on from `push` m further back with a wider lens and settles on its path at u = 1 */
+export function flyOut(c: Cam, u: number, push = 0.6): Cam {
+  const k = (1 - Math.min(1, Math.max(0, u))) ** 2, b = unit(c.pos.map((v, i) => v - c.target[i]));
+  return { ...c, pos: c.pos.map((v, i) => v + b[i] * push * k) as V3, fov: c.fov * (1 + 0.16 * k) };
+}
+/** how far the picture moves from one frame to the next, in pixels of a 1920-px-tall frame: where the point looked at goes, plus the zoom and the
+ *  travel towards it at the middle of the frame's radius (560 px) */
+export function motionPx(a: Cam, b: Cam): number {
+  const see = unit(b.target.map((v, i) => v - b.pos[i])), to = a.target.map((v, i) => v - b.pos[i]), was = unit(to);
+  const off = Math.acos(Math.min(1, see[0] * was[0] + see[1] * was[1] + see[2] * was[2])) * 57.3, D0 = Math.hypot(...a.target.map((v, i) => v - a.pos[i]));
+  return off * (1920 / b.fov) + 560 * (Math.abs(Math.log(Math.hypot(...to) / D0)) + Math.abs(Math.log(b.fov / a.fov)));
+}

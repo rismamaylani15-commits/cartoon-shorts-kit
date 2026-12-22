@@ -1,6 +1,6 @@
 # Cell and field: two more toon worlds
 
-9.2 seconds, two shots, no voice. A prisoner digs through the floor of the cell with three blows, then night falls and the hole glows. A farmer's big mirror
+10 seconds, two places in **one flying take**, no voice. A prisoner digs through the floor of the cell with three blows, then night falls, the hole glows and the camera flies down through it. A farmer's big mirror
 catches the sun on a hilltop, then the day turns to sunset. Both shots change their light while the camera runs (`mixLook`).
 
 | File        | What is in it                                                                                                                    |

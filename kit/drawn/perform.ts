@@ -7,8 +7,9 @@
 //   · breathing, a slow shift of weight and blinks never stop
 // Same input, same pose: no state between frames. Units: D (0.5 m) and seconds.
 import type { Face, Foot, Pose3, V3 } from "../character/skeleton";
-import { blinkAt, clamp, faceChange, mix, mix3, smooth, swingFoot, talk, type Word } from "../character/motion";
+import { blinkAt, clamp, faceChange, mix, mix3, smooth, swingFoot, type Word } from "../character/motion";
 import { DRAWN_DIM } from "./build";
+import { line, lips, stress } from "./speech";
 
 type XZ = [number, number];
 /** One key pose. What a key leaves out keeps the value of the key before. Body frame = [right, up, front] of the character, from the hips. */
@@ -228,6 +229,14 @@ const plan = (s: Script): Plan => {
   for (let t = keys[0].t + 0.8 + 1.6 * hash(s.seed ?? 1), i = 0; t < end; i++) {
     blinks.push(t);
     t += 1.7 + 2.9 * hash((s.seed ?? 1) * 17 + i);
+  }
+  if (s.words) {
+    // a talking character blinks in the pauses, not in the middle of a word
+    const f = s.fps ?? 30,
+      { gaps, end: last } = line(s.words),
+      from = s.words[0].f0 / f;
+    for (let i = blinks.length - 1; i >= 0; i--) if (blinks[i] > from - 0.1 && blinks[i] < last / f) blinks.splice(i, 1);
+    blinks.push(...gaps.map(([a]) => (a + 1) / f));
   }
   const out = { keys, steps, first, walks, blinks };
   plans.set(s, out);
@@ -480,6 +489,7 @@ export const perform = (s: Script, t: number): Pose3 => {
   for (let i = 1; i < K.length; i++) {
     if (K[i].face === K[i - 1].face || t < K[i].t) continue;
     const q = ((t - K[i].t) * fps) / 9;
+    if (K[i].face.eyes !== K[i - 1].face.eyes) hdy += 0.045 * swing(t - K[i].t - 0.1, 15, 0.42); // the head hops up as the new eyes open
     face = faceChange(face, K[i].face, q);
     fi = i;
   }
@@ -500,11 +510,16 @@ export const perform = (s: Script, t: number): Pose3 => {
   );
   if (bl && !["arc", "chevron", "line"].includes(face.eyes)) face = { ...face, blink: Math.max(face.blink ?? 0, bl) };
   if (s.words) {
-    const sp = talk(t * fps, s.words);
-    if (sp.talking) {
-      face = { ...face, mouth: "talk", talk: sp.mouth };
-      hdy += 0.014 * Math.sin(t * 17);
-      hTilt += 0.02 * Math.sin(t * 7.3);
+    const f = t * fps,
+      say = lips(f + 1e-6, s.words),
+      k = stress(f, s.words);
+    if (say) face = { ...face, mouth: "talk", talk: say, mouthTilt: (face.mouthTilt ?? 0) + 0.05 * Math.sin(t * 3.1) };
+    if (k) {
+      // the word that carries the clause: a small nod, one brow, and the raised hand beats with it
+      hdy -= 0.034 * k;
+      hTilt += 0.03 * k;
+      face = { ...face, brows: { ang: 0, height: 0.01, ...face.brows, lift: (face.brows?.lift ?? 0) + 0.045 * k } };
+      for (const h of [hr, hl]) if (h[1] > 0.35) h[1] -= 0.075 * k;
     }
   }
   const e = (k: "elbowR" | "elbowL") => dir3(turn, [0, 1, 2].map((i) => chan(K, t, (q) => q[k][i], 11, 0.8, 0.07)) as V3),

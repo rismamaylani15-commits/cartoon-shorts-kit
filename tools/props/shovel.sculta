@@ -1,0 +1,11 @@
+# Digging shovel, 1.05 m: the tip of the blade at the origin, the crossbar of the D handle at z = 1.05, the hollow of the blade to -Y
+def w(t) = 0.103 * sqrt(1 - pow(1 - min(t / 0.13, 1), 2.2)) + 0.002
+def dish(q, t) = 0.03 * q * q * min(1, t / 0.1) - 0.012 * (1 - t / 0.27)
+blade = loft([(t, [(w(t) * q / 5, 0 - dish(q / 5, t)) for q in [-5, -3, -1, 1, 3, 5]] + [(w(t) * q / 5, 0.007 - dish(q / 5, t)) for q in [5, 3, 1, -1, -3, -5]]) for t in [0, 0.012, 0.03, 0.055, 0.09, 0.13, 0.19, 0.27]]) | mat("blade", color=(0.5, 0.62, 0.66), roughness=0.3)
+step = cyl(0.007, 0.075, segs=10, axis=x, at=[(-0.064, -0.022, 0.27), (0.064, -0.022, 0.27)]) | mat("blade", color=(0.5, 0.62, 0.66), roughness=0.3)
+socket = loft([(0.1, [(0.012 * cos(a * pi / 8), 0.004 + 0.005 * sin(a * pi / 8)) for a in range(16)]), (0.27, [(0.024 * cos(a * pi / 8), 0.004 + 0.02 * sin(a * pi / 8)) for a in range(16)]), (0.42, [(0.0225 * cos(a * pi / 8), 0.004 + 0.0225 * sin(a * pi / 8)) for a in range(16)])]) | mat("blade", color=(0.5, 0.62, 0.66), roughness=0.3)
+shaft = cyl(0.0185, 0.55, segs=18, at=(0, 0.004, 0.655)) | mat("mast", color=(0.92, 0.76, 0.58))
+_fork = tube(bezier([(0, 0.004, 0.9), (0.012, 0.004, 0.96), (0.066, 0.004, 0.96), (0.062, 0.004, 1.05)], segs=12), r=0.0105)
+fork = _fork | add(_fork | rot(0, 0, 180) | move(0, 0.008, 0)) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+collar = cyl(0.023, 0.03, segs=18, at=(0, 0.004, 0.915)) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+grip = cyl(0.0165, 0.15, segs=16, axis=x, at=(0, 0.004, 1.05)) | mat("grip", color=(0.23, 0.2, 0.25))

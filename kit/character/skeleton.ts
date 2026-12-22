@@ -12,7 +12,7 @@ export interface Foot { p: V3; heading: number; toe?: number }
 export type Eyes = "lid" | "moon" | "line" | "chevron" | "O" | "arc" | "blank" | "ring" | "big" | "dot";   // dot: two plain ovals (kit/drawn) // big: huge shiny eyes (creature)   // blank / ring: the "power glare" gag
 export type Mouth = "frown" | "lens" | "smirk" | "line" | "wavy" | "teeth" | "o" | "laugh" | "smile" | "talk" | "grin";   // grin: a wide row of teeth (kit/drawn)
 /** Mouth shape while talking (sheet §6): width and height in D; teeth, tongue, round = flags. */
-export interface MouthShape { w: number; h: number; teeth?: number; tongue?: number; round?: number }
+export interface MouthShape { w: number; h: number; teeth?: number; tongue?: number; round?: number; low?: number; lip?: number }   // kit/drawn: low = the lower row of teeth shows, lip = the upper lip is drawn (f, v)
 export interface Face {
   eyes: Eyes;
   lid?: number;        // 0..1, height of the "moon" eye's half moon
@@ -24,7 +24,7 @@ export interface Face {
   eyeScale?: number;   // eye size (1 = standard)
   mouthY?: number;     // D, the mouth's own offset down (+) from its standard height
   mouthOpen?: number;  // 0..1
-  brows?: { ang: number; height: number; lift?: number } | null;   // lift: extra height of the brow on the character's left (+1 side), for a one-brow-up look
+  brows?: { ang: number; height: number; lift?: number; thick?: number } | null;   // lift: extra height of the brow on the character's left (+1 side), for a one-brow-up look
   eyesY?: number;      // D, + is down
   talk?: MouthShape;   // with mouth "talk"
   // --- optional face pieces; when missing the face is the standard one ---
@@ -37,6 +37,8 @@ export interface Face {
   rig?: FaceRig;       // kit/face: continuous facial rig; when set, the face is drawn by kit/face/draw.ts from these controls (identity fields above still apply)
   look?: [number, number];                                    // "big" eyes (kit/drawn: every eye): pupil offset (−1..1)
   sweat?: number;                                             // kit/drawn: a sweat drop on the temple, 0..1 = how far it slid
+  cheeks?: [number, number];                                  // kit/drawn: 0..1, how far the cheek on picture left / right is stuffed out
+  bits?: { color: string; n?: number; long?: boolean };       // kit/drawn: crumbs, foam or (long) noodles left on the mouth
 }
 
 export interface Pose3 {
@@ -50,6 +52,8 @@ export interface Pose3 {
   coat?: number;              // −1..1: sideways swing of the coat tail and fur collar (what the motion drags)
   hook?: number;              // rad: spin of the hook around the forearm (style with `hook`)
   /** RUBBER arm: that side's arm leaves the shoulder and passes through these points (D); the last one is the hand. When missing = normal IK arm. */
+  fat?: number;               // kit/drawn: 0..1, a shirt stuffed full: the belly swells
+  loot?: { n: number; color: string };   // kit/drawn: what was stuffed in pokes out of the collar, between the buttons and out of the pocket
   rubber?: { R?: V3[]; L?: V3[]; /** fist scale at the end of the rubber arm (1 if missing) */ fist?: number; /** rubber stroke thickness (× normal; 1.12 if missing) */ r?: number };
   elbowPoleR?: V3; elbowPoleL?: V3; kneePoleR?: V3; kneePoleL?: V3;
   face: Face;

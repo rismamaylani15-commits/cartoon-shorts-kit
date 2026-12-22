@@ -1,6 +1,6 @@
 // KIT · DRAWN · FACE. The features of the reference: a straight lid with a half pupil hanging from it, brows that float, a small tilted
 // mouth; rings and gritted teeth for fear, ^ ^ for joy, > < for pain. It draws the kit's own `Face`, so expressionAt, talk and faceChange act it.
-import type { Face } from "../character/skeleton";
+import type { Face, MouthShape } from "../character/skeleton";
 import { drawRigFace } from "../face/draw";
 import { LINE, disc, patch, pen, type Ctx } from "./pen";
 
@@ -18,6 +18,7 @@ export interface FaceWear {
 }
 
 const MAROON = "#5a1a22",
+  DARK = "#3a1f22", // the inside of a talking mouth
   TONGUE = "#e8646a",
   TEETH = "#fffaf2";
 
@@ -85,7 +86,7 @@ const eyes = (x: Ctx, face: Face, wear: FaceWear, dx: number, dy: number, comp: 
       x.save();
       x.translate(s * 0.012, -0.105 - up - face.brows.height - lift);
       x.rotate(s * face.brows.ang);
-      pen(x, [-0.072, 0.005], [0, -0.008 - lift * 0.5], [0.072, 0.003], 0.029, 0.6);
+      pen(x, [-0.072, 0.005], [0, -0.008 - lift * 0.5], [0.072, 0.003], 0.029 * (face.brows.thick ?? 1), 0.6);
       x.restore();
     }
     const kind = open < 0.1 ? "shut" : face.eyes,
@@ -201,6 +202,48 @@ const mouth = (x: Ctx, face: Face, dx: number, dy: number, comp: number) => {
       }
     });
   };
+  /** a mouth in the middle of a word, as the reference draws it: pointed corners with a dot of ink, a dark inside, single upper teeth, the tongue low */
+  const spoken = (t: MouthShape) => {
+    const w = t.w / 2,
+      h = t.h,
+      top = t.round ? -0.42 * h : -0.24 * h,
+      path = () => {
+        x.moveTo(-w, 0);
+        x.bezierCurveTo(-w * 0.55, top, w * 0.5, top, w, 0.004);
+        x.bezierCurveTo(w * 0.72, h * 0.66, w * 0.34, h, 0, h);
+        x.bezierCurveTo(-w * 0.4, h, -w * 0.78, h * 0.62, -w, 0);
+      };
+    patch(x, path, DARK, 0.011, () => {
+      if (t.tongue) {
+        x.fillStyle = TONGUE;
+        x.beginPath();
+        disc(x, w * 0.08, h * 1.02, w * 0.62, h * 0.42);
+        x.fill();
+      }
+      if (t.teeth) {
+        x.fillStyle = TEETH;
+        for (let i = -2; i < 2; i++) {
+          x.beginPath();
+          x.roundRect((i + 0.08) * w * 0.42, top, w * 0.35, -top + Math.min(0.026, h * 0.2), 0.008);
+          x.fill();
+        }
+      }
+      if (t.low) {
+        x.strokeStyle = TEETH;
+        x.lineWidth = 0.013;
+        x.beginPath();
+        x.moveTo(-w * 0.8, h * 0.2);
+        x.quadraticCurveTo(-w * 0.1, h * 1.22, w * 0.84, h * 0.22);
+        x.stroke();
+      }
+    });
+    for (const s of [-1, 1]) {
+      x.beginPath();
+      disc(x, s * w, 0.002, 0.0125);
+      x.fill();
+    }
+    if (t.lip) pen(x, [-w * 0.3, top - 0.024], [w * 0.2, top - 0.036], [w * 0.62, top - 0.008], 0.014, 0.8);
+  };
   switch (face.mouth) {
     case "lens":
       x.scale(1.2, 1.2);
@@ -315,7 +358,36 @@ const mouth = (x: Ctx, face: Face, dx: number, dy: number, comp: number) => {
     case "talk": {
       const t = face.talk ?? { w: 0.1, h: 0 };
       if (t.h < 0.018) pen(x, [-t.w / 2, 0], [0, 0.005], [t.w / 2, 0], 0.021, 0.8);
-      else openMouth(t.w / 2, t.h * 1.05, t.teeth ? Math.min(0.034, t.h * 0.35) : 0, t.tongue ? 1 : 0, !!t.round, -0.012);
+      else spoken(t);
+    }
+  }
+  if (face.bits) {
+    // what is left on the lips: crumbs or foam around them, noodles hanging out of them
+    const { color, n = 7, long } = face.bits;
+    x.strokeStyle = LINE;
+    for (let i = 0; i < n; i++) {
+      const u = ((i * 0.618) % 1) * 2 - 1,
+        v = (i * 0.382) % 1;
+      if (long)
+        for (const [c, l] of [
+          [LINE, 0.03],
+          [color, 0.017],
+        ] as const) {
+          x.strokeStyle = c;
+          x.lineWidth = l;
+          x.beginPath();
+          x.moveTo(u * 0.05, 0.005);
+          x.bezierCurveTo(u * 0.09, 0.03 + 0.02 * v, u * 0.04, 0.06, u * 0.075, 0.07 + 0.05 * v);
+          x.stroke();
+        }
+      else {
+        x.fillStyle = color;
+        x.lineWidth = 0.007;
+        x.beginPath();
+        disc(x, u * 0.115, 0.05 * v + 0.022 * (1 - Math.abs(u)) * (i % 2 ? -1.6 : 1.4), 0.009 + 0.008 * v);
+        x.stroke();
+        x.fill();
+      }
     }
   }
   x.restore();

@@ -16,10 +16,14 @@ If something fails, show the failing line and the number; never invent a fix you
 ## Two looks: pick one before anything else
 - **Toon look (the default for a new short)**: a painted 3D world with brown ink, clean flat colour and soft contact shade; round-headed drawn
   characters; movement from key poses with real weight. Matches the reference videos (pirate cannonballs, prison tunnel, mirror and horse race).
-  **Read `references/toon_look.md`** and copy `examples/cannonballs/` (ship, hold, beach) or `examples/cell_and_field/` (prison cell, open land). It replaces steps 3, 4 and 5 below; script, voice, camera, sound and
+  **Read `references/toon_look.md`** and copy `examples/cannonballs/` (ship, hold, beach), `examples/cell_and_field/` (prison cell, open land) or `examples/acting/` (close acting: stuffing
+  money into a shirt, eating, drinking, talking). It replaces steps 3, 4 and 5 below; script, voice, camera, sound and
   delivery stay the same.
 - **PBR look (the older one)**: scanned materials and HDRI skies, `examples/pirate_ship/` and `shorts/toraja/`. Use it when the user asks for it or
   continues a short made with it. Steps 3, 4 and 5 below describe this one. Do not mix the two in one short.
+
+**The camera is ONE FLYING TAKE by default, in both looks**: no hard cut. The camera flies into an opening of a story object (a breach, a window, the mouth of a furnace, a hole in the
+floor) and the next place is already alive inside it. A cut is an exception that needs a reason from the story (step 6).
 
 **In both: no world may be cut off.** The set closes on every side the camera can see (`references/toon_look.md`, section 3), and in the toon look
 `python checkers/world_holes.py <video>` must say PASS.
@@ -65,8 +69,8 @@ Between stops, decide with the references and keep going.
 | `references/camera_and_cuts.md` | lens, movement, hook, transitions, loop |
 | `references/sound_and_subtitles.md` | voice, word timings, sound, subtitles, languages, delivery |
 | `references/known_errors.md` | symptom → cause → fix |
-| `kit/toon/` | the toon world: `look.ts` (times of day, painted materials, lamps), `tex.ts` (painted textures), `ink.ts`, `ao.ts` (contact shade), `world.ts` (sky, sea, rocks, plants), `props.ts` (ship and fort), `places.ts` (prison and farmland), `fx.ts` (blast, smoke, splinters), `player.ts` (plays a list of shots), `ToonFilm.tsx` (Remotion component and captions) |
-| `kit/drawn/` | the toon characters: `cast.ts` (people as data), `perform.ts` (key poses to realistic movement, `npm run test:perform`), `stage.ts`, `build.ts`, `face.ts`, `hats.ts`, `body.ts` |
+| `kit/toon/` | the toon world: `look.ts` (times of day, painted materials, lamps), `tex.ts` (painted textures), `ink.ts`, `ao.ts` (contact shade), `world.ts` (sky, sea, rocks, plants), `models.ts` (loads the Sculta things of `public/props`), `plants.ts` (loads the ProcThreeTree plants of `public/plants`), `props.ts` (ship, fort, things for a hand), `places.ts` (prison and farmland), `fx.ts` (blast, smoke, splinters, steam), `player.ts` (plays a list of shots as one flying take, `npm run test:take`), `ToonFilm.tsx` (Remotion component: React Three Fiber through `<ThreeCanvas>`, and captions) |
+| `kit/drawn/` | the toon characters: `cast.ts` (people as data), `perform.ts` (key poses to realistic movement, `npm run test:perform`), `speech.ts` (a talking mouth letter by letter), `actions.ts` (stuff things into the shirt, eat, drink, with everything that belongs to it), `stage.ts`, `build.ts`, `face.ts`, `hats.ts`, `body.ts` |
 | `kit/character/` | the PBR look's character system (`build.ts`, `skeleton.ts`, `motion.ts`, `paint.ts`, `hats.ts`, `props3.ts`, `debug.ts`, `expressions.ts`) |
 | `kit/headball/` | the bouncy head: the head springs like a ball on steps, syllables, blinks and turns (`headball.ts`, tests in `headball.test.ts`) |
 | `docs/HYBRID_ENGINE.md` | audit, architecture and status of the hybrid engine work (what is done, what is only planned) |
@@ -75,12 +79,17 @@ Between stops, decide with the references and keep going.
 | `kit/face/` | rigged face (optional): continuous controls for each eye, lid, brow, cheek, jaw and lip; 12 blended expressions; blinks, saccades and gaze; viseme lip sync; reactions to head turns and body events; MediaPipe retarget (`npm run test:face`, test scene `examples/face_test`) |
 | `kit/noise.ts` | FastNoiseLite helpers (`noise`, `tileable`, `wobble`, `paintPixels`): textures, terrain, living motion; deterministic (`npm run test:noise`) |
 | `tools/trees/` | trees and shrubs from ProcThreeTree (recipes by species) exported as GLB into `public/trees/` (`npm run trees`), loaded with `GLTFLoader` |
+| `tools/materials/` | the painted materials of the toon look, made with **Material Maker** (`graphs.py` writes the node graphs, `npm run materials` exports them to `public/mat/`) |
+| `tools/props/` | the things of the toon look, modelled in **Sculta** (`*.sculta`, `npm run props` writes `public/props/*.glb`; the name of a material picks its paint) |
+| `tools/plants/` | the plants of the toon look, grown with **ProcThreeTree** (`npm run plants` writes `public/plants/*.glb`) |
 | `tools/animals/` | animals from procedural-animals (fork: `rismamaylani15-commits/threejs-procedural-animals`, MIT): `bake.mjs` bakes individuals with `variant` and `overrides` into `.animal` files (e.g. the Toraja water buffalo = an Angus cow, greyed, wide horns); the film rebuilds them per frame (see `Buffalo` in `shorts/toraja/Toraja.tsx`) |
 | `shorts/toraja/` | a second complete short to copy: scanned PBR ground, a Sculta house, FastNoiseLite mountains, scenes with persistent casts, the one-take camera, buffalo |
-| `examples/cannonballs/` | **toon look**: four shots in 15 s (deck by day, hold, beach battery and furnace, deck at dusk) to copy |
-| `examples/cell_and_field/` | **toon look**: a prison cell from day to night and a hilltop from day to sunset, 9 s, to copy |
+| `examples/cannonballs/` | **toon look**: four places in one take of 18 s (deck by day, hold, beach battery and furnace, deck at dusk) to copy |
+| `examples/cell_and_field/` | **toon look**: a prison cell from day to night and a hilltop from day to sunset, one take of 10 s, to copy |
+| `examples/acting/` | **toon look**: one take of 16 s with the small acts of the references: money stuffed into a shirt, noodles, talking, a doughnut, coffee |
 | `examples/pirate_ship/` | PBR look: a complete 10 s shot to copy: set, lights, cast, acting, camera, checks |
 | `checkers/` | `camera_check.ts`, `contacts.ts` (no render needed); `flaw_scan.py`, `hit_scan.py`, `cam_dump.cjs`, `world_holes.py` (on renders) |
+| `audio/film_sound.mjs` | toon look: makes and mixes the sound of a film from its `SOUND` list (earshot and sfx-tool), on the seconds of the picture |
 | `audio/` | `voice_prep.py`, `sound.py`, `sfxlib.py`, `loudness.py` |
 
 ## The flow
@@ -107,10 +116,10 @@ Between stops, decide with the references and keep going.
 - `python audio/voice_prep.py take.mp3 --out voice_en.wav --lang en --text script.txt` gives the clean voice and `words.json`. The word times are the clock of everything: beats, mouths, sound effects, subtitles.
 
 ### Step 2. Production sheet → `references/production_sheet.md`
-- One row per sentence: what the character does (one complete action), a face to camera in every beat, something happening every second, the camera move, the transition.
+- One row per sentence: what the character does (one complete action), a face to camera in every beat, something happening every second, the camera move, and the opening the camera flies through into the next place.
 
 ### Step 3. The set, with an approved still (PBR look) → `references/look_and_light.md`
-- Real materials: scanned CC0 PBR sets from Poly Haven through `pbrSet` (add them to `scripts/fetch_assets.mjs`); desaturate a scan in the shader when its colour is wrong (see `scanned` in `shorts/toraja/world.ts`). Material Maker crashes in this container (no GPU): use scans here, or maps exported on the user's computer.
+- Real materials: scanned CC0 PBR sets from Poly Haven through `pbrSet` (add them to `scripts/fetch_assets.mjs`); desaturate a scan in the shader when its colour is wrong (see `scanned` in `shorts/toraja/world.ts`). Material Maker also runs without a graphics card: see the top of `tools/materials/build.mjs`.
 - Buildings and props with a clear shape: model them in Sculta (`npx sculta-3d@0.4.7 eval --scene --pivot base -o public/<short>/x.glb x.sculta`, UV `unwrap()`, named materials the scene replaces), as `shorts/toraja/assets/tongkonan.sculta`.
 - Far hills: one FastNoiseLite ring (ridged, domain-warped) rising out of the valley floor, not separate balls; sink the valley mesh under it so it never pokes through (`mountainGeo` in `shorts/toraja/world.ts`). Grass: ProcThreeTree grass cards (e.g. Cogon Grass) as instances, knee-high, never on the acting grounds.
 - Write the set's level spec first: every part with its detail, materials, lights and living elements. Then build it complete, once. Never build a basic version to improve later.
@@ -146,14 +155,20 @@ Between stops, decide with the references and keep going.
 - The big gag: silence, charge, hit, a wave, and the world reacting. The hero faces the camera; the people it hits are framed at their own height.
 
 ### Step 6. Camera → `references/camera_and_cuts.md`
+- **ONE FLYING TAKE is the default.** The whole short is one take: the camera travels from face to face inside a place, and flies through an opening into the next place. No hard cut.
+  - Toon look: give a shot its `gate: { at, face, near, fly }` (the opening, in metres) and name the mesh that opens in `build` (`g.userData.gate = mesh`); `toonFilm` does the rest: the
+    flight, the next place alive inside the opening, the landing. A shot without a gate dissolves on the motion. `cut: true` is a hard cut. `npm run test:take` measures it: 0 cuts, and the
+    picture never faster than 60 px per frame.
+  - PBR look: put every station in one list and use `pathAt()`; `flyInto()` and `flyOut()` (`kit/camera/moves.ts`) make the flights.
+  - Choose each opening from the story: the hole the ball made, the furnace the ball goes into, the tunnel that was dug. Never a random door.
 - The camera is also a pure function of the frame (`shipCam` in `layout.ts`). On a moving object, define it in that object's local space.
-- At most 10-12 cuts per short. Inside one place, travel instead of cutting. Moving in almost every frame, but slowly; slow pushes towards a face.
+- A cut only when the story needs a jolt, and never more than 2 in a short. Moving in almost every frame, but slowly; slow pushes towards a face.
 - Fisheye only on purpose (vertical field ≤ 112°); roll ≤ 18°.
 
 ### Step 7. Checkers, before any long render → `references/known_errors.md`
 - `npm run check` measures the camera (cuts, still frames, roll, field, pace) and every contact (hand ≤ 1 cm from its object and never 3 mm inside, planted feet that do not slide, ≥ 3 cm of air between bodies and props). Fix the numbers and run it again until every line says PASS.
 - Camera pace: compare `cameraStats()` of your path with `python tools/camera_ref/measure.py <reference.mp4>`. A reference short measured 57 % of the time moving, flights median 0.7 s, two of 3 s or longer, moving from frame 0. Aim near it: every shot is a take of stations (cut in, rest, fly, land on the word), long flights for the set-up and the big acting stretch.
-- One take (no cuts): put every shot's stations in one list and use `pathAt(stations, f)` instead of `cameraAt`. It passes each station on its frame, never overshoots (monotone Hermite) and turns the view as a direction, so it never flips. Leave a whip of 8-24 f between shots, longer for a farther move. A time jump or a change of place still needs a cut: hide it under a white flash, start a new `pathAt` list there, and declare only those frames as cuts to `checkCamera`. See `shorts/norton/shots.ts` (`TAKES`, `FLASH_CUTS`, `camAt`). Note: `tools/camera_ref/measure.py` counts fast whips as cuts.
+- One take (no cuts): put every shot's stations in one list and use `pathAt(stations, f)` instead of `cameraAt`. It passes each station on its frame, never overshoots (monotone Hermite) and turns the view as a direction, so it never flips. Leave a whip of 8-24 f between shots, longer for a farther move. A time jump changes the light while the take runs (`mixLook`), a change of place goes through an opening. If a cut is needed all the same, hide it under a white flash, start a new `pathAt` list there, and declare only those frames as cuts to `checkCamera`. See `shorts/norton/shots.ts` (`TAKES`, `FLASH_CUTS`, `camAt`). Note: `tools/camera_ref/measure.py` counts fast whips as cuts.
 - `npm run test:face` tests the rigged face (ranges, smooth blends, blink rhythm, lip closures, turn blinks, MediaPipe mapping). Run it after changing `kit/face`.
 - `npm run test:headball` tests the bouncy head (each event, limits, determinism, and that only the head changes). Run it after changing `kit/headball` or a pose function wrapped by `bouncyHead`.
 - Every character is placed in every section where its place is on screen. Nothing vanishes: it leaves, falls or flies out of frame. Anything laid over a surface sits ≥ 4 cm above it (or it flickers). Marks on faces are checked on 1080 crops.

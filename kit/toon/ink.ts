@@ -1,6 +1,6 @@
 // KIT · TOON INK. The thin dark line of the reference on every solid thing: the silhouette (kit/ink.ts, an inverted hull) and the hard
 // edges inside it (box corners, rims), both with one constant width on screen, near and far (2.6 px on a 1080 × 1920 frame).
-//   inkAll(group);     once, after building; userData.noInk on an object keeps it (and its children) clean
+//   inkAll(group);     px = the outline, line = the edges inside it (default the same); once, after building; userData.noInk on an object keeps it (and its children) clean
 import * as THREE from "three";
 import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
@@ -20,19 +20,20 @@ const edges = (g: THREE.BufferGeometry, angle: number) => {
   return l;
 };
 
-export const inkAll = (root: THREE.Object3D, o: { px?: number; angle?: number; edges?: boolean } = {}) => {
+export const inkAll = (root: THREE.Object3D, o: { px?: number; line?: number; angle?: number; edges?: boolean } = {}) => {
   const px = o.px ?? 2.6,
+    line = o.line ?? px,
     list: THREE.Mesh[] = [];
   const mat = new LineMaterial({
     color: 0x2a1812,
-    linewidth: px,
+    linewidth: line,
     worldUnits: false,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
   });
   mat.toneMapped = false;
-  edgeMats.push({ m: mat, px });
+  edgeMats.push({ m: mat, px: line });
   const walk = (n: THREE.Object3D) => {
     if (n.userData.noInk || n.userData.isInk) return;
     if ((n as THREE.Mesh).isMesh) list.push(n as THREE.Mesh);
@@ -51,7 +52,7 @@ export const inkAll = (root: THREE.Object3D, o: { px?: number; angle?: number; e
         l.onBeforeRender = (r) => {
           r.getDrawingBufferSize(size);
           mat.resolution.copy(size);
-          mat.linewidth = (px * size.y) / 1920;
+          mat.linewidth = (line * size.y) / 1920;
         };
         me.add(l);
       }

@@ -2,8 +2,9 @@
 import * as THREE from "three";
 import { toon, type V3 } from "../../kit/toon/look";
 import { inkAll } from "../../kit/toon/ink";
-import { cabinFloor, cabinWall, deckTex, beamTex, flagstones, hullDark, hullRed, sandTex } from "../../kit/toon/tex";
-import { cloud, farRange, island, jungle, leaves, mist, palm, rockArch, seaStack, skyDome, toonSea } from "../../kit/toon/world";
+import { leaves, plant } from "../../kit/toon/plants";
+import { paint } from "../../kit/toon/tex";
+import { cloud, farRange, island, jungle, mist, palm, rockArch, seaStack, skyDome, toonSea } from "../../kit/toon/world";
 import {
   ballPile,
   board,
@@ -113,10 +114,10 @@ export const pirateDeck = () => {
     x0 = -8,
     x1 = x0 + L,
     tip = 12.4,
-    dt = deckTex(),
+    dt = paint("deck"),
     ports = [3.6, 6.4, 9.2, 12],
-    red = hullRed(),
-    dark = hullDark(),
+    red = paint("hull_red"),
+    dark = paint("hull_dark"),
     deckM = toon({ map: dt.map, flat: true });
   g.add(board(L, 0.12, DECK_Z * 2, deckM, dt, [x0 + L / 2, -0.06, 0]));
   const far = bulwark({ L, ports });
@@ -208,7 +209,7 @@ export const pirateDeck = () => {
   const H = 1.85,
     wall = toon({ map: red.map, flat: true }),
     beam = mat.beam(),
-    bt = beamTex(),
+    bt = paint("beam"),
     qx = x0 - 2.2;
   g.add(
     board(0.12, H, DECK_Z * 2, wall, red, [x0 + 0.06, H / 2, 0]),
@@ -299,7 +300,7 @@ export const pirateDeck = () => {
   s2.position.set(2.2, 3.1, -0.9);
   s2.rotation.y = 0.35;
   g.add(s1, s2);
-  g.add(put(ropeCoil(0.34, 5), [0.3, 0, 1.6]), contact(0.3, 1.6, 0.5));
+  g.add(put(ropeCoil(0.34), [0.3, 0, 1.6]), contact(0.3, 1.6, 0.5));
   g.add(put(bucket(), [-3.3, 0, -1.7]), contact(-3.3, -1.7, 0.33));
   g.add(put(ballPile(4, 0.085), [-5.9, 0, -2.2]), contact(-5.9, -2.15, 0.5));
   g.add(put(flag("pirate", 1.3, 3.4), [-12.2, 1.9, 0]));
@@ -309,9 +310,9 @@ export const pirateDeck = () => {
 /** the hold: plank walls, low beams, a window, barrels, a chest */
 export const hold = () => {
   const g = new THREE.Group(),
-    ft = cabinFloor(),
-    wt = cabinWall(),
-    bt = beamTex(),
+    ft = paint("cabin_floor"),
+    wt = paint("cabin_wall"),
+    bt = paint("beam"),
     L = 11,
     W = 6.4,
     H = 2.45,
@@ -371,7 +372,7 @@ export const hold = () => {
   ] as const)
     add(oakBarrel({ h, seed: sd }), [x, 0, z], 0.5);
   add(crate({ w: 0.9, h: 0.6, text: "SALT" }), [-4.75, 0, -0.9], 0.6, PI / 2 + 0.1);
-  add(ropeCoil(0.32, 5), [2.9, 0, 2.5], 0.45);
+  add(ropeCoil(0.32), [2.9, 0, 2.5], 0.45);
   add(crate({ w: 0.8, h: 0.55 }), [0.3, 0, 2.75], 0.6, 0.05);
   return g;
 };
@@ -379,11 +380,11 @@ export const hold = () => {
 /** the beach battery: furnace, flagstones, palms, jungle hill, the sea behind */
 export const battery = () => {
   const g = new THREE.Group(),
-    st = sandTex(),
-    fl = flagstones();
+    st = paint("sand"),
+    fl = paint("flagstone");
   g.add(skyDome(), toonSea(-0.7));
   const land = island({
-    shore: (a) => 26 + 3 * Math.sin(a * 3 + 1) + 2 * Math.sin(a * 5) - 9 * Math.exp(-((a - 5.35) ** 2) / 0.25),
+    shore: (a) => 26 + 3 * Math.sin(a * 3 + 1) + 2 * Math.sin(a * 5) - 2 * Math.exp(-((a - 5.35) ** 2) / 0.25),
     sea: -0.7,
     tex: st.map,
   });
@@ -402,8 +403,8 @@ export const battery = () => {
   g.userData.gun = c;
   g.add(
     jungle({ at: [-22, -3, -52], w: 74, h: 26, d: 34, n: 1500 }),
-    jungle({ at: [-34, -1, 14], w: 26, h: 9, d: 30, n: 320, seed: 8 }),
-    jungle({ at: [-4, -1, 33], w: 44, h: 8, d: 12, n: 320, seed: 9 }),
+    jungle({ at: [-34, -1, 14], w: 30, h: 9, d: 24, n: 320, seed: 8, turn: PI / 2 }),
+    jungle({ at: [-4, -1, 35], w: 44, h: 8, d: 20, n: 320, seed: 9, turn: PI }),
     farRange(-330, 420, 34, 5),
   );
   for (const [x, z, h, l] of [
@@ -413,17 +414,23 @@ export const battery = () => {
     [6.2, -7.5, 4.6, 0.1],
     [9.5, -5, 4.8, -0.16],
   ] as const) {
-    const p = palm({ at: [x, 0, z], h, lean: l, seed: Math.round(h * 10) });
-    inkAll(p, { px: 2, edges: false });
-    g.add(p, contact(x, z, 0.8));
+    g.add(palm({ at: [x, 0, z], h, lean: l, seed: Math.round(h * 10) }), contact(x, z, 0.8));
   }
-  for (const [x, z] of [
-    [-6, -5],
-    [7.6, -2],
-    [11, 1],
-    [5.5, -6],
+  for (const [kind, x, z, h] of [
+    ["banana", -5.6, -4.4, 3.2],
+    ["monstera", -4.2, -3.2, 1.3],
+    ["fern", -3.4, -2.4, 0.8],
+    ["hazel", -7.4, -3.4, 1.7],
+    ["banana", 6.4, -5.4, 3],
+    ["monstera", 7.4, -2.4, 1.4],
+    ["fern", 3.2, -2.8, 0.8],
+    ["hazel", 8.8, -3.4, 1.6],
+    ["mango", 8.4, -9.6, 7],
+    ["fig", -12, -13, 9],
+    ["fern", 10.4, 0.6, 0.9],
+    ["hawthorn", 11.6, 1.6, 1.7],
   ] as const)
-    g.add(leaves(7, 3 + x, (_i, r) => ({ p: [x + r() * 1.4, 0.2 + 0.3 * r(), z + r() * 0.8], s: 0.3 + 0.2 * r(), k: 0.75 })));
+    g.add(plant(kind, { at: [x, 0, z], h, k: 0.55, seed: Math.round(x * 7 + 100) }), contact(x, z, 0.3 * h));
   for (const [x, y, z, w, sd] of [
     [60, 110, -380, 70, 1],
     [-120, 130, -380, 90, 2],

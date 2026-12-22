@@ -1,0 +1,197 @@
+// KIT · TOON MODELS. The things of the sets, modelled in Sculta (tools/props/*.sculta → public/props/*.glb) and painted here with the kit's paints.
+//   const b = model("barrel", { px: HERO_INK, hide: ["well"] });      a ready, inked copy; its parts keep their Sculta names: b.getObjectByName("head")
+// A material of the model is known by its name: steel, iron, brass, hoop, gold (metals), dark; the name of a paint in public/mat (its colour then
+// tints the paint); any other name = its own plain colour. roughness under 0.5 = a round highlight.
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { metal, toon } from "./look";
+import { inkAll } from "./ink";
+import { hasPaint, paint, rng, type Tex } from "./tex";
+
+const memo = <T>(f: () => T) => {
+  let v: T | undefined;
+  return () => (v ??= f());
+};
+/** the materials of the sets, made once */
+export const mat = {
+  steel: memo(() => metal("steel")),
+  iron: memo(() => metal("iron")),
+  brass: memo(() => metal("brass", { spec: 0.6 })),
+  hoop: memo(() => metal("hoop")),
+  gold: memo(() => metal("brass", { spec: 0.9 })),
+  beam: memo(() => toon({ map: paint("beam").map, shade: "#b8a49c", flat: true })),
+  dark: memo(() => toon({ color: "#2a1c20", glow: 0.6 })),
+  ball: memo(() => toon({ color: "#3a3c4a", spec: 1 })),
+  tar: memo(() => toon({ color: "#2b1d1f" })),
+  coal: memo(() => toon({ map: paint("coal").map, glow: 0.92 })),
+};
+const STOCK: Record<string, () => THREE.Material> = {
+  steel: mat.steel,
+  iron: mat.iron,
+  brass: mat.brass,
+  hoop: mat.hoop,
+  gold: mat.gold,
+  dark: mat.dark,
+};
+
+/** UVs in repeats of a paint. Boards: each separate piece has the grain along its longest side, its own stretch of the paint and its own row, so no two
+ * look alike and the seams of the paint fall between the pieces. Level paints (brick, wicker): one upright pattern over the whole model. */
+const layPaint = (g: THREE.BufferGeometry, t: Tex, seed: number) => {
+  const P = g.attributes.position,
+    n = P.count,
+    uv = new Float32Array(n * 2),
+    p = new THREE.Vector3(),
+    a = new THREE.Vector3(),
+    b = new THREE.Vector3(),
+    c = new THREE.Vector3(),
+    N: THREE.Vector3[] = [];
+  for (let i = 0; i < n; i += 3) {
+    a.fromBufferAttribute(P, i);
+    b.fromBufferAttribute(P, i + 1);
+    c.fromBufferAttribute(P, i + 2);
+    N.push(b.sub(a).cross(c.sub(a)).normalize().clone());
+  }
+  if (t.level) {
+    for (let i = 0; i < n; i++) {
+      const f = N[(i / 3) | 0];
+      uv[2 * i] = (Math.abs(f.x) > 0.7 ? P.getZ(i) : P.getX(i)) / t.size[0];
+      uv[2 * i + 1] = (Math.abs(f.y) > 0.7 ? P.getZ(i) : P.getY(i)) / t.size[1];
+    }
+    g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    return;
+  }
+  // the separate pieces: corners that share a place belong together
+  const at = new Map<string, number>(),
+    up = Array.from({ length: n }, (_, i) => i),
+    root = (i: number): number => (up[i] === i ? i : (up[i] = root(up[i])));
+  for (let i = 0; i < n; i++) {
+    const k = `${Math.round(P.getX(i) * 5000)},${Math.round(P.getY(i) * 5000)},${Math.round(P.getZ(i) * 5000)}`,
+      j = at.get(k);
+    if (j === undefined) at.set(k, i);
+    else up[root(i)] = root(j);
+    if (i % 3) up[root(i)] = root(i - 1);
+  }
+  const pieces = new Map<number, number[]>();
+  for (let i = 0; i < n; i++) {
+    const r = root(i);
+    if (!pieces.has(r)) pieces.set(r, []);
+    pieces.get(r)!.push(i);
+  }
+  const r = rng(seed),
+    row = t.row ?? t.size[1];
+  for (const ids of pieces.values()) {
+    const box = new THREE.Box3(),
+      m = new THREE.Vector3(),
+      C = [0, 0, 0, 0, 0, 0];
+    ids.forEach((i) => box.expandByPoint(p.fromBufferAttribute(P, i)));
+    box.getCenter(m);
+    ids.forEach((i) => {
+      p.fromBufferAttribute(P, i).sub(m);
+      [p.x * p.x, p.y * p.y, p.z * p.z, p.x * p.y, p.x * p.z, p.y * p.z].forEach((v, k) => (C[k] += v / ids.length));
+    });
+    // its long direction (the main axis of its corners)
+    const L = new THREE.Vector3(C[0] + 1e-9, C[1], C[2]).normalize();
+    for (let k = 0; k < 40; k++)
+      L.set(C[0] * L.x + C[3] * L.y + C[4] * L.z, C[3] * L.x + C[1] * L.y + C[5] * L.z, C[4] * L.x + C[5] * L.y + C[2] * L.z).normalize();
+    const e1 = new THREE.Vector3(Math.abs(L.y) > 0.9 ? 1 : 0, Math.abs(L.y) > 0.9 ? 0 : 1, 0).cross(L).normalize(),
+      e2 = L.clone().cross(e1),
+      long = ids.reduce((s, i) => s + p.fromBufferAttribute(P, i).sub(m).dot(L) ** 2, 0) / ids.length,
+      dirs = new Set(
+        ids
+          .map((i) => N[(i / 3) | 0])
+          .filter((f) => Math.abs(f.dot(L)) < 0.5)
+          .map((f) => Math.round((Math.atan2(f.dot(e2), f.dot(e1)) / Math.PI) * 12)),
+      ),
+      round = dirs.size > 9 && long > 0.8 * (C[0] + C[1] + C[2]), // a turned pole: the paint is wrapped round it
+      R = round ? ids.reduce((s, i) => s + Math.hypot(p.fromBufferAttribute(P, i).sub(m).dot(e1), p.dot(e2)), 0) / ids.length : 0,
+      V = new THREE.Vector3(),
+      q: [number, number][] = ids.map((i) => {
+        const f = N[(i / 3) | 0],
+          end = Math.abs(f.dot(L)) > 0.9;
+        p.fromBufferAttribute(P, i).sub(m);
+        if (end) return [p.dot(e1), p.dot(e2)];
+        if (!round) return [p.dot(L), p.dot(V.copy(f).cross(L).normalize())];
+        const mid = Math.atan2(f.dot(e2), f.dot(e1)); // measured from the middle of its face, so the paint never folds at the back
+        let w = Math.atan2(p.dot(e2), p.dot(e1)) - mid;
+        w -= 2 * Math.PI * Math.round(w / (2 * Math.PI));
+        return [p.dot(L), (mid + w) * R];
+      }),
+      wide = 2 * q.reduce((s, v) => Math.max(s, Math.abs(v[1])), 0),
+      du = r() * t.size[0],
+      dv = row * Math.floor(r() * 64) + (wide <= row ? row / 2 : wide / 2);
+    ids.forEach((i, k) => {
+      uv[2 * i] = (q[k][0] + du) / t.size[0];
+      uv[2 * i + 1] = (q[k][1] + dv) / t.size[1];
+    });
+  }
+  g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+};
+
+const models = new Map<string, THREE.Group>();
+/** loads every model of public/props. toonFilm does it in init, after loadPaints */
+export const loadModels = async (url: (p: string) => string) => {
+  if (models.size) return;
+  const res = await fetch(url("props/index.json"));
+  if (!res.ok) throw new Error("public/props is missing: npm run props");
+  const ld = new GLTFLoader();
+  await Promise.all(
+    ((await res.json()) as string[]).map(async (n) => {
+      const g = (await ld.loadAsync(url(`props/${n}.glb`))).scene;
+      g.updateMatrixWorld(true);
+      const made = new Map<THREE.Material, THREE.Material>();
+      let seed = 1;
+      g.traverse((o) => {
+        const me = o as THREE.Mesh;
+        if (!me.isMesh) return;
+        const src = me.material as THREE.MeshStandardMaterial,
+          geo = me.geometry.index ? me.geometry.toNonIndexed() : me.geometry,
+          t = hasPaint(src.name) && !STOCK[src.name] ? paint(src.name) : null;
+        me.geometry = geo;
+        if (t) layPaint(geo, t, seed++);
+        else if (!geo.attributes.uv) geo.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
+        if (!made.has(src)) {
+          // boards and boxes take one even tone a face, round things a soft one: read from the normals
+          const P = geo.attributes.position,
+            Q = geo.attributes.normal,
+            v = [0, 1, 2].map(() => new THREE.Vector3());
+          let even = 0;
+          for (let i = 0; i < P.count; i += 3) {
+            v.forEach((w, k) => w.fromBufferAttribute(P, i + k));
+            even += Number(v[1].sub(v[0]).cross(v[2].sub(v[0])).normalize().dot(v[0].fromBufferAttribute(Q, i)) > 0.999);
+          }
+          const m =
+            STOCK[src.name]?.() ??
+            toon({
+              map: t?.map,
+              color: "#" + src.color.getHexString(),
+              flat: even * 3 > P.count * 0.5,
+              spec: src.roughness < 0.5 ? 1.2 - 2 * src.roughness : 0,
+            });
+          made.set(src, m);
+        }
+        me.material = made.get(src)!;
+        me.userData.paint = src.name;
+        me.userData.noInk = src.name === "dark"; // bolts and gaps are black already
+        me.castShadow = me.receiveShadow = true;
+      });
+      models.set(n, g);
+    }),
+  );
+};
+/** a copy of a model. hide: parts left out; mats: other materials for some names; px and line: width of the outline and of the lines inside it */
+export const model = (
+  name: string,
+  o: { px?: number; line?: number; angle?: number; hide?: string[]; mats?: Record<string, THREE.Material> } = {},
+) => {
+  const src = models.get(name);
+  if (!src)
+    throw new Error(models.size ? `no model "${name}" in public/props, it has: ${[...models.keys()].join(", ")}` : "loadModels() has not run");
+  const g = src.clone(true);
+  o.hide?.forEach((n) => g.getObjectByName(n)!.removeFromParent());
+  g.traverse((q) => {
+    const m = o.mats?.[q.userData.paint];
+    if (m) (q as THREE.Mesh).material = m;
+  });
+  inkAll(g, { px: o.px ?? 2.6, line: o.line, angle: o.angle });
+  return g;
+};

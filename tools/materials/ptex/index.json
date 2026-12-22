@@ -1,0 +1,186 @@
+{
+ "deck": {
+  "size": [
+   3.2,
+   1.52
+  ],
+  "level": false,
+  "row": 0.19
+ },
+ "hull_red": {
+  "size": [
+   3.2,
+   1.92
+  ],
+  "level": false,
+  "row": 0.24
+ },
+ "hull_dark": {
+  "size": [
+   3.2,
+   1.92
+  ],
+  "level": false,
+  "row": 0.24
+ },
+ "cabin_wall": {
+  "size": [
+   3.2,
+   1.68
+  ],
+  "level": false,
+  "row": 0.21
+ },
+ "cabin_floor": {
+  "size": [
+   3.2,
+   1.6
+  ],
+  "level": false,
+  "row": 0.2
+ },
+ "beam": {
+  "size": [
+   3.2,
+   0.8
+  ],
+  "level": false,
+  "row": 0.4
+ },
+ "crate": {
+  "size": [
+   1.6,
+   0.8
+  ],
+  "level": false,
+  "row": 0.2
+ },
+ "mast": {
+  "size": [
+   3.2,
+   1.28
+  ],
+  "level": false,
+  "row": 0.16
+ },
+ "staves": {
+  "size": [
+   1.6,
+   1.12
+  ],
+  "level": false,
+  "row": 0.14
+ },
+ "brick": {
+  "size": [
+   2.2,
+   2.2
+  ],
+  "level": true
+ },
+ "brick_hot": {
+  "size": [
+   2.2,
+   2.2
+  ],
+  "level": true
+ },
+ "flagstone": {
+  "size": [
+   3.6,
+   3.6
+  ],
+  "level": true
+ },
+ "block": {
+  "size": [
+   2.4,
+   2.4
+  ],
+  "level": true
+ },
+ "sand": {
+  "size": [
+   4,
+   4
+  ],
+  "level": false
+ },
+ "plaster": {
+  "size": [
+   3,
+   3
+  ],
+  "level": false
+ },
+ "painted_floor": {
+  "size": [
+   3,
+   3
+  ],
+  "level": false
+ },
+ "lawn": {
+  "size": [
+   4,
+   4
+  ],
+  "level": false
+ },
+ "coal": {
+  "size": [
+   1.6,
+   1.6
+  ],
+  "level": false
+ },
+ "cliff": {
+  "size": [
+   10,
+   20
+  ],
+  "level": false
+ },
+ "fields": {
+  "size": [
+   150,
+   150
+  ],
+  "level": false
+ },
+ "sail": {
+  "size": [
+   1,
+   1
+  ],
+  "level": false
+ },
+ "wicker": {
+  "size": [
+   0.36,
+   0.36
+  ],
+  "level": true
+ },
+ "gingham": {
+  "size": [
+   0.12,
+   0.12
+  ],
+  "level": true
+ },
+ "bark": {
+  "size": [
+   1.2,
+   1.8
+  ],
+  "level": false
+ },
+ "palm_bark": {
+  "size": [
+   1,
+   1
+  ],
+  "level": false
+ }
+}

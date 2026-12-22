@@ -1,0 +1,8 @@
+# Telegraph pole, 7 m: two cross arms along X with iron braces, glass insulators where the wires hang, climbing pegs
+pole = cone(0.115, 0.07, 7, segs=16) | align(z, min, 0) | mat("pole", color=(0.4, 0.29, 0.25))
+arms = box(1.9, 0.1, 0.12, at=(0, -0.09, 6.65)) | add(box(1.5, 0.1, 0.12, at=(0, -0.09, 6.05))) | mat("pole", color=(0.44, 0.31, 0.27))
+_br = box(0.62, 0.014, 0.03)
+braces = _br | rot(0, -38, 0) | move(0.24, -0.145, 6.42) | add(_br | rot(0, 38, 0) | move(-0.24, -0.145, 6.42)) | add(_br | rot(0, -38, 0) | move(0.24, -0.145, 5.82)) | add(_br | rot(0, 38, 0) | move(-0.24, -0.145, 5.82)) | mat("pole_iron", color=(0.27, 0.23, 0.29))
+_ins = revolve([(0, 0), (0.014, 0), (0.014, 0.045), (0.04, 0.05), (0.043, 0.075), (0.032, 0.09), (0.04, 0.1), (0.036, 0.13), (0.018, 0.145), (0, 0.147)], segs=16)
+insulators = _ins | move(-0.85, -0.09, 6.71) | add(_ins | move(0.85, -0.09, 6.71)) | add(_ins | move(-0.45, -0.09, 6.71)) | add(_ins | move(0.45, -0.09, 6.71)) | add(_ins | move(-0.65, -0.09, 6.11)) | add(_ins | move(0.65, -0.09, 6.11)) | mat("glass_green", color=(0.6, 0.78, 0.72), roughness=0.2)
+pegs = cyl(0.012, 0.34, segs=8, axis=x, at=[(0, 0, 2.4 + 0.42 * i) for i in range(8)]) | mat("pole_iron", color=(0.27, 0.23, 0.29))

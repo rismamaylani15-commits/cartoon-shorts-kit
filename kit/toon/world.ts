@@ -2,7 +2,8 @@
 // lavender sea stacks with green crowns, vines and waterfalls, palms, jungle hills, pale far mountains. Everything takes its colour from setLook.
 import * as THREE from "three";
 import { LOOK_GLSL, U, toon, rgb, type V3 } from "./look";
-import { paintTex, rng, inkLine } from "./tex";
+import { leaves, plant, plants } from "./plants";
+import { paint, paintTex, rng } from "./tex";
 
 const shader = (o: {
   v?: string;
@@ -191,131 +192,13 @@ export const toonSea = (y = 0) => {
 };
 
 // ---------- rock ----------
-const rockTex = () =>
-  paintTex(
-    "rockwall",
-    1024,
-    2048,
-    [10, 20],
-    (x, r) => {
-      x.fillStyle = "#ffffff";
-      x.fillRect(0, 0, 1024, 2048);
-      for (let i = 0; i < 70; i++) {
-        const X = r() * 1024,
-          Y = r() * 2048,
-          w = 30 + 90 * r(),
-          h = 200 + 500 * r();
-        x.fillStyle = r() > 0.5 ? "rgba(120,70,60,0.07)" : "rgba(255,240,220,0.2)";
-        for (const d of [0, -2048]) {
-          x.beginPath();
-          x.moveTo(X, Y + d);
-          x.lineTo(X + w * 0.6, Y + d + h * 0.2);
-          x.lineTo(X + w * 0.4, Y + d + h);
-          x.lineTo(X - w * 0.3, Y + d + h * 0.8);
-          x.fill();
-        }
-      }
-      x.strokeStyle = "rgba(95,60,72,0.5)";
-      for (let i = 0; i < 44; i++) {
-        const X = r() * 1024,
-          Y = r() * 1900,
-          L = 90 + 330 * r();
-        inkLine(x, r, X, Y, X + (r() - 0.5) * 40, Y + L, 2 + 2.5 * r(), 7);
-      }
-      x.strokeStyle = "rgba(95,60,72,0.3)";
-      for (let i = 0; i < 16; i++) {
-        const X = r() * 1024,
-          Y = r() * 2048;
-        inkLine(x, r, X, Y, X + 60 + 120 * r(), Y + (r() - 0.5) * 30, 2, 5);
-      }
-    },
-    5,
-  );
-let M: { rock: THREE.Material; leaf: THREE.Material; ledge: THREE.Material; vine: THREE.Material } | null = null;
+let M: { rock: THREE.Material; ledge: THREE.Material; vine: THREE.Material } | null = null;
 const mats = () =>
   (M ??= {
-    rock: toon({ map: rockTex().map, color: "#fbd2a6", shade: "#84789f", flat: true, fog: 0.5 }),
-    leaf: toon({ color: "#ffffff", shade: "#5c8f86", side: THREE.DoubleSide, vertexColors: true }),
+    rock: toon({ map: paint("cliff").map, color: "#fbd2a6", shade: "#84789f", flat: true, fog: 0.5 }),
     ledge: toon({ color: "#4f9d4c", shade: "#2c6a55", side: THREE.DoubleSide }),
     vine: toon({ color: "#3f7f45", shade: "#2c5f50" }),
   });
-
-/** one clump: a dark round core and pointed leaves standing out of it, so that the edge of a crown reads as leaves */
-let CL: THREE.BufferGeometry | null = null;
-const clump = () => {
-  if (CL) return CL;
-  const r = rng(4),
-    core = new THREE.IcosahedronGeometry(0.8, 1),
-    pos = [...(core.attributes.position.array as Float32Array)],
-    nor: number[] = [],
-    col: number[] = [];
-  for (let i = 0; i < pos.length; i += 3) {
-    const l = Math.hypot(pos[i], pos[i + 1], pos[i + 2]);
-    nor.push(pos[i] / l, pos[i + 1] / l, pos[i + 2] / l);
-    const v = 0.5 + 0.22 * (pos[i + 1] / l);
-    col.push(v, v, v);
-  }
-  for (let i = 0; i < 95; i++) {
-    const y = 1 - (2 * (i + 0.5)) / 95,
-      a = i * 2.39996,
-      q = Math.sqrt(1 - y * y),
-      n = new THREE.Vector3(Math.cos(a) * q, y, Math.sin(a) * q),
-      t = new THREE.Vector3(r() - 0.5, r() - 0.75, r() - 0.5).cross(n).normalize(),
-      d = n
-        .clone()
-        .multiplyScalar(0.45)
-        .add(new THREE.Vector3(r() - 0.5, -0.25 - 0.4 * r(), r() - 0.5))
-        .normalize(),
-      L = 0.36 + 0.2 * r(),
-      w = 0.13 + 0.05 * r(),
-      b = n.clone().multiplyScalar(0.72),
-      m = b.clone().addScaledVector(d, L * 0.5),
-      e = b.clone().addScaledVector(d, L),
-      k = 0.8 + 0.3 * r();
-    for (const [p, s] of [
-      [b, 0.62],
-      [m.clone().addScaledVector(t, w), 0.95],
-      [e, 1.12],
-      [b, 0.62],
-      [e, 1.12],
-      [m.clone().addScaledVector(t, -w), 0.8],
-    ] as [THREE.Vector3, number][]) {
-      pos.push(p.x, p.y, p.z);
-      nor.push(n.x, n.y, n.z);
-      col.push(k * s, k * s, k * s);
-    }
-  }
-  CL = new THREE.BufferGeometry();
-  CL.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  CL.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
-  CL.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  CL.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
-  return CL;
-};
-/** a leafy mass: green balls in three tones over a shape given by place(i, r) → position and radius */
-export const leaves = (n: number, seed: number, place: (i: number, r: () => number) => { p: V3; s: number; k?: number }) => {
-  const im = new THREE.InstancedMesh(clump(), mats().leaf, n),
-    r = rng(seed),
-    o = new THREE.Object3D(),
-    c = new THREE.Color(),
-    dark = rgb("#33795a"),
-    light = rgb("#86cf5c");
-  for (let i = 0; i < n; i++) {
-    const q = place(i, r);
-    o.position.set(...q.p);
-    o.scale.set(q.s, q.s * 0.86, q.s);
-    o.rotation.set(r() * 3, r() * 3, 0);
-    o.updateMatrix();
-    im.setMatrixAt(i, o.matrix);
-    const v = dark.clone().lerp(light, Math.min(1, Math.max(0, (q.k ?? 0.5) + (r() - 0.5) * 0.45)));
-    c.setRGB(v.x, v.y, v.z);
-    im.setColorAt(i, c);
-  }
-  im.castShadow = true;
-  im.receiveShadow = false;
-  im.frustumCulled = false;
-  return im;
-};
 
 /** a pillar of stacked blocks: uneven corners, a notch between two blocks, flat faces */
 const stack = (r: () => number, H: number, R: number, o: { sides?: number; top?: number; flat?: number } = {}) => {
@@ -456,6 +339,8 @@ const vines = (R: number, y: number, n: number, L: number, r: () => number, flat
   return g;
 };
 
+/** the greens on top of the rocks: far away, so paler than a bush at the beach */
+const CROWN = { dark: "#a4e6b0", light: "#efffc4" };
 /** a sea stack like the reference: H tall, R wide; crown = green top, fall = a waterfall on the side facing `face` */
 export const seaStack = (o: {
   at: V3;
@@ -487,12 +372,17 @@ export const seaStack = (o: {
     const rt = o.R * (o.top ?? 0.92);
     g.add(new THREE.Mesh(ledge(rt * 1.04, o.H, o.R * 0.3, r, fl), mats().ledge), vines(rt, o.H, 10, o.R * 1.1, r, fl));
     g.add(
-      leaves(Math.round(46 * cr), (o.seed ?? 1) + 50, (_i, q) => {
-        const a = q() * 6.28,
-          d = Math.sqrt(q()) * rt * 1.18,
-          h = (1 - (d / rt / 1.2) ** 2) * o.R * 0.5 * q();
-        return { p: [Math.cos(a) * d, o.H + h + o.R * 0.02, Math.sin(a) * d * fl], s: o.R * (0.12 + 0.13 * q()), k: 0.15 + h / o.R };
-      }),
+      leaves(
+        Math.round(46 * cr),
+        (o.seed ?? 1) + 50,
+        (_i, q) => {
+          const a = q() * 6.28,
+            d = Math.sqrt(q()) * rt * 1.18,
+            h = (1 - (d / rt / 1.2) ** 2) * o.R * 0.5 * q();
+          return { p: [Math.cos(a) * d, o.H + h + o.R * 0.02, Math.sin(a) * d * fl], s: o.R * (0.12 + 0.13 * q()), k: 0.3 + h / o.R };
+        },
+        CROWN,
+      ),
     );
   }
   if (o.fall !== undefined && o.fall !== null)
@@ -537,7 +427,7 @@ export const rockArch = (a: V3, b: V3, H: number, thick: number, depth: number, 
   const uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 10, uv.getY(i) / 20);
   g.add(new THREE.Mesh(geo, mats().rock));
-  g.add(leaves(46, seed + 9, (i, q) => ({ p: [L * q(), H + thick * 0.06, depth * q()], s: thick * (0.1 + 0.12 * q()), k: 0.25 + 0.4 * q() })));
+  g.add(leaves(54, seed + 9, (i, q) => ({ p: [L * q(), H + thick * 0.16, depth * q()], s: thick * (0.16 + 0.14 * q()), k: 0.3 + 0.4 * q() }), CROWN));
   for (let i = 0; i < 12; i++) {
     const x = L * (0.12 + 0.76 * r()),
       l = thick * (0.4 + 1.1 * r());
@@ -656,84 +546,32 @@ export const island = (o: { shore: (a: number) => number; sea: number; tex: THRE
 };
 
 // ---------- palms and hills ----------
-export const palm = (o: { at: V3; h?: number; lean?: number; seed?: number; turn?: number }) => {
-  const r = rng(o.seed ?? 1),
-    h = o.h ?? 5,
-    g = new THREE.Group(),
-    ln = o.lean ?? 0.12,
-    trunkM = toon({ color: "#b5854a" }),
-    P = Array.from({ length: 9 }, (_, i) => {
-      const t = i / 8;
-      return new THREE.Vector3(ln * h * t * t, h * t, 0);
-    });
-  const geo: THREE.Mesh[] = [];
-  for (let i = 0; i < 8; i++) {
-    const a = P[i],
-      b = P[i + 1],
-      m = new THREE.Mesh(
-        new THREE.CylinderGeometry(h * (0.026 - 0.0011 * i) * 1.12, h * (0.026 - 0.0011 * i) * 0.94, a.distanceTo(b) * 1.03, 9),
-        trunkM,
-      );
-    m.position.copy(a).lerp(b, 0.5);
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
-    m.castShadow = true;
-    geo.push(m);
-  }
-  g.add(...geo);
-  const top = P[8],
-    L = h * 0.42,
-    leafM = toon({ color: "#3f9a4a", shade: "#1f6a4c", side: THREE.DoubleSide });
-  for (let k = 0; k < 9; k++) {
-    const az = (k / 9) * 6.28 + r(),
-      up = 0.35 + 0.35 * r(),
-      n = 8,
-      pos: number[] = [];
-    const pt = (t: number): THREE.Vector3 => new THREE.Vector3(Math.cos(az) * L * t, L * (up * t - 0.95 * t * t), Math.sin(az) * L * t),
-      side = new THREE.Vector3(-Math.sin(az), 0, Math.cos(az));
-    for (let i = 0; i < n; i++) {
-      const a = pt(i / n),
-        b = pt((i + 1) / n),
-        wa = L * 0.13 * Math.sin(Math.PI * Math.min(1, i / n + 0.12)),
-        wb = L * 0.13 * Math.sin(Math.PI * Math.min(1, (i + 0.62) / n + 0.12));
-      for (const s of [-1, 1]) {
-        const A = a
-            .clone()
-            .addScaledVector(side, s * wa)
-            .setY(a.y - wa * 0.75),
-          B = b
-            .clone()
-            .addScaledVector(side, s * wb)
-            .setY(b.y - wb * 1.15);
-        pos.push(a.x, a.y, a.z, A.x, A.y, A.z, b.x, b.y, b.z, b.x, b.y, b.z, A.x, A.y, A.z, B.x, B.y, B.z);
-      }
-    }
-    const gg = new THREE.BufferGeometry();
-    gg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    gg.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
-    gg.computeVertexNormals();
-    const m = new THREE.Mesh(gg, leafM);
-    m.position.copy(top);
-    m.castShadow = true;
-    g.add(m);
-  }
-  g.position.set(...o.at);
+export const palm = (o: { at: V3; h?: number; lean?: number; seed?: number; turn?: number }) =>
+  plant("palm", { ...o, h: o.h ?? 5, lean: -(o.lean ?? 0) });
+/** a jungle hill: half a dome of bushes with tall trees and palms standing out of it; its full side looks along +Z, `turn` turns it to the lens */
+export const jungle = (o: { at: V3; w: number; h: number; d: number; n?: number; seed?: number; turn?: number }) => {
+  const n = o.n ?? 1100,
+    on = (r: () => number) => {
+      const a = Math.PI * r(),
+        k = Math.sqrt(r()),
+        up = Math.sqrt(1 - k * k);
+      return { p: [Math.cos(a) * k * o.w * 0.5, up * o.h, Math.sin(a) * o.d * k * 0.5] as V3, up };
+    },
+    s = 1.75 * Math.sqrt((o.w * o.h) / n);
+  const g = new THREE.Group().add(
+    leaves(n, o.seed ?? 4, (i, r) => {
+      const { p, up } = on(r),
+        a = (Math.PI * 6 * (i + 0.5)) / n;
+      if (i < n / 6) return { p: [Math.cos(a) * o.w * 0.5, s * 0.5, Math.sin(a) * o.d * 0.5], s: s * (0.9 + 0.4 * r()), k: 0.1 + 0.25 * r() }; // a closed foot: no sky under the hill
+      return { p, s: s * (0.65 + 0.7 * r()), k: 0.15 + 0.5 * up * r() + 0.2 * r() };
+    }),
+    plants(["fig_far", "mango_far", "palm_far"], Math.round(n / 24), (o.seed ?? 4) + 1, (i, r) => ({
+      p: on(r).p,
+      h: s * (3 + r()) * (i % 3 === 2 ? 1.3 : 1),
+      k: 0.35 + 0.4 * r(),
+    })),
+  );
   g.rotation.y = o.turn ?? 0;
-  return g;
-};
-/** a jungle hill: a dome of tree crowns */
-export const jungle = (o: { at: V3; w: number; h: number; d: number; n?: number; seed?: number }) => {
-  const g = leaves(o.n ?? 1100, o.seed ?? 4, (_i, r) => {
-    const a = Math.PI * r(),
-      k = Math.sqrt(r()),
-      x = Math.cos(a) * k,
-      hh = Math.sqrt(Math.max(0, 1 - k * k));
-    return {
-      p: [x * o.w * 0.5, hh * o.h, Math.sin(a) * o.d * k * 0.5],
-      s: 1.75 * Math.sqrt((o.w * o.h) / (o.n ?? 1100)) * (0.65 + 0.7 * r()),
-      k: 0.15 + 0.5 * hh * r() + 0.2 * r(),
-    };
-  });
   g.position.set(...o.at);
-  g.userData.noInk = true;
   return g;
 };

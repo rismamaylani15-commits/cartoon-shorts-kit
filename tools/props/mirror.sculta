@@ -1,0 +1,37 @@
+# The great mirror: 1.5 x 2.1 m, an arched carved gold frame standing on a wooden easel. "glass" is the silver (its picture is made in code)
+_c = [(3 * pow(1 - k / 14, 2) * k / 14, 3 * (1 - k / 14) * k * k / 196, pow(1 - k / 14, 3), k * k * k / 2744) for k in range(15)]
+_d = [(3 * (1 - k / 14) * k * k / 196, 3 * pow(1 - k / 14, 2) * k / 14, k * k * k / 2744, pow(1 - k / 14, 3)) for k in range(1, 15)]
+def outline(w, h, t, m) = [(0 - w, m), (w, m)] + [(w * (p + 0.92 * q + 0.5 * r), p * h + q * (0.25 * h + 0.75 * t) + (r + e) * t) for (q, r, p, e) in _c] + [(0 - w * (p + 0.92 * q + 0.5 * r), p * h + q * (0.25 * h + 0.75 * t) + (r + e) * t) for (q, r, p, e) in _d]
+def arch(m) = outline(0.75 - m, 1.68 - 0.3 * m, 2.1 - m, m)   # the inner edge of the frame, m metres in
+def ring(a, b, y0, y1) = extrude2d(arch(a), y0, y1, holes=[arch(b)]) | rot(90, 0, 0) | move(0, 0, 0.34)
+frame = ring(0, 0.032, -0.05, 0.085) | mat("gilt", color=(0.84, 0.64, 0.23), roughness=0.4)
+cove = ring(0.03, 0.155, -0.04, 0.045) | mat("gilt", color=(0.8, 0.59, 0.19))
+inlay = ring(0.05, 0.088, 0.04, 0.062) | mat("gilt_dark", color=(0.55, 0.37, 0.12))
+lip = ring(0.15, 0.178, -0.03, 0.08) | add(ring(0.178, 0.205, -0.03, 0.058)) | mat("gilt", color=(0.84, 0.64, 0.23), roughness=0.4)
+back = extrude2d(arch(0.02), 0.03, 0.06) | rot(90, 0, 0) | move(0, 0.1, 0.34) | mat("easel", color=(0.43, 0.23, 0.15))
+glass = extrude2d(arch(0.19), 0, 0.012) | rot(90, 0, 0) | move(0, -0.018, 0.34) | mat("glass", color=(0.8, 0.9, 0.95))
+_e = [(3 * pow(1 - k / 26, 2) * k / 26, 3 * (1 - k / 26) * k * k / 676, pow(1 - k / 26, 3), k * k * k / 17576) for k in range(26)]
+_top = [(0.628 * (p + 0.92 * q + 0.5 * r), 1.983 * p + q * 2.234 + (r + e) * 2.318) for (q, r, p, e) in _e]
+beads = sphere(0.0165, segs=12, rings=8, at=[(-0.628, -0.052, 0.5 + 0.0405 * i) for i in range(37)] + [(0.628, -0.052, 0.5 + 0.0405 * i) for i in range(37)] + [(-0.6 + 0.04 * i, -0.052, 0.462) for i in range(31)] + [(x, -0.052, z) for (x, z) in _top] + [(0 - x, -0.052, z) for (x, z) in _top] + [(0, -0.052, 2.318)]) | mat("bead", color=(0.94, 0.78, 0.35), roughness=0.3)
+_petal = sphere(0.02, segs=12, rings=8) | scale(1.5, 0.55, 0.8) | move(0.036, 0, 0) | radial(8, axis=y)
+_rose = _petal | add(sphere(0.02, segs=14, rings=8)) | add(cyl(0.062, 0.012, segs=28, axis=y, at=(0, 0.012, 0)))
+roses = _rose | move(-0.672, -0.07, 0.418) | add(_rose | move(0.672, -0.07, 0.418)) | add(_rose | move(-0.668, -0.07, 1.98)) | add(_rose | move(0.668, -0.07, 1.98)) | mat("bead", color=(0.94, 0.78, 0.35), roughness=0.3)
+def sr(k) = 0.082 * (1 - k / 34)
+_curl = tube([(0.235 + sr(k) * cos(pi + k * pi / 8), -0.07, 2.285 + sr(k) * sin(pi + k * pi / 8)) for k in range(30)], r=0.0095)
+_stem = tube(bezier([(0.153, -0.07, 2.285), (0.16, -0.07, 2.36), (0.33, -0.07, 2.33), (0.5, -0.07, 2.16)], segs=18), r=0.0115)
+_leaf = loft([(0, [(0.004 * cos(a * pi / 5), 0.003 * sin(a * pi / 5)) for a in range(10)]), (0.05, [(0.022 * cos(a * pi / 5), 0.008 * sin(a * pi / 5)) for a in range(10)]), (0.14, [(0.004 * cos(a * pi / 5), 0.003 * sin(a * pi / 5)) for a in range(10)])])
+_leaves = _leaf | rot(0, 100, 0) | move(0.36, -0.072, 2.3) | add(_leaf | rot(0, 150, 0) | move(0.42, -0.072, 2.25)) | add(_leaf | rot(0, 60, 0) | move(0.33, -0.072, 2.19))
+scroll = _curl | mirror(x) | mat("bead", color=(0.94, 0.78, 0.35), roughness=0.3)
+stems = _stem | mirror(x) | mat("bead", color=(0.94, 0.78, 0.35), roughness=0.3)
+foliage = _leaves | mirror(x) | mat("bead", color=(0.94, 0.78, 0.35), roughness=0.3)
+seal_rim = cyl(0.1, 0.03, segs=36, axis=y, at=(0, -0.09, 2.283)) | scale(1.25, 1, 1) | mat("bead", color=(0.94, 0.78, 0.35), roughness=0.3)
+seal = sphere(0.085, segs=30, rings=12) | scale(1.25, 0.3, 1) | move(0, -0.1, 2.283) | mat("seal", color=(0.64, 0.15, 0.13), roughness=0.25)
+_leg = loft([(0, [(-0.045, -0.032), (0.045, -0.032), (0.045, 0.032), (-0.045, 0.032)]), (2.9, [(-0.036, -0.028), (0.036, -0.028), (0.036, 0.028), (-0.036, 0.028)])])
+leg_l = _leg | rot(0, 15.4, 0) | move(-0.85, 0.125, 0) | mat("easel", color=(0.62, 0.36, 0.27))
+leg_r = _leg | rot(0, -15.4, 0) | move(0.85, 0.125, 0) | mat("easel", color=(0.62, 0.36, 0.27))
+leg_b = _leg | rot(18.5, 0, 0) | move(0, 1.14, 0) | mat("easel", color=(0.56, 0.32, 0.24))
+shelf = box(2.02, 0.2, 0.05, at=(0, -0.05, 0.3)) | mat("easel", color=(0.66, 0.38, 0.28))
+shelf_lip = box(2.02, 0.025, 0.095, at=(0, -0.163, 0.315)) | mat("easel", color=(0.62, 0.36, 0.27))
+rail_low = box(1.76, 0.05, 0.075, at=(0, 0.075, 0.14)) | mat("easel", color=(0.56, 0.32, 0.24))
+pegs = cyl(0.016, 0.12, segs=14, axis=y, at=[(-0.77, 0.07, 0.3), (0.77, 0.07, 0.3), (0, 0.09, 2.72)]) | mat("gilt_dark", color=(0.55, 0.37, 0.12))
+chain = tube([(0, 0.13 + 0.09 * k, 0.55 - 0.035 * sin(k * pi / 8)) for k in range(9)], r=0.007) | mat("gilt_dark", color=(0.55, 0.37, 0.12))

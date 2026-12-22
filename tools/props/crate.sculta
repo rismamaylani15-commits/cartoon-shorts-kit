@@ -1,0 +1,17 @@
+# Packing crate 0.8 x 0.6 x 0.55 m: four boards a side with gaps, iron corners with rivets, rope handles. "lid" closes it, "well" is the dark inside when it is open
+_side = box(0.8, 0.034, 0.131, at=[(0, -0.283, 0.0665 + 0.139 * i) for i in range(4)])
+_end = box(0.034, 0.53, 0.131, at=[(-0.383, 0, 0.0665 + 0.139 * i) for i in range(4)])
+sides = _side | add(_side | move(0, 0.566, 0)) | add(_end) | add(_end | move(0.766, 0, 0)) | mat("crate", color=(1, 1, 1))
+battens = box(0.024, 0.075, 0.53, at=[(-0.412, -0.17, 0.275), (-0.412, 0.17, 0.275), (0.412, -0.17, 0.275), (0.412, 0.17, 0.275)]) | mat("crate", color=(0.94, 0.88, 0.84))
+core = box(0.73, 0.53, 0.24, z0=0.02) | mat("dark", color=(0.16, 0.11, 0.13))
+lid = box(0.78, 0.139, 0.026, at=[(0, -0.2145 + 0.143 * i, 0.548) for i in range(4)]) | mat("crate", color=(1, 1, 1))
+_plate = box(0.15, 0.012, 0.055, at=(-0.329, -0.306, 0.028)) | add(box(0.055, 0.012, 0.15, at=(-0.3765, -0.306, 0.0755))) | add(box(0.012, 0.15, 0.055, at=(-0.41, -0.231, 0.028))) | add(box(0.012, 0.055, 0.15, at=(-0.41, -0.2785, 0.0755)))
+_low = _plate | mirror(x) | mirror(y)
+irons = _low | add(_low | rot(180, 0, 0) | move(0, 0, 0.558)) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+_rv = [(-0.28, -0.312, 0.028), (-0.377, -0.312, 0.125), (0.28, -0.312, 0.028), (0.377, -0.312, 0.125), (-0.28, -0.312, 0.53), (-0.377, -0.312, 0.433), (0.28, -0.312, 0.53), (0.377, -0.312, 0.433)]
+rivets = sphere(0.0105, segs=10, rings=6, at=_rv + [(0 - x, 0 - y, z) for (x, y, z) in _rv]) | mat("bright", color=(0.79, 0.77, 0.81))
+def lobe(r, a) = r * (1 + 0.26 * cos(3 * a))
+_yarn = [(lobe(0.013, a * pi / 9) * cos(a * pi / 9), lobe(0.013, a * pi / 9) * sin(a * pi / 9)) for a in range(18)]
+_grip = sweep(_yarn, [(-0.415 - 0.055 * sin(k * pi / 40), 0.1 * cos(k * pi / 40), 0.37 - 0.08 * sin(k * pi / 40)) for k in range(41)], twist=1100)
+handles = _grip | add(_grip | rot(0, 0, 180)) | smooth(80) | mat("rope", color=(0.85, 0.69, 0.41))
+well = box(0.72, 0.52, 0.01, z0=0.32) | mat("dark", color=(0.16, 0.11, 0.13))

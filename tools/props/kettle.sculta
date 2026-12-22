@@ -1,0 +1,6 @@
+# Iron pitch pot, 0.2 m radius, three legs, ear rings, a bail lying on the rim; "pitch" is the hot surface
+pot = revolve([(0, 0.05), (0.09, 0.052), (0.15, 0.075), (0.19, 0.13), (0.2, 0.18), (0.192, 0.235), (0.182, 0.262), (0.205, 0.275), (0.212, 0.288), (0.205, 0.3), (0.186, 0.3), (0.172, 0.262), (0.176, 0.2), (0.1, 0.09), (0, 0.085)], segs=48) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+legs = cone(0.02, 0.032, 0.1, segs=14) | align(z, min, 0) | move(0.12, 0, 0) | radial(3) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+ears = torus(0.034, 0.0095, segs=20, rings=8) | rot(90, 0, 0) | move(-0.215, 0, 0.235) | mirror(x) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+bail = tube([(0.222 * cos(k * pi / 24), 0.2 * sin(k * pi / 24), 0.25 + 0.075 * sin(k * pi / 24)) for k in range(25)], r=0.008) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+pitch = cyl(0.182, 0.006, segs=40, z0=0.262) | mat("coal", color=(1, 0.85, 0.63))

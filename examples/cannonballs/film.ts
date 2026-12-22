@@ -2,9 +2,9 @@
 import * as THREE from "three";
 import { CABIN, DAY, DUSK, EMBER, mixLook, toon, type V3 } from "../../kit/toon/look";
 import { inkAll } from "../../kit/toon/ink";
-import { breach, contact, crate, ironBall, kettle, tankard } from "../../kit/toon/props";
+import { breach, contact, crate, ironBall, kettle, mat, tankard } from "../../kit/toon/props";
 import { blast, flash, halo, smoke, sparks, splinters, type Fx } from "../../kit/toon/fx";
-import { FPS, put, run, st, toonFilm, type Shot as AnyShot } from "../../kit/toon/player";
+import { FPS, put, run, st, toonFilm, type Shot as AnyShot, type Sound } from "../../kit/toon/player";
 import { toD } from "../../kit/drawn/stage";
 import { settle, swing } from "../../kit/drawn/perform";
 import { CAST } from "../../kit/drawn/cast";
@@ -20,7 +20,8 @@ type Shot = AnyShot<"deck" | "hold" | "fort">;
 // ---------- 1 · day: a broadside comes through the rail ----------
 const HITS = [0.95, 1.2, 1.5];
 const broadside: Shot = {
-  len: 3.5,
+  len: 4.3,
+  gate: { at: [-1.15, 0.52, -2.55], face: [0.14, 0.22, 1] }, // out through the hole of the first ball
   set: "deck",
   look: () => DAY,
   focus: [-0.9, 0.6, -1.6],
@@ -114,6 +115,7 @@ const broadside: Shot = {
         return s;
       });
     g.add(ship, ...far, ...holes, ...bits, ...dust);
+    g.userData.gate = holes[0].userData.gate;
     const play = run([
       ...far.map((s, i) => [s, 0.25 + 0.16 * i] as [Fx, number]),
       ...bits.map((s, i) => [s, HITS[i]] as [Fx, number]),
@@ -135,7 +137,9 @@ const broadside: Shot = {
 const MUG = 1.35,
   MUG_AT: V3 = [-0.12, 1.02, 0.78];
 const toast: Shot = {
-  len: 3.7,
+  len: 5,
+  enter: 0.14, // the wall of the hold is right behind the lens
+  gate: { at: [-1.55, 1.3, -3.1], face: [0.05, 0.2, 1], near: 0.34 }, // out through the hole of the ball that took the mug
   set: "hold",
   look: () => CABIN,
   focus: [0, 0.8, 0.3],
@@ -186,16 +190,12 @@ const toast: Shot = {
   build: (g) => {
     const mug = tankard(0.1),
       ball = ironBall(0.075),
-      handle = new THREE.Group().add(
-        tankard(0.1).children.length
-          ? new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.016, 8, 20, 3.5), (tankard(0.1).children[1] as THREE.Mesh).material)
-          : new THREE.Group(),
-      );
+      handle = new THREE.Group().add(new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.016, 8, 20, 3.5), mat.brass()));
     inkAll(handle, { px: 3, edges: false });
     const star = flash({ R: 0.32 }),
       chips = splinters({ n: 34, seed: 8, v: 1.3, dir: [0, -0.25, 0.1], floor: -2.4, size: 0.06 }),
-      hole = breach(0.17, 4, "#8fd0ec"),
-      dent = breach(0.15, 9, "#3a1c0c"),
+      hole = breach(0.24, 4, "#8fd0ec"),
+      dent = breach(0.21, 9, "#3a1c0c"),
       beer = new THREE.Group(),
       foam = new THREE.Group();
     hole.position.set(-1.55, 1.3, -3.12);
@@ -227,6 +227,7 @@ const toast: Shot = {
     inkAll(beer, { px: 3, edges: false });
     beer.position.set(-0.72, 0.86, 0.5);
     g.add(mug, ball, handle, star, chips, hole, dent, beer);
+    g.userData.gate = hole.userData.gate;
     return (t, [p]) => {
       const h: V3 = [p.handR[0] / 2, p.handR[1] / 2, p.handR[2] / 2],
         a = t - MUG,
@@ -261,17 +262,13 @@ const toast: Shot = {
 
 // ---------- 3 · the beach battery: round shot goes into the furnace, the camera follows it in ----------
 const heat: Shot = {
-  len: 3.9,
+  len: 4.5,
+  gate: { at: [0, 0.82, 0.5], face: [0, 0.18, 1], near: 0.24, fly: 2.2 }, // into the red-hot shot
   set: "fort",
   look: (t) => mixLook(DAY, EMBER, clamp((t - 2.3) / 0.8)),
   focus: [0, 0.8, 1.2],
   r: 6,
-  cam: [
-    st(0, [1.25, 1.62, 5.5], [-0.5, 1.12, 0], 62),
-    st(1.7, [0.75, 1.4, 4.7], [-0.25, 1.1, 0], 60),
-    st(2.9, [0.03, 1.14, 1.72], [0, 0.95, -2.2], 54),
-    st(3.9, [0, 1.12, 1.18], [0, 0.88, -2.6], 58),
-  ],
+  cam: [st(0, [1.25, 1.62, 5.5], [-0.5, 1.12, 0], 62), st(2.5, [0.7, 1.36, 4.3], [-0.2, 1.08, 0], 60)],
   actors: [
     {
       style: CAST.blueCap,
@@ -335,6 +332,7 @@ const heat: Shot = {
     g.add(rodG, ball, h, sp, ...fires, contact(-0.92, 2.0, 0.3), contact(0.98, 1.75, 0.3));
     const balls = (set.userData.furnace as THREE.Group).userData.balls as THREE.Object3D[],
       z0 = balls.map((b) => b.position.z);
+    g.userData.gate = balls[0];
     return (t) => {
       const r = rod(t),
         a = new THREE.Vector3(...r.a),
@@ -583,3 +581,52 @@ export const CAPTIONS = [
     ["Once.", 2.6, 3.3],
   ]),
 ];
+/** the blows of the picture, heard: the same constants move both */
+export const SOUND: Sound = {
+  beds: [
+    [0, "waves/rocks", -8],
+    [0, "wind/open", -15],
+    [1, "waves/rocks", -19],
+    [1, "swing/creak", -9, 0.4],
+    [2, "fire/camp", -4],
+    [2, "waves/sand", -15],
+    [3, "waves/rocks", -9],
+    [3, "wind/open", -15],
+  ],
+  cues: [
+    [0, 0.02, "cloth/flag", -12, -0.5],
+    ...[0.25, 0.41, 0.57].map((t, i): Sound["cues"][number] => [0, t, "explosion/distant", -9 - i, 0.25, -i]),
+    [0, HITS[0] - 0.42, "whoosh/pass", -8, 0.2],
+    ...HITS.flatMap((t, i): Sound["cues"] => [
+      [0, t, "break/crate", 1 - i, [-0.1, -0.5, 0.2][i], -i],
+      [0, t, "impact/deep", -2, 0, i],
+    ]),
+    [0, 1.55, "land/wood", -8, 0.2],
+    [0, 1.9, "twigs/snap", -12, -0.3],
+    [0, 2.1, "step/wood", -11, 0.2],
+    [0, 2.32, "step/wood", -12, 0.2, 1],
+    [1, 0.4, "cloth/rustle", -13, 0.2],
+    [1, MUG - 0.3, "whoosh/pass", -9, 0.4, 5],
+    [1, MUG, "hit/metal", 1, -0.1],
+    [1, MUG + 0.15, "break/crate", -7, -0.5, 4],
+    [1, MUG + 0.28, "hit/wood", -2, -0.1, -2],
+    [1, MUG + 0.3, "pot/clang", -9, -0.1, 3],
+    [1, MUG + 0.35, "water/pour", -9, -0.3],
+    [1, MUG + 0.7, "twigs/snap", -14, -0.2, 3],
+    [1, 2.7, "sfx:knock_01", -10, 0.2],
+    [2, 0.8, "whoosh/soft", -11, -0.3],
+    [2, 1.5, "metal/drop", -3, 0, -3],
+    [2, 1.62, "anvil/strike", -14, 0, -5],
+    [2, 1.8, "sfx:thock_01", -8, -0.4],
+    [2, 2.7, "fire/whoosh", -7],
+    [3, 0.3, "step/wood", -13, 0.2],
+    [3, 0.95, "match/strike", -7, 0.4],
+    [3, FIRE, "explosion/near", 3, 0.3],
+    [3, FIRE, "shot/heavy", 2, 0.3],
+    [3, FIRE + 0.16, "heavy_drop/floor", -5, 0.4],
+    [3, FIRE + 0.4, "land/wood", -8, -0.2],
+    [3, 2.75, "step/wood", -13, -0.2],
+    [3, 3.05, "explosion/distant", -3, 0.4],
+    [3, 3.12, "break/crate", -13, 0.4, -5],
+  ],
+};

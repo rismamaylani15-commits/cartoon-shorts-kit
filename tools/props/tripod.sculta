@@ -1,0 +1,15 @@
+# Wooden tripod, 1.15 m, with a three-draw brass spyglass that points to -Y and a little up
+_up = box(0.02, 0.016, 0.62, at=[(0, -0.021, 0.86), (0, 0.021, 0.86)]) | add(box(0.024, 0.024, 0.66, at=(0, 0, 0.42)))
+_foot = cone(0.004, 0.015, 0.12, segs=14) | align(z, min, 0)
+def lean(p, a) = p | move(0, 0, -1.17) | rot(0, 17.5, 0) | move(0.02, 0, 1.13) | rot(0, 0, a)
+_u = _up
+legs = lean(_up, 40) | add(lean(_up, 160)) | add(lean(_up, 280)) | mat("easel", color=(0.62, 0.36, 0.24))
+_c = box(0.034, 0.062, 0.035, at=(0, 0, 0.7)) | add(box(0.03, 0.062, 0.03, at=(0, 0, 0.565)))
+clamps = lean(_c, 40) | add(lean(_c, 160)) | add(lean(_c, 280)) | mat("brass", color=(0.86, 0.65, 0.18), metallic=1)
+tips = lean(_foot, 40) | add(lean(_foot, 160)) | add(lean(_foot, 280)) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+head = cyl(0.062, 0.03, segs=28, at=(0, 0, 1.135)) | add(cyl(0.024, 0.07, segs=18, at=(0, 0, 1.18))) | mat("brass", color=(0.86, 0.65, 0.18), metallic=1)
+yoke = box(0.1, 0.03, 0.014, at=(0, 0, 1.215)) | add(box(0.012, 0.03, 0.08, at=[(-0.052, 0, 1.25), (0.052, 0, 1.25)])) | add(cyl(0.012, 0.15, segs=12, axis=x, at=(0, 0, 1.268))) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+_scope = revolve([(0, -0.24), (0.03, -0.24), (0.034, -0.232), (0.034, -0.214), (0.024, -0.206), (0.024, -0.12), (0.031, -0.118), (0.031, -0.1), (0.029, -0.098), (0.029, 0.02), (0.037, 0.022), (0.037, 0.044), (0.035, 0.046), (0.037, 0.2), (0.046, 0.214), (0.048, 0.222), (0.048, 0.262), (0.041, 0.262), (0.041, 0.246), (0, 0.246)], segs=40)
+scope = _scope | rot(78, 0, 0) | move(0, 0, 1.268) | mat("brass", color=(0.86, 0.65, 0.18), metallic=1)
+wrap = revolve([(0.0345, 0.055), (0.0392, 0.055), (0.0405, 0.19), (0.036, 0.19), (0.0345, 0.055)], segs=40) | rot(78, 0, 0) | move(0, 0, 1.268) | mat("leather", color=(0.42, 0.22, 0.16))
+lens = cyl(0.0405, 0.004, segs=30, at=(0, 0, 0.252)) | rot(78, 0, 0) | move(0, 0, 1.268) | mat("lens", color=(0.66, 0.85, 0.94), roughness=0.1)

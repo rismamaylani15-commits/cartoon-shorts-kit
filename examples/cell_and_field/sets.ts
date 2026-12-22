@@ -2,23 +2,10 @@
 import * as THREE from "three";
 import { toon } from "../../kit/toon/look";
 import { inkAll } from "../../kit/toon/ink";
-import { rng, sandTex } from "../../kit/toon/tex";
+import { paint, rng } from "../../kit/toon/tex";
 import { cloud, skyDome } from "../../kit/toon/world";
 import { board, contact, crate, mesh } from "../../kit/toon/props";
-import {
-  bars,
-  basket,
-  bigMirror,
-  blockTex,
-  bunk,
-  farmland,
-  flowers,
-  grass,
-  paintedFloor,
-  slitWindow,
-  telegraph,
-  tripod,
-} from "../../kit/toon/places";
+import { bars, basket, bigMirror, bunk, farmland, flowers, grass, slitWindow, telegraph, tripod } from "../../kit/toon/places";
 import { put } from "../../kit/toon/player";
 
 const PI = Math.PI;
@@ -26,8 +13,8 @@ const PI = Math.PI;
 /** the cell: x −1.9…2.6, z −2.2…2.8, 3 m high; beyond the bars (z 2.8) a corridor with its own wall */
 export const cell = () => {
   const g = new THREE.Group(),
-    bt = blockTex(),
-    ft = paintedFloor(),
+    bt = paint("block"),
+    ft = paint("painted_floor"),
     white = toon({ map: bt.map, color: "#f2efee", shade: "#b9b6c6", flat: true, relief: 0.4 }),
     blue = toon({ map: bt.map, color: "#7ea3c8", shade: "#5a7da8", flat: true, relief: 0.4 }),
     dark = toon({ color: "#2f4c66", shade: "#22364f", flat: true }),
@@ -114,7 +101,7 @@ export const field = () => {
     g.add(cloud([x, y, z], w, s));
   // the path: a band of dirt with an uneven edge, pebbles on it
   const r = rng(5),
-    st = sandTex(),
+    st = paint("sand"),
     mid = (x: number) => 0.25 + 0.16 * Math.sin(x * 0.7) + 0.018 * x * x * (x < 0 ? 1 : -0.6),
     half = (x: number) => 0.92 + 0.14 * Math.sin(x * 1.9 + 1) + 0.06 * Math.sin(x * 5.3),
     pos: number[] = [],

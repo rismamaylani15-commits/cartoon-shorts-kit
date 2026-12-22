@@ -1,0 +1,10 @@
+# Instant noodles, 0.07 m at the brim, 0.135 m tall: a paper cup with a rolled brim, a red label with a pale stripe, noodles floating in broth
+def r(z) = 0.052 + 0.016 * z / 0.13
+def ring(a, b, d) = revolve([(r(a) - 0.004, a), (r(a) + d, a), (r(b) + d, b), (r(b) - 0.004, b), (r(a) - 0.004, a)], segs=48)
+cup = revolve([(0, 0), (0.05, 0), (r(0.004), 0.004), (r(0.13), 0.13), (0.0725, 0.131), (0.0725, 0.137), (0.066, 0.137), (0.0635, 0.128), (0.05, 0.02), (0, 0.02)], segs=48) | mat("paper", color=(0.97, 0.95, 0.91))
+label = ring(0.026, 0.1, 0.0016) | mat("label", color=(0.84, 0.2, 0.13))
+stripe = ring(0.052, 0.074, 0.0026) | mat("paper", color=(0.97, 0.95, 0.91))
+gold = ring(0.0885, 0.0935, 0.0026) | mat("band", color=(0.95, 0.72, 0.22))
+broth = cyl(0.0625, 0.004, segs=40, z0=0.118) | mat("broth", color=(0.86, 0.52, 0.16), roughness=0.3)
+def curl(a, q, h) = tube([(q * cos(a) + 0.016 * cos(k * 0.45 + a), q * sin(a) + 0.016 * sin(k * 0.45 + a), h + 0.0035 * sin(k * 0.7 + a)) for k in range(12)], r=0.0042)
+noodles = curl(0.3, 0.03, 0.123) | add(curl(1.6, 0.034, 0.122)) | add(curl(2.8, 0.028, 0.124)) | add(curl(4.1, 0.034, 0.122)) | add(curl(5.2, 0.03, 0.124)) | mat("noodle", color=(0.98, 0.83, 0.42))

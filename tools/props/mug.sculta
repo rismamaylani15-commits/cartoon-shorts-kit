@@ -1,0 +1,4 @@
+# A china mug, 0.055 m radius, 0.105 m tall, the handle to +X, coffee inside
+body = revolve([(0, 0), (0.046, 0), (0.053, 0.006), (0.055, 0.02), (0.055, 0.1), (0.0535, 0.105), (0.049, 0.105), (0.048, 0.095), (0.047, 0.012), (0, 0.012)], segs=48) | mat("china", color=(0.25, 0.45, 0.78), roughness=0.3)
+handle = tube(bezier([(0.05, 0, 0.086), (0.105, 0, 0.096), (0.1, 0, 0.018), (0.05, 0, 0.022)], segs=20), r=0.0075) | mat("china", color=(0.25, 0.45, 0.78), roughness=0.3)
+coffee = cyl(0.0485, 0.004, segs=40, z0=0.088) | mat("coffee", color=(0.3, 0.16, 0.09), roughness=0.3)

@@ -1,6 +1,8 @@
-// KIT · TOON FILM for Remotion: a film is { init, draw }; this component draws frame N of it on a canvas and puts the captions on top.
+// KIT · TOON FILM for Remotion: a film is { init, draw }; this component draws frame N of it through React Three Fiber (<ThreeCanvas>) and puts the captions on top.
 // Every frame is a pure function of its number, so Remotion may render the frames in any order.
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useState } from "react";
+import { ThreeCanvas } from "@remotion/three";
+import { useFrame, useThree } from "@react-three/fiber";
 import { AbsoluteFill, cancelRender, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
 
@@ -48,33 +50,45 @@ export const ToonCaptions: React.FC<{ captions: Caption[] }> = ({ captions }) =>
   );
 };
 
-export const ToonFilm: React.FC<{ film: ToonFilmDef; captions?: Caption[] }> = ({ film, captions }) => {
-  const { width, height, fps } = useVideoConfig(),
-    f = (useCurrentFrame() * 30) / fps,
-    ref = useRef<HTMLCanvasElement>(null),
-    [gl, setGl] = useState<THREE.WebGLRenderer | null>(null),
+/** hands React Three Fiber's renderer to the film. */
+const Stage: React.FC<{ film: ToonFilmDef; f: number }> = ({ film, f }) => {
+  const gl = useThree((s) => s.gl),
+    [ready, setReady] = useState(false),
     [hold] = useState(() => delayRender("toon film: sets, textures, fonts", { timeoutInMilliseconds: 110000 }));
+  useFrame(() => {}, 1); // the film has its own passes (occlusion, sun, the next place in the opening), so fiber does not draw its empty scene over them
   useEffect(() => {
-    let r: THREE.WebGLRenderer | null = null;
+    let on = true;
     (async () => {
       const font = await new FontFace("ToonCaption", `url(${staticFile("fonts/LibreFranklin.ttf")})`, { weight: "100 900" }).load();
       document.fonts.add(font);
-      r = new THREE.WebGLRenderer({ canvas: ref.current!, antialias: true, preserveDrawingBuffer: true });
-      r.setPixelRatio(typeof window === "undefined" ? 1 : window.devicePixelRatio || 1);
-      r.setSize(width, height, false);
-      await film.init(r, staticFile);
-      setGl(r);
+      await film.init(gl, staticFile);
+      if (on) setReady(true);
     })().catch(cancelRender);
-    return () => r?.dispose();
-  }, [film, width, height]);
+    return () => void (on = false);
+  }, [film, gl]);
   useLayoutEffect(() => {
-    if (!gl) return;
+    if (!ready) return;
     film.draw(gl, f);
     continueRender(hold);
-  }, [gl, f, film, hold]);
+  }, [ready, gl, f, film, hold]);
+  return null;
+};
+
+export const ToonFilm: React.FC<{ film: ToonFilmDef; captions?: Caption[] }> = ({ film, captions }) => {
+  const { width, height, fps } = useVideoConfig(),
+    f = (useCurrentFrame() * 30) / fps;
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
-      <canvas ref={ref} style={{ width: "100%", height: "100%" }} />
+      <ThreeCanvas
+        width={width}
+        height={height}
+        flat
+        shadows
+        dpr={window.devicePixelRatio || 1}
+        gl={{ antialias: true, preserveDrawingBuffer: true }}
+      >
+        <Stage film={film} f={f} />
+      </ThreeCanvas>
       {captions ? <ToonCaptions captions={captions} /> : null}
     </AbsoluteFill>
   );

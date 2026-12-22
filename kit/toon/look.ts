@@ -272,7 +272,7 @@ void main(){
 export const LOOK_GLSL = /* glsl */ `uniform vec3 uSun, uLit, uShadeC, uCast, uFogC; uniform vec2 uFogD; uniform vec4 uGlowP[${NG}]; uniform vec3 uGlowC[${NG}];
 vec3 fogged(vec3 c, vec3 wp, float k){ float d = distance(cameraPosition, wp); return mix(c, uFogC, k * 0.92 * smoothstep(uFogD.x, uFogD.y, d)); }
 vec3 glows(vec3 base, vec3 wp, vec3 N){ vec3 o = vec3(0.0); for (int i = 0; i < ${NG}; i++) { vec3 d = uGlowP[i].xyz - wp; float r = length(d), a = 1.0 - smoothstep(0.0, uGlowP[i].w, r); o += (base * 0.75 + 0.12) * uGlowC[i] * a * a * smoothstep(-0.35, 0.6, dot(N, d / max(r, 1e-3))); } return o; }`;
-const FRAG = /* glsl */ `uniform vec3 uColor; uniform sampler2D uMap; uniform float uUseMap, uFlat, uMetal, uSpec, uFogK, uGlow, uOpacity; uniform vec3 uHi, uMidC, uLow, uTint, uDark, uUp; uniform vec2 uRep, uAoS; uniform float uUseDark, uAoK, uRelief; uniform sampler2D uAo;
+const FRAG = /* glsl */ `uniform vec3 uColor; uniform sampler2D uMap; uniform float uUseMap, uFlat, uMetal, uSpec, uFogK, uGlow, uOpacity; uniform vec3 uHi, uMidC, uLow, uTint, uDark, uUp; uniform vec2 uRep, uAoS; uniform float uUseDark, uAoK, uRelief; uniform sampler2D uAo, uNor;
 varying vec2 vUv; varying vec3 vWp; varying vec3 vWn; varying vec3 vCol;
 #include <common>
 #include <bsdfs>
@@ -282,18 +282,23 @@ varying vec2 vUv; varying vec3 vWp; varying vec3 vWn; varying vec3 vCol;
 ${LOOK_GLSL}
 void main(){
   vec4 tx = uUseMap > 0.5 ? texture2D(uMap, vUv * uRep) : vec4(1.0); if (tx.a < 0.5) discard;
-  vec3 base = uColor * tx.rgb * vCol, N = normalize(vWn); if (!gl_FrontFacing) N = -N;
+  vec3 base = uColor * tx.rgb * vCol, N = normalize(vWn);
+#ifndef USE_COLOR
+  if (!gl_FrontFacing) N = -N;   // painted crowns (vertex colours) keep the normal of the whole crown on both sides of a leaf
+#endif
   vec3 V = normalize(cameraPosition - vWp);
-  if (uRelief > 0.0) {   // the paint has depth: seams, cracks and grain catch the light like real wood, brick and rock
-    vec2 q = vUv * uRep, e = 1.2 / vec2(textureSize(uMap, 0)); vec3 K = vec3(0.35, 0.5, 0.15); float h0 = dot(tx.rgb, K); vec3 dx = dFdx(vWp), dy = dFdy(vWp); vec2 ux = dFdx(q), uy = dFdy(q);
-    float far = smoothstep(26.0, 6.0, length(vWp - cameraPosition) * 1.0); float hx = dot(texture2D(uMap, q + ux).rgb, K) - h0, hy = dot(texture2D(uMap, q + uy).rgb, K) - h0;
-    vec3 r1 = cross(dy, N), r2 = cross(N, dx); float det = dot(dx, r1); vec3 g = sign(det) * (hx * r1 + hy * r2); N = normalize(abs(det) * N - g * uRelief * 0.03 * mix(0.35, 1.0, far)); }
+  if (uRelief > 0.0) {   // the normal map of the paint: seams, cracks and grain catch the light like real wood, brick and rock
+    vec2 q = vUv * uRep, a = dFdx(q), b = dFdy(q); vec3 r1 = cross(dFdy(vWp), N), r2 = cross(N, dFdx(vWp)), T = r1 * a.x + r2 * b.x, B = r1 * a.y + r2 * b.y;
+    float k = max(dot(T, T), dot(B, B)); vec3 n = texture2D(uNor, q).xyz * 2.0 - 1.0; n.xy *= uRelief * mix(0.35, 1.0, smoothstep(26.0, 6.0, distance(vWp, cameraPosition)));
+    if (k > 0.0) N = normalize((T * n.x + B * n.y) * inversesqrt(k) + N * n.z); }
   float nl = dot(N, uSun), sh = getShadowMask();
   vec3 c;
   if (uMetal > 0.5) {
     // gun metal: a cream band on top, blue-grey in the middle, navy underneath, and a faint bounce at the very bottom
     float t = 0.5 + 0.5 * nl; c = mix(uLow, uMidC, smoothstep(0.12, 0.52, t)); c = mix(c, mix(uMidC, uHi, 0.4), smoothstep(0.6, 0.86, t)); c = mix(c, uHi, smoothstep(0.86, 0.985, t)); c = mix(c, uMidC * 0.95, 0.35 * smoothstep(0.14, 0.0, t));
     c *= mix(vec3(0.4, 0.38, 0.46), vec3(1.0), smoothstep(0.05, 0.86, dot(N, V)));   // the sides turn away into the dark, as on a painted barrel
+    float sx = dot(N, normalize(cross(V, vec3(0.0, 1.0, 0.0))));   // polished metal: a pale streak along one side, as painters put it
+    c = mix(c, uHi, uSpec * 0.8 * smoothstep(0.17, 0.04, abs(sx - 0.3)) * smoothstep(0.1, 0.5, dot(N, V)));
     c *= tx.rgb * uTint * uLit; sh = mix(1.0, sh, 0.55);
   } else {
     float lit = mix(smoothstep(-0.75, 0.45, nl), smoothstep(-0.25, 0.3, nl) * 0.55 + 0.45 * smoothstep(-0.2, 0.9, nl), uFlat);
@@ -313,7 +318,7 @@ export interface ToonOpts {
   repeat?: [number, number];
   /** the colour of its shaded side, when it is not just a darker base (rock: peach and lavender) */ shade?: string;
   /** boxes and planks: each face one even tone */ flat?: boolean;
-  /** depth of the painted seams and grain (1 = real; 0 = flat paint). Default 1 with a map */ relief?: number;
+  /** depth of the painted seams and grain (1 = real; 0 = flat paint). Default 1; needs the map's normal map (tex.ts paint) */ relief?: number;
   /** a round highlight (iron balls, pots) */ spec?: number;
   /** 0-1: ignores the light (embers, windows, signs) */ glow?: number;
   fog?: number;
@@ -347,7 +352,8 @@ const make = (o: ToonOpts, m?: { hi: string; mid: string; low: string; tint?: st
       uTint: { value: rgb(m?.tint ?? "#ffffff") },
       uDark: { value: rgb(o.shade ?? "#000000") },
       uUseDark: { value: o.shade ? 1 : 0 },
-      uRelief: { value: o.map ? (o.relief ?? 1) * (o.glow && o.glow > 0.6 ? 0 : 1) : 0 },
+      uNor: { value: o.map?.userData.nor ?? null },
+      uRelief: { value: o.map?.userData.nor && (o.glow ?? 0) <= 0.6 ? (o.relief ?? 1) : 0 },
     },
   });
   Object.assign(mat.uniforms, U);

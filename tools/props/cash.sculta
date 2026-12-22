@@ -1,0 +1,4 @@
+# A bundle of banknotes, 0.17 x 0.085 x 0.05 m: five layers that do not lie quite straight, a paper band round the middle
+def layer(k, dx, dy) = box(0.17, 0.085, 0.0098, at=(dx, dy, 0.005 + 0.01 * k))
+notes = layer(0, 0, 0) | add(layer(1, 0.003, -0.001)) | add(layer(2, -0.002, 0.001)) | add(layer(3, 0.002, 0.001)) | add(layer(4, -0.001, -0.001)) | mat("notes", color=(0.6, 0.79, 0.62))
+band = box(0.034, 0.09, 0.0545, at=(0, 0, 0.0255)) | mat("band", color=(0.93, 0.72, 0.24))

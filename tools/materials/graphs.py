@@ -1,0 +1,361 @@
+# The painted materials of the toon look, as Material Maker graphs. Each is built from Material Maker's own nodes: a pattern (boards, bricks, stones)
+# gives every piece its own tone, thin noise gives the brush streaks, the joints become uneven ink lines, and the same pattern as a height gives the normal map.
+#   python3 tools/materials/graphs.py [name ...]     → tools/materials/ptex/<name>.ptex (open them in Material Maker to edit) + index.json
+# Then: node tools/materials/build.mjs [name ...]    → public/mat/<name>.webp + <name>_n.webp
+import json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "ptex")
+
+
+def rgb(h):
+    h = h.lstrip("#")
+    return [int(h[i : i + 2], 16) / 255 for i in (0, 2, 4)]
+
+
+def tone(h, l, warm=0.0):
+    """a colour made lighter (+) or darker (-), and slightly warmer or cooler"""
+    r, g, b = [c * (1 + l) for c in rgb(h)]
+    f = lambda v: "%02x" % round(255 * min(1, max(0, v)))
+    return "#" + f(r + 0.02 * warm) + f(g) + f(b - 0.02 * warm)
+
+
+def grad(*stops, step=False):
+    return {"type": "Gradient", "interpolation": 0 if step else 1, "points": [dict(zip("rgb", rgb(c)), a=1, pos=p) for p, c in stops]}
+
+
+def ramp(a, b):
+    """a mask: black below a, white above b (a > b turns it round)"""
+    return grad((a, "#000000"), (b, "#ffffff")) if a < b else grad((b, "#ffffff"), (a, "#000000"))
+
+
+class G:
+    """a graph under construction; a node is (name, output port)"""
+
+    def __init__(s, seed=1):
+        s.nodes, s.conns, s.seed = [], [], seed
+
+    def add(s, kind, *inputs, **p):
+        name = f"{kind}_{len(s.nodes)}"
+        n = {"name": name, "type": kind, "parameters": p, "node_position": {"x": 230 * (len(s.nodes) % 9), "y": 190 * (len(s.nodes) // 9)}}
+        n["seed_int"] = (s.seed * 7919 + len(s.nodes) * 104729) % 4294967295
+        s.nodes.append(n)
+        for port, src in enumerate(inputs):
+            if src:
+                s.conns.append({"from": src[0], "from_port": src[1], "to": name, "to_port": port})
+        return (name, 0)
+
+    def out(s, node, port):
+        return (node[0], port)
+
+    def color(s, src, *stops, step=False):
+        return s.add("colorize", src, gradient=grad(*stops, step=step))
+
+    def mask(s, src, a, b):
+        return s.add("colorize", src, gradient=ramp(a, b))
+
+    def over(s, base, top, mask=None, amount=1.0, mode=0):
+        """top laid over base through a mask (0 normal, 2 multiply, 4 overlay)"""
+        return s.add("blend", top, base, mask, blend_type=mode, amount=amount)
+
+    def times(s, a, b):
+        return s.add("math", a, b, op=2, default_in1=0, default_in2=0, clamp=False)
+
+    def flat(s, c):
+        return s.add("uniform", color=dict(zip("rgb", rgb(c)), a=1, type="Color"))
+
+    def noise(s, x, y, it=4, per=0.55):
+        return s.add("perlin", scale_x=x, scale_y=y, iterations=it, persistence=per)
+
+    def hair(s, x, y):
+        return s.add("noise_anisotropic", scale_x=x, scale_y=y, smoothness=1, interpolation=1)
+
+    def shaky(s, src, amount=0.02, x=9, y=9):
+        """the hand of the painter: every edge wanders a little"""
+        return s.add("warp", src, s.noise(x, y, 2, 0.4), mode=0, amount=amount, eps=0.005)
+
+    def finish(s, albedo, height, relief=1.0, wobble=0.02, x=9, y=9):
+        if wobble:
+            w = s.noise(x, y, 2, 0.4)
+            albedo, height = [s.add("warp", n, w, mode=0, amount=wobble, eps=0.005) for n in (albedo, height)]
+        nm = s.add("normal_map2", height, param2=0, size=11, strength=relief, buffer=1)
+        s.nodes.append({"name": "Material", "type": "material", "node_position": {"x": 2300, "y": 200}, "parameters": {
+            "albedo_color": {"r": 1, "g": 1, "b": 1, "a": 1, "type": "Color"}, "metallic": 0, "roughness": 1, "size": 11, "normal": 1, "ao": 1,
+            "depth_scale": 0.5, "emission_energy": 1, "flags_transparent": False, "sss": 0}})
+        for src, port in ((albedo, 0), (nm, 4), (height, 6)):
+            s.conns.append({"from": src[0], "from_port": src[1], "to": "Material", "to_port": port})
+        return {"name": "Material", "label": "Graph", "type": "graph", "parameters": {}, "node_position": {"x": 0, "y": 0}, "nodes": s.nodes, "connections": s.conns}
+
+
+def tones(g, fill, base, vary):
+    """every piece its own tone of the base colour"""
+    return g.color(g.add("fill_to_random_grey2", fill, edgecolor=0.5), (0, tone(base, -vary, -1)), (0.5, base), (1, tone(base, vary, 1)))
+
+
+def whole_rows(g, rows):
+    """rows that run on without an end: the pattern has one piece a row, and its ends are never drawn"""
+    return g.add("bricks3", pattern=0, repeat=1, rows=rows, columns=1, row_offset=0, mortar=0, bevel=0.01, round=0, corner=0.1)
+
+
+def seams(g, v, w):
+    """the line between two rows, from the height inside a row"""
+    return g.color(v, (0, "#ffffff"), (w, "#ffffff"), (w * 1.7, "#000000"), (1 - w * 1.7, "#000000"), (1 - w, "#ffffff"))
+
+
+def boards(base, line, rows=8, vary=0.055, joints=True, streak=1.0, line_w=0.03, nails=True, relief=0.5, seed=1):
+    g = G(seed)
+    breathe = g.color(g.noise(24, rows * 3, 2), (0, "#5a5a5a"), (1, "#ffffff"))
+    p = g.add("bricks_uneven3_2", breathe, rows=rows, iterations=0, min_size=0.3, mortar=line_w, bevel=0.06, round=0, corner=0.1) if joints else whole_rows(g, rows)
+    fill = g.out(p, 1)
+    uv = g.add("decompose", g.add("fill_to_uv2", fill, mode=0))
+    u, v = g.out(uv, 0), g.out(uv, 1)
+    al = tones(g, fill, base, vary)
+    # the painter's light: the top of a board lighter, its lower edge darker
+    al = g.over(al, g.flat("#ffe2aa"), g.mask(v, 0.4, 0.0), 0.17)
+    al = g.over(al, g.flat(tone(line, -0.2)), g.mask(v, 0.7, 1.0), 0.17)
+    # brush streaks along the grain, dark and light, and a slow change of tone
+    wide, fine, light = g.hair(4, rows * 9), g.hair(6, rows * 26), g.hair(3, rows * 11)
+    al = g.over(al, g.flat(tone(base, -0.26)), g.mask(wide, 0.62, 0.9), min(1, 0.42 * streak))
+    al = g.over(al, g.flat(tone(base, -0.34)), g.mask(fine, 0.74, 0.92), min(1, 0.34 * streak))
+    al = g.over(al, g.flat(tone(base, 0.17, 1)), g.mask(light, 0.66, 0.95), min(1, 0.4 * streak))
+    if joints:
+        edge = g.mask(p, 0.45, 0.05)
+        if nails:  # two nails on each side of a joint
+            nu = g.color(u, (0, "#000000"), (0.012, "#ffffff"), (0.0155, "#000000"), (0.984, "#000000"), (0.9845, "#ffffff"), (0.988, "#000000"), step=True)
+            nv = g.color(v, (0, "#000000"), (0.26, "#ffffff"), (0.33, "#000000"), (0.68, "#ffffff"), (0.75, "#000000"), step=True)
+            al = g.over(al, g.flat(line), g.times(nu, nv), 0.7)
+    else:
+        edge = seams(g, v, line_w)
+        p = g.color(edge, (0, "#ffffff"), (1, "#000000"))
+    al = g.over(al, g.flat(line), edge)
+    h = g.over(g.color(p, (0, "#000000"), (0.5, "#c8c8c8"), (1, "#e0e0e0")), g.color(wide, (0, "#ffffff"), (1, "#808080")), None, 0.5, 2)
+    h = g.over(h, g.color(fine, (0, "#ffffff"), (1, "#a0a0a0")), None, 0.35, 2)
+    return g.finish(al, h, relief, 0.012, 6, rows * 2)
+
+
+def bricks(base, joint, rows=14, cols=6, seed=5):
+    g = G(seed)
+    ragged = g.color(g.noise(40, 40, 3), (0, "#3a3a3a"), (1, "#ffffff"))
+    p = g.add("bricks3", ragged, pattern=0, repeat=1, rows=rows, columns=cols, row_offset=0.5, mortar=0.16, bevel=0.16, round=0.03, corner=0.1)
+    fill = g.out(p, 1)
+    v = g.out(g.add("decompose", g.add("fill_to_uv2", fill, mode=0)), 1)
+    al = tones(g, fill, base, 0.07)
+    al = g.over(al, g.flat("#ffbe82"), g.mask(v, 0.3, 0.2), 0.24)
+    al = g.over(al, g.flat("#781e08"), g.mask(v, 0.74, 0.8), 0.14)
+    al = g.over(al, g.flat("#6e1e0a"), g.mask(g.noise(16, 26, 3), 0.62, 0.7), 0.2)
+    al = g.over(al, g.flat("#ff9a5a"), g.mask(g.noise(14, 30, 3), 0.64, 0.72), 0.16)
+    al = g.over(al, g.flat("#782e14"), g.color(p, (0, "#000000"), (0.05, "#ffffff"), (0.3, "#ffffff"), (0.5, "#000000")), 0.6)
+    grout = g.color(g.noise(30, 30, 3), (0.3, tone(joint, -0.1)), (0.7, joint))
+    al = g.over(al, grout, g.mask(p, 0.08, 0.02))
+    h = g.over(g.color(p, (0, "#202020"), (1, "#e0e0e0")), g.color(g.noise(20, 26, 3), (0.2, "#909090"), (0.8, "#ffffff")), None, 0.3, 2)
+    return g.finish(al, h, 0.5, 0.014, 12, 12)
+
+
+def stones(base, line, rows=6, cols=4, seed=9):
+    g = G(seed)
+    ragged = g.color(g.noise(14, 14, 3), (0, "#484848"), (1, "#ffffff"))
+    p = g.add("bricks3", ragged, pattern=0, repeat=1, rows=rows, columns=cols, row_offset=0.43, mortar=0.055, bevel=0.1, round=0.09, corner=0.1)
+    fill = g.out(p, 1)
+    uv = g.add("decompose", g.add("fill_to_uv2", fill, mode=0))
+    al = tones(g, fill, base, 0.065)
+    al = g.over(al, g.flat("#5a4632"), g.mask(g.noise(9, 9, 3), 0.6, 0.66), 0.09)
+    al = g.over(al, g.flat("#fff8e6"), g.mask(g.noise(7, 9, 4), 0.6, 0.72), 0.2)
+    rim = g.color(p, (0, "#000000"), (0.1, "#ffffff"), (0.75, "#ffffff"), (0.95, "#000000"))   # a chipped edge: light on the upper left, dark on the lower right
+    lit = g.add("math", g.mask(g.out(uv, 0), 0.5, 0.0), g.mask(g.out(uv, 1), 0.5, 0.0), op=14, default_in1=0, default_in2=0, clamp=False)
+    al = g.over(al, g.flat("#fffaeb"), g.times(rim, lit), 0.75)
+    al = g.over(al, g.flat("#463228"), g.times(rim, g.mask(lit, 0.2, 0.0)), 0.3)
+    dots = g.add("voronoi2", scale_x=52, scale_y=52, stretch_x=1, stretch_y=1, intensity=1, randomness=1)
+    al = g.over(al, g.flat("#3c3034"), g.times(g.mask(dots, 0.14, 0.1), g.mask(g.noise(26, 26, 2), 0.6, 0.64)), 0.45)
+    al = g.over(al, g.color(g.noise(20, 20, 3), (0.3, tone(line, -0.1)), (0.7, tone(line, 0.08))), g.mask(p, 0.12, 0.03))
+    h = g.over(g.color(p, (0, "#000000"), (0.6, "#d0d0d0"), (1, "#e0e0e0")), g.color(g.noise(12, 12, 3), (0.2, "#909090"), (0.8, "#ffffff")), None, 0.35, 2)
+    return g.finish(al, h, 0.6, 0.03, 8, 8)
+
+
+def blocks(base="#f1eeec", line="#8c8c9c", rows=8, cols=4):
+    """painted concrete blocks: almost flat, thin soft joints that come and go"""
+    g = G(3)
+    p = g.add("bricks3", g.color(g.noise(18, 18, 3), (0.25, "#202020"), (0.7, "#ffffff")), pattern=0, repeat=1, rows=rows, columns=cols, row_offset=0.5, mortar=0.013, bevel=0.02, round=0, corner=0.1)
+    al = tones(g, g.out(p, 1), base, 0.01)
+    al = g.over(al, g.flat("#ffffff"), g.mask(g.noise(5, 5, 4), 0.55, 0.75), 0.35)
+    al = g.over(al, g.flat(tone(base, -0.08)), g.mask(g.noise(6, 4, 5), 0.6, 0.78), 0.15)
+    al = g.over(al, g.flat(line), g.mask(p, 0.4, 0.0), 0.34)
+    h = g.over(g.color(p, (0, "#303030"), (1, "#d8d8d8")), g.color(g.noise(14, 14, 3), (0.2, "#d0d0d0"), (0.8, "#ffffff")), None, 0.3, 2)
+    return g.finish(al, h, 0.12, 0.012, 7, 7)
+
+
+def ground(base, dark, light, speck=None, relief=0.35, seed=1, x=5, fleck=70):
+    """sand, plaster, a painted floor: a flat colour, soft brush patches, a few specks"""
+    g = G(seed)
+    al = g.flat(base)
+    al = g.over(al, g.flat(dark), g.mask(g.noise(x, x, 4), 0.57, 0.63), 0.2)
+    al = g.over(al, g.flat(light), g.mask(g.noise(x + 2, x + 1, 4), 0.58, 0.68), 0.35)
+    al = g.over(al, g.flat(dark), g.mask(g.noise(x * 4, x * 5, 3), 0.66, 0.72), 0.22)
+    if speck:
+        dots = g.add("voronoi2", scale_x=fleck, scale_y=fleck, stretch_x=1, stretch_y=1, intensity=1, randomness=1)
+        al = g.over(al, g.flat(speck), g.times(g.mask(dots, 0.2, 0.14), g.mask(g.noise(30, 30, 2), 0.62, 0.66)), 0.55)
+    return g.finish(al, g.over(g.color(g.noise(x * 2, x * 2, 3), (0, "#404040"), (1, "#d0d0d0")), g.noise(40, 40, 3), None, 0.12), relief, 0)
+
+
+def painted_floor(base):
+    """a painted concrete floor with long diagonal scuffs"""
+    g = G(6)
+    al = g.over(g.flat(base), g.flat(tone(base, 0.12)), g.mask(g.noise(4, 4, 4), 0.55, 0.75), 0.5)
+    scuff = g.add("transform2", g.times(g.mask(g.hair(12, 44), 0.7, 0.78), g.mask(g.noise(4, 4, 3), 0.52, 0.57)), translate_x=0, translate_y=0, rotate=45, scale_x=1, scale_y=1, mode=1)
+    al = g.over(al, g.flat(tone(base, -0.45)), scuff, 0.62)
+    al = g.over(al, g.flat(tone(base, -0.3)), g.mask(g.noise(14, 14, 4), 0.64, 0.72), 0.2)
+    return g.finish(al, g.noise(8, 8, 3), 0.15, 0.02)
+
+
+def lawn():
+    """mown bands under short brush dashes"""
+    g = G(7)
+    band = g.add("pattern", mix=0, x_wave=4, x_scale=1, y_wave=2, y_scale=2)
+    al = g.color(band, (0, "#6cb036"), (1, "#77bb3c"))
+    a, b = g.add("scratches", length=0.04, width=0.32, layers=9, waviness=0.6, angle=10, randomness=0.35), g.add("scratches", length=0.035, width=0.3, layers=8, waviness=0.6, angle=-15, randomness=0.35)
+    al = g.over(al, g.flat("#3a7a1e"), g.mask(a, 0.25, 0.7), 0.6)
+    al = g.over(al, g.flat("#a0d65a"), g.mask(b, 0.25, 0.7), 0.6)
+    return g.finish(al, g.add("math", a, b, op=14, default_in1=0, default_in2=0, clamp=True), 0.4, 0)
+
+
+def coals():
+    """dark lumps with fire between them"""
+    g = G(8)
+    v = g.add("voronoi2", scale_x=9, scale_y=11, stretch_x=1, stretch_y=1, intensity=0.8, randomness=0.95)
+    b = g.out(v, 1)
+    lump = tones(g, g.out(v, 2), "#8a3e16", 0.22)
+    lump = g.over(lump, g.flat("#ff9632"), g.mask(g.noise(22, 26, 3), 0.55, 0.62), 0.2)
+    lump = g.over(lump, g.flat("#3b1408"), g.color(b, (0, "#ffffff"), (0.16, "#ffffff"), (0.2, "#000000")), 0.9)
+    fire = g.color(g.noise(7, 7, 4), (0.3, "#ff6e14"), (0.5, "#ff9a1c"), (0.68, "#ffe260"))
+    al = g.over(lump, fire, g.mask(b, 0.13, 0.1))
+    return g.finish(al, g.over(g.color(b, (0, "#000000"), (0.5, "#ffffff")), g.noise(30, 30, 4), None, 0.25), 1.4, 0.05, 14, 14)
+
+
+def cliff():
+    """a rock face in light tones (the set gives the colour): tall broken slabs, brush strokes down, long ink cracks. One repeat = 10 x 20 m"""
+    g = G(4)
+    slab = g.add("voronoi2", scale_x=7, scale_y=5, stretch_x=1, stretch_y=1, intensity=1, randomness=1)
+    al = g.color(g.add("fill_to_random_grey2", g.out(slab, 2), edgecolor=0.5), (0, "#ead9d2"), (0.5, "#fbf4ee"), (1, "#ffffff"))
+    down = g.hair(3, 90)
+    down = g.add("transform2", down, translate_x=0, translate_y=0, rotate=90, scale_x=1, scale_y=1, mode=1)
+    al = g.over(al, g.flat("#a87c78"), g.mask(down, 0.66, 0.9), 0.3)
+    al = g.over(al, g.flat("#fff4e0"), g.mask(g.noise(26, 5, 4), 0.55, 0.7), 0.6)
+    al = g.over(al, g.flat("#8a6070"), g.mask(g.noise(20, 6, 5), 0.64, 0.7), 0.24)
+    crack = g.times(g.mask(g.out(slab, 1), 0.03, 0.014), g.mask(g.noise(6, 9, 3), 0.44, 0.52))
+    fine = g.times(g.mask(g.out(g.add("voronoi2", scale_x=16, scale_y=9, stretch_x=1, stretch_y=1, intensity=1, randomness=1), 1), 0.03, 0.012), g.mask(g.noise(7, 7, 3), 0.56, 0.62))
+    al = g.over(al, g.flat("#5f3c48"), crack, 0.62)
+    al = g.over(al, g.flat("#5f3c48"), fine, 0.4)
+    h = g.over(g.color(g.out(slab, 1), (0, "#000000"), (0.12, "#b0b0b0"), (1, "#ffffff")), g.noise(18, 10, 6, 0.6), None, 0.45)
+    return g.finish(al, h, 1.6, 0.1, 9, 7)
+
+
+def fields():
+    """farmland from a hill: uneven strips of green and straw, ploughed lines, dark hedges. One repeat = 150 m"""
+    g = G(12)
+    p = g.add("bricks_uneven2_2", g.color(g.noise(30, 30, 3), (0, "#303030"), (1, "#ffffff")), iterations=9, min_size=0.13, randomness=0.42, mortar=0.022, bevel=0.012, round=0, corner=0.1)
+    fill = g.out(p, 1)
+    C = ["#86c25c", "#bde482", "#e2e886", "#aadc74", "#f2de7c", "#96cf66", "#cfea94", "#93c95e"]
+    al = g.color(g.add("fill_to_random_grey2", fill, edgecolor=0.5), *[(i / len(C), c) for i, c in enumerate(C)], step=True)
+    across = g.color(g.add("math", g.add("fill_to_random_grey2", fill, edgecolor=0.5), g.flat("#000000"), op=0, default_in1=0, default_in2=0, clamp=False), (0, "#000000"), (0.5, "#ffffff"), step=True)
+    rows = [g.add("pattern", mix=0, x_wave=w[0], x_scale=128, y_wave=w[1], y_scale=128) for w in ((0, 4), (4, 0))]
+    al = g.over(al, g.flat("#4e8a3c"), g.times(g.over(rows[0], rows[1], across), g.noise(12, 12, 3)), 0.3)
+    al = g.over(al, g.flat("#fff6c0"), g.mask(g.noise(9, 9, 4), 0.58, 0.7), 0.25)
+    al = g.over(al, g.flat("#5c8c50"), g.mask(p, 0.6, 0.1))
+    return g.finish(al, p, 0.2, 0.05, 10, 10)
+
+
+def sailcloth():
+    """cream canvas: a fine weave, long sewn seams, reef points, soft stains"""
+    g = G(11)
+    al = g.color(g.noise(3, 2, 4), (0.25, "#d2bfa8"), (0.5, "#e6d8c4"), (0.75, "#f1e6d4"))
+    weave = g.add("weave2", columns=110, rows=110, width_x=0.9, width_y=0.9, stitch=1)
+    al = g.over(al, g.flat("#8a7462"), g.mask(weave, 0.5, 0.0), 0.12)
+    seam = g.add("bricks3", pattern=0, repeat=1, rows=1, columns=9, row_offset=0, mortar=0.0016, bevel=0.0012, round=0, corner=0.1)
+    al = g.over(al, g.flat("#6e5f55"), g.mask(seam, 0.6, 0.0), 0.5)
+    x = g.color(g.add("pattern", mix=0, x_wave=3, x_scale=16, y_wave=4, y_scale=1), (0, "#000000"), (0.47, "#ffffff"), (0.56, "#000000"), step=True)
+    y = g.color(g.out(g.add("decompose", g.add("fill_to_uv2", g.out(g.add("bricks3", pattern=0, repeat=1, rows=1, columns=1, row_offset=0, mortar=0, bevel=0.01, round=0, corner=0.1), 1), mode=0)), 1),
+                (0, "#000000"), (0.166, "#ffffff"), (0.2, "#000000"), (0.23, "#ffffff"), (0.263, "#000000"), step=True)
+    al = g.over(al, g.flat("#5f5048"), g.times(x, y), 0.8)
+    al = g.over(al, g.flat("#b89c80"), g.mask(g.noise(6, 5, 4), 0.62, 0.7), 0.25)
+    return g.finish(al, g.over(weave, seam, None, 0.6, 2), 0.35, 0.02)
+
+
+def wicker(base, line):
+    g = G(13)
+    w = g.add("weave2", columns=12, rows=12, width_x=0.86, width_y=0.86, stitch=1)
+    al = g.color(w, (0, line), (0.12, line), (0.3, tone(base, -0.18)), (0.8, base), (1, tone(base, 0.2, 1)))
+    al = g.over(al, g.flat(tone(base, -0.3)), g.mask(g.hair(16, 180), 0.6, 0.9), 0.4)
+    return g.finish(al, w, 1.2, 0.02)
+
+
+def gingham():
+    g = G(14)
+    a, b = [g.add("pattern", mix=0, x_wave=w[0], x_scale=2, y_wave=w[1], y_scale=2) for w in ((2, 4), (4, 2))]
+    al = g.over(g.flat("#f6efe6"), g.flat("#d6282e"), a, 0.6)
+    al = g.over(al, g.flat("#d6282e"), b, 0.6)
+    weave = g.add("weave2", columns=48, rows=48, width_x=0.9, width_y=0.9, stitch=1)
+    return g.finish(g.over(al, g.flat("#6a2a2a"), g.mask(weave, 0.5, 0.0), 0.14), weave, 0.4, 0)
+
+
+def bark(base, line, rings=False):
+    """tree bark in light tones: long wandering ridges, or the rings of a palm"""
+    g = G(16 if rings else 15)
+    if rings:
+        p = whole_rows(g, 8)
+        v = g.out(g.add("decompose", g.add("fill_to_uv2", g.out(p, 1), mode=0)), 1)
+        al = tones(g, g.out(p, 1), base, 0.1)
+        al = g.over(al, g.flat(tone(base, -0.35)), g.mask(v, 0.55, 1.0), 0.45)   # each ring overlaps the one below
+        ink = seams(g, v, 0.035)
+        h = g.color(v, (0, "#ffffff"), (0.9, "#606060"), (1, "#000000"))
+    else:
+        n = g.noise(13, 2, 2, 0.45)   # the contour lines of a tall thin noise: long closed strokes of uneven width, as bark is drawn
+        al = g.color(n, (0.2, tone(base, -0.16)), (0.5, base), (0.8, tone(base, 0.12, 1)))
+        ink = g.color(n, (0.455, "#000000"), (0.475, "#ffffff"), (0.5, "#ffffff"), (0.52, "#000000"))
+        h = g.over(n, g.flat("#000000"), ink)
+    streak = g.add("transform2", g.hair(4, 70), translate_x=0, translate_y=0, rotate=90, scale_x=1, scale_y=1, mode=1)
+    al = g.over(al, g.flat(tone(base, -0.3)), g.mask(streak, 0.62, 0.9), 0.4)
+    al = g.over(al, g.flat(tone(base, 0.2, 1)), g.mask(g.noise(16, 5, 4), 0.6, 0.72), 0.45)
+    al = g.over(al, g.flat(line), ink, 0.85)
+    return g.finish(al, g.over(h, streak, None, 0.25), 1.2, 0.05, 8, 5)
+
+
+
+# name: (graph, metres one repeat covers [u, v], level = its courses always lie flat)
+LIST = {
+    "deck": (lambda: boards("#d6a263", "#70431f", seed=1), [3.2, 1.52], 0),
+    "hull_red": (lambda: boards("#d4502a", "#8c3015", vary=0.05, streak=1.5, line_w=0.024, seed=2), [3.2, 1.92], 0),
+    "hull_dark": (lambda: boards("#4a3029", "#2a1815", vary=0.05, line_w=0.024, seed=3), [3.2, 1.92], 0),
+    "cabin_wall": (lambda: boards("#de8a4c", "#6e3a1a", vary=0.05, seed=4), [3.2, 1.68], 0),
+    "cabin_floor": (lambda: boards("#d8995a", "#74431f", vary=0.05, seed=5), [3.2, 1.6], 0),
+    "beam": (lambda: boards("#a5652f", "#5f3414", rows=2, joints=False, streak=1.7, vary=0.03, line_w=0.008, seed=6), [3.2, 0.8], 0),
+    "crate": (lambda: boards("#b87434", "#4c2811", rows=4, joints=False, streak=1.7, seed=7), [1.6, 0.8], 0),
+    "mast": (lambda: boards("#c9985c", "#8a5a2c", joints=False, streak=1.9, vary=0.02, line_w=0.006, seed=8), [3.2, 1.28], 0),
+    "staves": (lambda: boards("#ad6b36", "#5e3216", rows=8, joints=False, streak=1.5, vary=0.09, line_w=0.05, relief=0.8, seed=9), [1.6, 1.12], 0),
+    "brick": (lambda: bricks("#ea652b", "#ffeccb"), [2.2, 2.2], 1),
+    "brick_hot": (lambda: bricks("#f08a2e", "#a8501c", seed=6), [1.6, 1.6], 1),
+    "flagstone": (lambda: stones("#d9c2a6", "#7a6a56"), [3.6, 3.6], 1),
+    "block": (blocks, [2.4, 2.4], 1),
+    "sand": (lambda: ground("#dfc188", "#966937", "#ecd49c", "#7a5a34", seed=20), [4, 4], 0),
+    "plaster": (lambda: ground("#e2703f", "#a03c1c", "#f0885a", seed=21, x=4, relief=0.5), [3, 3], 0),
+    "painted_floor": (lambda: painted_floor("#6b3c4d"), [3, 3], 0),
+    "lawn": (lawn, [4, 4], 0),
+    "coal": (coals, [1.6, 1.6], 0),
+    "cliff": (cliff, [10, 20], 0),
+    "fields": (fields, [150, 150], 0),
+    "sail": (sailcloth, [1, 1], 0),
+    "wicker": (lambda: wicker("#a86a34", "#5f3517"), [0.36, 0.36], 1),
+    "gingham": (gingham, [0.12, 0.12], 1),
+    "bark": (lambda: bark("#a9805a", "#4a2c1c"), [1.2, 1.8], 0),
+    "palm_bark": (lambda: bark("#b5854a", "#5e3a1c", rings=True), [1, 1], 0),
+}
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    want = sys.argv[1:]
+    assert all(w in LIST for w in want), f"unknown material, choose from {', '.join(LIST)}"
+    for name, (fn, size, level) in LIST.items():
+        if not want or name in want:
+            json.dump(fn(), open(os.path.join(OUT, name + ".ptex"), "w"), indent=1)
+    # row: the height of one board, so that a model can lay each of its pieces inside one
+    ROWS = {"beam": 2, "crate": 4, "deck": 8, "hull_red": 8, "hull_dark": 8, "cabin_wall": 8, "cabin_floor": 8, "mast": 8, "staves": 8}
+    json.dump({n: {"size": s, "level": bool(l), **({"row": s[1] / ROWS[n]} if n in ROWS else {})} for n, (_, s, l) in LIST.items()}, open(os.path.join(OUT, "index.json"), "w"), indent=1)
+    print(len(want or LIST), "graphs in tools/materials/ptex")

@@ -1,0 +1,40 @@
+// The trees and bushes of the toon look, grown with ProcThreeTree (npm threejs-tree-gen, github.com/SamG-Coder/ProcThreeTree, MIT) in headless Chromium
+// → public/plants/<name>.glb (node "wood", node "leaves" with a three-tone cut-out leaf picture) + index.json. kit/toon/plants.ts paints them.
+//   node tools/plants/build.mjs [name ...]      env PLAYWRIGHT, CHROMIUM as in tools/trees
+import { build } from "esbuild";
+import fs from "node:fs";
+import { createRequire } from "node:module";
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? "playwright");
+
+/** lod = the share of the triangles kept, far = the same for the light copy <name>_far that fills hills and hedges; height in metres (a set may ask for any other); grow = bigger leaves: near, far */
+const PLANTS = [
+  { name: "palm", species: "Coconut Palm", seed: 7, height: 8, lod: 0.25, far: 0.06 },
+  { name: "fig", species: "Moreton Bay Fig", seed: 5, height: 14, lod: 0.05, far: 0.004, grow: [1.15, 2] },
+  { name: "mango", species: "Mango", seed: 11, height: 11, lod: 0.05, far: 0.004, grow: [1.5, 2.6] },
+  { name: "banana", species: "Banana", seed: 6, height: 4, lod: 0.3, far: 0.1 },
+  { name: "fern", species: "Western Sword Fern", seed: 3, height: 0.9, lod: 0.6 },
+  { name: "monstera", species: "Monstera", seed: 4, height: 1.4, lod: 0.3 },
+  { name: "oak", species: "English Oak", seed: 21, height: 11, lod: 0.05, far: 0.004, grow: [1.7, 3] },
+  { name: "maple", species: "Field Maple", seed: 9, height: 8, lod: 0.06, far: 0.004, grow: [1.6, 3] },
+  { name: "hawthorn", species: "Common Hawthorn", seed: 2, height: 3, lod: 0.08, far: 0.006, grow: [1.2, 2.2] },
+  { name: "hazel", species: "Common Hazel", seed: 8, height: 2.6, lod: 0.1, far: 0.012, grow: [1, 1.3] },
+].flatMap(({ far, grow = [1, 1], ...p }) => [{ ...p, grow: grow[0] }, ...(far ? [{ ...p, name: p.name + "_far", lod: far, grow: grow[1] }] : [])]);
+const want = process.argv.slice(2), list = PLANTS.filter((p) => !want.length || want.includes(p.name.replace("_far", ""))), OUT = new URL("../../public/plants/", import.meta.url);
+fs.mkdirSync(OUT, { recursive: true });
+const js = (await build({ entryPoints: [new URL("page.mjs", import.meta.url).pathname], bundle: true, write: false, format: "iife", logLevel: "error" })).outputFiles[0].text;
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const todo = [...list];
+const work = async () => {
+  const page = await browser.newPage();
+  page.on("pageerror", (e) => console.error("page:", e.message));
+  await page.setContent("<html><body></body></html>");
+  await page.addScriptTag({ content: js });
+  for (let p; (p = todo.shift()); ) {
+    const [r] = await page.evaluate((q) => window.buildPlants([q]), p), buf = Buffer.from(r.b64, "base64");
+    fs.writeFileSync(new URL(`${p.name}.glb`, OUT), buf);
+    console.log(`${p.name}: ${p.species}, ${r.tris} triangles, ${(buf.length / 1e6).toFixed(2)} MB`);
+  }
+};
+await Promise.all([work(), work(), work()]);
+await browser.close();
+fs.writeFileSync(new URL("index.json", OUT), JSON.stringify(PLANTS.map((p) => p.name)) + "\n");

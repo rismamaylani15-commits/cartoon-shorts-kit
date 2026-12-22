@@ -1,0 +1,5 @@
+# A glazed doughnut standing on its edge, 0.17 m across, the icing to the front; bites taken out of its upper right: 0
+def dring(R, a, y, k) = revolve([(R + a * cos(q * pi / 10), a * k * sin(q * pi / 10)) for q in range(21)], segs=56) | rot(90, 0, 0) | move(0, y, 0.085)
+dough = dring(0.052, 0.033, 0, 0.92) | mat("dough", color=(0.86, 0.6, 0.32))
+icing = dring(0.052, 0.0305, -0.0075, 0.92) | mat("icing", color=(0.95, 0.5, 0.66), roughness=0.35)
+sprinkles = [box(0.013, 0.0045, 0.0045) | rot(0, 37 * k, 0) | move(0.052 * cos(k * 0.55 + 2.7), -0.0353, 0.085 + 0.052 * sin(k * 0.55 + 2.7) + 0.006 * sin(k * 2.4)) for k in range(7)] | mat("sprinkle", color=(1, 0.95, 0.6))

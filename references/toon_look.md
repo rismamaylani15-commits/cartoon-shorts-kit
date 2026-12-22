@@ -3,8 +3,9 @@
 Purpose: make a short that looks like the three reference videos (pirate cannonballs, prison tunnel, mirror and horse race). Read this
 file for the set, the characters and the movement; `look_and_light.md` and `character_sheet.md` describe the older PBR look.
 
-Complete examples to copy: `examples/cannonballs/` (four shots, 15 s: deck by day, hold, beach battery with furnace, deck at dusk) and
-`examples/cell_and_field/` (two shots, 9 s: prison cell from day to night, hilltop from day to sunset).
+Complete examples to copy: `examples/cannonballs/` (four places, 18 s: deck by day, hold, beach battery with furnace, deck at dusk),
+`examples/cell_and_field/` (two places, 10 s: prison cell from day to night, hilltop from day to sunset) and `examples/acting/` (one place, 16 s: money into the
+shirt, noodles, talking, a doughnut, coffee). Each is one flying take.
 
 ## 1. How the look works
 - **Paint is light.** Every colour is painted in a canvas texture. The light only multiplies it by three tints: `lit`, `shade` (side turned
@@ -14,6 +15,11 @@ Complete examples to copy: `examples/cannonballs/` (four shots, 15 s: deck by da
 - **Lamps, fire and blasts are glows** (at most 4 per frame): `{ pos, color, strength, reach }`. They add warm light to the paint around them.
 - **Depth comes from three things:** cast shadows, soft contact shade in every corner (`renderToon`, `kit/toon/ao.ts`) and painted seams that catch
   the light (`relief` in `toon()`). They make the world read as real 3D while the colours stay flat and clean.
+- **Real materials, painted.** Boards, bricks, stone, plaster, iron, bark and cloth are Material Maker graphs (`tools/materials/`, 25 of them in `public/mat/`), painted in few flat tones with
+  their own normal map: `paint(name)` in `tex.ts`. A new one is a function in `graphs.py`; `npm run materials` exports it.
+- **Real shapes.** Things are modelled in Sculta (`tools/props/*.sculta`): `model(name, { px })` in `models.ts` loads one, the name of each material picks its paint. A new thing: write the
+  `.sculta` file, `npm run props <name>`, `PREVIEW=dir` to see it. Do not build a stand-in from boxes in code.
+- **Real plants.** Palms, figs, bananas, oaks, bushes and ferns are grown with ProcThreeTree (`tools/plants/`): `plant(name, { at, h })` and `plants([names], n, seed, place)` in `plants.ts`.
 - **Ink:** `inkAll(group, { px })` draws the brown outline. World 2.6 px at 1080 wide, the hero prop 4.2 px, far things none.
 
 ## 2. Measured colours (reference frames, sRGB)
@@ -64,6 +70,7 @@ ends, one even warm-black line (`#2b1a20`, never pure black).
 - `CAST` in `cast.ts` has the people of the three references as data. **Copy one and change it** for your own short: a hat, a base colour and two or three
   layers make a new person. A published short needs its own people, not the reference channel's.
 - Eyes: `lid` (calm), `dot`, `O` (shock), `arc` (happy), `chevron` (squeezed shut). Mouths: `line`, `smirk`, `smile`, `grin`, `lens`, `o`, `teeth`, `wavy`, `frown`. `sweat` adds drops.
+- `fat` and `loot` of a pose fill a shirt and let things poke out of it, `cheeks` of a face stuffs the cheeks, `bits` leaves crumbs, foam or noodles on the lips, `sweat` a drop. The acts below use them.
 - `stageActors(scene).show(camera, height, [{ pose, style }])` every frame. Positions in D (0.5 m); `toD()` converts metres.
 
 ## 5. Realistic movement
@@ -82,13 +89,37 @@ const script: Script = { seed: 4, keys: [
 - Things obey the same physics: a gun recoils and rolls back (`swing`), a mug thrown up falls at g, splinters bounce on the floor.
 - `npm run test:perform` must say PASS on every line after any change to it.
 
+### Talking (`kit/drawn/speech.ts`, on by itself when a script has `words`)
+Measured frame by frame: a new drawing of the mouth every 2-3 frames (10 drawings: shut, m/b/p, wide a, small a, e with both rows of teeth, i, o, u, n, f with the upper lip), one in-between drawing
+before every wide mouth, one wide mouth per word. The head hardly moves: it dips on the word that carries the clause, one brow and a raised hand go with it, and the eyes blink in the pause.
+`spread("text", at, rate)` gives words without a voice. With a voice, pass its real word times.
+
+### Small acts (`kit/drawn/actions.ts`)
+Do not key these by hand. An act brings its key poses and the fine work on top, and tells the film where the thing is.
+```ts
+const LOOT = stuff({ t: 0.55, side: -1, n: 3, reach: [-0.72, 0.5, 0] });          // three loads from a pile into the shirt, then full cheeks and one on the head
+const BITE = eat({ t: 5, side: 1, bites: 2, from: [0.4, 0.9, 0.42], grip: [[0.11, 0.25], [0.03, 0.27]], crumbs: "#e6b06a" });
+const SIP = drink({ t: BITE.end, side: -1, gulps: 3, cup: { r: 0.11, h: 0.21 } });
+actors: [acted(CAST.guard, { seed: 3, keys: [...] }, BITE, SIP)]                   // instead of { style, script }
+```
+| Act | What happens, in frames at 30 fps |
+|---|---|
+| `stuff` | 6 lean and reach, weight on that leg; bundle in the hand; 4 to the chest, the other hand comes to meet it; pressed there; gone down the collar in 2-3; the shirt swells past its new size and settles in 5; 19 for a load. A corner sticks out of the collar, then between the buttons, then at the pocket. `full`: cheeks pop, eyes O, one more lands on the head, the knees give. `out: true` = taken out again, the shirt gets thinner |
+| `eat` | the hand comes up in 6-8, the mouth opens on the way and shuts on the food, the head jerks back, the piece is gone in that frame, crumbs; the jaw goes round every 6, one cheek full and less with every turn; a swallow. `dip` and `noodles`: sticks down into the cup, up with a load, slurped in 11 |
+| `drink` | the cup dips, comes up in 6 and touches the lip, the head goes back, the eyes shut; the cup tips further with every gulp (8 each), cheeks fill and empty; down, "aah"; `foam` and `wipe`: the other hand wipes the mouth |
+
+- Things for the hand: `cash`, `noodleCup`, `chopsticks`, `donut(0 | 1 | 2)`, `mug` in `props.ts`. `hold(thing, hand, cam, offset, roll)` puts one in a hand, `onHead()` on the head, `steam()` (`fx.ts`) over a cup.
+- The thing changes on the frame the act says: `LOOT.thing(pose, t)`, `BITE.eaten(t)`, `SIP.roll(t)`. The sound does too: `LOOT.beats`, `BITE.beats`, `SIP.beats`.
+- No reference shows a whole bite or a whole sip; those two are staged in the reference's tempo.
+
 ## 6. Order of work for a new toon short
-1. Copy `examples/cannonballs/` to `shorts/<name>/`. Write the shot list in `film.ts`: set, look, camera stations, actors, effects.
+1. Copy `examples/cannonballs/` to `shorts/<name>/`. Write the shot list in `film.ts`: set, look, camera stations, the `gate` the camera leaves through, actors, effects.
    `toonFilm(sets, shots)` (`kit/toon/player.ts`) plays it: a shot is only data, and `look`, `fix` and `build` may change with the time.
 2. Build the sets in `sets.ts`, closed on every side. One still per set, beside a reference frame.
 3. Write the actors' keys on the word times of the voice. Then effects and camera kicks on the same seconds.
 4. Render without captions at `--scale=0.5`, run `world_holes.py` and `flaw_scan.py` (cuts and hits go in the meta file), look at one contact sheet.
-5. Final render with captions.
+5. Write `SOUND` in `film.ts` from the same seconds and run `audio/film_sound.mjs` (`references/sound_and_subtitles.md` §3).
+6. Final render with captions.
 
 ## 7. Traps found while building it
 | Symptom | Cause | Fix |

@@ -30,6 +30,15 @@ The script downloads them from Poly Haven's own file server, `https://dl.polyhav
 | Rogland Moonlit Night (HDRI, 2k) | https://polyhaven.com/a/rogland_moonlit_night | `public/sky/rogland_moonlit_night_2k.hdr` |
 | Spruit Sunrise (HDRI, 2k) | https://polyhaven.com/a/spruit_sunrise | `public/sky/spruit_sunrise_2k.hdr` |
 
+## Assets made for this kit (included, MIT like the code)
+- `public/mat/`: painted materials exported from our own node graphs (`tools/materials/`) with **Material Maker** (MIT, Rodolphe Suescun and contributors, https://github.com/RodZill4/material-maker).
+- `public/props/`: things modelled by us in **Sculta** (`tools/props/*.sculta`, tool GPL-3.0-or-later, https://github.com/wrong-nebula/sculta). Only our sources and the exported meshes are here, none of its code.
+- `public/plants/`: plants grown with **ProcThreeTree** (`threejs-tree-gen`, MIT, SamG-Coder, https://github.com/SamG-Coder/ProcThreeTree).
+
+## Sound tools (not included)
+- **earshot** (MIT, Copyright (c) 2026 Leon Lin, https://github.com/Leonxlnx/earshot) and **sfx-tool** (MIT, Copyright (c) 2026 sfx-tool contributors, https://github.com/OpenRootdev/sfx-tool) make the sounds of
+  `audio/film_sound.mjs` on your computer.
+
 ## Software the kit uses (installed by `npm install`, not included)
 - **Remotion** (https://www.remotion.dev): has its **own licence**. It is free for individuals and small companies; larger
   companies need a paid company licence. Read https://www.remotion.dev/license before you use it commercially.
@@ -49,11 +58,11 @@ The script downloads them from Poly Haven's own file server, `https://dl.polyhav
   The example does not need it: it uses the system fonts Arial Black / Arial.
 
 ## The images in the kit
-`docs/toon_still.jpg` shows four frames of the cannonballs example, rendered by the kit itself (MIT).
+`docs/toon_still.jpg` shows frames of the toon examples, rendered by the kit itself (MIT).
 `docs/example_still.jpg` is frame 120 of the example, rendered by the kit itself (MIT, like the code). Its sky is the
 Poly Haven HDRI above (CC0).
 
 ## What is NOT in the kit
-- No voices, no sound effects and no music: bring your own (your voice or a voice tool you have the rights to use; a CC0 sound library).
+- No voices, no recorded sound effects and no music: bring your own (your voice or a voice tool you have the rights to use; a CC0 sound library).
 - No frames, images or audio from any other channel. The toon look and the people in `kit/drawn/cast.ts` were measured on and drawn after reference videos;
   for a published short, change them into your own (a hat, a colour and two layers make a new person).

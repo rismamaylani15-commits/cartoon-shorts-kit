@@ -3,10 +3,12 @@
 A free kit for making vertical animated story shorts with Claude: flat 2D "card" characters inside a painted 3D world,
 built in code with **three.js** and turned into video by **Remotion**.
 
-It has two looks: the **toon look** (default: painted colours, ink lines, round-headed drawn characters, realistic movement; example
-`examples/cannonballs/` and `examples/cell_and_field/`, guide `references/toon_look.md`) and the older **PBR look** (scanned materials and HDRI skies; example `examples/pirate_ship/`).
+It has two looks: the **toon look** (default: painted colours, ink lines, round-headed drawn characters, realistic movement; examples
+`examples/cannonballs/`, `examples/cell_and_field/` and `examples/acting/`, guide `references/toon_look.md`) and the older **PBR look** (scanned materials and HDRI skies; example `examples/pirate_ship/`).
 
-![The toon look: frames of the two examples, cannonballs (top) and cell and field (bottom)](docs/toon_still.jpg)
+![The toon look: frames of the examples: cannonballs (top), cell and field and acting (bottom)](docs/toon_still.jpg)
+
+Things are modelled in Sculta, materials are painted with Material Maker, plants are grown with ProcThreeTree, and the camera is one flying take without cuts.
 
 It has four parts:
 - **a skill** (`SKILL.md` + `references/`) that walks Claude through the whole short: script, production sheet, set, characters, animation, camera, review, checkers, render;
@@ -22,7 +24,7 @@ It has four parts:
 - **About 1 GB of free disk** (dependencies ~300 MB, Remotion's browser ~300 MB once unpacked, assets 20 MB) and an internet connection for the setup.
 - **A computer with 8 GB of RAM or more** (rendering the example used ~3 GB). A graphics card makes renders much faster;
   Remotion renders every frame in a headless browser. Tested on Windows 11; macOS and Linux should work but were not tested.
-- **The voice is yours**: record it or use a voice tool you have the rights to. The kit has no voices, music or sound effects.
+- **The voice is yours**: record it or use a voice tool you have the rights to. The kit has no voices and no music; `audio/film_sound.mjs` makes the sound effects with earshot and sfx-tool (free, install them yourself).
 - Only for sound and the video checker: **Python 3.10+** with `pip install numpy scipy pillow` (optional: `soundfile`, `faster-whisper`) and **ffmpeg** on the PATH.
 
 ## Get it working in 3 steps (Claude Code)
@@ -90,7 +92,7 @@ Optional: `run render:test` renders the whole 10 s example at 540x960 to `out/te
 card), and `run studio` opens the example in your web browser, where you can scrub through it. The flicker checker for
 videos is explained in `examples/pirate_ship/README.md`.
 
-For the toon look: `run still:toon` renders one frame to `out/toon.png`, `run render:toon` the 15 s example, `run studio:toon` opens it in the browser.
+For the toon look: `run still:toon` renders one frame to `out/toon.png`, `run render:toon` the 18 s example, `run studio:toon` opens it in the browser.
 
 ### 3. Ask for a short
 Start Claude Code **in the `my-shorts` folder** (in the same terminal: `claude`) and ask:

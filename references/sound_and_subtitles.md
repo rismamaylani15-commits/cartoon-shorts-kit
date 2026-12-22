@@ -28,6 +28,13 @@ Purpose: the numbers for the voice, the word clock, the mix, the word-by-word su
   python audio/sfxlib.py find wood hit --lib my_sfx
   ```
   Credit music and effects that need it (CC-BY).
+- **Toon look, the default: made sounds.** `film.ts` exports `SOUND` (`beds` under a shot, `cues` on a second of a shot, written with the same constants as the picture: `HITS`, `LOOT.beats.in` …) and
+  ```
+  node audio/film_sound.mjs examples/cannonballs out/cannonballs_silent.mp4 out/cannonballs.mp4
+  ```
+  makes every sound once with **earshot** (foley, blows, ambience; `earshot sounds` lists them), the small soft taps with **sfx-tool** (`"sfx:knock_01"`), adds a whoosh under every flight of the camera, mixes to
+  −16 LUFS and −1.5 dBTP, checks the mix and puts it under the video. Install: `pip install earshot`, and sfx-tool from github.com/OpenRootdev/sfx-tool; `EARSHOT` and `SFX_TOOL` give their paths.
+  With a voice: mix that `mix.wav` under it with `audio/sound.py`.
 - Mix with `audio/sound.py`: voice + `cues.json` (one cue per effect, by frame or second) + optional music and ambience. It prints the loudness, the true peak, how far under the voice the music sits (raise `--music-lu` if it reads under 18), gaps over 4 s and a missing frame-0 hit.
   ```
   python audio/sound.py --voice voice_en.wav --cues cues.json --sfx-lib my_sfx --music bed.mp3 --out mix_en.wav

@@ -105,6 +105,44 @@ export const smoke = (
   });
 };
 
+/** steam over a cup: two thin wavy threads that wander up and fade, H m tall, the foot at the origin */
+export const steam = (o: { H?: number; a?: number; seed?: number } = {}): Fx => {
+  const H = o.H ?? 0.3,
+    g = new THREE.Group(),
+    time = { value: 0 },
+    fade = { value: 0 };
+  for (const i of [0, 1]) {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(1, 1, 1, 28),
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        uniforms: {
+          uT: time,
+          uA: fade,
+          uP: { value: (o.seed ?? 1) * 1.7 + i * 2.6 },
+          uH: { value: H * (1 - 0.18 * i) },
+          uX: { value: (i - 0.5) * 0.11 * H },
+        },
+        vertexShader: `uniform float uT, uP, uH, uX; varying vec2 vUv; void main(){ vUv = uv; float y = uv.y;
+  vec3 o = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz, r = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+  float x = uX * (1.0 + 1.6 * y) + uH * 0.075 * (0.3 + y) * sin(y * 8.0 - uT * 4.2 + uP), w = uH * 0.05 * (0.55 + 0.6 * sin(3.14 * y));
+  gl_Position = projectionMatrix * viewMatrix * vec4(o + r * (x + position.x * w) + vec3(0.0, y * uH, 0.0), 1.0); }`,
+        fragmentShader: `uniform float uA; varying vec2 vUv; void main(){ float e = 1.0 - abs(vUv.x * 2.0 - 1.0), y = vUv.y;
+  gl_FragColor = vec4(1.0, 1.0, 1.0, uA * smoothstep(0.0, 0.5, e) * smoothstep(0.0, 0.12, y) * (1.0 - smoothstep(0.45, 1.0, y))); }`,
+      }),
+    );
+    m.frustumCulled = false;
+    g.add(m);
+  }
+  return fx(g, (t) => {
+    g.visible = t >= 0;
+    time.value = t;
+    fade.value = (o.a ?? 0.5) * clamp(t * 4);
+  });
+};
+
 /** broken planks thrown out of a hit: inked splinters on ballistic paths that land and stay */
 export const splinters = (
   o: {

@@ -3,7 +3,7 @@
 // feet really stand. The limbs on the far side are paler. Units: D (put the group in a <group scale={D_SCALE}>).
 //   const g = buildDrawn(pose, NAVY, { cam: camInD, k: pixelsPerD });
 import * as THREE from "three";
-import { DIM, solvePose, type Pose3, type V3 } from "../character/skeleton";
+import { DIM, solvePose, type Face, type Pose3, type V3 } from "../character/skeleton";
 import { LOOK_GLSL, U, look, mixHex, rgb } from "../toon/look";
 import { drawBody, type BodyPlan } from "./body";
 import { drawFeatures, type FaceWear } from "./face";
@@ -57,10 +57,11 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
   };
 
 /** the head: a slightly uneven circle, its ink thin at the upper left and fat at the lower right */
-const headPath = (x: Ctx, g: number, dx = 0, dy = 0) => {
+const headPath = (x: Ctx, g: number, dx = 0, dy = 0, cheeks: Face["cheeks"] = [0, 0]) => {
   for (let i = 0; i <= 72; i++) {
     const a = (i / 72) * Math.PI * 2,
-      l = 1 + 0.009 * Math.cos(2 * a + 0.7) + 0.007 * Math.cos(3 * a + 1.1),
+      puff = cheeks[1] * Math.exp(-(((a - 0.66) / 0.31) ** 2)) + cheeks[0] * Math.exp(-(((a - Math.PI + 0.66) / 0.31) ** 2)), // stuffed cheeks: low on the sides
+      l = 1 + 0.009 * Math.cos(2 * a + 0.7) + 0.007 * Math.cos(3 * a + 1.1) + 0.29 * puff,
       X = dx + Math.cos(a) * (0.5 - g) * l,
       Y = dy + Math.sin(a) * (0.487 - g) * l;
     i ? x.lineTo(X, Y) : x.moveTo(X, Y);
@@ -75,11 +76,11 @@ const paintHead = (x: Ctx, pose: Pose3, st: DrawnStyle, rel: number, rim?: strin
   st.hats.forEach((h) => hatBack(x, h, s));
   x.fillStyle = LINE;
   x.beginPath();
-  headPath(x, 0);
+  headPath(x, 0, 0, 0, pose.face.cheeks);
   x.fill();
   x.save();
   x.beginPath();
-  headPath(x, 0.0415, -0.0175, -0.019);
+  headPath(x, 0.0415, -0.0175, -0.019, pose.face.cheeks);
   x.clip();
   x.fillStyle = skin;
   x.fillRect(-1, -1, 2, 2);
@@ -107,7 +108,7 @@ const paintHead = (x: Ctx, pose: Pose3, st: DrawnStyle, rel: number, rim?: strin
     x.save();
     x.globalAlpha = front;
     x.beginPath();
-    headPath(x, -0.02);
+    headPath(x, -0.02, 0, 0, pose.face.cheeks);
     x.clip();
     drawFeatures(
       x,
@@ -165,18 +166,48 @@ const bend = (a: THREE.Vector3, j: THREE.Vector3, b: THREE.Vector3, k = 0.62) =>
   return p;
 };
 
+/** the axes of the cards: towards the camera, to picture right, up */
+const facing = (pose: Pose3, cam: THREE.Vector3) => {
+  const F = cam
+      .clone()
+      .sub(new THREE.Vector3(pose.hips[0], pose.hips[1] + 0.6, pose.hips[2]))
+      .normalize(),
+    R = new THREE.Vector3(0, 1, 0).cross(F);
+  if (R.lengthSq() < 1e-6) R.set(1, 0, 0);
+  R.normalize();
+  return { F, R, Uc: F.clone().cross(R) };
+};
+/** a point of the drawn head in the world (D): (0, 0) its middle, x to picture right, y down, `out` D nearer to the camera on the same pixel; and where the mouth is.
+ *  For a hand that brings something to the mouth, or a thing that lands on the head. */
+export const headAt = (pose: Pose3, st: DrawnStyle, camD: V3) => {
+  const cam = new THREE.Vector3(...camD),
+    { F, R, Uc } = facing(pose, cam),
+    jt = solvePose(pose, F, DRAWN_DIM),
+    tilt = Math.atan2(jt.headAxis.dot(R), jt.headAxis.dot(Uc)),
+    rel = pose.turn + (pose.head?.turn ?? 0) - Math.atan2(F.x, F.z),
+    dy = hatDrop(st.hats) + (pose.head?.faceY ?? 0);
+  return {
+    tilt,
+    mouth: [0.25 * clamp(Math.sin(rel) * 1.15, -1, 1), 0.182 + dy * 1.1] as P2,
+    at: (x: number, y: number, out = 0): V3 => {
+      const c = Math.cos(tilt),
+        s = Math.sin(tilt),
+        p = jt.head
+          .clone()
+          .addScaledVector(R, x * c - y * s)
+          .addScaledVector(Uc, -(x * s + y * c));
+      return p.addScaledVector(cam.clone().sub(p).normalize(), 0.1 + out).toArray() as V3;
+    },
+  };
+};
+
 export const buildDrawn = (pose: Pose3, st: DrawnStyle, env: DrawnEnv): THREE.Group => {
   const M = DRAWN_DIM,
     group = new THREE.Group(),
     trash: { dispose(): void }[] = [],
     cam = new THREE.Vector3(...env.cam),
     K = clamp(env.k ?? 320, 60, 900);
-  const O = new THREE.Vector3(pose.hips[0], pose.hips[1] + 0.6, pose.hips[2]),
-    F = cam.clone().sub(O).normalize(),
-    R = new THREE.Vector3(0, 1, 0).cross(F);
-  if (R.lengthSq() < 1e-6) R.set(1, 0, 0);
-  R.normalize();
-  const Uc = F.clone().cross(R);
+  const { F, R, Uc } = facing(pose, cam);
   const jt = solvePose(pose, F, M),
     to2 = (p: THREE.Vector3, o: THREE.Vector3): P2 => {
       const d = p.clone().sub(o);
@@ -240,7 +271,9 @@ export const buildDrawn = (pose: Pose3, st: DrawnStyle, env: DrawnEnv): THREE.Gr
       h = Math.hypot(...d) || 1;
     return { p: to2(a.p, mid), n: [-d[1] / h, d[0] / h] as P2 };
   };
-  card(mid, 1.9, 0, 0.35, (x) => drawBody(x, st.body, spine, Math.sin(bodyRel), M.chin + 0.1, look.character.rim));
+  card(mid, pose.fat ? 2.3 : 1.9, 0, 0.35, (x) =>
+    drawBody(x, st.body, spine, Math.sin(bodyRel), M.chin + 0.1, look.character.rim, pose.fat, pose.loot),
+  );
 
   // --- head, on top of the neck
   const hs = pose.head?.squash ?? 1,
