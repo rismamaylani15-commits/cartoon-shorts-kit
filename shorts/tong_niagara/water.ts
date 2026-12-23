@@ -49,9 +49,12 @@ const HEAD = `varying vec4 vW; varying vec2 vUv; varying vec3 vWp, vN; uniform f
     float lod = max(-2.0, log2(max(d, 1.0) / 9.0)), l0 = floor(lod), lf = fract(lod);
     for (int i = 0; i < 2; i++) { float s = pow(2.0, l0 + float(i)), a = (i == 0 ? 1.0 - lf : lf) * (1.0 - smoothstep(4.0, 5.6, lod)); vec2 p = q / s; p += 0.35 * vec2(vn(p * 1.3), vn(p.yx * 1.3)); float f = fb(p * vec2(1.7, 0.5)); c = mix(c, uSeaDark, smoothstep(0.6, 0.65, f) * 0.45 * a); c = mix(c, uSeaStroke, smoothstep(0.34, 0.3, f) * 0.6 * a); }
     float lanes = fb(q * vec2(0.42, 0.12)), lace = fb(q * vec2(1.5, 0.5) + 5.0), near = smoothstep(24.0, 4.0, d), fine = near > 0.0 ? fb(q * vec2(5.5, 2.0) + 9.0) - 0.5 : 0.0, w = smoothstep(1.02 - 0.86 * foam, 1.12 - 0.07 * near - 0.86 * foam, lanes * 0.62 + lace * 0.62 + 0.34 * near * fine);   // close by the foam breaks into sharp lace
-    return mix(c, uFoam * mix(vec3(0.70, 0.86, 0.92), vec3(1.0), smoothstep(0.35, 0.65 - 0.12 * near, lace + 0.5 * near * fine)) * mix(vec3(1.0), uLit, 0.9), w * k); }`;
+    float net = near > 0.0 ? fb(q * vec2(2.4, 0.9) + 3.0) : 0.5, shade = mix(smoothstep(0.35, 0.65, lace), smoothstep(0.44, 0.5, net), near); w *= 1.0 - near * smoothstep(0.36, 0.31, fb(q * vec2(1.5, 0.6) + 21.0));   // right under the lens foam is a net, with the green through its holes
+    return mix(c, uFoam * mix(vec3(0.76, 0.90, 0.94), vec3(1.0), shade) * mix(vec3(1.0), uLit, 0.9), w * k); }`;
+/** no water inside the barrel: x, z, radius of the round piece that is left out (radius < 0 = none) */
+export const DRY = { value: new THREE.Vector3(0, 0, -1) };
 const mat = (body: string, o: { back?: boolean } = {}) => {
-  const m = new THREE.ShaderMaterial({ side: o.back === false ? THREE.FrontSide : THREE.DoubleSide, uniforms: { uT: { value: 0 }, uFoam: { value: rgb("#fbfefd") }, uGreen: { value: rgb("#46b8a0") }, uDeep: { value: rgb("#1c7f86") } }, vertexShader: VERT, fragmentShader: `${HEAD}\nvoid main(){ ${body} }` });
+  const m = new THREE.ShaderMaterial({ side: o.back === false ? THREE.FrontSide : THREE.DoubleSide, uniforms: { uT: { value: 0 }, uDry: DRY, uFoam: { value: rgb("#fbfefd") }, uGreen: { value: rgb("#46b8a0") }, uDeep: { value: rgb("#1c7f86") } }, vertexShader: VERT, fragmentShader: `uniform vec3 uDry; ${HEAD}\nvoid main(){ if (distance(vWp.xz, uDry.xy) < uDry.z) discard; ${body} }` });
   Object.assign(m.uniforms, U); return m;
 };
 const grid = (rows: V3[][], w: (i: number, j: number) => [number, number, number, number], uv: (i: number, j: number) => [number, number]) => {
@@ -65,11 +68,10 @@ const line = (a: number, b: number, d: number) => Array.from({ length: Math.roun
 
 /** the river from the horizon to the brink and down the falls: one skin. aW = [flow (s), foam, waves (m), how far down 0..1] */
 export const riverAndFalls = () => {
-  const X = [...line(-W - 1.2, W + 1.2, 0.8)], n = X.length, S = [1150, 900, 700, 540, 420, 330, 260, 210, 170, 140, 118, 100, 86, 75, 66, ...line(1, 60, 1.05).reverse(), 0.5, 0], TT = line(0.06, FALL_T, 0.068);
+  const X = [...line(-W - 1.2, W + 1.2, 0.8)], S = [1150, 900, 700, 540, 420, 330, 260, 210, 170, 140, 118, 100, 86, 75, 66, ...line(1, 60, 1.05).reverse(), 0.5, 0], TT = line(0.06, FALL_T, 0.068);
   const up = S.map((s) => X.map((x): V3 => { const k = Math.max(-W, Math.min(W, x)), z = brink(k) - s; return [(x * half(z < ENDS ? Math.min(z, ENDS) : ENDS)) / W + swing(z), bedH(s, x), z]; })), down = TT.map((T) => X.map((x) => sheet(x, T)));
   const flow = S.map((s) => -s / (4.5 + 6 * Math.exp(-s / 30)));
   const g = grid([...up, ...down], (i, j) => (i < S.length ? [flow[i], riverFoam(S[i], X[j]), 0.06 + 0.24 * sm(75, 30, S[i]) * sm(0, 4, S[i]), 0] : [TT[i - S.length], 0, 0, Math.min(1, -down[i - S.length][j][1] / DROP)]), (i, j) => [X[j], (i < S.length ? -S[i] : TT[i - S.length] * 9)]);
-  void n;
   return body(g, mat(`float T = vW.x - uT, y = vW.w; vec3 N = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0), c;
     vec3 r = river(N, vW.y, vec2(vUv.x, T * 6.0), 1.0); float over = smoothstep(-0.55, 0.03, vW.x);   // the river turns to green glass as it bends over the brink
     c = r; if (over > 0.0) { float ax = vUv.x + 0.5 * (vn(vec2(vUv.x * 0.6, T * 0.8)) - 0.5), lanes = fb(vec2(ax * 0.55, T * 0.9)), thin = fb(vec2(ax * 2.3 + 3.0, T * 2.0 + 9.0)), hair = fb(vec2(ax * 6.0, T * 3.4)), fall = smoothstep(0.0, 0.5, y);

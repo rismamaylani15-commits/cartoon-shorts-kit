@@ -1,0 +1,4 @@
+# The cooper's mallet, held at the origin: a round beech head across the end of a turned handle, two iron rings
+handle = cyl(0.019, 0.42, segs=18, z0=-0.09) | mat("handle_wood", color=(0.72, 0.47, 0.24))
+head = cyl(0.068, 0.2, segs=30, axis=x, at=(0, 0, 0.32)) | mat("oak_wood", color=(0.86, 0.62, 0.37))
+rings = pipe(0.072, 0.066, 0.02, segs=30) | rot(0, 90, 0) | move(-0.078, 0, 0.32) | add(pipe(0.072, 0.066, 0.02, segs=30) | rot(0, 90, 0) | move(0.078, 0, 0.32)) | mat("hoop", color=(0.36, 0.37, 0.45), metallic=1)

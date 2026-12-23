@@ -55,6 +55,10 @@ Rules: the opening belongs to the story (the hole of the ball, the furnace, the 
 are already moving in it, and a new time of day comes with the flight or by `mixLook` while the camera rests. Inside a place the camera travels from face to face.
 Code: `gate` in a toon shot (`kit/toon/player.ts`), `flyInto` / `flyOut` in `kit/camera/moves.ts`.
 
+**Riding along** (toon look): when the hero is carried off (a barrel on a river, a fall, a train), give the shot `carry: (t) => [x, y, z]`: how far the thing has gone at that second. It is added to every station, so the stations stay simple views of the thing. Let the ride slow down before the thing hits something, or the camera goes in with it. The 130 px limit counts only what the camera does besides the ride (`shorts/tong_niagara`, `checks.ts`).
+
+**Same picture, other place** (`match: true`): the next shot begins on the view this one ends on. Put the last station of the shot in twice, 0.4 s apart: the camera has to stand still while one picture melts into the other.
+
 **The exception: cuts.** The reference videos cut too; use this table only when the user asks for cuts or the story needs a jolt (`cut: true`). Each video picks one family (cuts, cross-fades or trips) and keeps it. Transitions land on the word that opens the clause or names the new image (−2 to +8 f), never pinned to just any word.
 
 | Transition | Number |

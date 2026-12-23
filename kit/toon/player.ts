@@ -31,6 +31,8 @@ export interface Shot<S extends string = string> {
   look: (t: number) => Look;
   cam: Station[];
   /** how the camera goes between its stations: it leaps off and runs out long, as in the pirate reference; false = dash and drift */ swoop?: boolean;
+  /** the camera rides along with something that moves: how far (m) that has gone at this second is added to every station */
+  carry?: (t: number) => V3;
   /** camera kicks: second and size in pixels */
   hits?: { t: number; px: number }[];
   actors: Actor[];
@@ -82,6 +84,10 @@ export const camOf = (shots: Shot[], i: number, t: number): Cam => {
     into = flight(shots[i - 1]),
     out = i < shots.length - 1 ? flight(s) : 0;
   let c = pathAt(s.cam, (s.swoop === false ? dash : swoop)(s.cam, t * FPS));
+  if (s.carry) {
+    const d = s.carry(t);
+    c = { ...c, pos: c.pos.map((v, j) => v + d[j]) as V3, target: c.target.map((v, j) => v + d[j]) as V3 };
+  }
   if (into && t < SETTLE && !shots[i - 1].match) c = flyOut(c, (t + into) / (into + SETTLE), s.enter);
   if (out && !s.match && t > s.len - out) {
     const u = (t - s.len + out) / out,
