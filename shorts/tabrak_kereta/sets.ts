@@ -67,8 +67,7 @@ export const train = (kind: "red" | "green", dir: 1 | -1, cars = ["boxcar", "box
   wagons.forEach((w, i) => { w.position.z = -TIP - 10.7 - GAP - 18.4 * i;
     for (const s of [-1, 1]) { const b = words([["TABRAKAN", "KERETA"], ["GRATIS", "MASUK"], ["KOTA", "CRUSH"]][i % 3], 5.4, 2.3, { back: ["#fff3d6", "#ffe08a", "#fff3d6"][i % 3], ink: ["#b02a1a", "#1f4f8a", "#7a2a18"][i % 3] }); b.position.set(s * 1.56, 3.1, -4.9); b.rotation.y = (s * PI) / 2; w.add(b); } });
   g.add(loco, ...wagons); g.scale.setScalar(KS); g.rotation.y = (dir * PI) / 2; g.position.y = RAIL;
-  let x0: number | undefined;
-  return Object.assign(g, { loco, wagons, at: (x: number) => { x0 ??= x; g.position.x = x; g.children.forEach((c) => drive(c, (dir * (x - x0!)) / KS)); } });
+  return Object.assign(g, { loco, wagons, at: (x: number) => { g.position.x = x; g.children.forEach((c) => drive(c, (dir * x) / KS)); } });
 };
 /** the length of the engine, tip to tender, as it stands in the field */
 export const ENGINE = 22.6 * KS;

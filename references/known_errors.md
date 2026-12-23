@@ -60,5 +60,7 @@ Purpose: every row came from a real failure; read it when setting up a project a
 | A wrong shot accepted | nobody looked | nothing counts until it is seen on the contact sheet |
 | Rounds on the same piece | changes nobody asked for | what is approved is not touched; at most 2 rounds and only for a serious fault |
 | The end does not close the loop | the last shot was planned without looking at f0 | last row of the sheet = same subject, centre, size and speed as f0 |
+| A wheel or a small part jumps from frame to frame, only in the render | something is remembered between frames (`x0 ??= x`, a matrix of the frame before); each browser tab draws other frames | everything comes from the second alone; draw the same frames forwards and backwards and compare: they must be equal |
+| A caption lies over the face of a small, far figure | the head is at 0.70 of the height, where the captions are | lower the camera or its target until the head is above 0.66 |
 | Fixing what no longer failed | outdated review list | confirm the fault is still there before touching it |
 | Effort spent on reading | whole guides, logs or images | grep sections, `tail` logs, look at ~800 px sheets and full-res crops |
