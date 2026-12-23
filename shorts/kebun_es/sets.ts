@@ -17,7 +17,7 @@ const PI = Math.PI;
 export const TAP: V3 = [-1.02, 0, -0.3], LAMP: V3 = [-1.5, 0, -0.55], FLAME: V3 = [-1.2, 1.16, -0.55], TAP2: V3 = [3.75, 0, -1.95], OUTLET2: V3 = [3.75 - 0.095, 0.78, -1.95 + 0.185], N: V3 = [2.8, 0, -1.0], OUTLET: V3 = [TAP[0] + 0.1, 0.78, TAP[2] + 0.185], HOUSE: V3 = [6.1, 0, -4.2], WINDOW: V3 = [6.82, 1.18, -4.2], HERO: Tree = { x: -2.9, z: -2.0, h: 3.0, turn: 0.4 };
 const T = (x: number, z: number, h: number, turn: number): Tree => ({ x, z, h, turn });
 /** the trees one meets; the rows behind them are drawn lightly */
-export const NEAR: Tree[] = [HERO, T(0.35, -3.1, 2.9, 2.1), T(-5.7, -2.6, 3.0, 4.0), T(-2.6, -5.6, 3.1, 1.2), T(-0.2, -6.6, 3.0, 5.1), T(-5.4, -6.4, 3.2, 3.3), T(2.9, -4.1, 2.45, 0.9), T(9.5, -2.7, 3.0, 2.6), T(8.45, -3.3, 2.0, 0.6), T(9.8, -6.2, 3.1, 4.4), T(3.1, -7.4, 3.0, 3.0), T(-4.6, 2.9, 3.0, 1.9), T(5.6, 3.2, 3.0, 5.6)];
+export const NEAR: Tree[] = [HERO, T(0.35, -3.1, 2.9, 2.1), T(-5.7, -2.6, 3.0, 4.0), T(-2.6, -5.6, 3.1, 1.2), T(-0.2, -6.6, 3.0, 5.1), T(-5.4, -6.4, 3.2, 3.3), T(2.9, -4.1, 2.45, 0.9), T(9.5, -2.7, 3.0, 2.6), T(9.0, -3.7, 2.0, 0.6), T(9.8, -6.2, 3.1, 4.4), T(3.1, -7.4, 3.0, 3.0), T(-4.6, 2.9, 3.0, 1.9), T(6.6, 4.6, 3.0, 5.6)];
 const height = hills({ seed: 8, at: [1, -2], flat: 15, rise: 60, h: 11 });
 /** an uneven bed of soil under a tree */
 const bed = (x: number, z: number, r: number, seed: number) => {
