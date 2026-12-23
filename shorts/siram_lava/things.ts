@@ -6,34 +6,35 @@ import { model } from "../../kit/toon/models";
 import { paint, rng } from "../../kit/toon/tex";
 import { puff } from "../../kit/toon/world";
 import { halo } from "../../kit/toon/fx";
-import { noise } from "../../kit/noise";
+import { noise, roughen } from "../../kit/noise";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 const PI = Math.PI, clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const thing = (n: string, p: V3 = [0, 0, 0], ry = 0, s = 1, px = 2.6, mats?: Record<string, THREE.Material>) => { const m = model("lava_" + n, { px, line: 1.7, mats }); m.position.set(...p); m.rotation.y = ry; m.scale.setScalar(s); return m; };
-/** uHot 1 = the crust glows in its cracks, 0 = black rock; uSnow 0..1 = snow on everything that looks up; uCool = a ball (x, y, z, radius) where water has blackened the lava; uFlow = metres the hot lava has flown */
-export const STATE = { uHot: { value: 1 }, uSnow: { value: 0 }, uCool: { value: new THREE.Vector4(0, -99, 0, 1) }, uFlow: { value: 0 } };
+/** uHot 1 = the crust glows in its cracks, 0 = black rock; uSnow 0..1 = snow on everything that looks up; uCool = a ball (x, y, z, radius) where water has blackened the lava; uPeak = a ball where it glows most; uFlow = metres the hot lava has flown */
+export const STATE = { uHot: { value: 1 }, uSnow: { value: 0 }, uCool: { value: new THREE.Vector4(0, -99, 0, 1) }, uPeak: { value: new THREE.Vector4(0, -99, 0, 1) }, uFlow: { value: 0 } };
 const NOISE = /* glsl */ `float ih(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 float in3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(0.0, 1.0);
   return mix(mix(mix(ih(i), ih(i + e.yxx), f.x), mix(ih(i + e.xyx), ih(i + e.yyx), f.x), f.y), mix(mix(ih(i + e.xxy), ih(i + e.yxy), f.x), mix(ih(i + e.xyy), ih(i + 1.0), f.x), f.y), f.z); }
 vec3 fire(float e){ return mix(mix(vec3(0.42, 0.03, 0.04), vec3(0.95, 0.2, 0.04), smoothstep(0.0, 0.4, e)), mix(vec3(1.0, 0.5, 0.08), vec3(1.0, 0.9, 0.45), smoothstep(0.65, 1.0, e)), smoothstep(0.3, 0.75, e)); }
 `;
 const edit = (m: THREE.Material, l: [string, string][]) => { const s = m as THREE.ShaderMaterial; for (const [a, b] of l) { if (!s.fragmentShader.includes(a)) throw new Error("the toon shader has changed: " + a); s.fragmentShader = s.fragmentShader.replace(a, b); } return s; };
-const N0 = "N = normalize(vWn);", GLOW = "c = mix(c, base, uGlow);", SNOW = "float up = normalize(vWn).y; float sn = uSnow * smoothstep(0.34, 0.62, up + 0.3 * (in3(vWp * 1.7) - 0.5)); base = mix(base, vec3(0.95, 0.97, 1.0), sn);";
+const N0 = "N = normalize(vWn);", GLOW = "c = mix(c, base, uGlow);", SNOW = "float up = normalize(vWn).y; float sn = uSnow * smoothstep(0.34, 0.62, up + 0.3 * (in3(vWp * 1.7) - 0.5)); base = mix(base, mix(vec3(0.96, 0.98, 1.0), vec3(0.72, 0.78, 0.96), 0.75 * smoothstep(0.46, 0.74, in3(vWp * vec3(0.45, 0.6, 1.1) + 3.0))), sn);";
 const snowed = new WeakSet<THREE.Material>();
 /** any toon material that takes the winter's snow */
 export const snowy = <M extends THREE.Material>(m: M): M => { if (snowed.has(m)) return m; snowed.add(m); const s = edit(m, [["void main(){", "uniform float uSnow; " + NOISE + "void main(){"], [N0, N0 + SNOW], ["if (uRelief > 0.0) {", "if (uRelief * (1.0 - sn) > 0.3) {"]]); s.uniforms.uSnow = STATE.uSnow; return m; };
 /** lava with a crust: dark rock whose cracks glow. size = metres of one tile of the cracks; streams = glowing rivers that run down (the volcano); heat = how much of it is hot */
 export const crust = (o: { size?: number; streams?: boolean; heat?: number; color?: string; /** the foot of the volcano */ at?: V3 } = {}) => {
   const m = toon(o.streams ? { map: paint("cliff").map, repeat: [16, 4], color: "#75647a", shade: "#352b44", relief: 1.4 } : { color: o.color ?? "#574c58", shade: "#2c2436", coat: "stone", coatK: 1.5, relief: 1.7 }), s = edit(m, [
-    ["void main(){", "uniform float uHot, uSnow, uSize, uHeat; uniform vec4 uCool; uniform vec3 uBase; uniform sampler2D uCoal; " + NOISE + "void main(){"],
+    ["void main(){", "uniform float uHot, uSnow, uSize, uHeat; uniform vec4 uCool, uPeak; uniform vec3 uBase; uniform sampler2D uCoal; " + NOISE + "void main(){"],
     [N0, N0 + SNOW.replace("uSnow *", "uSnow * (1.0 - uHot) *")],
     [GLOW, `{ vec3 w = pow(abs(normalize(vWn)), vec3(4.0)); w /= w.x + w.y + w.z; vec3 q = vWp / uSize; q += 0.07 * vec3(in3(vWp * 2.2 / uSize * 3.0), in3(vWp * 2.2 / uSize * 3.0 + 9.0), 0.0);
       vec3 k = texture2D(uCoal, q.zy).rgb * w.x + texture2D(uCoal, q.xz).rgb * w.y + texture2D(uCoal, q.xy).rgb * w.z; float crack = smoothstep(0.42, 0.95, k.g * 0.75 + k.r * 0.3), broad = in3(vWp * 1.6 / uSize), cool = smoothstep(uCool.w, uCool.w * 0.55, distance(vWp, uCool.xyz) + 0.35 * (broad - 0.5));
       ${o.streams ? `vec3 r = vec3(normalize(vWp.xz - uBase.xz) * 7.0, (vWp.y - uBase.y) * 0.05); float st = 1.0 - smoothstep(0.02, 0.085, abs(in3(r + 0.5 * in3(r * 2.3)) - 0.5)); float e = uHot * uHeat * st * smoothstep(0.02, 0.35, (vWp.y - uBase.y) / uSize) * (0.75 + 0.5 * broad);`
-        : "float e = uHot * uHeat * (1.0 - cool) * clamp(crack * (0.45 + 1.1 * broad) + 0.85 * smoothstep(0.62, 0.86, broad), 0.0, 1.0);"}
+        : "float e = uHot * uHeat * (1.0 - cool) * clamp(crack * (0.45 + 1.1 * broad) + 0.6 * smoothstep(0.68, 0.9, broad) + (0.3 + 0.5 * broad) * smoothstep(uPeak.w, uPeak.w * 0.35, distance(vWp, uPeak.xyz) + 0.9 * (broad - 0.5)), 0.0, 1.0);"}
       c = mix(c, fire(e), smoothstep(0.05, 0.3, e)); c += vec3(0.16, 0.035, 0.0) * uHot * uHeat * (1.0 - cool) * (0.4 + broad); }`],
   ]);
-  Object.assign(s.uniforms, { uHot: STATE.uHot, uSnow: STATE.uSnow, uCool: STATE.uCool, uBase: { value: new THREE.Vector3(...(o.at ?? [0, 0, 0])) }, uSize: { value: o.size ?? 4.2 }, uHeat: { value: o.heat ?? 1 }, uCoal: { value: paint("coal").map } }); return s;
+  Object.assign(s.uniforms, { uHot: STATE.uHot, uSnow: STATE.uSnow, uCool: STATE.uCool, uPeak: STATE.uPeak, uBase: { value: new THREE.Vector3(...(o.at ?? [0, 0, 0])) }, uSize: { value: o.size ?? 4.2 }, uHeat: { value: o.heat ?? 1 }, uCoal: { value: paint("coal").map } }); return s;
 };
 /** hot lava without a crust (the cut face, the drops): it flows along +X; dark skins drift on it */
 export const magma = () => {
@@ -42,8 +43,10 @@ export const magma = () => {
 };
 
 const quiet = <T extends THREE.Object3D>(m: T) => { m.userData.noInk = m.userData.noAO = true; m.castShadow = false; m.frustumCulled = false; return m; };
+/** a lump of lava with a rough, round skin */
+export const scoria = (seed: number) => { const g = new THREE.IcosahedronGeometry(1, 5); g.deleteAttribute("uv"); g.deleteAttribute("normal"); const m = roughen(mergeVertices(g), { seed, freq: 0.9, amp: 0.55, octaves: 4 }); m.computeVertexNormals(); return m; };
 /** a sheet of lava: it bulges up over the line `front` (seen from outside: left to right) and lies back to the line `back`, H m high, rising `rise` m per metre behind its toe */
-export const lavaFlow = (front: [number, number][], back: [number, number][], o: { H?: number; rise?: number; seed?: number; near?: [number, number]; mat?: THREE.Material } = {}) => {
+export const lavaFlow = (front: [number, number][], back: [number, number][], o: { H?: number; rise?: number; seed?: number; near?: [number, number]; mat?: THREE.Material; /** loose lumps that roll before the toe */ lumps?: number } = {}) => {
   const H = o.H ?? 1.9, [nx, nz] = o.near ?? [0, 0], v = ([x, z]: [number, number]) => new THREE.Vector3(x, 0, z), A = new THREE.CatmullRomCurve3(front.map(v), false, "centripetal"), n1 = noise({ seed: o.seed ?? 5, freq: 0.32, octaves: 3 }), n2 = noise({ seed: (o.seed ?? 5) + 1, freq: 1.1, octaves: 3 }), P: number[] = [], I: number[] = [], U: number[] = [];
   const us: number[] = []; for (let u = 0; u < 1; ) { us.push(u); const p = A.getPoint(u), q = A.getPoint(Math.min(1, u + 1e-4)), speed = p.distanceTo(q) / 1e-4 || 1; u += clamp(0.022 * Math.hypot(p.x - nx, p.z - nz), 0.11, 2.6) / Math.max(speed, 20); } us.push(1);
   const arc = 11, far = 40, rows = arc + far, p = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3();
@@ -56,7 +59,9 @@ export const lavaFlow = (front: [number, number][], back: [number, number][], o:
   });
   for (let i = 0; i < us.length - 1; i++) for (let r = 0; r < rows - 1; r++) { const q = i * rows + r; I.push(q, q + rows, q + 1, q + 1, q + rows, q + rows + 1); }
   const g = new THREE.BufferGeometry().setIndex(I); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, o.mat ?? crust()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.noInk = true; return m;
+  const m = new THREE.Mesh(g, o.mat ?? crust()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.noInk = true;
+  if (o.lumps) { const r = rng(o.seed ?? 5), im = new THREE.InstancedMesh(scoria(9), m.material, o.lumps), L = us.filter((u) => { A.getPoint(u, p); return Math.hypot(p.x - nx, p.z - nz) < 15 && Math.abs(p.x + 3.6) > 1.1; }), e = new THREE.Object3D(), q = new THREE.Vector3(); for (let i = 0; i < o.lumps; i++) { const u = L[Math.floor(r() * L.length)] ?? 0.5; A.getPoint(u, p); A.getPoint(Math.min(1, u + 0.002), q); d.subVectors(q, p).normalize(); const s = 0.1 + 0.3 * r() ** 2, w = 0.05 + 0.6 * r(); e.position.set(p.x - d.z * w, 0.3 * s, p.z + d.x * w); e.rotation.set(r() * 6, r() * 6, r() * 6); e.scale.set(s * 1.3, s, s); e.updateMatrix(); im.setMatrixAt(i, e.matrix); } im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.userData.noEdges = true; m.add(im); }
+  return m;
 };
 
 /** the volcano: a cone with a crater, rivers of lava, a fountain and a tall cloud of ash. at(t, k): k = 0..1 how strongly it erupts */

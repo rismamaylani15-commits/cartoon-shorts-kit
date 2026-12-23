@@ -1,20 +1,24 @@
-// Siram lava · THE FILM. For now: the stills of the sets (production_sheet.md has what happens on every sentence).
+// Siram lava · THE FILM: one flying take on the seconds of the voice (words_id.json). The production sheet (production_sheet.md) has what happens on every sentence.
 import * as THREE from "three";
-import { DAY, NIGHT, mixLook, type Look, type V3 } from "../../kit/toon/look";
+import { DAY, NIGHT, mixLook, toon, type Look, type V3 } from "../../kit/toon/look";
 import { FPS, st, toonFilm, type Shot } from "../../kit/toon/player";
 import { puff } from "../../kit/toon/world";
 import { loadCity } from "../../kit/toon/city";
-import { loadVehicles } from "../../kit/toon/models";
+import { drive, loadVehicles } from "../../kit/toon/models";
+import { splinters } from "../../kit/toon/fx";
+import { rng } from "../../kit/toon/tex";
+import { noise } from "../../kit/noise";
 import type { DrawnStyle } from "../../kit/drawn/build";
-import type { Face } from "../../kit/character/skeleton";
-import { hose, jet } from "../kebun_es/things";
-import { STATE, dipper, thing } from "./things";
-import { PIPE, TUB, WATER, dalam, mandi, pulau } from "./sets";
+import type { Face, Pose3 } from "../../kit/character/skeleton";
+import { drift, hose, jet } from "../kebun_es/things";
+import { STATE, dipper, thing, crust, scoria } from "./things";
+import { HOME, PIPE, PUMP, TOP, TUB, WATER, dalam, mandi, pulau } from "./sets";
 export { CAPTIONS } from "./words";
 
 export { FPS };
 export const WIDTH = 1080, HEIGHT = 1920;
-const PI = Math.PI, D = (x: number, z: number): [number, number] => [x * 2, z * 2], d2 = (v: V3): V3 => [v[0] * 2, v[1] * 2, v[2] * 2], vec = (v: V3) => new THREE.Vector3(...v);
+const PI = Math.PI, D = (x: number, z: number): [number, number] => [x * 2, z * 2], d2 = (v: V3): V3 => [v[0] * 2, v[1] * 2, v[2] * 2], m2 = (v: V3): V3 => [v[0] / 2, v[1] / 2, v[2] / 2], vec = (v: V3) => new THREE.Vector3(...v);
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v)), mix = (a: number, b: number, k: number) => a + (b - a) * k, win = (t: number, a: number, b: number) => ease((t - a) / (b - a)), lerp = (a: V3, b: V3, k: number): V3 => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
 /** the man with the hose: yellow hard hat, orange oilskin, blue overalls */
 export const TUKANG: DrawnStyle = { hats: [{ t: "brim", crown: [0.36, 0.34, 1], brim: [0.52, 0.06], color: "#ffc928", band: "#e08a18", bandH: 0.05, y: -0.27 }], wear: { mustache: { kind: "walrus", color: "#3a2a26" } }, body: { shape: "bean", base: "#f07a24", layers: [{ t: "overalls", color: "#2f5f9e" }, { t: "band", color: "#fff0b0", s0: 0.5, s1: 0.58 }] } },
   /** his friend: green knit cap, striped jersey */ TEMAN: DrawnStyle = { hats: [{ t: "knit", color: "#2f9a6a", tail: "pom" }], body: { shape: "barrel", base: "#f4efe6", layers: [{ t: "stripes", color: "#d8473a" }, { t: "suspenders", color: "#4a3a66" }] } },
@@ -23,46 +27,172 @@ const F = (eyes: Face["eyes"], mouth: Face["mouth"], look: [number, number] = [0
 /** the night of the eruption: blue, with a red sky over the volcano */
 export const MERAH: Look = { ...NIGHT, sun: [-0.42, 0.62, 0.66], lit: "#a79ad8", shade: "#3a2f7c", cast: "#6a5aa8", fog: "#6a3a78", fogD: [26, 330], sky: [[0, "#e8643c"], [0.07, "#b8446a"], [0.2, "#6a3a94"], [0.42, "#342c86"], [1, "#171a56"]], sea: { far: "#b0587a", mid: "#33367e", near: "#141b52", stroke: "#e08a8a", dark: "#1c2060" }, cloud: { top: "#a07ab0", low: "#5a3a80" }, character: { light: "#efdcf0", shade: "#9a86cc", ink: "#1c1530" } },
   SIANG: Look = { ...DAY, sun: [-0.5, 0.7, 0.5], fogD: [60, 520] },
-  SALJU: Look = { ...DAY, sun: [0.45, 0.55, 0.6], lit: "#fff4e6", shade: "#8d92bc", cast: "#a3a8cc", fog: "#dbe6f6", fogD: [30, 260], sky: [[0, "#fff0dc"], [0.08, "#e4ecf6"], [0.25, "#b4d2f0"], [1, "#6fa8e0"]] };
-/** indoors on the same day: lamp-warm, no grey shade */
-export const HANGAT: Look = { ...SALJU, shade: "#c79c8a", cast: "#ecd2ba" };
-export const START = [0, 1, 2, 3, 4, 5], END = 6;
-/** white steam where water meets lava */
-const vapour = (n: number, seed: number) => { const g = new THREE.Group(), l = Array.from({ length: n }, (_, i) => { const m = puff({ seed: 1 + ((i + seed) % 4), top: "#ffffff", low: "#c9b4d4" }); g.add(m); return m; }); return Object.assign(g, { at: (t: number, p: V3, R: number, a = 0.9) => l.forEach((m, i) => { const u = (i / n + t * 0.35) % 1; m.position.set(p[0] + R * (0.9 * Math.sin(i * 2.4) * (0.3 + u)), p[1] + R * 2.1 * u, p[2] + 0.3 * R * Math.cos(i * 2.4)); m.scale.setScalar(R * (0.5 + 1.3 * u)); (m.material as THREE.ShaderMaterial).uniforms.uA.value = a * Math.min(1, u * 8) * (1 - u) ** 0.8; }) }); };
-const NOZ: V3 = [-0.62, 0.78, -0.02];
-type Cam = [V3, V3, number];
-const isle = ([a, b, fov]: Cam, look: Look, k: { pal?: number; hot: number; erupt: number; snow?: number; spray?: boolean }): Shot => { const pal = k.pal ?? 0.95; return {
-  len: 1, set: "pulau", look: () => look, focus: [0, 0.6, -2], r: 9, cut: true, cam: [st(0, a, b, fov), st(1, a, b, fov)],
-  actors: k.snow ? [] : [
-    { style: TUKANG, script: { seed: 3, keys: [{ t: 0, at: D(-0.2, 0.05), turn: -0.45, lean: [0.05, -0.08], handLAt: d2([NOZ[0] + 0.16, NOZ[1], NOZ[2] + 0.06]), handRAt: d2([NOZ[0] + 0.02, NOZ[1] + 0.05, NOZ[2] - 0.02]), face: k.spray ? F("lid", "gnash", [-0.5, 0.1], 0.35, 0.02) : F("arc", "smile", [0.3, 0], 0, 0.08) }] } },
-    { style: TEMAN, script: { seed: 5, keys: [{ t: 0, at: D(pal, -0.2), turn: -0.35, handR: [0.8, 1.0, 0.3], face: F("arc", "laugh", [-0.6, 0], 0, 0.1) }] } },
+  BADAI: Look = { ...DAY, sun: [-0.5, 0.7, 0.5], lit: "#c2cbdc", shade: "#565f86", cast: "#7f88ac", fog: "#7d8aa6", fogD: [30, 260], sky: [[0, "#a9b4c8"], [0.1, "#8c98b2"], [0.3, "#66728f"], [1, "#454f6c"]], sea: { far: "#7f93a8", mid: "#3f6680", near: "#17384f", stroke: "#dbe8f0", dark: "#1f4258" }, cloud: { top: "#aab2c6", low: "#6a7390" }, character: { light: "#e4e8f2", shade: "#a4acc8", ink: "#1f1a28" } },
+  SALJU: Look = { ...DAY, sun: [0.45, 0.55, 0.6], lit: "#fff4e6", shade: "#8d92bc", cast: "#a3a8cc", fog: "#dbe6f6", fogD: [30, 260], sky: [[0, "#fff0dc"], [0.08, "#e4ecf6"], [0.25, "#b4d2f0"], [1, "#6fa8e0"]] },
+  /** indoors on the same day: lamp-warm, no grey shade */ HANGAT: Look = { ...SALJU, shade: "#c79c8a", cast: "#ecd2ba" };
+
+/** where each place begins (s of the film), and the moments in it */
+export const START = [0, 29.3, 44.7, 58.8], END = 64.2;
+export const T = { swallow: 2.45, toe: 4.8, pull: 14.3, spray: 15.85, hit: 16.02, clear: 18.5, snap: 22.12, joint: 24.35, again: 25.4, day1: 34.2, rule: 36.0, day2: 37.0, day3: 38.55, plant: 39.95, brake: 41.9, turn: 42.75, calm: 47.0, storm: 51.0, waves: [51.75, 52.75, 53.6], snow: 54.0, lamps: [56.45, 56.65, 56.85, 57.05, 57.25, 57.4], scoop: 61.55, pour: 62.35, throw: 63.6 };
+const len = (i: number) => (START[i + 1] ?? END) - START[i], b1 = (t: number) => t - START[1], b2 = (t: number) => t - START[2], b3 = (t: number) => t - START[3];
+const early = (l: ReturnType<typeof st>[]) => l.map((c, i) => (i ? { ...c, f: Math.max(l[i - 1].f - 0.42 * FPS + 4, c.f - 0.42 * FPS) } : c));
+const w1 = noise({ seed: 4, freq: 1 });
+
+// ---------- water and steam ----------
+/** steam that rises where water meets lava, R m wide */
+const vapour = (n: number, seed: number, top = "#ffffff", low = "#c9b4d4") => { const g = new THREE.Group(), l = Array.from({ length: n }, (_, i) => { const m = puff({ seed: 1 + ((i + seed) % 4), top, low }); g.add(m); return m; }); return Object.assign(g, { at: (t: number, p: V3, R: number, a = 0.9) => { g.visible = a > 0.01; l.forEach((m, i) => { const u = (((i / n + t * 0.35) % 1) + 1) % 1; m.position.set(p[0] + R * (0.9 * w1(i * 3.7, seed) * (0.4 + 1.4 * u)), p[1] + R * 2.1 * u, p[2] + 0.3 * R * w1(i * 5.1, 7)); m.scale.setScalar(R * (0.5 + 1.3 * u)); (m.material as THREE.ShaderMaterial).uniforms.uA.value = a * Math.min(1, u * 8) * (1 - u) ** 0.8; }); } }); };
+/** a bank of steam that swallows people and lens: k = 0..1 */
+const bank = () => { const r = rng(6), g = new THREE.Group(), l = Array.from({ length: 118 }, (_, i) => { const m = puff({ seed: 1 + (i % 4), top: "#ffffff", low: "#d9c4d8" }); m.renderOrder = i < 46 ? 7 : 8; (m.material as THREE.ShaderMaterial).depthTest = i < 46; g.add(m); return { m, p: (i < 46 ? [-3.4 + 5.6 * r(), 0.8 + 2.7 * r(), -3.8 + 5.4 * r()] : [-2.0 + 3.2 * r(), -0.2 + 2.2 * r(), 0.5 + 0.7 * r()]) as V3, s: (i < 46 ? 1.3 : 0.7) + (i < 46 ? 1.3 : 0.4) * r(), d: r() }; }); return Object.assign(g, { at: (t: number, grow: number, fade: number) => { g.visible = grow > 0 && fade < 1; for (const c of l) { const near = clamp((c.p[2] + 3.8) / 5.4), k = ease(clamp(grow * 1.9 - near * 0.9)), out = ease(clamp(fade * 1.6 - 0.6 * c.d)); c.m.position.set(mix(-3.4, c.p[0], k) + 0.25 * w1(t * 0.5, c.d * 40), mix(1.1, c.p[1], k) + 1.6 * out + 0.2 * w1(t * 0.6, c.d * 90), mix(-4.2, c.p[2], k)); c.m.scale.setScalar(c.s * (0.35 + 0.65 * k) * (1 + 0.5 * out)); (c.m.material as THREE.ShaderMaterial).uniforms.uA.value = 0.97 * Math.min(1, k * 3) * (1 - out); } } }); };
+/** water on the lens, the same on the last and on the first frame: a sheet with ragged edges. k = 1 covers it, 0 = gone; fall = how far it has run down */
+const lens = () => {
+  const m = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { uK: { value: 0 }, uFall: { value: 0 } }, vertexShader: "varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+    fragmentShader: `varying vec2 vP; uniform float uK, uFall; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); } float fbm(vec2 p){ return 0.55 * n(p) + 0.3 * n(p * 2.1 + 7.0) + 0.15 * n(p * 4.3 + 3.0); }
+      void main(){ vec2 p = vec2(vP.x * 0.5625, vP.y + uFall); vec2 q = vec2(p.x * 2.6, p.y * 1.15); q += 0.55 * vec2(n(q * 1.7), n(q * 1.7 + 9.0)); float c = fbm(q * 1.5), e = uK * 1.5 - 0.25 - c - 0.25 * uFall * (vP.y * 0.5 + 0.5); if (e < 0.0) discard;
+        float b = fbm(q * vec2(2.6, 1.3) + 20.0); vec3 col = mix(vec3(0.30, 0.68, 0.90), vec3(0.53, 0.84, 0.97), smoothstep(0.42, 0.46, b)); col = mix(col, vec3(0.93, 0.99, 1.0), smoothstep(0.59, 0.62, b)); col = mix(col, vec3(0.93, 0.99, 1.0), 1.0 - smoothstep(0.02, 0.03, e)); col = mix(vec3(0.10, 0.22, 0.42), col, smoothstep(0.006, 0.010, e)); gl_FragColor = vec4(col, 0.97); }` }), g = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m);
+  g.frustumCulled = false; g.renderOrder = 99; g.userData.noInk = g.userData.noAO = true;
+  return Object.assign(g, { at: (k: number, fall: number) => { g.visible = k > 0.002; m.uniforms.uK.value = k; m.uniforms.uFall.value = fall; } });
+};
+/** the hose, its nozzle and its water. at(t, hand, aim, power 0..1): with power it throws an arc */
+const line = (g: THREE.Group, from: V3) => {
+  const noz = thing("nozzle", [0, 0, 0], 0, 0.9, 3), pipe = hose(from), S_ = 2.1, water = jet(1000); water.scale.setScalar(S_); g.add(noz, pipe, water);
+  return { at: (t: number, h: V3, dir: THREE.Vector3, k: number, v = 14, life = 0.46) => { noz.position.set(...h); noz.quaternion.setFromUnitVectors(vec([0, 0, 1]), dir); pipe.at(h, dir); water.visible = k > 0.03; const a = vec(h).addScaledVector(dir, 0.4), q = (v * k) / S_; if (water.visible) water.at(t + 3, [a.x / S_, a.y / S_, a.z / S_], [dir.x * q, dir.y * q, dir.z * q], life, 0.02); } };
+};
+type Isle = { lava: THREE.Object3D; volc: { at: (t: number, k: number) => void }; sky: { light: (k: number) => void }; lost: THREE.Object3D[]; boats: THREE.Object3D[]; lever: THREE.Object3D; pipes: THREE.Object3D[]; green: THREE.Object3D; heat: THREE.Object3D; beam: THREE.Object3D; rooms: THREE.ShaderMaterial[] };
+/** how far the lava has crept forward (m) */
+const creep = (t: number) => 0.24 * win(t, 3, 10) + 0.4 * win(t, 15.5, 21.5);
+const berths: V3[] = [[5.0, WATER, -2.6], [7.9, WATER, -5.4], [5.2, WATER, 3.0], [10.8, WATER, -1.6], [13.8, WATER, -8.4]], turns = [1.5, 1.85, 1.62, 1.2, 2.1];
+const isle = (u: Isle, t: number, o: { creep: number; erupt: number; night: number; rough: number; winter: boolean }) => {
+  u.lava.position.z = o.creep; u.volc.at(t + 20, o.erupt); u.sky.light(o.night); u.beam.visible = o.night > 0.3; u.green.visible = !o.winter; u.heat.visible = o.winter;
+  u.boats.forEach((b, i) => { b.position.set(berths[i][0], berths[i][1] + 0.05 * o.rough * w1(t * 0.8, i * 7), berths[i][2]); b.rotation.set(0.05 * o.rough * w1(t * 0.7, i * 7 + 3), turns[i], 0.03 * o.rough * w1(t * 0.8, i * 7 + 5)); });
+};
+const LIE: V3 = [-0.78, 0.07, 0.32], NOZ: V3 = [-0.62, 0.78, -0.02], HIT: V3 = [-3.55, 1.2, -4.25], DOOR: V3 = [HIT[0] + 0.04, HIT[1], HIT[2] + 0.82], STAND = D(-0.2, 0.05), AT_PUMP = D(1.42, -0.12), HOLD = { handLAt: null, handRAt: d2([NOZ[0] + 0.02, NOZ[1] + 0.04, NOZ[2]]), handL: [-0.12, 0.62, 0.42] as V3 }, FREE = { handLAt: null, handRAt: null, handR: [0.45, 0.2, 0.12] as V3, handL: [-0.45, 0.2, 0.12] as V3 }, JOINT: V3 = [PIPE[0] - 2.05, 0.39, PIPE[2]];
+const lever = (t: number) => mix(-0.15, 0.55, win(t, T.pull, T.pull + 0.32)), knob = (t: number): V3 => { const a = lever(t); return [PUMP[0] + 0.18 - 0.6 * Math.sin(a) + 0.02, 0.78 + 0.6 * Math.cos(a), PUMP[2] + 0.4]; };
+
+// ---------- 1 · the red night ----------
+const malam: Shot = {
+  len: len(0), set: "pulau", look: () => MERAH, focus: [0, 0.6, -1.6], r: 8, swoop: true, gate: { at: DOOR, face: [0.32, 0.03, 1], near: 0.14, fly: 0.95, from: 0.3 },
+  cam: early([st(0, [0.4, 1.2, 2.8], [-1.0, 1.5, -2.4], 57), st(1.0, [0.36, 1.18, 2.65], [-1.0, 1.5, -2.4], 56), st(2.65, [-2.2, 3.1, -1.4], [-4.5, 2.4, -7.4], 58), st(4.2, [-3.4, 4.3, -1.9], [-7.8, 2.0, -14], 62), st(5.75, [0.86, 1.35, -0.3], [2.2, 0.85, -4.0], 58), st(7.75, [2.3, 3.6, 2.2], [9.4, 0.3, -16], 62), st(9.2, [2.7, 3.9, 0.9], [10.6, 0.3, -18], 58), st(10.45, [0.76, 1.22, 3.2], [0.76, 1.0, -0.1], 56), st(12.0, [0.8, 1.16, 2.75], [0.8, 1.02, -0.1], 53), st(13.3, [1.35, 1.2, 1.75], [1.45, 1.03, -0.1], 48),
+    st(14.2, [1.2, 1.22, 1.55], [1.98, 0.98, -0.5], 56), st(15.55, [0.45, 1.3, 3.1], [-1.15, 1.35, -2.4], 60), st(18.6, [-0.7, 1.4, 1.9], [-2.4, 1.15, -4.2], 58), st(20.2, [-1.3, 1.25, 0.35], [-2.9, 1.0, -4.6], 58), st(21.3, [0.6, 1.2, 2.1], [-0.35, 1.02, -0.4], 54), st(22.4, [-1.3, 1.25, 2.6], [-0.2, 0.95, -0.9], 60), st(24.0, [-1.35, 1.1, 1.35], [-0.5, 0.68, -0.8], 56), st(25.6, [0.6, 1.25, 2.7], [-0.75, 1.2, -1.6], 60), st(26.95, [0.62, 1.12, 1.5], [0.42, 1.02, -0.35], 50), st(28.6, [-0.75, 1.5, 0.9], [-3.4, 1.2, -4.3], 58)]),
+  hits: [{ t: T.hit, px: 16 }, { t: T.snap, px: 13 }, { t: T.pull + 0.3, px: 4 }],
+  actors: [
+    { style: TUKANG, fix: (p, t) => { const k = win(t, 13.95, 14.2) * (1 - win(t, 14.75, 14.95)), h = d2(knob(t)); return k > 0 ? { ...p, handL: lerp(p.handL, h, k) } : p; }, script: { seed: 3, keys: [{ t: 0, at: STAND, turn: -0.45, lean: [0.05, -0.08], ...HOLD, face: F("lid", "gnash", [-0.5, 0.2], 0.35, 0.02) }, { t: 1.0, lean: [-0.03, 0.05], face: F("lid", "gnash", [-0.6, 0.3], 0.42, 0.02) },
+      { t: 3.4, at: AT_PUMP, run: true, stepT: 0.2, turn: 0.1, lean: [0, 0], ...FREE, face: F("dot", "line", [0.5, 0], -0.1, 0.05) }, { t: 7.2, turn: 0.5, face: F("dot", "wavy", [0.7, 0], -0.35, 0.08) }, { t: 10.0, turn: -0.35, face: F("lid", "line", [-0.7, 0], 0.1, 0.02) }, { t: 11.5, lean: [0.06, -0.05], face: F("lid", "line", [-0.8, -0.2], 0.2, 0.02) }, { t: 13.0, turn: 0, lean: [0, 0], face: F("lid", "line", [0, 0], 0.15, 0.01), k: 0.8 },
+      { t: 13.65, at: D(1.94, -0.36), turn: 0.3, stepT: 0.13, face: F("lid", "line", [0.7, 0], 0.4, 0.01) }, { t: 14.2, lean: [0.1, -0.05], k: 1.5 }, { t: T.pull, at: D(1.68, -0.32), lean: [-0.16, 0.05], face: F("lid", "gnash", [0.6, 0], 0.45, 0.01), k: 1.8 }, { t: 14.9, at: STAND, run: true, stepT: 0.14, turn: -0.4, lean: [0, 0], face: F("lid", "line", [-0.6, -0.2], 0.4, 0.02) }, { t: 15.5, hip: 0.85, lean: [-0.05, 0.25], handRAt: d2(LIE), k: 2 }, { t: 15.72, hip: 1.17, lean: [0.08, -0.1], ...HOLD, face: F("lid", "gnash", [-0.6, 0.2], 0.45, 0.02), k: 1.6 },
+      { t: T.hit + 0.15, lean: [0.14, -0.12], face: F("arc", "gnash", [-0.4, 0], 0.4, 0.04) }, { t: 18.4, lean: [0, 0.02], face: F("O", "smile", [-0.6, 0.1], -0.1, 0.12) }, { t: 20.3, turn: -0.35, lean: [0.04, -0.06], face: F("O", "o", [-0.7, 0], -0.3, 0.14) }, { t: 21.15, head: { tilt: -0.06 }, face: F("ring", "wavy", [-0.7, 0], -0.4, 0.14) },
+      { t: T.snap + 0.03, hip: 1.02, lean: [0.16, -0.14], turn: 0, head: { tilt: 0.05 }, ...FREE, handR: [0.75, 1.35, 0.2], handL: [-0.35, 0.72, 0.55], face: F("ring", "gnash", [-0.2, -0.3], -0.45, 0.16, { sweat: 0.8 }), k: 2 }, { t: 22.5, hip: 1.17, lean: [0, 0] }, { t: 23.35, at: D(-0.2, -0.5), stepT: 0.14, turn: -0.2, ...FREE, face: F("lid", "gnash", [-0.3, -0.7], 0.45, 0.01, { sweat: 0.6 }) }, { t: 23.8, hip: 0.95, lean: [-0.05, 0.12], handRAt: d2([JOINT[0] - 0.12, 0.5, JOINT[2] + 0.1]), handLAt: d2([JOINT[0] + 0.24, 0.5, JOINT[2] + 0.1]), k: 1.6 }, { t: T.joint, hip: 0.88, lean: [0, 0.2], face: F("chevron", "gnash", [0, -0.6], 0.5, 0, { sweat: 0.6 }), k: 2 },
+      { t: 24.85, at: STAND, run: true, stepT: 0.13, hip: 1.17, turn: -0.4, lean: [0, 0], ...FREE, face: F("lid", "line", [-0.6, 0], 0.4, 0.01) }, { t: 25.15, hip: 0.85, lean: [-0.05, 0.25], handRAt: d2(LIE), k: 2 }, { t: 25.33, hip: 1.17, lean: [0.08, -0.1], ...HOLD, face: F("lid", "gnash", [-0.6, 0.2], 0.45, 0.02), k: 1.6 }, { t: 26.6, lean: [0.02, -0.02] }] } },
+    { style: TEMAN, script: { seed: 5, keys: [{ t: 0, at: D(0.92, -0.3), turn: -0.3, handL: [-0.4, 0.3, 0.15], face: F("O", "o", [-0.6, 0.3], -0.2, 0.12) }, { t: 5.2, at: D(0.3, -0.18), turn: 0.35, handL: [-0.55, 0.7, 0.35], face: F("dot", "smirk", [0.6, 0], 0, 0.06) }, { t: 10.05, handL: [-0.72, 1.0, 0.4], lean: [0.05, 0.12], face: F("arc", "laugh", [0.5, 0], 0, 0.1), k: 1.5 }, { t: 10.45, lean: [-0.08, -0.16], k: 1.6 }, { t: 10.75, lean: [0.05, 0.1], k: 1.6 }, { t: 11.05, lean: [-0.05, -0.12], k: 1.6 }, { t: 11.4, handL: [-0.86, 1.22, 0.42], lean: [0.08, 0.04], face: F("lid", "grin", [0.8, 0], -0.1, 0.08) }, { t: 12.15, handL: [-0.8, 1.32, 0.45], face: F("arc", "laugh", [0.6, 0], 0, 0.1) }, { t: 13.3, handL: [-0.7, 1.0, 0.4], lean: [0, 0], face: F("dot", "smirk", [0.8, 0], 0, 0.06) }, { t: 14.4, turn: 0.4, face: F("dot", "line", [0.8, 0], -0.1, 0.08) }, { t: 15.6, turn: -0.3, face: F("dot", "line", [-0.7, 0], -0.1, 0.09) },
+      { t: T.hit + 0.12, lean: [0.16, -0.12], handR: [0.4, 1.4, 0.4], face: F("arc", "gnash", [-0.3, 0], -0.3, 0.1), k: 1.8 }, { t: 18.4, lean: [0, 0], handR: [0.45, 0.2, 0.12], face: F("O", "o", [-0.7, 0], -0.2, 0.12) }, { t: T.snap + 0.1, hip: 1.0, lean: [0.14, -0.1], handL: [-0.3, 1.66, 0.4], face: F("ring", "wavy", [-0.5, 0.2], -0.4, 0.15), k: 1.8 }, { t: 22.7, hip: 1.17, lean: [0, 0] }, { t: 24.0, face: F("dot", "o", [-0.6, -0.4], -0.2, 0.1) }, { t: 25.5, handL: [-0.5, 0.45, 0.25], face: F("O", "o", [-0.7, 0.1], -0.2, 0.13) }, { t: 26.45, turn: 0.05, handR: [0.42, 1.72, 0.25], head: { tilt: 0.12 }, face: F("dot", "wavy", [0, 0], -0.25, 0.1) }, { t: 27.0, handR: [0.34, 1.86, 0.25] }, { t: 27.3, handR: [0.44, 1.76, 0.25] }, { t: 27.6, handR: [0.34, 1.86, 0.25] }, { t: 28.2, handR: [0.45, 0.3, 0.12], turn: -0.3, face: F("O", "o", [-0.8, 0], -0.2, 0.12) }] } },
   ],
   build: (g, set) => {
-    const noz = thing("nozzle", [0, 0, 0], 0, 0.9, 3), pipe = hose([PIPE[0] - 4.05, 0.39, PIPE[2]]), S = 2.1, water = jet(1100), mist = vapour(16, 1), cup = dipper(); water.scale.setScalar(S); g.add(noz, pipe, water, mist, cup);
-    return (t, [me, pal_]) => {
-      const w = set.userData as Record<string, THREE.Object3D>; w.green.visible = !k.snow; w.heat.visible = !!k.snow; cup.visible = pipe.visible = noz.visible = !k.snow;
-      STATE.uHot.value = k.hot; STATE.uSnow.value = k.snow ?? 0; const u = set.userData as { volc: { at: (t: number, k: number) => void }; sky: { light: (k: number) => void } }; u.volc.at(t + 20, k.erupt); u.sky.light(look === MERAH ? 1 : 0);
-      const dir = vec([-0.62, 0.52, -1]).normalize(); noz.position.set(...NOZ); noz.quaternion.setFromUnitVectors(vec([0, 0, 1]), dir); pipe.at(NOZ, dir); water.visible = mist.visible = !!k.spray; STATE.uCool.value.set(-3.2, 1.0, -4.9, k.spray ? 1.5 : 0.01);
-      const a = vec(NOZ).addScaledVector(dir, 0.4), v = 8.4; water.at(t + 3, [a.x / S, a.y / S, a.z / S], [(dir.x * v) / S, (dir.y * v) / S, (dir.z * v) / S], 0.86, 0.02); mist.at(t + 3, [-3.3, 1.2, -4.2], 0.8);
-      const h = pal_?.handR ?? [0, 0, 0]; cup.position.set(h[0] / 2, h[1] / 2, h[2] / 2 + 0.02); cup.rotation.set(0.15, PI - 0.5, 0.7); void me;
-      return k.hot > 0.5 ? [{ pos: [-2.2, 1.6, -3.4], color: "#ff6a24", strength: 0.75, reach: 5.2 }, { pos: [6, 1, -11], color: "#ff6a24", strength: 0.7, reach: 9 }] : [];
+    const u = set.userData as Isle, h = line(g, [PIPE[0] - 4.05, 0.39, PIPE[2]]), mist = vapour(18, 1), fog = bank(), cup = dipper(), wet = lens(), geyser = jet(1500, 5), smoke = vapour(12, 3, "#b8a4b8", "#6a4a60"), drip = jet(60, 9), embers = drift({ n: 90, at: [-2, 2.4, -5], box: [18, 5, 9], v: [0.5, 0.9, 0.3], s: 0.022, color: "#ffb04a", glow: 1, seed: 8 }), bits = splinters({ n: 40, v: 2.6, size: 0.12, seed: 6, floor: -0.9, colors: ["#c9a06a", "#e9b84a", "#7a4a30"] }), GS = 2.3; geyser.scale.setScalar(GS); bits.position.set(-4.4, 2.2, -7.0);
+    // the plate of black rock the jet has made: through it the camera flies into the lava
+    const sh = new THREE.Shape(), n = noise({ seed: 3, freq: 1.3, octaves: 2 }); for (let i = 0; i <= 40; i++) { const a = (i / 40) * 2 * PI, r = 0.42 * (1 + 0.3 * n(Math.cos(a) * 1.4, Math.sin(a) * 1.4)); sh[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); } const plate = new THREE.Mesh(new THREE.ShapeGeometry(sh), crust()); plate.position.set(...DOOR); plate.lookAt(DOOR[0] + 0.32, DOOR[1] + 0.03, DOOR[2] + 1); plate.userData.noInk = true;
+    g.add(mist, fog, cup, wet, geyser, smoke, drip, embers, bits, plate); g.userData.gate = plate;
+    return (t, [me, pal]) => {
+      const on = Math.max(1 - win(t, 2.2, 2.6), win(t, T.spray, T.hit) * (1 - win(t, T.snap, T.snap + 0.3)), win(t, T.again, T.again + 0.25)), cooled = Math.max(1 - win(t, 3, 4), win(t, T.hit, 17) * (1 - win(t, 18.2, 19.6)), win(t, T.again + 0.2, 27.6)), c = creep(t);
+      STATE.uHot.value = 1; STATE.uSnow.value = 0; STATE.uCool.value.set(HIT[0], HIT[1], HIT[2] - 0.35 + c, 0.01 + 0.9 * cooled); STATE.uPeak.value.set(-2.9, 0.9, -4.4 + c, 3.1);
+      isle(u, t, { creep: c, erupt: 1, night: 1, rough: 1, winter: false }); u.rooms.forEach((m) => (m.uniforms.uColor.value as THREE.Vector3).set(1, 0.81, 0.52));
+      // the house that goes under
+      const s = win(t, T.swallow, 4.5), H = u.lost[0]; H.position.y = mix(0.95, -0.4, s) + 0.03 * w1(t * 6, 2) * s * (1 - s) * 4; H.rotation.z = -0.02 + 0.16 * s; H.rotation.x = -0.06 * s; bits.at(t - T.swallow - 0.35); smoke.at(t, [-4.3, 2.2, -6.6], 0.9, 0.8 * win(t, 2.4, 3) * (1 - win(t, 7, 8)));
+      // pump, pipe, hose
+      u.lever.rotation.z = lever(t); const off = win(t, T.snap, T.snap + 0.14) * (1 - win(t, T.joint, T.joint + 0.18)), throb = win(t, T.pull + 0.3, T.pull + 0.5) * (1 - win(t, 15.9, 16.3)); u.pipes[1].rotation.order = "YXZ"; u.pipes[1].rotation.set(0, PI - 0.1 * off, 0.13 * off + 0.03 * off * w1(t * 9, 4)); u.pipes[1].position.x = PIPE[0] - 2.05 - 0.3 * off; u.pipes[0].rotation.order = "YXZ"; u.pipes[0].rotation.z = 0.075 * off + 0.012 * off * w1(t * 9, 8); u.pipes.forEach((p, i) => p.scale.set(1, 1 + 0.12 * throb * Math.max(0, w1(t * 7, i * 5)), 1 + 0.12 * throb * Math.max(0, w1(t * 7, i * 5))));
+      geyser.visible = off > 0.05; if (geyser.visible) { const q = (5.4 * off * (0.9 + 0.1 * w1(t * 8, 1))) / GS; geyser.at(t + 2, [(JOINT[0] - 0.02) / GS, (JOINT[1] + 0.16) / GS, JOINT[2] / GS], [-0.35 + 0.15 * w1(t * 2, 8), q, 0.12], 0.95, 0.02); }
+      const held = Math.max(1 - win(t, 2.6, 2.9), win(t, 15.55, 15.72) * (1 - win(t, T.snap + 0.02, T.snap + 0.3)), win(t, 25.18, 25.33)), hand = m2(me.handR), aim = vec([-0.4, 0.02, -1]).lerp(vec([-0.62, 0.46, -1]), held).normalize(), at = lerp(LIE, hand, held); at[1] += 0; h.at(t, at, aim, on);
+      mist.at(t + 3, [HIT[0], HIT[1], HIT[2] + 0.3 + c * 0.5], 0.75, 0.9 * Math.max(1 - win(t, 2.4, 3.2), win(t, T.hit, T.hit + 0.2) * (1 - win(t, 22.4, 23.6)), win(t, T.again + 0.1, T.again + 0.6)) * (1 - 0.75 * win(t, 28.2, 28.8))); fog.at(t, clamp((t - T.hit) / 1.5), clamp((t - T.clear) / 1.6)); plate.visible = t > 27.9;
+      const q = m2(pal.handL), up = win(t, T.snap + 0.1, T.snap + 0.35) * (1 - win(t, 25.4, 25.7)); cup.position.set(q[0], q[1], q[2] + 0.02); cup.rotation.set(mix(0.2, PI, up), mix(-0.1, -PI, up), mix(0.32, 0.8, up) - 0.5 * win(t, 25.5, 25.8), "YZX"); drip.visible = t > 11.9 && t < 12.9; if (drip.visible) drip.at(t, [q[0] + 0.36, q[1] + 0.02, q[2] + 0.02], [0.05, -0.1, 0.02], 0.5, 0.02);
+      embers.at(t, 1); wet.at(1 - win(t, 0.02, 0.62), 0.9 * win(t, 0, 0.7));
+      const flick = 0.92 + 0.08 * w1(t * 4, 6); return [{ pos: [-2.6, 0.7, -3.0 + c], color: "#ff6a24", strength: 1.0 * flick, reach: 4.6 }, { pos: [3.0, 0.7, -4.2 + c], color: "#ff6a24", strength: 0.85 * flick, reach: 3.6 }];
     };
   },
-}; };
-const cut: Shot = {
-  len: 1, set: "dalam", look: () => MERAH, focus: [0, 1, -1], r: 7, cut: true, cam: [st(0, [-0.15, 2.0, 6.7], [-0.45, 1.85, 0], 61), st(1, [-0.15, 2.0, 6.7], [-0.45, 1.85, 0], 61)],
-  actors: [{ style: TUKANG, script: { seed: 3, keys: [{ t: 0, at: D(1.32, -0.6), turn: -0.9, handLAt: d2([0.98, 0.74, -0.42]), handRAt: d2([1.1, 0.78, -0.5]), face: F("lid", "gnash", [-0.8, 0], 0.35, 0.02) }] } }],
-  build: (g, set) => { const noz = thing("nozzle", [1.05, 0.76, -0.46], 0, 0.9, 3), S = 1.7, water = jet(800), mist = vapour(14, 2), dir = vec([-1, 0.5, 0]).normalize(); noz.quaternion.setFromUnitVectors(vec([0, 0, 1]), dir); water.scale.setScalar(S); g.add(noz, water, mist);
-    return (t) => { STATE.uHot.value = 1; STATE.uSnow.value = 0; STATE.uFlow.value = t * 0.3; STATE.uCool.value.set(0, -99, 0, 1); (set.userData.volc as { at: (t: number, k: number) => void }).at(t + 20, 1); (set.userData.plates as THREE.Mesh[]).forEach((p, i) => (p.visible = i < 2)); const a: V3 = [1.05 + dir.x * 0.4, 0.76 + dir.y * 0.4, -0.46]; water.at(t + 3, [a[0] / S, a[1] / S, a[2] / S], [(dir.x * 6.2) / S, (dir.y * 6.2) / S, 0], 0.27); mist.at(t + 3, [0.42, 1.2, -0.3], 0.5); return [{ pos: [-2, 1.2, 1.6], color: "#ff7a2a", strength: 0.7, reach: 4.5 }]; }; },
 };
-const bath: Shot = {
-  len: 1, set: "mandi", look: () => HANGAT, focus: [0, 0.8, -0.4], r: 4, cut: true, cam: [st(0, [0.15, 1.35, 2.75], [-0.12, 1.02, -0.6], 57), st(1, [0.15, 1.35, 2.75], [-0.12, 1.02, -0.6], 57)],
-  actors: [{ style: BASAH, fix: (p) => ({ ...p, footL: { ...p.footL, p: [p.footL.p[0], 0.62, p.footL.p[2]] }, footR: { ...p.footR, p: [p.footR.p[0], 0.62, p.footR.p[2]] } }), script: { seed: 5, keys: [{ t: 0, at: D(TUB[0] - 0.18, TUB[2]), hip: 0.62, turn: 0.15, handR: [0.5, 1.3, 0.75], handL: [-0.6, 0.5, 0.5], face: F("arc", "grin", [0.2, 0], 0, 0.1) }] } }],
-  build: (g) => { const cup = dipper(), mist = vapour(10, 3); g.add(cup, mist); return (t, [p]) => { STATE.uHot.value = 0.12; STATE.uSnow.value = 0.8; STATE.uCool.value.set(0, -99, 0, 1); const h = p.handR; cup.position.set(h[0] / 2, h[1] / 2, h[2] / 2 + 0.02); cup.rotation.set(0.25, -1.75, 0.5); mist.at(t + 3, [TUB[0] + 0.25, 0.6, TUB[2] - 0.1], 0.42, 0.55); return [{ pos: [0.2, 1.9, 0.8], color: "#ffd9a0", strength: 0.3, reach: 3 }]; }; },
+
+// ---------- 2 · the lava cut open ----------
+const AIM2 = vec([-1, 0.5, 0]).normalize(), N2: V3 = [1.05, 0.76, -0.46];
+/** the way of everything that floats on the lava: along +X, then away from the wall. s = metres; returns place and heading */
+const bend = (s: number, x0: number, z0: number, R: number): { p: V3; ry: number } => { if (s < 0) return { p: [x0 + s, 0, z0], ry: PI / 2 }; const a = Math.min(PI / 2, s / R), over = Math.max(0, s - (R * PI) / 2); return { p: [x0 + R * Math.sin(a), 0, z0 - R * (1 - Math.cos(a)) - over], ry: PI / 2 + a }; };
+const potong: Shot = {
+  len: len(1), set: "dalam", look: () => MERAH, focus: [-0.6, 1, -1], r: 7, enter: 0.5, swoop: true,
+  cam: early([st(0, [-0.35, 2.05, 6.6], [-0.75, 1.9, 0], 61), st(b1(31.0), [-0.3, 2.0, 6.3], [-0.75, 1.85, 0], 61), st(b1(32.5), [0.6, 1.35, 3.6], [0.1, 1.15, -0.2], 57), st(b1(34.8), [-0.1, 1.3, 3.7], [-0.3, 1.2, 0], 54), st(b1(37.5), [-0.9, 1.7, 5.3], [-1.05, 1.45, 0], 58), st(b1(39.7), [-0.9, 2.5, 6.9], [-1.0, 2.1, -0.5], 61), st(b1(41.2), [-1.5, 4.0, 5.2], [-1.8, 2.8, -1.3], 60), st(b1(43.0), [-1.3, 4.6, 4.6], [-1.6, 2.7, -3.0], 61), st(b1(44.7), [-2.2, 5.4, 2.2], [-9, 13.5, -40], 58)]),
+  hits: [{ t: b1(T.day2) + 0.65, px: 5 }, { t: b1(T.day3) + 0.65, px: 7 }, { t: b1(T.plant) + 0.3, px: 5 }],
+  actors: [{ style: TUKANG, script: { seed: 7, keys: [{ t: 0, at: D(1.32, -0.6), turn: -0.9, lean: [0.05, -0.05], handRAt: d2([1.1, 0.78, -0.46]), handL: [-0.12, 0.62, 0.42], face: F("lid", "gnash", [-0.8, 0], 0.35, 0.02) }, { t: b1(33), lean: [-0.02, 0.04] }, { t: b1(35.4), lean: [0.05, -0.04], face: F("lid", "line", [-0.8, 0], 0.3, 0.02) }, { t: b1(36.4), face: F("O", "smile", [-0.8, 0.1], -0.1, 0.1) }, { t: b1(38.3), handL: [-0.2, 1.5, 0.45], face: F("arc", "line", [-0.4, 0], 0.1, 0.05) }, { t: b1(39.0), handL: [-0.12, 0.62, 0.42], face: F("lid", "smirk", [-0.8, 0.2], 0.1, 0.04) }, { t: b1(40.4), face: F("arc", "grin", [-0.7, 0.4], 0, 0.08) }] } }],
+  build: (g, set) => {
+    const u = set.userData as { volc: { at: (t: number, k: number) => void }; plates: { grow: (k: number) => void }[]; ruler: THREE.Object3D; stop: THREE.Object3D; car: THREE.Object3D; floes: THREE.Mesh[] }, noz = thing("nozzle", N2, 0, 0.9, 3), S_ = 1.7, water = jet(800), mist = vapour(16, 2), dust = vapour(10, 6, "#d8c8d4", "#7a6478"), blink = [0, 1].map((i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 10), toon({ color: "#ffd21f", glow: 1, fog: 0 })); m.position.set(0.62, 0.86, i ? 1.42 : -1.25); m.userData.noAO = true; u.car.add(m); return m; }), pipe = hose([2.9, 0.12, 0.2]), r = rng(5), F_ = u.floes.map((m, i) => ({ m, s: 0.24 + 0.4 * r(), z: -1.2 - 9.5 * r(), o: (i / u.floes.length) * 16, sp: 0.9 + 0.2 * r() }));
+    noz.quaternion.setFromUnitVectors(vec([0, 0, 1]), AIM2); water.scale.setScalar(S_); g.add(noz, water, mist, dust, pipe); let hung = false;
+    return (t0) => {
+      const t = t0 + START[1]; STATE.uHot.value = 1; STATE.uSnow.value = 0; STATE.uFlow.value = 0.42 * t; STATE.uCool.value.set(0, -99, 0, 1); STATE.uPeak.value.set(0, -99, 0, 1); u.volc.at(t + 20, 1); if (!hung) { pipe.at(N2, AIM2); hung = true; }
+      // a skin, then a plate for each day; each grows from the outside into the lava
+      const grow = [0.03 + 0.09 * win(t, 31.7, 33.6) + 0.88 * win(t, T.day1, 35.95), win(t, T.day2, T.day2 + 0.75), win(t, T.day3, T.day3 + 0.75)]; u.plates.forEach((p, i) => p.grow(grow[i]));
+      const fold = win(t, T.rule, T.rule + 0.4); u.ruler.visible = fold > 0.01; u.ruler.scale.x = Math.max(0.01, fold); u.ruler.position.x = 0.28 - fold;
+      const a: V3 = [N2[0] + AIM2.x * 0.4, N2[1] + AIM2.y * 0.4, N2[2]]; water.at(t, [a[0] / S_, a[1] / S_, a[2] / S_], [(AIM2.x * 6.2) / S_, (AIM2.y * 6.2) / S_, 0], 0.27); mist.at(t + 3, [0.42, 1.2, -0.3], 0.5, 0.85 * (1 - 0.65 * win(t, 34.4, 35.4)));
+      // the sign comes down on the wall
+      const d = t - T.plant, fall = Math.max(0, 0.28 - d) / 0.28; u.stop.visible = d > -0.3; u.stop.position.y = TOP + 0.02 + (d < 0.28 ? 5 * Math.min(1, fall) ** 2 : 0.05 * Math.exp(-9 * (d - 0.28)) * Math.abs(Math.sin(16 * (d - 0.28)))); u.stop.rotation.z = d > 0.28 ? 0.07 * Math.exp(-5 * (d - 0.28)) * Math.sin(17 * (d - 0.28)) : 0; dust.at(d, [-0.62, TOP, -0.7], 0.4, d > 0.28 ? 0.8 * (1 - win(d, 0.5, 1.4)) : 0);
+      // the car floats on the lava, brakes before the sign, blinks, turns away with the lava
+      const s = t < T.turn ? mix(-9.5, 0, 1 - (1 - clamp((t - 38.2) / (T.brake - 38.2))) ** 2) : 3.6 * ease((t - T.turn) / 1.9) * 1.2, w = bend(s, -3.0, -1.5, 1.7); u.car.position.set(w.p[0], TOP + 0.14 + 0.03 * w1(t * 1.5, 3), w.p[2]); u.car.rotation.y = w.ry; u.car.rotation.x = 0.05 * Math.exp(-5 * Math.max(0, t - T.brake)) * (t > T.brake ? Math.cos(14 * (t - T.brake)) : 0); drive(u.car, s, t > T.turn ? 0.45 * win(t, T.turn - 0.1, T.turn + 0.2) : 0); blink.forEach((m) => (m.visible = t > 42.05 && ((t - 42.05) / 0.36) % 1 < 0.55));
+      F_.forEach((c) => { const q = ((c.o + t * 0.75 * c.sp) % 16) - 11, e = bend(q, -2.4 + 0.1 * c.z, c.z, 2.2), k = c.s * Math.min(1, (q + 11) * 2, (5 - q) * 1.5); c.m.position.set(e.p[0], TOP + 0.02 - 0.02 * e.p[0], e.p[2]); c.m.rotation.y = e.ry + c.o; c.m.scale.set(k * 1.3, k * 0.42, k); });
+      const flick = 0.92 + 0.08 * w1(t * 4, 6); return [{ pos: [-2.2, 1.2, 1.8], color: "#ff7a2a", strength: 0.7 * flick * (1 - 0.35 * win(t, 37, 39)), reach: 4.5 }];
+    };
+  },
 };
-const NIGHT_: Parameters<typeof isle>[2] = { hot: 1, erupt: 1, spray: true };
-export const SHOTS = [isle([[0.75, 1.2, 2.7], [-0.75, 1.5, -2.4], 56], MERAH, { ...NIGHT_, pal: 1.7 }), isle([[-1.2, 3.9, 8.2], [3.2, 0.6, -9], 60], MERAH, NIGHT_), cut, isle([[-0.9, 2.9, 6.6], [4.6, 0.7, -10], 60], SIANG, { hot: 0, erupt: 0.04 }), isle([[-1.9, 1.3, 6.6], [-5.0, 1.75, -1.5], 62], SALJU, { hot: 0.1, erupt: 0, snow: 1 }), bath] as Shot[];
+
+// ---------- 3 · five months later, a storm, a winter ----------
+const WIN: V3 = [HOME[0] + Math.cos(0.72) * 0.72, 1.18, HOME[2] - Math.sin(0.72) * 0.72], OUT: V3 = [Math.sin(0.72), 0, Math.cos(0.72)];
+const musim = (t: number): Look => (t < T.storm ? mixLook(MERAH, SIANG, win(t, 44.8, 46.4)) : t < 53.95 ? mixLook(SIANG, BADAI, win(t, T.storm, 51.8)) : mixLook(BADAI, SALJU, win(t, 53.95, 54.9)));
+const sesudah: Shot = {
+  len: len(2), set: "pulau", look: (t) => musim(t + START[2]), focus: [-1.5, 0.6, -1], r: 9, swoop: true, enter: 0.4, gate: { at: WIN, face: OUT, near: 0.1, fly: 0.95 },
+  cam: early([st(0, [0.8, 5.2, 5.4], [-5.2, 15, -40], 58), st(b2(45.6), [0.5, 4.6, 4.6], [-4.6, 12, -40], 58), st(b2(46.9), [-0.5, 1.25, -0.2], [-1.3, 0.8, -3.0], 56), st(b2(49.15), [2.2, 5.2, -1.4], [12.6, 0.2, -22], 62), st(b2(50.7), [2.7, 5.5, -2.2], [12.9, 0.2, -22], 60), st(b2(52.0), [5.2, 2.5, 1.0], [10.6, 1.2, -18], 62), st(b2(53.2), [5.6, 2.6, 0.2], [11.0, 1.3, -18], 60), { ...st(b2(54.6), [2.4, 2.7, 1.2], [0.4, 0.9, -12], 64), via: true }, st(b2(55.5), [-1.5, 2.2, 0.6], [-4.9, 0.5, -3.2], 60), st(b2(56.9), [2.6, 3.0, 7.9], [-6.2, 0.9, 3.5], 62), st(b2(58.05), [-3.9, 1.5, 5.0], [-6.0, 1.25, 2.0], 54)]),
+  actors: [
+    { style: TUKANG, script: { seed: 13, keys: [{ t: 0, at: D(-1.75, -2.75), turn: 0.2, hip: 0.5, lean: [0, -0.14], feet: { width: 0.3, stagger: 0.3 }, handR: [0.35, 0.3, 0.5], handL: [-0.3, 0.25, 0.5], head: { tilt: 0.14 }, face: F("arc", "o", [0, 0], 0, 0.04) }, { t: b2(47.6), head: { tilt: 0.02 }, face: F("lid", "smile", [0.4, 0.4], 0, 0.06) }, { t: b2(48.8), hip: 1.17, lean: [0, 0], feet: { width: 0.24, stagger: 0.06 }, handR: [0.45, 0.2, 0.12], handL: [-0.45, 0.2, 0.12], face: F("arc", "smile", [0.5, 0], 0, 0.08) }, { t: b2(49.4), at: D(2.3, 3.4), run: true, turn: 0.6 }] } },
+    { style: TEMAN, script: { seed: 15, keys: [{ t: 0, at: D(-0.75, -2.85), turn: -0.2, hip: 0.5, lean: [0, -0.1], feet: { width: 0.3, stagger: 0.3 }, handR: [0.35, 0.3, 0.5], handL: [-0.35, 0.3, 0.5], head: { tilt: -0.2 }, face: F("arc", "line", [0, 0], 0, 0.04) }, { t: b2(47.3), head: { tilt: -0.05 }, face: F("O", "o", [-0.3, 0.6], -0.1, 0.12) }, { t: b2(48.9), hip: 1.17, lean: [0, 0], feet: { width: 0.24, stagger: 0.06 }, handR: [0.45, 0.2, 0.12], handL: [-0.45, 0.2, 0.12], face: F("dot", "smile", [0.5, 0], 0, 0.08) }, { t: b2(49.5), at: D(1.3, 4.2), run: true, turn: 0.6 }] } },
+  ],
+  build: (g, set) => {
+    const u = set.userData as Isle, hotSteam = vapour(20, 5), roofSteam = vapour(14, 8), flakes = drift({ n: 420, at: [-3.5, 2.4, 1.5], box: [17, 6, 17], v: [0.35, -1.1, 0.2], s: 0.024, color: "#ffffff", glow: 0.9, seed: 12, geo: new THREE.SphereGeometry(1, 12, 9) }), fm = new THREE.Matrix4(), fp = new THREE.Vector3(), r = rng(9);
+    // breakers: a green ridge runs at the rock, bursts white and falls back
+    const sea = toon({ color: "#2f7f98", shade: "#17405a", spec: 0.5 }), foamM = toon({ color: "#f2fbff", glow: 0.5 }), n = noise({ seed: 14, freq: 0.5, octaves: 3 }), waves = T.waves.map((t0, k) => {
+      const o = new THREE.Group(), geo = new THREE.SphereGeometry(1, 48, 20), P = geo.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), q = 1 + 0.16 * n(x * 4, y * 3, z * 3 + k); P.setXYZ(i, x * 7.5, y * 1.7 * q, z * 2.6 * q + (y > 0 ? 0.9 * y * y : 0)); } geo.computeVertexNormals(); const ridge = new THREE.Mesh(geo, sea), crest = new THREE.Mesh(geo, foamM); crest.scale.set(0.93, 0.62, 0.42); crest.position.set(0, 0.72, 0.95); o.add(ridge, crest);
+      const spray = Array.from({ length: 30 }, (_, i) => { const m = puff({ seed: 1 + (i % 4), top: "#ffffff", low: "#b9d4e4" }); g.add(m); return { m, a: (r() - 0.5) * 2, v: 0.6 + 0.6 * r(), z: r(), s: 0.8 + 0.9 * r() }; }), drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), toon({ color: "#dff4ff", glow: 0.8 }), 120), DR = Array.from({ length: 120 }, () => ({ a: (r() - 0.5) * 2, v: 5 + 5 * r(), z: (r() - 0.4) * 3, s: 0.04 + 0.08 * r() })); drops.frustumCulled = false; drops.userData.noInk = drops.userData.noAO = true; g.add(o, drops); return { o, spray, drops, DR, t0, x: 8.4 + 2.4 * k * (k === 2 ? 0.3 : 1) };
+    }), q = new THREE.Object3D();
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.06, 0.81), toon({ color: "#ffe6b0", glow: 0.7, opacity: 0.16 })); pane.position.set(WIN[0] - 0.02 * OUT[0], WIN[1], WIN[2] - 0.02 * OUT[2]); pane.rotation.y = 0.72; pane.userData.noInk = true; for (const [x, z, s] of [[-1.76, -2.98, 1], [-0.74, -3.08, 0.94]]) { const m = new THREE.Mesh(scoria(60 + x), crust()); m.position.set(x, 0.05, z); m.scale.set(0.34 * s, 0.24 * s, 0.27 * s); m.castShadow = m.receiveShadow = true; m.userData.noEdges = true; g.add(m); } // what the two sit on
+    g.add(hotSteam, roofSteam, flakes, pane); g.userData.gate = pane;
+    const eye = new THREE.Vector3(); return (t0, _p, cam) => {
+      const t = t0 + START[2], winter = t > 53.75, rough = 1 + 1.4 * win(t, T.storm, 51.8) * (1 - win(t, 53.9, 54.6));
+      STATE.uHot.value = 0.85 * (1 - win(t, 44.8, 46.6)); STATE.uSnow.value = win(t, T.snow, 55.0); STATE.uCool.value.set(0, -99, 0, 1); STATE.uPeak.value.set(0, -99, 0, 1);
+      isle(u, t, { creep: 0.64, erupt: mix(1, 0.05, win(t, 44.9, T.calm)) * (1 - win(t, 53.8, 54.4)), night: 1 - win(t, 44.8, 46), rough, winter }); u.lost[0].position.y = -0.4; u.lost[0].rotation.z = 0.14; u.lever.rotation.z = 0.55; u.pipes[1].rotation.set(0, PI, 0); u.pipes[1].position.x = PIPE[0] - 2.05; u.pipes.forEach((p) => p.scale.set(1, 1, 1));
+      // one boat goes out through the narrow mouth, and is back before the storm (nobody sees it come)
+      const k = win(t, 48.3, 52.9), P: V3[] = [[13.8, WATER, -8.4], [14.2, WATER, -16], [13.4, WATER, -23], [14.6, WATER, -34]], f = k * 3, i = Math.min(2, Math.floor(f)), c = new THREE.CatmullRomCurve3(P.map((p) => vec(p))), p = c.getPointAt(k), d = c.getTangentAt(k); void i; if (t < T.snow) { u.boats[4].position.set(p.x, WATER + 0.04 * w1(t, 3), p.z); u.boats[4].rotation.set(0.04 * w1(t * 0.8, 5), Math.atan2(-d.z, d.x), 0); } else u.boats[4].position.set(14.6, -9, -34);
+      for (const w of waves) { const a = t - w.t0, run = clamp((a + 1.7) / 1.7); w.o.visible = a > -1.7 && a < 0.7; w.o.position.set(w.x, WATER - 1.5 + 1.75 * ease(run) - 2.6 * ease(a / 0.7), mix(-46, -30.5, run)); w.o.scale.setScalar(0.8 + 0.35 * run);
+        const live = a > 0 && a < 1.9; for (const s of w.spray) { s.m.visible = live; if (!live) continue; const e = 1 - Math.exp(-3.2 * a); s.m.position.set(w.x + s.a * (3.4 + 2.2 * e), WATER + 0.4 + 5.6 * s.v * e - 1.9 * a * a, -28.4 + 3.4 * s.z * e); s.m.scale.setScalar(s.s * (0.9 + 1.7 * e)); (s.m.material as THREE.ShaderMaterial).uniforms.uA.value = 0.95 * Math.min(1, a * 9) * (1 - ease(a / 1.9)); }
+        w.drops.visible = live; if (live) { w.DR.forEach((c_, j) => { const y = WATER + 0.6 + c_.v * a - 4.9 * a * a; q.position.set(w.x + c_.a * (3 + 2.5 * a), y, -28 + c_.z * (0.6 + a)); q.scale.setScalar(y > WATER ? c_.s : 0); q.updateMatrix(); w.drops.setMatrixAt(j, q.matrix); }); w.drops.instanceMatrix.needsUpdate = true; } }
+      hotSteam.at(t, [-3.4, 0.9, -4.4], 0.65, 0.85 * win(t, 54.2, 54.8)); roofSteam.at(t + 5, [-6.5, 2.2, -5.4], 0.9, 0.6 * win(t, 54.2, 54.8)); flakes.at(t, win(t, 54.0, 54.8) * 0.999); if (flakes.visible) for (let i = 0; i < flakes.count; i++) { flakes.getMatrixAt(i, fm); fp.setFromMatrixPosition(fm); if (fp.distanceTo(eye.set(...cam)) < 1.5) flakes.setMatrixAt(i, fm.makeScale(0, 0, 0)); } pane.visible = t > 57;
+      u.rooms.forEach((m, j) => { const on = win(t, T.lamps[j] ?? 57.4, (T.lamps[j] ?? 57.4) + 0.15), e = winter ? on : 0; (m.uniforms.uColor.value as THREE.Vector3).set(mix(0.3, 1, e), mix(0.3, 0.81, e), mix(0.42, 0.5, e)); });
+      return winter ? [{ pos: [WIN[0] + OUT[0] * 0.5, 1.1, WIN[2] + OUT[2] * 0.5], color: "#ffb45a", strength: 0.6 * win(t, T.lamps[0], T.lamps[0] + 0.2), reach: 2.2 }] : t < 46.6 ? [{ pos: [-2.6, 0.7, -2.4], color: "#ff6a24", strength: 0.9 * (1 - win(t, 44.8, 46.4)), reach: 4.6 }] : [];
+    };
+  },
+};
+
+// ---------- 4 · the bath ----------
+const dudukan = (p: Pose3): Pose3 => ({ ...p, footL: { ...p.footL, p: [p.footL.p[0], 0.62, p.footL.p[2]] }, footR: { ...p.footR, p: [p.footR.p[0], 0.62, p.footR.p[2]] } });
+const bak: Shot = {
+  len: len(3), set: "mandi", look: () => HANGAT, focus: [0, 0.8, -0.4], r: 4, enter: 0.25, swoop: true,
+  cam: early([st(0, [0.12, 1.5, 3.0], [0.05, 1.1, -0.6], 59), st(b3(59.5), [0.05, 1.45, 2.9], [0.0, 1.06, -0.6], 58), st(b3(61.0), [0.15, 1.42, 2.55], [0.0, 1.1, -0.7], 57), st(b3(62.2), [-0.2, 1.4, 2.25], [-0.42, 1.18, -0.45], 56), st(b3(63.2), [-0.12, 1.3, 1.75], [-0.4, 1.08, -0.45], 57), st(b3(END), [-0.12, 1.3, 1.75], [-0.4, 1.08, -0.45], 57)]),
+  actors: [{ style: BASAH, fix: (p) => dudukan(p), script: { seed: 5, keys: [{ t: 0, at: D(TUB[0] - 0.32, TUB[2]), hip: 0.62, turn: 0.1, lean: [0, -0.1], handR: [0.55, 0.62, 0.5], handL: [-0.55, 0.62, 0.5], head: { tilt: 0.08 }, face: F("arc", "smile", [0, 0], 0, 0.08) }, { t: b3(59.6), lean: [0.05, -0.12], head: { tilt: -0.06 }, face: F("arc", "o", [0, 0], 0, 0.1) }, { t: b3(60.65), turn: 0.35, head: { tilt: 0 }, lean: [0, 0], face: F("dot", "smile", [0.8, 0.5], 0, 0.1) }, { t: b3(61.3), turn: 0.1, face: F("lid", "smirk", [0, 0], -0.1, 0.08) },
+    { t: b3(T.scoop), handL: [-0.62, 0.72, 0.6], k: 1.5 }, { t: b3(61.68), handL: [-0.6, 1.4, 0.4], face: F("dot", "grin", [0.7, 0.1], 0, 0.1), k: 1.3 }, { t: b3(62.05), handL: [-0.45, 1.7, 0.3], face: F("arc", "grin", [0, 0], 0, 0.12), k: 1.4 }, { t: b3(62.85), handL: [-0.6, 0.72, 0.3], lean: [0, 0.05], face: F("arc", "laugh", [0, 0], 0, 0.1), k: 1.4 }, { t: b3(63.17), handL: [-0.62, 1.3, 0.35], lean: [0, -0.1], face: F("dot", "grin", [0, 0], 0.1, 0.06), k: 1.5 }, { t: b3(T.throw) - 0.2, handL: [-0.35, 1.25, 0.82], lean: [0, 0.16], face: F("arc", "laugh", [0, 0], 0, 0.12), k: 2.2 }] } }],
+  build: (g, set) => {
+    const u = set.userData as { water: THREE.Mesh; duck: THREE.Object3D }, cup = dipper(), mist = vapour(12, 3), out = vapour(14, 4), pour = jet(500, 7), throwW = new THREE.Group(), wet = lens(), run = jet(260, 4), y0 = u.duck.position.y, x0 = u.duck.position.x, blue = toon({ color: "#8fd3f2", glow: 0.6, spec: 1 }), r = rng(3), B = Array.from({ length: 90 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 9), blue); m.userData.noAO = m.userData.noInk = true; throwW.add(m); return { m, a: r() * 6.28, d: Math.sqrt(r()), l: 0.16 * r(), s: 0.008 + 0.02 * r() ** 2 }; }); g.add(cup, mist, out, pour, throwW, wet, run);
+    return (t0, [p], cam) => {
+      const t = t0 + START[3]; STATE.uHot.value = 0.1; STATE.uSnow.value = 0.85; STATE.uCool.value.set(0, -99, 0, 1); STATE.uPeak.value.set(0, -99, 0, 1);
+      const h = m2(p.handL), over = win(t, T.pour - 0.12, T.pour + 0.12) * (1 - win(t, 62.72, 62.86)), fling = win(t, T.throw - 0.14, T.throw + 0.02); cup.position.set(h[0], h[1], h[2] + 0.02); const up = Math.max(win(t, 61.62, 61.9) * (1 - win(t, 62.92, 63.1)), win(t, 63.15, 63.35)), yaw = PI * win(t, 61.95, 62.28) * (1 - win(t, 62.76, 62.96)) + (PI / 2) * win(t, 63.3, 63.5); cup.rotation.set(2.2 * over, -yaw, mix(mix(-0.05, 0.75, up), -1.1, fling), "YZX");
+      pour.visible = t > T.pour && t < 62.78; if (pour.visible) pour.at(t, [h[0] - 0.27, h[1] + 0.2, h[2] + 0.02], [0, -0.3, -0.1], 0.36, 0.56); run.at(t, [0.36, 0.76, -0.45], [0, -0.3, 0], 0.22, 0.54);
+      const slosh = win(t, T.pour + 0.2, T.pour + 0.5) * Math.exp(-0.9 * Math.max(0, t - T.pour - 0.2)); u.water.position.y = 0.53 + 0.008 * w1(t * 1.4, 2) + 0.015 * slosh * w1(t * 6, 2); u.duck.position.set(x0 + 0.03 * w1(t * 0.6, 1), y0 + 0.012 * w1(t * 1.6, 5) + 0.09 * slosh * Math.abs(Math.sin(9 * (t - T.pour))), u.duck.position.z); u.duck.rotation.set(0.05 * w1(t, 8), -0.45 + 0.5 * w1(t * 0.35, 9), 0.06 * w1(t * 1.3, 11) + 0.3 * slosh * Math.sin(9 * t));
+      // the water flies at the lens; the last picture is the first one
+      const f = (t - T.throw) / 0.42, from = vec([h[0] - 0.02, h[1] + 0.1, h[2] + 0.3]), to = vec(cam); throwW.visible = f > 0 && f < 1.1; if (throwW.visible) for (const b of B) { const e = clamp(f * 1.05 - b.l), c = from.clone().lerp(to, e); b.m.position.set(c.x + 0.16 * b.d * Math.cos(b.a) * (0.3 + 1.2 * e), c.y + 0.16 * b.d * Math.sin(b.a) * (0.3 + 1.2 * e) + 0.2 * e * (1 - e), c.z); b.m.scale.set(b.s * (1 - 0.5 * e), b.s * (1 - 0.5 * e), b.s * 2.2); }
+      wet.at(win(t, T.throw + 0.16, END - 0.06), 0); mist.at(t + 3, [TUB[0] + 0.3, 0.6, TUB[2] - 0.1], 0.34, 0.45); out.at(t + 9, [2.2, 2.0, -11.6], 1.1, 0.75);
+      return [{ pos: [0.2, 1.9, 0.8], color: "#ffd9a0", strength: 0.3, reach: 3 }];
+    };
+  },
+};
+
+export const SHOTS = [malam, potong, sesudah, bak] as Shot[];
 const film = toonFilm({ pulau, dalam, mandi } as Record<string, () => THREE.Group>, SHOTS);
 export const { draw, drawShot } = film, FRAMES = film.frames;
 export const init: typeof film.init = async (gl, url) => { await film.init(gl, url); await Promise.all([loadCity(url, "village"), loadVehicles(url, ["car"])]); };
-void WATER; void mixLook;
