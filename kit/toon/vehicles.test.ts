@@ -7,8 +7,15 @@ import { drive } from "./models";
 type Node = { name?: string; mesh?: number; children?: number[]; matrix?: number[]; extras?: { spin?: { rate: number; by: string }; steer?: number } };
 const index = JSON.parse(fs.readFileSync("public/vehicles/index.json", "utf8")) as string[];
 assert(index.length, "no vehicle is baked");
+const SHIPS = new Set(["fishing_boat", "tugboat", "speedboat", "barge"]);
 for (const name of index) {
   const b = fs.readFileSync(`public/vehicles/${name}.glb`), g = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()), nodes = g.nodes as Node[];
+  if (SHIPS.has(name)) { // floats: part of the hull under the water line, most of it over it
+    const box = (k: "min" | "max") => (g.meshes as { primitives: { attributes: { POSITION: number } }[] }[]).map((m) => g.accessors[m.primitives[0].attributes.POSITION][k][1] as number);
+    const low = Math.min(...box("min")), high = Math.max(...box("max"));
+    assert(low < -0.15 && high > -low, `${name}: does not float (${low.toFixed(2)} to ${high.toFixed(2)} m)`);
+    continue;
+  }
   const wheels = nodes.filter((n) => n.extras?.spin?.by === "distance");
   assert(wheels.length >= 2, `${name}: no wheel turns`);
   for (const w of wheels) {

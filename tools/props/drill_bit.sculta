@@ -1,0 +1,13 @@
+# The bit of an oil drill, 0.36 m wide: three toothed cones under a steel body, the pipe above it. The points at z = 0, the thread at z = 0.75, the pipe up to z = 14
+_cone = cone(0.16, 0.05, 0.2, segs=28) | rot(0, 128, 0) | move(0.075, 0, 0.13)
+cones = _cone | add(_cone | rot(0, 0, 120)) | add(_cone | rot(0, 0, 240)) | mat("steel", color=(0.6, 0.64, 0.72), metallic=1)
+_tooth = cone(0.026, 0.004, 0.07, segs=8)
+def tip(a, r, z, q) = _tooth | rot(0, q, 0) | move(r, 0, z) | rot(0, 0, a)
+def crown(a) = tip(a - 22, 0.15, 0.05, 165) | add(tip(a, 0.165, 0.04, 160)) | add(tip(a + 22, 0.15, 0.05, 165)) | add(tip(a - 14, 0.09, 0.015, 180)) | add(tip(a + 14, 0.09, 0.015, 180)) | add(tip(a, 0.2, 0.11, 125)) | add(tip(a + 20, 0.19, 0.12, 125)) | add(tip(a - 20, 0.19, 0.12, 125))
+teeth = crown(0) | add(crown(120)) | add(crown(240)) | mat("brass", color=(0.86, 0.65, 0.18), metallic=1)
+_arm = box(0.11, 0.15, 0.36, at=(0.12, 0, 0.36)) | bevel(all, 0.025)
+arms = _arm | add(_arm | rot(0, 0, 120)) | add(_arm | rot(0, 0, 240)) | mat("rig_red", color=(0.88, 0.24, 0.14))
+body = cone(0.17, 0.13, 0.26, segs=32) | move(0, 0, 0.6) | mat("rig_red", color=(0.88, 0.24, 0.14))
+collar = cyl(0.15, 1.1, segs=28, at=(0, 0, 1.3)) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+pipe = cyl(0.11, 12.4, segs=24, at=(0, 0, 7.9)) | mat("steel", color=(0.6, 0.64, 0.72), metallic=1)
+joints = cyl(0.16, 0.42, segs=24, at=[(0, 0, 4.2), (0, 0, 8.4)]) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)

@@ -1,7 +1,7 @@
-// The vehicles and heavy machines of the toon look, from threejs-worldgen (package threejs-vehicles, github.com/AskAlice/threejs-worldgen, Apache-2.0)
+// The vehicles, ships and heavy machines of the toon look, from threejs-worldgen (package threejs-vehicles, github.com/AskAlice/threejs-worldgen, Apache-2.0)
 // → public/vehicles/<name>.glb + index.json. kit/toon/models.ts loads them next to the Sculta things; they keep their own clean paint, without a Material Maker coat.
 //   node tools/vehicles/build.mjs [name ...]      no names = all
-// The source is fetched at one fixed commit (the npm release has no tractor yet). +Z is the front, the ground is y = 0, metres.
+// The source is fetched at one fixed commit (the npm release has no tractor yet). +Z is the front, the ground (for a ship: the water line) is y = 0, metres.
 import { build } from "esbuild";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -24,7 +24,29 @@ const VEHICLES = [
   { name: "van", type: "car", params: { style: "van" }, seed: 3, color: "#e9dfc8" },
   { name: "bus", type: "car", params: { style: "bus" }, seed: 2, color: "#e0a32a" },
   { name: "diesel_loco", type: "train", params: { car: "locomotive", traction: "diesel" }, seed: 2, color: "#c8452e" },
+  { name: "fishing_boat", type: "fishing-boat", params: { length: 13, outriggers: true }, seed: 3, color: "#1f5f99" },
+  { name: "tugboat", type: "fishing-boat", params: { length: 11, outriggers: false }, seed: 5, color: "#c8452e" },
+  { name: "speedboat", type: "speedboat", params: { length: 5 }, seed: 2, color: "#3f8f7c" },
+  { name: "barge", make: barge, color: "#b8402a" },
 ];
+/** worldgen has no barge: this one is built with its own MeshBuilder and loft, the way its fishing boat is. 13 m, the water line at y = 0 */
+function barge({ MeshBuilder, paint, FINISH }) {
+  const L = 13, W = 4.6, m = new MeshBuilder(), BODY = paint("#ffffff", 1), TRIM = paint("#2b2c30"), WHITE = paint("#eceef0"), GREY = paint("#9aa1a8"), HATCH = paint("#f2b632"), DECK = paint("#c9b394"), TYRE = paint("#1a1a1c", 0, 0, FINISH.rubber);
+  const at = (z, bottom, w = W / 2) => ({ z, w, top: 1.15, bottom, round: 0.06, keel: 0.02 });
+  m.loft([at(-L / 2, 0.55, W * 0.48), at(-L * 0.42, -0.6), at(L * 0.36, -0.6), at(L / 2, 0.6, W * 0.46)], BODY, 16, { y: 0.1, paint: paint("#7e2a20") });
+  m.box([0, 1.17, 0], [W * 0.94, 0.06, L * 0.97], DECK);
+  for (const s of [-1, 1]) {
+    m.box([s * W * 0.485, 1.12, 0], [0.16, 0.24, L * 0.97], TRIM);
+    m.box([0, 1.12, s * L * 0.488], [W * 0.95, 0.24, 0.16], TRIM);
+    for (const z of [-L * 0.44, L * 0.44]) m.cylinder("y", [s * W * 0.38, 1.38, z], 0.12, 0.4, TRIM, 12).cylinder("y", [s * W * 0.38, 1.6, z], 0.19, 0.08, TRIM, 12);
+    for (const z of [-3.4, 0, 3.4]) m.tube("x", [s * (W / 2 + 0.06), 0.62, z], 0.42, 0.2, 0.2, TYRE, 18);
+  }
+  m.box([0, 1.42, 1.2], [3.1, 0.46, 7.8], GREY);
+  for (let i = 0; i < 4; i++) m.box([0, 1.72, -1.7 + 1.93 * i], [3.3, 0.14, 1.78], HATCH);
+  m.box([0, 2.05, -4.5], [2.5, 1.72, 1.8], WHITE).box([0, 2.42, -4.5], [2.54, 0.56, 1.3], paint("#2c3b46", 0, 0.4, FINISH.glass)).box([0, 2.42, -4.5], [1.9, 0.56, 1.84], paint("#2c3b46", 0, 0.4, FINISH.glass)).box([0, 2.98, -4.5], [2.8, 0.14, 2.1], paint("#2f6fa8"));
+  m.cylinder("y", [0.8, 3.4, -5.0], 0.14, 0.8, TRIM, 14);
+  return { parts: [{ name: "body", mesh: m.build(), mounts: [{ position: [0, 0, 0] }] }] };
+}
 const COMMIT = "625146f", ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../.."), SRC = path.join(ROOT, "out/worldgen"), OUT = path.join(ROOT, "public/vehicles");
 const git = (...a) => execFileSync("git", ["-C", SRC, ...a], { stdio: ["ignore", "pipe", "inherit"] });
 if (!fs.existsSync(path.join(SRC, "packages/vehicles/src/models.ts"))) {
@@ -34,10 +56,10 @@ if (!fs.existsSync(path.join(SRC, "packages/vehicles/src/models.ts"))) {
   git("checkout", "-q", COMMIT);
 }
 await build({
-  entryPoints: [path.join(SRC, "packages/vehicles/src/models.ts")], outfile: path.join(ROOT, "out/worldgen_vehicles.mjs"), bundle: true, format: "esm", platform: "node", logLevel: "error",
+  stdin: { contents: `export { buildVehicle } from "./models.ts"; export * from "./mesh.ts";`, resolveDir: path.join(SRC, "packages/vehicles/src"), loader: "ts" }, outfile: path.join(ROOT, "out/worldgen_vehicles.mjs"), bundle: true, format: "esm", platform: "node", logLevel: "error",
   external: ["three"], alias: { "threejs-biomes": path.join(SRC, "packages/biomes/src/noise.ts"), "three/webgpu": "three" },
 });
-const { buildVehicle } = await import(pathToFileURL(path.join(ROOT, "out/worldgen_vehicles.mjs")));
+const worldgen = await import(pathToFileURL(path.join(ROOT, "out/worldgen_vehicles.mjs"))), { buildVehicle } = worldgen;
 
 globalThis.FileReader ??= class { readAsArrayBuffer(b) { b.arrayBuffer().then((r) => { this.result = r; this.onloadend(); }); } }; // the exporter wants the browser's
 const hex = (c) => "#" + c.getHexString();
@@ -63,9 +85,9 @@ const split = ({ position, normal, color, style, index }, body) => {
 };
 const want = process.argv.slice(2);
 fs.mkdirSync(OUT, { recursive: true });
-for (const { name, type, params, seed, color } of VEHICLES) {
+for (const { name, type, params = {}, seed, color, make } of VEHICLES) {
   if (want.length && !want.includes(name)) continue;
-  const m = buildVehicle(type, params, seed), g = new THREE.Group(), body = new THREE.Color(color ?? m.palette[0]), list = m.parts.map((part) => ({ part, z: 0, pre: "" }));
+  const m = make ? make(worldgen) : buildVehicle(type, params, seed), g = new THREE.Group(), body = new THREE.Color(color ?? m.palette[0]), list = m.parts.map((part) => ({ part, z: 0, pre: "" }));
   if (params.trailer && params.body !== "rigid") {
     const t = buildVehicle(type, { ...params, piece: "trailer", slot: 0, trailers: 1 }, seed); // hangs with its kingpin on the fifth wheel
     list.push(...t.parts.map((part) => ({ part, z: m.hitch.coupling - t.hitch.kingpin, pre: "trailer_" })));

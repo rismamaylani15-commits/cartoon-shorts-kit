@@ -6,3 +6,7 @@ Checked on search summaries only: the pages themselves are outside this network.
 - Sources differ: 11 or 13 barges; the crew was 7 or 12; the fall is 150 or 164 ft; the barges came up when the lake was full or "days later".
 - Not proven: who was to blame. The federal inquiry could not say whether the rig stood in the wrong place or the map of the mine was wrong. That the bit went through the roof of the mine is the common account.
 - Invented: the fisherman's joke before the accident and his last line.
+
+## Notes from the user
+1. Voice: take A.
+2. Vehicles and ships come from threejs-worldgen, not Sculta. Check: `npm run test:vehicles` (every ship floats). worldgen has no barge, so `barge()` in `tools/vehicles/build.mjs` builds one with worldgen's own `MeshBuilder`.
