@@ -1,0 +1,6 @@
+# An empty apple basket, 0.46 m wide, 0.26 m high: woven rings on staves, a thick rim, a bottom, a bowed handle
+weave = union([torus(0.165 + 0.0045 * i, 0.0155, segs=44, rings=8, at=(0, 0, 0.02 + 0.0265 * i)) for i in range(9)]) | mat("wicker", color=(0.78, 0.52, 0.28))
+staves = union([tube([(0.17 * cos(k * pi / 9), 0.17 * sin(k * pi / 9), 0.0), (0.212 * cos(k * pi / 9), 0.212 * sin(k * pi / 9), 0.24)], r=0.011) for k in range(18)]) | mat("wicker_dark", color=(0.56, 0.35, 0.19))
+rim = torus(0.212, 0.022, segs=44, rings=10, at=(0, 0, 0.25)) | mat("wicker_dark", color=(0.56, 0.35, 0.19))
+bottom = cyl(0.17, 0.02, segs=40, z0=0.0) | mat("wicker", color=(0.78, 0.52, 0.28))
+handle = tube([(0.21 * cos(k * pi / 14), 0, 0.25 + 0.2 * sin(k * pi / 14)) for k in range(15)], r=0.014) | mat("wicker_dark", color=(0.56, 0.35, 0.19))

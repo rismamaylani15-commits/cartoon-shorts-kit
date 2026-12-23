@@ -3,8 +3,9 @@ import * as THREE from "three";
 import { toon, type V3 } from "../../kit/toon/look";
 import { model } from "../../kit/toon/models";
 import { plants, type PlantName } from "../../kit/toon/plants";
-import { rng } from "../../kit/toon/tex";
-import { noise } from "../../kit/noise";
+import { paint, rng } from "../../kit/toon/tex";
+import { noise, roughen } from "../../kit/noise";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 export const thing = (n: string, p: V3 = [0, 0, 0], ry = 0, s = 1, px = 2.6, mats?: Record<string, THREE.Material>) => { const m = model("kebun_" + n, { px, line: 1.7, mats }); m.position.set(...p); m.rotation.y = ry; m.scale.setScalar(s); return m; };
 export const FENCE = 1.7;
@@ -30,7 +31,7 @@ export const weathered = (m: THREE.Material, late: number, amount = 0.78) => {
   return m;
 };
 
-const partsOf = (n: string) => { const l: THREE.Mesh[] = []; model("kebun_" + n).traverse((o) => { if ((o as THREE.Mesh).isMesh && o.userData.paint) l.push(o as THREE.Mesh); }); return l; };
+export const partsOf = (n: string) => { const l: THREE.Mesh[] = []; model("kebun_" + n).traverse((o) => { if ((o as THREE.Mesh).isMesh && o.userData.paint) l.push(o as THREE.Mesh); }); return l; };
 const quiet = <T extends THREE.Object3D>(m: T, shadow = false) => { m.userData.noInk = m.userData.noAO = true; m.castShadow = shadow; m.frustumCulled = false; return m; };
 /** clear ice: nearly nothing where one looks straight through it, white along its edges */
 export const iceMat = (a = 0.42, glow = 0.45, cracks = 0) => { const m = toon({ color: "#d3f0ff", opacity: a, spec: 1, glow }), k = "gl_FragColor = vec4(fogged(c, vWp, uFogK), uOpacity);"; if (!m.fragmentShader.includes(k)) throw new Error("the toon shader has changed: " + k); m.depthWrite = false; m.fragmentShader = m.fragmentShader.replace(k, "float rim = pow(1.0 - abs(dot(N, V)), 2.2), hard = 0.0; " + (cracks ? `{ vec3 h1 = normalize(vec3(-0.55, 0.6, 0.6)), h2 = normalize(vec3(0.62, 0.5, 0.6)), h3 = normalize(vec3(-0.75, -0.2, 0.62)); hard = max(max(smoothstep(0.972, 0.98, dot(N, h1)), smoothstep(0.985, 0.99, dot(N, h2))), smoothstep(0.989, 0.993, dot(N, h3))); float a = in3(vWp * 3.1 + 4.0) + 0.25 * in3(vWp * 13.0); hard = max(hard, ${cracks.toFixed(2)} * smoothstep(0.012, 0.004, abs(a - 0.62)) * smoothstep(0.55, 0.62, in3(vWp * 1.9 + 9.0))); rim = max(rim, smoothstep(0.45, 0.75, rim * 1.4)); }` : "") + "gl_FragColor = vec4(fogged(mix(c, vec3(0.95, 0.99, 1.0), max(0.75 * rim, hard)), vWp, uFogK), max(0.9 * hard, mix(uOpacity * 0.55, min(1.0, uOpacity + 0.55), rim)));"); if (cracks) m.fragmentShader = m.fragmentShader.replace("void main(){", GLSL.slice(GLSL.indexOf("float ih")) + "void main(){"); return m; };
@@ -101,5 +102,56 @@ export const jet = (n = 900, seed = 2) => {
       p.set(a[0] + v[0] * u, a[1] + v[1] * u - 4.9 * u * u, a[2] + v[2] * u).addScaledVector(side, out * c.s * Math.cos(c.a) + 0.05 * u * w(t * 1.5, u * 3)).addScaledVector(up, out * c.s * Math.sin(c.a));
       const R = (0.002 + 0.0045 * c.k ** 2) * Math.min(1, Math.max(0, (u - 0.16) * 4)), long = R * (4.2 - 2.2 * Math.min(1, u)), on = p.y > floor && R > 0 ? 1 : 0; q.setFromUnitVectors(X, d.normalize()); im.setMatrixAt(i, M.compose(p, q, S.set(long * on, R * on, R * on)));
     }); im.instanceMatrix.needsUpdate = true;
+  } });
+};
+
+/** small things that drift through a box for ever (snow dust, dry petals, glitter): they fade in and out at its ends. at(t, k): k = 0..1 how many */
+export const drift = (o: { n: number; at: V3; box: V3; v: V3; s: number; geo?: THREE.BufferGeometry; color: string; glow?: number; seed?: number }) => {
+  const r = rng(o.seed ?? 3), w = noise({ seed: o.seed ?? 3, freq: 0.5 }), im = quiet(new THREE.InstancedMesh(o.geo ?? new THREE.SphereGeometry(1, 6, 5), toon({ color: o.color, glow: o.glow ?? 0.8 }), o.n)), P = Array.from({ length: o.n }, () => ({ p: [r(), r(), r()], s: 0.5 + r(), a: r() * 6, f: r() })), q = new THREE.Object3D(), axis = o.v.reduce((b, v, i) => (Math.abs(v) / o.box[i] > Math.abs(o.v[b]) / o.box[b] ? i : b), 0);
+  return Object.assign(im, { at: (t: number, k = 1) => {
+    im.visible = k > 0; P.forEach((c, i) => {
+      const u = c.p.map((x, j) => (((x + (o.v[j] * t * (0.7 + 0.6 * c.f)) / o.box[j]) % 1) + 1) % 1), e = Math.sin(Math.PI * u[axis]) ** 0.4;
+      q.position.set(o.at[0] + (u[0] - 0.5) * o.box[0] + 0.12 * w(i * 3.1, t), o.at[1] + (u[1] - 0.5) * o.box[1], o.at[2] + (u[2] - 0.5) * o.box[2] + 0.12 * w(i * 3.1 + 50, t)); q.rotation.set(c.a + t * 1.7, c.a * 2 + t, c.a + t * 1.1); q.scale.setScalar(o.s * c.s * e * Math.min(1, Math.max(0, k * 1.3 - c.f * 0.3))); q.updateMatrix(); im.setMatrixAt(i, q.matrix);
+    }); im.instanceMatrix.needsUpdate = true;
+  } });
+};
+/** all the ice of a crown comes down: n splinters over the trees, each lets go on its own moment, and bounces once. at(seconds since the first) */
+export const iceRain = (list: Tree[], n = 420, over = 1.1) => {
+  const r = rng(31), im = quiet(new THREE.InstancedMesh(partsOf("icicle")[0].geometry, toon({ color: "#dff5ff", glow: 0.6, spec: 1 }), n)), q = new THREE.Object3D(),
+    P = Array.from({ length: n }, (_, i) => { const t = list[i % list.length], a = r() * 6.283, d = Math.sqrt(r()) * 0.42 * t.h; return { x: t.x + Math.cos(a) * d, z: t.z + Math.sin(a) * d, y: t.h * (0.45 + 0.42 * r()), t0: over * r() ** 1.3, s: 0.05 + 0.09 * r(), a: r() * 6, v: (r() - 0.5) * 9 }; });
+  return Object.assign(im, { at: (t: number) => {
+    im.visible = t > 0; P.forEach((c, i) => { const u = t - c.t0, T = Math.sqrt(c.y / 4.9), b = u - T, y = u < 0 ? -9 : b < 0 ? c.y - 4.9 * u * u : Math.max(0, 1.5 * b - 4.9 * b * b) + 0.012, k = b < 0.3 ? 1 : Math.max(0, 1 - (b - 0.3) / 0.9); q.position.set(c.x + (b > 0 ? 0.12 * c.v * Math.min(b, 0.3) : 0), y, c.z); q.rotation.set(c.a + c.v * Math.min(u, T + 0.3), 0, c.a * 2 + c.v * Math.min(u, T + 0.3)); q.scale.set(c.s * 0.8 * k, c.s * k, c.s * 0.8 * k); q.updateMatrix(); im.setMatrixAt(i, q.matrix); }); im.instanceMatrix.needsUpdate = true;
+  } });
+};
+const bark = () => weathered(toon({ map: paint("bark").map }), 0.3), leafy = () => weathered(toon({ color: "#5fae52" }), 0), white = () => ({ petal: weathered(toon({ color: "#fff0f4" }), 0.55, 0.3), petal_pink: weathered(toon({ color: "#f9b2c6" }), 0.55, 0.3) });
+/** the bough one goes near to: three blossoms, leaves, and the ice round each blossom. ice(k, fall): how far it has grown, seconds since it slid off */
+export const HB: V3 = [-2.35, 1.12, -1.0], FL: V3 = [-2.342, 1.225, -0.97];
+export const heroBough = () => {
+  const g = new THREE.Group().add(thing("bough", HB, 0, 0.4, 2.4, { bark: bark() })), lm = leafy();
+  const shells = ([[FL, 0.1, 0.95, 0, 0.12], [[HB[0] - 0.344, HB[1] + 0.14, HB[2] + 0.05], 0.085, 0.7, -0.45, 0.3], [[HB[0] + 0.408, HB[1] + 0.2, HB[2] + 0.03], 0.08, 0.8, 0.3, -0.2]] as [V3, number, number, number, number][]).map(([p, s, x, y, z]) => {
+    const f = thing("flower", p, 0, s, 2.4, white()), i = thing("shell", [p[0], p[1] - 0.004, p[2] - 0.006], 0, s * 1.19, 2, { ice: iceMat(0.34, 0.45, 0.8), bubble: iceMat(0.7, 0.9) }); f.rotation.set(x, y, z); i.rotation.copy(f.rotation); i.traverse((o) => { const me = o as THREE.Mesh; if (me.isMesh && o.userData.paint === "ice") me.geometry = lumpy(me.geometry); }); g.add(f, i); return { i, s: s * 1.19, y: i.position.y };
+  });
+  for (const [x, y, z, ry, rz, s] of [[0.12, 0.03, 0.02, -0.5, 0.5, 0.17], [-0.1, 0.03, 0.02, 2.7, 0.4, 0.16], [0.3, 0.06, -0.02, 0.5, 0.7, 0.15], [-0.26, 0.05, 0.03, 3.6, 0.3, 0.17], [-0.5, 0, 0.02, 2.9, 0.6, 0.16], [0.52, 0.09, 0.02, 0.3, 0.2, 0.16]]) { const l = thing("leaf", [HB[0] + x, HB[1] + y, HB[2] + z], ry, s, 2.2, { leaf_green: lm }); l.rotation.order = "YXZ"; l.rotation.z = rz; g.add(l); }
+  const drops = Array.from({ length: 7 }, (_, i) => { const x = -0.6 + 0.19 * i, d = thing("icicle", [HB[0] + x, HB[1] - 0.035 + 0.05 * Math.sin(i * 2), HB[2] + 0.01], 0, 1, 1.6, { ice: iceMat(0.7, 0.6) }); g.add(d); return { d, l: 0.09 + 0.05 * ((i * 5) % 3), y: d.position.y }; });
+  return Object.assign(g, { gate: shells[0].i.getObjectByProperty("isMesh", true) as THREE.Mesh, ice: (k: number, fall = -1) => {
+    shells.forEach((c, i) => { const u = Math.max(0, fall - 0.12 * i), q = Math.min(1, Math.max(0, (k - 0.72) / 0.28)); c.i.visible = q > 0.01 && u < 0.6; c.i.scale.setScalar(c.s * (0.55 + 0.45 * q)); c.i.position.y = c.y - 4.9 * u * u; c.i.rotation.z = 0.12 + 4 * u; });
+    drops.forEach((c, i) => { const u = Math.max(0, fall - 0.07 * ((i * 3) % 7)), q = Math.min(1, Math.max(0, k * 1.6 - 0.6)); c.d.visible = q > 0.01 && u < 0.5; c.d.scale.set(c.l * 0.8 * q, c.l * q, c.l * 0.8 * q); c.d.position.y = c.y - 4.9 * u * u; });
+  } });
+};
+export const lumpy = (g: THREE.BufferGeometry) => roughen(mergeVertices(g.clone().deleteAttribute("normal").deleteAttribute("uv"), 1e-3), { seed: 11, freq: 1.15, amp: 0.3, octaves: 2 });
+/** the limb that breaks: it hangs lower and lower, snaps on `snap`, lands on the grass before the sign */
+export const LIMB: V3 = [0.35, 1.86, -2.35], FALLEN: V3 = [-0.02, 0.09, -1.16];
+export const limb = () => {
+  const g = new THREE.Group().add(thing("limb", [0, 0, 0], 0, 1, 3.4, { bark: weathered(toon({ map: paint("bark").map }), 0.3, 0.3) })), r = rng(8), lm = weathered(toon({ color: "#5fae52" }), 0, 0.4), fm = weathered(toon({ color: "#ffdbe6" }), 0.55, 0.3), im = iceMat(0.8, 0.7);
+  for (let i = 0; i < 15; i++) { const u = 0.35 + 1.15 * r(), l = thing("leaf", [u, 0.03 + 0.28 * r(), (r() - 0.5) * 0.36], r() * 6, 0.13 + 0.05 * r(), 2, { leaf_green: lm }); l.rotation.z = 0.5 * r(); g.add(l); }
+  for (let i = 0; i < 9; i++) { const f = thing("flower_low", [0.4 + 1.1 * r(), 0.12 + 0.3 * r(), (r() - 0.5) * 0.4], 0, 0.075, 2, { petal: fm }); f.rotation.set(0.9 * r(), 0, 0.8 * (r() - 0.5)); g.add(f); }
+  const tips = Array.from({ length: 9 }, (_, i) => { const d = thing("icicle", [0.2 + 0.15 * i, 0.0, 0.01], 0, 1, 1.6, { ice: im }); g.add(d); return { d, l: 0.16 + 0.07 * ((i * 4) % 3) }; });
+  g.rotation.order = "YXZ"; g.position.set(...LIMB);
+  return Object.assign(g, { at: (t: number, snap: number, ice: number) => {
+    const load = Math.min(1, Math.max(0, (t - snap + 2.4) / 2.4)) ** 2, u = t - snap, T = 0.46, b = u - T;
+    g.rotation.z = u < 0 ? -0.24 * load - 0.03 * load * Math.sin(t * 21) : b < 0 ? -0.24 + 0.3 * (u / T) : 0.06 * Math.exp(-7 * b) * Math.cos(20 * b); g.rotation.x = u < 0 ? 0 : 0.35 * Math.min(1, u / T);
+    const out = 1 - (1 - Math.min(1, Math.max(0, u / T))) ** 2; g.rotation.y = -0.98 + 1.1 * out;
+    g.position.y = u < 0 ? LIMB[1] : b < 0 ? LIMB[1] - (LIMB[1] - 0.09) * (u / T) ** 2 : 0.09 + Math.abs(0.09 * Math.exp(-6 * b) * Math.sin(13 * b)); g.position.z = LIMB[2] + (FALLEN[2] - LIMB[2]) * out; g.position.x = LIMB[0] + (FALLEN[0] - LIMB[0]) * out;
+    tips.forEach((c) => { const q = Math.min(1, Math.max(0, ice * 1.6 - 0.6)); c.d.visible = q > 0.01 && b < 0; c.d.scale.set(c.l * 0.8 * q, c.l * q, c.l * 0.8 * q); });
   } });
 };
