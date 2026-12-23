@@ -15,10 +15,10 @@ Main source: her own booklet, "Over the Falls" (1902), read in full. The rest wa
 2. The five set stills are approved: the falls, the school, under water, behind the falling water, the rocks.
 
 ## Our own rules
-3. The barrel is seen open at the front so that she can be seen; the closed side is turned to the lens when it spins.
-4. No water inside the barrel before it leaks: a round piece of the water surface is left out where the surface crosses the barrel (`dry` in `film.ts`, `DRY` in `water.ts`). It never shows beside the barrel. Check: draw the film with `U.uHoles.value = 1` and count the magenta pixels (0).
+3. The barrel is drawn open at the front so that she can be seen inside.
+4. No water inside the barrel before it leaks: a round piece of the water surface is left out where the surface crosses the barrel (`dry` in `film.ts`, `DRY` in `water.ts`). It never shows beside the barrel. The gap shrinks to nothing as the barrel leaves the water. Check: draw the film with `U.uHoles.value = 1` (or `REMOTION_HOLES=1`) and count the magenta pixels (0). Look at EVERY frame in which the barrel floats: the last hole lasted single frames. `world_holes.py` on the finished video proves nothing, because there a gap is dark ink, not magenta.
 5. The cat is never hurt: it is seen falling inside the barrel and then wet and cross.
-6. The camera rides with the barrel (`carry`): on the river, in the fall, under water, and at the end. It comes to rest 17 m over the pool and never goes under with her; under water it is already there.
-7. Joins: the chalk barrel, the cat's barrel, her barrel on the jetty, on the river and the barrel carved into the stone lie on the same place of the picture as the next one (`match`); behind the curtain and out of it the camera flies through (`gate`).
+6. The camera rides with the barrel (`carry`): on the river, in the fall, under water, and at the end. In the fall the ride stops 15 m over the pool, so the camera never goes under with her; under water it is already there.
+7. Joins: the chalk barrel, the cat's barrel, her barrel on the jetty, on the river and the barrel carved into the stone lie on the same place of the picture as the next one (`match`); up through the surface and out through the falling water the camera flies (`gate`).
 8. The headstone has no name and no words on it.
-9. No picture faster than 130 px per frame (riding along not counted), no cut, last picture = first picture, every event on its word, no head under the captions. Check: `checks.ts` (command in its first lines).
+9. No picture faster than 130 px per frame (riding along not counted), no cut, last picture = first picture, every event on its word. Check: `checks.ts` (command in its first lines). No head under the captions: looked at on pictures.

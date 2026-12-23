@@ -71,7 +71,7 @@ const lieMid = (c: V3, rx: number, ry: number, rz: number) => { const m = lie([0
 const inside = (m: THREE.Matrix4, q: V3): V3 => { const v = tri(q).applyMatrix4(m); return [v.x, v.y, v.z]; };
 const lay = (o: THREE.Object3D, m: THREE.Matrix4) => m.decompose(o.position, o.quaternion, o.scale);
 /** no water inside the barrel: a round piece of the surface is left out where the surface crosses it (h m over its foot), narrower near the foot and when it leans */
-const dry = (m: THREE.Matrix4, on: boolean, h = 0.44) => { const c = inside(m, [0, h, -0.05]); DRY.value.set(c[0], c[2], on && h > 0.06 ? (0.28 + 0.09 * sm(0, 0.44, h)) * m.elements[5] ** 2 - 0.06 : -1); };
+const dry = (m: THREE.Matrix4, on: boolean, h = 0.44) => { const c = inside(m, [0, h, -0.05]); DRY.value.set(c[0], c[2], on && h > 0.06 ? ((0.28 + 0.09 * sm(0, 0.44, h)) * m.elements[5] ** 2 - 0.06) * sm(0.06, 0.26, h) : -1); }; // hardly in the water: hardly a gap
 /** her body rides in the barrel: a pose given in the barrel's own space (D, its foot at 0) turns and falls with it */
 export const inKeg = (m: THREE.Matrix4, p: Pose3): Pose3 => {
   const q = new THREE.Quaternion().setFromRotationMatrix(m), to = (v: V3): V3 => d2(inside(m, m2(v))), way = (v: V3) => tri(v).applyQuaternion(q), dir = (v?: V3): V3 | undefined => (v ? (way(v).toArray() as V3) : v), [ax, az] = p.lean ?? [0, 0];
