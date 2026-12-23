@@ -1,0 +1,3 @@
+# The blossom for a whole tree: the same shape in few triangles, radius 1, open to +Z
+petals = sphere(0.46, segs=6, rings=3) | scale(1, 0.9, 0.2) | rot(0, -20, 0) | move(0.54, 0, 0.2) | radial(5) | mat("petal", color=(1.0, 0.94, 0.95))
+heart = sphere(0.2, segs=6, rings=3) | move(0, 0, 0.18) | mat("pollen", color=(1, 0.8, 0.25))

@@ -1,0 +1,2 @@
+# A drawn-back curtain, 0.3 m wide, 1.05 m long, hanging from the origin in five folds
+cloth = union([cyl(0.034, 1.05, segs=14, z0=-1.05, at=(0.03 + 0.055 * i, 0.012 * (i % 2), 0)) for i in range(5)]) | smooth(60) | mat("curtain", color=(0.9, 0.45, 0.4))

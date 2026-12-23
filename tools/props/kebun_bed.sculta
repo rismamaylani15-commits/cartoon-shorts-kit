@@ -1,0 +1,4 @@
+# The neighbour's bed, 1.5 m along X, 0.7 m deep, seen through the window: head end at -X, a thick blanket; front to -Y
+frame = box(1.5, 0.7, 0.2, z0=0.34) | add(box(0.08, 0.74, 0.86, z0=0.1, at=(-0.77, 0, 0))) | add(box(0.08, 0.74, 0.6, z0=0.1, at=(0.77, 0, 0))) | mat("wood_post", color=(0.5, 0.33, 0.2))
+mattress = box(1.44, 0.66, 0.14, z0=0.54) | bevel(all, 0.03, 2) | mat("sheet", color=(0.97, 0.95, 0.9))
+pillow = sphere(0.2, segs=24, rings=12) | scale(1, 1.3, 0.42) | move(-0.5, 0, 0.74) | mat("pillow", color=(1, 1, 1))

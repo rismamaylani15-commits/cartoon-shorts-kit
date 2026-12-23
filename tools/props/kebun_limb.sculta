@@ -1,0 +1,4 @@
+# The limb that breaks, 1.5 m along +X from the origin (the torn end), three twigs
+limb = tube(bezier([(0, 0, 0), (0.5, 0, 0.1), (1.0, 0.05, 0.02), (1.5, 0, 0.12)], segs=20), r=0.045) | mat("bark", color=(1, 1, 1))
+twigs = tube([(0.45, 0, 0.06), (0.68, 0.16, 0.3), (0.86, 0.2, 0.42)], r=0.02) | add(tube([(0.8, 0.02, 0.05), (1.05, -0.2, 0.2), (1.2, -0.3, 0.24)], r=0.019)) | add(tube([(1.1, 0.03, 0.05), (1.3, 0.1, 0.28), (1.36, 0.1, 0.42)], r=0.016)) | mat("bark", color=(1, 1, 1))
+torn = cone(0.045, 0.0, 0.16, segs=9) | rot(0, -90, 0) | move(-0.06, 0, 0) | mat("wood_torn", color=(0.95, 0.76, 0.5))

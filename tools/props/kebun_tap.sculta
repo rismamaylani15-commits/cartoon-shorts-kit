@@ -1,0 +1,5 @@
+# A garden standpipe, 0.95 m: a wooden stake, an iron pipe with a bend and a brass outlet to -Y at 0.72 m; the wheel is kebun_wheel at (0, -0.07, 0.86)
+stake = box(0.13, 0.13, 0.95, z0=0, at=(0, 0.09, 0)) | mat("wood_post", color=(0.5, 0.33, 0.2))
+pipe_iron = tube([(0, 0, 0), (0, 0, 0.7), (0, -0.02, 0.76), (0, -0.07, 0.78), (0, -0.15, 0.78)], r=0.028) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)
+clamps = box(0.09, 0.08, 0.03, at=[(0, 0.02, 0.25), (0, 0.02, 0.6)]) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)
+outlet = cyl(0.04, 0.08, segs=20, axis=y, at=(0, -0.17, 0.78)) | add(cyl(0.02, 0.1, segs=14, at=(0, -0.07, 0.83))) | add(cyl(0.05, 0.02, segs=6, axis=y, at=(0, -0.13, 0.78))) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)

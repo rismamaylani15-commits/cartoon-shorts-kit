@@ -17,6 +17,7 @@ const PLANTS = [
   { name: "oak", species: "English Oak", seed: 21, height: 11, lod: 0.05, far: 0.004, grow: [1.7, 3] },
   { name: "maple", species: "Field Maple", seed: 9, height: 8, lod: 0.06, far: 0.004, grow: [1.6, 3] },
   { name: "hawthorn", species: "Common Hawthorn", seed: 2, height: 3, lod: 0.08, far: 0.006, grow: [1.2, 2.2] },
+  { name: "apple", species: "European Crab Apple", seed: 4, height: 4, lod: 0.1, far: 0.008, grow: [1.1, 2.4] },
   { name: "spruce", species: "Blue Spruce", seed: 5, height: 12, lod: 0.05, far: 0.01, grow: [1.2, 1.5] },
   { name: "hazel", species: "Common Hazel", seed: 8, height: 2.6, lod: 0.1, far: 0.012, grow: [1, 1.3] },
 ].flatMap(({ far, grow = [1, 1], ...p }) => [{ ...p, grow: grow[0] }, ...(far ? [{ ...p, name: p.name + "_far", lod: far, grow: grow[1] }] : [])]);

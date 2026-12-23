@@ -1,0 +1,2 @@
+# A leaf of the apple tree, 1 long from the origin along +X, its face up (+Z), a midrib
+blade = sphere(0.5, segs=26, rings=12) | scale(1, 0.56, 0.05) | deform("bend", axis=y, angle=30) | align(x, min, 0) | align(z, center, 0) | mat("leaf_green", color=(0.4, 0.7, 0.32))

@@ -1,0 +1,2 @@
+# The wheel of the tap, 0.085 m radius, turning round Z at the origin
+wheel = torus(0.075, 0.013, segs=30, rings=10) | add(box(0.15, 0.016, 0.014)) | add(box(0.016, 0.15, 0.014)) | add(cyl(0.022, 0.03, segs=16)) | mat("tap_red", color=(0.87, 0.22, 0.17), roughness=0.3)

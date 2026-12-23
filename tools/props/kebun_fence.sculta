@@ -1,0 +1,5 @@
+# A piece of garden fence, 1.6 m along X from 0, 0.86 m high: pickets with pointed heads on two rails, a post at its start; front to -Y
+_pk = extrude2d([(-0.05, 0), (0.05, 0), (0.05, 0.7), (0, 0.78), (-0.05, 0.7)], -0.011, 0.011) | rot(90, 0, 0)
+pickets = union([_pk | move(0.18 + 0.177 * i, -0.036, 0.05 + 0.02 * rand(i, 2)) for i in range(8)]) | mat("wood_white", color=(0.93, 0.91, 0.86))
+rails = box(1.6, 0.045, 0.075, at=[(0.8, 0, 0.26), (0.8, 0, 0.62)]) | mat("wood_white", color=(0.93, 0.91, 0.86))
+post = box(0.1, 0.1, 0.88, z0=0) | add(cone(0.085, 0.0, 0.08, segs=4) | rot(0, 0, 45) | move(0, 0, 0.92)) | mat("wood_white", color=(0.93, 0.91, 0.86))

@@ -1,0 +1,2 @@
+# One loose petal, 1 long, flat, on its middle
+petal = sphere(0.5, segs=18, rings=8) | scale(1, 0.8, 0.14) | deform("bend", axis=y, angle=45) | align(z, center, 0) | mat("petal", color=(1.0, 0.94, 0.95))
