@@ -9,3 +9,6 @@
 8. No leaf or blossom floats: only those held by a twig are drawn. The hose always runs from the tap to the hand.
 9. The jet never covers the sign; the sign, lantern and moon are whole or out of the picture.
 10. No sound that is like a voice.
+11. The iced limb sags before it snaps, and falls in front of the sign, so that one sees why it broke.
+12. Two thermometers in the small world: the one in the ice stands at 0, the one outside falls far below it. The way out is the drop that hangs from the ice.
+13. The neighbour gets wet from his own water at night; icicles hang from his cap at dawn, and the block grows from his feet, never in one frame.
