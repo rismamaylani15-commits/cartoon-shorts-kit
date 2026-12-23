@@ -25,6 +25,7 @@ export const stageActors = (scene: THREE.Object3D) => {
       const c = cam.position,
         f = H / (2 * Math.tan((cam.fov * Math.PI) / 360));
       for (const a of cast) {
+        if (a.pose.hips[1] < -100) continue; // sent away under the ground: not on stage now
         const h = a.pose.hips,
           d = Math.max(0.3, Math.hypot(c.x - h[0] * M_PER_D, c.y - h[1] * M_PER_D - 0.4, c.z - h[2] * M_PER_D));
         g.add(buildDrawn(a.pose, a.style, { cam: toD([c.x, c.y, c.z]), k: Math.min(620, Math.max(90, (f / d) * M_PER_D * 1.3)) }));

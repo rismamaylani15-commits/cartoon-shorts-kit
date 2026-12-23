@@ -34,32 +34,36 @@ export const bakeCrowd = (gl: THREE.WebGLRenderer, styles: DrawnStyle[]) => {
   sheet.map.value = rt.texture; sheet.rows.value = styles.length;
 };
 
-export interface Spectator { p: V3; /** the way the crowd looks (world x, z) */ to: [number, number]; /** size (1) */ k?: number }
+export interface Spectator { p: V3; /** the way the crowd looks (world x, z) */ to: [number, number]; /** size (1) */ k?: number; /** where this one comes from and goes to (default: 16 m back, on level ground) */ from?: V3 }
 export const crowd = (all: Spectator[], seed = 5) => {
-  const r = rng(seed), geo = new THREE.InstancedBufferGeometry(), n = all.length, P = new Float32Array(4 * n), Q = new Float32Array(4 * n), uCheer = { value: 0 }, uShow = { value: 1 };
+  const r = rng(seed), geo = new THREE.InstancedBufferGeometry(), n = all.length, P = new Float32Array(4 * n), Q = new Float32Array(4 * n), S = new Float32Array(3 * n), uCheer = { value: 0 }, uShow = { value: 1 }, uFlee = { value: 0 };
   geo.setAttribute("position", new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3)); geo.setIndex([0, 1, 2, 0, 2, 3]);
-  all.forEach((s, i) => { const l = Math.hypot(...s.to) || 1; P.set([...s.p, (s.k ?? 1) * (0.88 + 0.22 * r())], 4 * i); Q.set([r(), r(), s.to[0] / l, s.to[1] / l], 4 * i); });
-  geo.setAttribute("aP", new THREE.InstancedBufferAttribute(P, 4)); geo.setAttribute("aQ", new THREE.InstancedBufferAttribute(Q, 4)); geo.instanceCount = n;
-  const HEAD = /* glsl */ `attribute vec4 aP, aQ; uniform float uTime, uCheer, uShow, uRows; varying vec2 vUv; varying vec3 vWp;`,
+  all.forEach((s, i) => { const l = Math.hypot(...s.to) || 1; P.set([...s.p, (s.k ?? 1) * (0.88 + 0.22 * r())], 4 * i); Q.set([r(), r(), s.to[0] / l, s.to[1] / l], 4 * i); S.set(s.from ?? [s.p[0] - (16 * s.to[0]) / l, s.p[1], s.p[2] - (16 * s.to[1]) / l], 3 * i); });
+  geo.setAttribute("aP", new THREE.InstancedBufferAttribute(P, 4)); geo.setAttribute("aQ", new THREE.InstancedBufferAttribute(Q, 4)); geo.setAttribute("aS", new THREE.InstancedBufferAttribute(S, 3)); geo.instanceCount = n;
+  const HEAD = /* glsl */ `attribute vec4 aP, aQ; attribute vec3 aS; uniform float uTime, uCheer, uShow, uFlee, uRows; varying vec2 vUv; varying vec3 vWp;
+  // each one walks in at its own moment; way = how far it is from its place (0 = there), size = 0 before it sets out
+  float way(){ return max(1.0 - clamp((uShow - 0.72 * aQ.y) / 0.28, 0.0, 1.0), uFlee * (0.35 + 0.5 * aQ.x)); }
+  vec3 spot(){ return mix(aP.xyz, aS, way()); }
+  float size(){ return aP.w * smoothstep(0.0, 0.05, 1.0 - way()); }`,
     people = new THREE.ShaderMaterial({
       alphaToCoverage: true,
-      uniforms: { ...U, uMap: sheet.map, uRows: sheet.rows, uCheer, uShow },
+      uniforms: { ...U, uMap: sheet.map, uRows: sheet.rows, uCheer, uShow, uFlee },
       vertexShader: `${HEAD} void main(){
-  vec3 c = (modelMatrix * vec4(aP.xyz, 1.0)).xyz, F = cameraPosition - c; F.y = 0.0; F = normalize(F); vec3 R = vec3(F.z, 0.0, -F.x);
-  float wild = step(fract(aQ.x * 7.3 + aQ.y), uCheer), beat = uTime * (2.2 + 1.4 * aQ.y) + aQ.x * 9.0, row = floor(aQ.x * uRows), col = (wild > 0.5 ? step(0.5, fract(beat)) : 2.0) + (dot(F.xz, aQ.zw) > -0.1 ? 0.0 : 3.0), k = aP.w * ${M_PER_D.toFixed(3)} * step(aQ.y * 0.999, uShow);
+  float w = way(), goes = step(0.002, w) * step(w, 0.998); vec3 c = (modelMatrix * vec4(spot(), 1.0)).xyz, F = cameraPosition - c; F.y = 0.0; F = normalize(F); vec3 R = vec3(F.z, 0.0, -F.x);
+  float wild = max(step(fract(aQ.x * 7.3 + aQ.y), uCheer), goes * step(0.01, uFlee)), beat = uTime * (2.2 + 1.4 * aQ.y) + aQ.x * 9.0, row = floor(aQ.x * uRows), col = (wild > 0.5 ? step(0.5, fract(beat)) : 2.0) + (dot(F.xz, aQ.zw) > -0.1 ? 0.0 : 3.0), k = size() * ${M_PER_D.toFixed(3)};
   vUv = vec2((col + position.x + 0.5) / 6.0, (row + position.y) / uRows);
-  vWp = c + R * position.x * ${W.toFixed(3)} * k + vec3(0.0, (${LOW.toFixed(3)} + position.y * ${H.toFixed(3)}) * k + wild * 0.16 * abs(sin(beat * 3.14159)), 0.0);
+  vWp = c + R * position.x * ${W.toFixed(3)} * k + vec3(0.0, (${LOW.toFixed(3)} + position.y * ${H.toFixed(3)}) * k + (wild * 0.16 + goes * 0.07) * abs(sin(beat * (1.0 + 1.6 * goes) * 3.14159)), 0.0);
   gl_Position = projectionMatrix * viewMatrix * vec4(vWp, 1.0); }`,
       fragmentShader: `uniform sampler2D uMap; varying vec2 vUv; varying vec3 vWp; ${LOOK_GLSL} void main(){ vec4 t = texture2D(uMap, vUv); float a = clamp((t.a - 0.4) / max(fwidth(t.a), 0.001) + 0.5, 0.0, 1.0); if (a < 0.05) discard;
   gl_FragColor = vec4(fogged(t.rgb / max(t.a, 0.4) * uLit + glows(t.rgb, vWp, vec3(0.0, 0.3, 1.0)) * 0.8, vWp, 1.0), a); }`,
     }),
     foot = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: people.uniforms,
-      vertexShader: `${HEAD} void main(){ vUv = vec2(position.x * 2.0, position.y * 2.0 - 1.0); vWp = (modelMatrix * vec4(aP.xyz + vec3(position.x * 0.95, 0.03, (position.y - 0.5) * 0.6) * aP.w * step(aQ.y * 0.999, uShow), 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vWp, 1.0); }`,
+      vertexShader: `${HEAD} void main(){ vUv = vec2(position.x * 2.0, position.y * 2.0 - 1.0); vWp = (modelMatrix * vec4(spot() + vec3(position.x * 0.95, 0.03, (position.y - 0.5) * 0.6) * size(), 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vWp, 1.0); }`,
       fragmentShader: `varying vec2 vUv; void main(){ gl_FragColor = vec4(0.16, 0.12, 0.2, 0.42 * smoothstep(1.0, 0.45, length(vUv))); }`,
     }),
     g = new THREE.Group().add(new THREE.Mesh(geo, foot), new THREE.Mesh(geo, people));
   for (const m of g.children) { m.frustumCulled = false; Object.assign(m.userData, { noInk: true, noAO: true }); }
-  /** cheer = the share that jumps and waves; show = the share that has come */
-  return Object.assign(g, { at: (cheer: number, show = 1) => { uCheer.value = cheer; uShow.value = show; g.visible = show > 0; } });
+  /** cheer = the share that jumps and waves; show = how many have come (0 to 1: they walk in, each at its own moment); flee = all run back (0 to 1) */
+  return Object.assign(g, { at: (cheer: number, show = 1, flee = 0) => { uCheer.value = cheer; uShow.value = show; uFlee.value = flee; g.visible = show > 0; } });
 };

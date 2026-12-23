@@ -11,6 +11,11 @@ Checked on search summaries only: the pages themselves are outside this network.
 1. Voice: take A.
 
 ## Our own rules
-2. The dead and the injured are never drawn, and there is no joke about them. The bolt hits a camera on its tripod, not a person.
+2. The dead and the injured are never drawn, and there is no joke about them. The bolt hits the lens of a camera on its tripod while the photographer is under the cloth; two hats on the grass stand for the dead.
 3. The engines and the wagons are threejs-worldgen's; `american()` in `tools/vehicles/build.mjs` hangs the cowcatcher, the funnel stack, the lamp and the bell on worldgen's European engine. Check: `npm run test:vehicles`.
 4. Spectators farther than about 8 m are cards of `kit/toon/crowd.ts`; nearer ones are actors.
+5. The crowd does not pop in: everybody walks to their place from the edge of the field, each at their own moment, and runs back when iron falls. No plate or wheel lands on a person.
+6. Boxing gloves grow out of the two engines for "like boxers"; the engines really touch on "shake hands".
+7. The engine that comes for the crash has an open, empty cab: the driver has jumped out and it is seen.
+8. Water into steam is shown with one mug: a ball of steam about twelve times as wide as the water (12 x 12 x 12 = about 1,700 times the volume).
+9. No picture faster than 130 px per frame, no cut, last picture = first picture, every event on its word. Check: `checks.ts` (command in its first lines).

@@ -1,0 +1,4 @@
+# The showman's straw boater, 0.5 m across, 0.16 m high; the head goes in at z = 0
+brim = cyl(0.25, 0.022, segs=56, at=(0, 0, 0.011)) | mat("straw", color=(0.93, 0.78, 0.5))
+crown = cone(0.165, 0.16, 0.13, segs=56) | align_z0(0.02) | mat("straw", color=(0.93, 0.78, 0.5))
+band = cyl(0.169, 0.05, segs=56, at=(0, 0, 0.05)) | mat("band_brown", color=(0.33, 0.2, 0.16))

@@ -85,8 +85,8 @@ export const padang = () => {
   for (const s of [-1, 1]) { const z0 = s * 8.6; for (let x = -60; x < 60; x += 3) { const p = mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.9, 12), post, at(x, z0, 0.42)), a = new THREE.Vector3(...at(x, z0, 0.78)), b = new THREE.Vector3(...at(x + 3, z0, 0.78)), m = a.clone().lerp(b, 0.5).setY((a.y + b.y) / 2 - 0.3), c = mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, m, b), 10, 0.022, 7), cord); inkAll(p, { px: 1.8, edges: false }); inkAll(c, { px: 1.4, edges: false }); const u = new THREE.Group().add(p, c); u.userData.side = s; u.userData.x = x; rope.push(u); } }
   // the people: on the banks, on the steps, none in a building or on the rails
   const people: Spectator[] = [], open = (x: number, z: number) => Math.hypot(x - TENT[0], z - TENT[2]) > 12.5 && !(Math.abs(x - DEPOT[0]) < 7.6 && z > -15.5 && z < -4) && Math.hypot(x - BOOTH[0], z - BOOTH[2]) > 2.6 && Math.hypot(x - TOWER[0], z - TOWER[1]) > 3 && !(Math.abs(x - STAND[0]) < 7.4 && z > -18.6 && z < -11), clear = (x: number, z: number) => open(x, z) && FREE.every(([a, b, q]) => Math.hypot(x - a, z - b) > q);
-  while (people.length < 9000) { const s = r() < 0.55 ? -1 : 1, z = s * (9.6 + 60 * r() ** 1.45), x = (r() - 0.5) * (90 + 1.6 * Math.abs(z)); if (clear(x, z)) people.push({ p: at(x, z), to: [-x * 0.5, -z] }); }
-  for (let i = 0; i < 6; i++) for (let k = 0; k < 15; k++) if (r() < 0.93) { const v = new THREE.Vector3(-5.6 + 0.8 * k + 0.25 * (r() - 0.5), 0.45 * (i + 1) + 0.02, -0.8 * i).applyEuler(stand.rotation).add(stand.position); people.push({ p: v.toArray() as V3, to: [-v.x * 0.3, -v.z] }); }
+  while (people.length < 9000) { const s = r() < 0.55 ? -1 : 1, z = s * (9.6 + 60 * r() ** 1.45), x = (r() - 0.5) * (90 + 1.6 * Math.abs(z)); if (clear(x, z)) { const l = Math.hypot(x * 0.5, z), bx = x + (8 * x) / l, bz = z + (16 * z) / l; people.push({ p: at(x, z), to: [-x * 0.5, -z], from: at(bx, bz) }); } }
+  for (let i = 0; i < 6; i++) for (let k = 0; k < 15; k++) if (r() < 0.93) { const v = new THREE.Vector3(-5.6 + 0.8 * k + 0.25 * (r() - 0.5), 0.45 * (i + 1) + 0.02, -0.8 * i).applyEuler(stand.rotation).add(stand.position); people.push({ p: v.toArray() as V3, to: [-v.x * 0.3, -v.z], from: at(v.x - 3, -19 - 0.6 * i) }); }
   const folk = crowd(people), far = (x: number, z: number) => Math.hypot(x, z) > 1 && Math.abs(z) > 74;
   const wood = (n: number, a: number, b: number, h: number) => { const L: { p: V3; h: number; k: number }[] = []; while (L.length < n) { const q = r() * 2 * PI, d = a + (b - a) * r(), x = Math.cos(q) * d * 1.25, z = Math.sin(q) * d; if (far(x, z)) L.push({ p: at(x, z, -0.1), h: h * (0.75 + 0.5 * r()), k: 0.25 + 0.5 * r() }); } return (i: number) => L[i]; };
   const bare = (x: number, z: number) => Math.abs(z) < 4.6 + 0.9 * rag(x * 0.4, 3 + 6 * Math.sign(z)) || !open(x, z), patches = ([[-1, 10, 15], [38, -10, 14]] as const).map(([x, z, q], i) => ({ preset: "lawn" as const, at: [x, z] as [number, number], r: q, h: 0.24, seed: 7 + i, height: ground, bare }));
@@ -94,7 +94,7 @@ export const padang = () => {
     telegraph(Array.from({ length: 23 }, (_, i): V3 => [-252 + 24 * i, 0.05, -6.5]), 6.4),
     plants(["oak", "maple"], 26, 5, wood(26, 80, 112, 8.5)), plants(["oak_far", "maple_far"], 240, 7, wood(240, 96, 200, 10)), plants(["oak_far"], 280, 8, wood(280, 190, 380, 13)),
     ...([[-150, 95, -330, 120, 1], [70, 125, -380, 150, 2], [260, 90, -200, 110, 3], [-300, 100, 60, 120, 4], [180, 105, 260, 130, 5], [-80, 120, 330, 140, 6]] as const).map(([x, y, z, w, n]) => cloud([x, y, z], w, n)));
-  return Object.assign(g, { userData: { folk, town, rope } });
+  return Object.assign(g, { userData: { folk, tent, depot, booth, stand, tower, rope } });
 };
 
 // ---------- 2 · inside the boiler ----------
@@ -121,9 +121,10 @@ export const ketel = () => {
   const ring = new THREE.InstancedMesh(new THREE.RingGeometry(0.88, 1, 36).rotateX(-PI / 2), toon({ color: "#f4fdff", glow: 1, opacity: 0.85, side: THREE.DoubleSide }), B.length); ring.frustumCulled = false; ring.renderOrder = 3; ring.userData.noInk = true;
   g.add(skin, bub, ring);
   const wave = noise({ seed: 9, freq: 0.5, octaves: 2 });
-  const at = (t: number, boil = 1) => {
+  /** boil = how the water heaves; few = the size of the bubbles (0 = pressed flat, none) */
+  const at = (t: number, boil = 1, few = 1) => {
     const P = top.attributes.position; for (let i = 0; i < P.count; i++) P.setY(i, boil * (0.07 * Math.sin(rest[3 * i] * 1.7 + t * 5) + 0.12 * wave(rest[3 * i] * 1.4 + t * 2.2, rest[3 * i + 2] * 1.6 - t * 1.4))); P.needsUpdate = true; top.computeVertexNormals();
-    B.forEach((b, i) => { const way = SURFACE - b.y, T = way / b.v + 0.5, a = (t + b.p * T) % T, y = Math.min(SURFACE, b.y + b.v * a), broke = a - way / b.v; q.rotation.set(0, 0, 0); q.position.set(b.x + 0.08 * Math.sin(5 * a + b.p), y, b.z + 0.08 * Math.cos(4 * a + b.p)); q.scale.setScalar(broke > 0 ? 1e-4 : b.s * (0.5 + 0.6 * Math.min(1, a / (way / b.v)))); q.updateMatrix(); bub.setMatrixAt(i, q.matrix); q.position.y = SURFACE + 0.13; q.scale.setScalar(broke > 0 ? b.s * (1 + 2.4 * broke) * (broke > 0.46 ? 0.01 : 1) : 1e-4); q.updateMatrix(); ring.setMatrixAt(i, q.matrix); });
+    B.forEach((b, i) => { const way = SURFACE - b.y, T = way / b.v + 0.5, a = (t + b.p * T) % T, y = Math.min(SURFACE, b.y + b.v * a), broke = a - way / b.v; q.rotation.set(0, 0, 0); q.position.set(b.x + 0.08 * Math.sin(5 * a + b.p), y, b.z + 0.08 * Math.cos(4 * a + b.p)); q.scale.setScalar(broke > 0 ? 1e-4 : few * b.s * (0.5 + 0.6 * Math.min(1, a / (way / b.v))) + 1e-4); q.updateMatrix(); bub.setMatrixAt(i, q.matrix); q.position.y = SURFACE + 0.13; q.scale.setScalar(broke > 0 ? few * b.s * (1 + 2.4 * broke) * (broke > 0.46 ? 0.01 : 1) : 1e-4); q.updateMatrix(); ring.setMatrixAt(i, q.matrix); });
     bub.instanceMatrix.needsUpdate = ring.instanceMatrix.needsUpdate = true;
   };
   return Object.assign(g, { userData: { at, hot, shell } });

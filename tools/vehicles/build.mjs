@@ -62,8 +62,20 @@ function american({ MeshBuilder, paint, FINISH }) {
   m.lathe("y", [0, 0, F - 4.4], [[0.3, 3.82], [0.26, 3.94], [0.17, 4.2], [0.1, 4.28], [0.001, 4.28]], BRASS, 22);
   for (const s of [-1, 1]) m.box([s * 0.36, 3.88, F - 4.4], [0.07, 0.8, 0.1], IRON);
   m.box([0, 4.3, F - 4.4], [0.8, 0.08, 0.12], IRON);
+  // worldgen's cab is a closed box (openCab cuts it out): this one has a floor, a door gap at the back, windows, a hot fire door and gauges, so the engineer can be seen
+  const C0 = 0.5, C1 = -2.2, IN = paint("#f3dcae"), Z = (C0 + C1) / 2;
+  m.box([0, 1.5, Z], [2.9, 0.12, C0 - C1], paint("#7a5238"));
+  m.box([0, 2.55, C0 - 0.06], [2.9, 2.05, 0.12], IN).box([0, 2.55, C0 + 0.02], [2.9, 2.05, 0.06], BODY);
+  for (const s of [-1, 1]) {
+    m.box([s * 1.42, 1.98, 0.02], [0.08, 0.85, 0.96], BODY).box([s * 1.42, 2.43, 0.02], [0.16, 0.08, 1.0], BRASS).box([s * 1.42, 3.45, Z], [0.1, 0.26, C0 - C1], BODY);
+    m.box([s * 1.42, 2.55, -0.42], [0.1, 2.05, 0.1], BODY).box([s * 1.42, 2.55, C1 + 0.06], [0.1, 2.05, 0.12], BODY).cylinder("y", [s * 1.5, 2.2, -0.52], 0.035, 1.2, BRASS, 12).box([s * 1.5, 1.2, -1.2], [0.3, 0.08, 0.7], IRON);
+  }
+  m.cylinder("z", [0, 2.6, C0 - 0.18], 0.74, 0.16, IRON, 32).box([0, 2.02, C0 - 0.28], [0.56, 0.42, 0.06], paint("#ff8a2a", 0, 1));
+  for (const [x, y, r] of [[-0.3, 3.0, 0.15], [0.28, 3.05, 0.18], [0.02, 2.72, 0.12]]) m.cylinder("z", [x, y, C0 - 0.28], r, 0.08, BRASS, 24).cylinder("z", [x, y, C0 - 0.33], r * 0.78, 0.03, paint("#fff6e2"), 24);
   return { name: "front", mesh: m.build(), mounts: [{ position: [0, 0, 0] }] };
 }
+/** takes worldgen's closed cab box and its panes out of a steam engine's body */
+const openCab = ({ position, index, ...rest }) => ({ ...rest, position, index: index.filter((_, i) => { const t = 3 * Math.floor(i / 3); return ![0, 1, 2].every((j) => { const v = 3 * index[t + j]; return position[v + 1] > 1.5 && position[v + 1] < 3.58 && position[v + 2] > -2.25 && position[v + 2] < 0.56 && (Math.abs(position[v]) > 1.4 || Math.abs(position[v]) < 1.0); }) || [0, 1, 2].every((j) => Math.abs(position[3 * index[t + j] + 2] - 0.3) < 0.01 && Math.hypot(position[3 * index[t + j]], position[3 * index[t + j] + 1] - 2.65) < 0.9); }) });
 const COMMIT = "625146f", ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../.."), SRC = path.join(ROOT, "out/worldgen"), OUT = path.join(ROOT, "public/vehicles");
 const git = (...a) => execFileSync("git", ["-C", SRC, ...a], { stdio: ["ignore", "pipe", "inherit"] });
 if (!fs.existsSync(path.join(SRC, "packages/vehicles/src/models.ts"))) {
@@ -112,7 +124,7 @@ for (const { name, type, params = {}, seed, color, make, add } of VEHICLES) {
   if (add) list.push({ part: add(worldgen), z: 0, pre: "" });
   let tris = 0;
   for (const { part, z, pre } of list) {
-    const meshes = split(part.mesh, body); tris += part.mesh.index.length / 3;
+    const meshes = split(add && part.name === "body" ? openCab(part.mesh) : part.mesh, body); tris += part.mesh.index.length / 3;
     part.mounts.forEach((q, i) => {
       // the mount steers, the part inside it rolls: drive() in models.ts turns both
       const mount = new THREE.Group(), roll = new THREE.Group(); mount.name = `${pre}${part.name}_mount_${i}`; roll.name = `${pre}${part.name}_${i}`;
