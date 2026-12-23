@@ -1,0 +1,4 @@
+# The lever of a drill floor, 0.95 m: turns about (0, 0, 0.1); the ball in the hand is at z = 0.92. The foot is a part of its own (lever_foot)
+arm = cyl(0.028, 0.8, segs=20, at=(0, 0, 0.5)) | mat("steel", color=(0.6, 0.64, 0.72), metallic=1)
+ball = sphere(0.062, segs=28, rings=18) | move(0, 0, 0.92) | mat("rig_red", color=(0.88, 0.24, 0.14), roughness=0.3)
+hub = cyl(0.075, 0.12, segs=28, axis=x, at=(0, 0, 0.1)) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)

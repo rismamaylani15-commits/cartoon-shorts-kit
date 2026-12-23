@@ -1,0 +1,5 @@
+# A gauge in shallow water: a banded pole, 1.9 m over the water line and 2 m under it, with a plate for the writing (0.62 x 0.4 m, its face at y = -0.09)
+white = cyl(0.07, 0.4, segs=28, at=[(0, 0, -1.6), (0, 0, -0.8), (0, 0, 0), (0, 0, 0.8)]) | mat("rig_white", color=(0.97, 0.95, 0.9))
+red = cyl(0.07, 0.4, segs=28, at=[(0, 0, -1.2), (0, 0, -0.4), (0, 0, 0.4), (0, 0, 1.2)]) | mat("rig_red", color=(0.88, 0.24, 0.14))
+plate = box(0.62, 0.04, 0.4, at=(0, -0.07, 1.62)) | mat("rig_white", color=(0.97, 0.95, 0.9))
+top = cyl(0.075, 0.5, segs=28, at=(0, 0, 1.62)) | mat("rig_white", color=(0.97, 0.95, 0.9))
