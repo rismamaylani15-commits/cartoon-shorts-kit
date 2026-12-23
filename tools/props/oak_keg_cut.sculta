@@ -1,0 +1,15 @@
+# The same barrel opened towards -Y so that one can look in: 150 degrees of its staves and hoops are cut away
+def pr(t) = 0.27 + 0.04 * t + 0.2 * pow(max(0.0001, sin(pi * t)), 0.9)
+_a = pi / 22 - 0.008
+_staves = loft([(1.5 * k / 14, [((pr(k / 14) - d) * cos(q * _a), (pr(k / 14) - d) * sin(q * _a)) for (d, q) in [(0, -1), (0, 0), (0, 1), (0.045, 1), (0.045, 0), (0.045, -1)]]) for k in range(15)]) | radial(22)
+_back = revolve([(pr(k / 14) - 0.018, 1.5 * k / 14) for k in range(1, 14)] + [(pr(k / 14) - 0.026, 1.5 * k / 14) for k in [13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]] + [(pr(1 / 14) - 0.018, 1.5 / 14)], segs=44)
+def hoop(t) = revolve([(pr(t - 0.016) - 0.004, 1.5 * t - 0.026), (pr(t - 0.016) + 0.011, 1.5 * t - 0.026), (pr(t + 0.016) + 0.011, 1.5 * t + 0.026), (pr(t + 0.016) - 0.004, 1.5 * t + 0.026), (pr(t - 0.016) - 0.004, 1.5 * t - 0.026)], segs=88)
+_hoops = hoop(0.03) | add(hoop(0.115)) | add(hoop(0.2)) | add(hoop(0.3)) | add(hoop(0.41)) | add(hoop(0.59)) | add(hoop(0.7)) | add(hoop(0.8)) | add(hoop(0.885)) | add(hoop(0.97))
+def dots(t) = sphere(0.0125, segs=10, rings=6, at=[((pr(t) + 0.01) * cos(i * pi / 5 + 9 * t), (pr(t) + 0.01) * sin(i * pi / 5 + 9 * t), 1.5 * t) for i in range(10)])
+_rivets = dots(0.03) | add(dots(0.115)) | add(dots(0.2)) | add(dots(0.3)) | add(dots(0.41)) | add(dots(0.59)) | add(dots(0.7)) | add(dots(0.8)) | add(dots(0.885)) | add(dots(0.97))
+foot = cyl(0.245, 0.05, segs=48, z0=0.02) | mat("head", color=(0.93, 0.78, 0.55))
+_cut = extrude2d([(0, 0.0), (-1.2, -0.32), (-1.2, -1.2), (1.2, -1.2), (1.2, -0.32)], -0.2, 1.7)
+staves = _staves | cut(_cut) | mat("oak_wood", color=(0.9, 0.68, 0.42))
+backing = _back | cut(_cut) | mat("oak_wood", color=(0.9, 0.68, 0.42))
+hoops = _hoops | cut(_cut) | mat("hoop", color=(0.36, 0.37, 0.45), metallic=1)
+rivets = _rivets | cut(_cut) | mat("dark", color=(0.16, 0.11, 0.13))

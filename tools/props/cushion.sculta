@@ -1,0 +1,6 @@
+# A square cushion, 0.5 m, 0.16 m thick, lying flat: a soft body, a cord round its seam, a button
+def R(a) = 0.25 / pow(pow(abs(cos(a)), 4) + pow(abs(sin(a)), 4), 0.25)
+def K(z) = pow(max(0.02, 1 - pow(abs(z), 2.2)), 0.42)
+pillow = loft([(0.08 + 0.08 * z, [(K(z) * R(k * pi / 18) * cos(k * pi / 18), K(z) * R(k * pi / 18) * sin(k * pi / 18)) for k in range(36)]) for z in [-0.99, -0.92, -0.78, -0.55, -0.28, 0, 0.28, 0.55, 0.78, 0.92, 0.99]]) | mat("cushion", color=(0.82, 0.24, 0.28))
+cord = tube([(1.0 * R(k * pi / 24) * cos(k * pi / 24), 1.0 * R(k * pi / 24) * sin(k * pi / 24), 0.08) for k in range(49)], r=0.011) | mat("cushion_cord", color=(0.97, 0.86, 0.62))
+button = sphere(0.022, at=(0, 0, 0.158)) | mat("cushion_cord", color=(0.97, 0.86, 0.62))

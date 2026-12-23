@@ -33,6 +33,7 @@ const VEHICLES = [
   { name: "tugboat", type: "fishing-boat", params: { length: 11, outriggers: false }, seed: 5, color: "#c8452e" },
   { name: "speedboat", type: "speedboat", params: { length: 5 }, seed: 2, color: "#3f8f7c" },
   { name: "barge", make: barge, color: "#b8402a" },
+  { name: "steamer", make: steamer, color: "#f4efe4" },
 ];
 /** worldgen has no barge: this one is built with its own MeshBuilder and loft, the way its fishing boat is. 13 m, the water line at y = 0 */
 function barge({ MeshBuilder, paint, FINISH }) {
@@ -50,6 +51,30 @@ function barge({ MeshBuilder, paint, FINISH }) {
   for (let i = 0; i < 4; i++) m.box([0, 1.72, -1.7 + 1.93 * i], [3.3, 0.14, 1.78], HATCH);
   m.box([0, 2.05, -4.5], [2.5, 1.72, 1.8], WHITE).box([0, 2.42, -4.5], [2.54, 0.56, 1.3], paint("#2c3b46", 0, 0.4, FINISH.glass)).box([0, 2.42, -4.5], [1.9, 0.56, 1.84], paint("#2c3b46", 0, 0.4, FINISH.glass)).box([0, 2.98, -4.5], [2.8, 0.14, 2.1], paint("#2f6fa8"));
   m.cylinder("y", [0.8, 3.4, -5.0], 0.14, 0.8, TRIM, 14);
+  return { parts: [{ name: "body", mesh: m.build(), mounts: [{ position: [0, 0, 0] }] }] };
+}
+/** a small excursion steamer of about 1900 (the kind that sails up to the foot of Niagara), with worldgen's MeshBuilder: two open decks, a wheelhouse, one funnel. 22 m, the water line at y = 0 */
+function steamer({ MeshBuilder, paint, FINISH }) {
+  const L = 22, W = 5.4, m = new MeshBuilder(), BODY = paint("#ffffff", 1), RED = paint("#b8382a"), DARK = paint("#2b2c34"), DECK = paint("#d9b184"), HOUSE = paint("#fbf6ea"), TRIM = paint("#2f7f5f"), GLASS = paint("#2c3b52", 0, 0.4, FINISH.glass), BRASS = paint("#d9a53a", 0, 0, FINISH.chrome);
+  const at = (z, w, top, bottom) => ({ z, w, top, bottom, round: 0.5, keel: 0.1 });
+  m.loft([at(-L / 2, W * 0.34, 1.5, 0.3), at(-L * 0.42, W * 0.44, 1.35, -0.7), at(-L * 0.2, W / 2, 1.2, -0.9), at(L * 0.2, W * 0.49, 1.25, -0.9), at(L * 0.38, W * 0.32, 1.55, -0.8), at(L * 0.47, W * 0.12, 1.85, -0.5), at(L / 2, 0.06, 2.0, 0.2)], BODY, 18, { y: 0.35, paint: RED });
+  // the decks follow the hull: narrow boards, wide in the middle
+  const wide = (z) => W * (z > L * 0.2 ? 0.96 - 1.55 * ((z - L * 0.2) / L) ** 1.15 * 1.6 : z < -L * 0.3 ? 0.96 - 1.0 * ((-L * 0.3 - z) / L) * 1.6 : 0.96);
+  for (let z = -10; z <= 9; z += 1) m.box([0, 1.32, z], [Math.max(0.6, wide(z)), 0.08, 1.01], DECK);
+  for (let z = -9.5; z <= 4.5; z += 1) m.box([0, 3.72, z], [Math.min(5.3, wide(z) + 0.35), 0.12, 1.01], DECK);
+  for (let z = -9.5; z <= 4.5; z += 1) for (const s of [-1, 1]) m.box([s * Math.min(2.62, wide(z) / 2 + 0.14), 3.66, z], [0.1, 0.24, 1.01], TRIM);
+  // the house on the main deck, its windows and doors
+  m.box([0, 2.5, -2.6], [3.5, 2.3, 11.2], HOUSE).box([0, 3.02, -2.6], [3.56, 0.62, 10.6], GLASS);
+  for (let z = -7.8; z <= 2.8; z += 1.05) m.box([0, 3.02, z], [3.62, 0.66, 0.16], HOUSE);
+  m.box([0, 1.55, -2.6], [3.58, 0.2, 11.3], TRIM);
+  const rail = (y, z0, z1, x) => { for (const s of [-1, 1]) { for (let z = z0; z <= z1 + 0.01; z += 1) { m.box([s * x(z), y + 0.5, z], [0.06, 1.0, 0.06], HOUSE); if (z < z1) { const d = x(z + 1) - x(z), a = Math.atan2(d, 1); for (const h of [0.98, 0.66, 0.34]) m.box([s * (x(z) + d / 2), y + h, z + 0.5], [h > 0.9 ? 0.09 : 0.045, h > 0.9 ? 0.07 : 0.045, 1.03 / Math.cos(a)], h > 0.9 ? BRASS : HOUSE, [0, s * a]); } } } };
+  rail(1.36, -9.5, 8.5, (z) => Math.max(0.3, wide(z) / 2 - 0.08)); rail(3.78, -9.5, 4.5, (z) => Math.min(2.55, wide(z) / 2 + 0.06));
+  for (const s of [-1, 1]) for (let z = -9; z <= 4; z += 2.6) m.cylinder("y", [s * Math.min(2.45, wide(z) / 2), 2.5, z], 0.06, 2.4, HOUSE, 10);
+  // wheelhouse, funnel, masts, whistle
+  m.box([0, 4.95, 2.6], [2.5, 2.3, 2.3], HOUSE).box([0, 5.35, 2.6], [2.56, 0.8, 1.9], GLASS).box([0, 5.35, 2.6], [2.1, 0.8, 2.36], GLASS).box([0, 6.16, 2.6], [3.0, 0.16, 2.8], TRIM).box([0, 4.2, 2.6], [2.56, 0.16, 2.36], TRIM);
+  m.lathe("y", [0, 0, -2.4], [[0.62, 3.7], [0.62, 4.0], [0.55, 4.05], [0.5, 7.6], [0.58, 7.62], [0.58, 7.85], [0.44, 7.85], [0.42, 7.2], [0.001, 7.2]], DARK, 30).lathe("y", [0, 0, -2.4], [[0.545, 6.1], [0.535, 6.9]], RED, 30);
+  m.cylinder("y", [0, 5.4, 6.2], 0.08, 8, BRASS, 12).cylinder("y", [0, 5.2, -8.6], 0.07, 3, BRASS, 12).cylinder("y", [0.5, 6.2, -1.7], 0.05, 1.2, BRASS, 10);
+  for (const s of [-1, 1]) for (const z of [-6, -2.4, 1.2]) m.tube("x", [s * 1.83, 2.35, z + 0.5], 0.3, 0.17, 0.12, z === -2.4 ? HOUSE : RED, 20);
   return { parts: [{ name: "body", mesh: m.build(), mounts: [{ position: [0, 0, 0] }] }] };
 }
 /** worldgen's steam engine is a European one: this hangs the American front of the 1890s on it (cowcatcher, funnel stack, box lamp, bell), with worldgen's own MeshBuilder */

@@ -1,0 +1,2 @@
+# A cork, 9 cm, a little narrower below
+cork = cone(0.027, 0.036, 0.09, segs=28) | align(z, min, 0) | mat("stopper", color=(0.82, 0.62, 0.4))
