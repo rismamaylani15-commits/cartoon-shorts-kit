@@ -1,0 +1,4 @@
+# A rubber duck, 0.2 m, its waterline at z = 0, beak to -Y
+body = sphere(0.1, segs=30, rings=18) | scale(0.82, 1.1, 0.72) | move(0, 0, 0.03) | add(sphere(0.068, segs=26, rings=16, at=(0, -0.055, 0.125))) | add(cone(0.045, 0.012, 0.06, segs=16) | rot(-60, 0, 0) | move(0, 0.105, 0.06)) | mat("duck", color=(1, 0.82, 0.16), roughness=0.3)
+beak = sphere(0.03, segs=16, rings=10) | scale(1.1, 1, 0.42) | move(0, -0.125, 0.12) | mat("beak", color=(0.98, 0.48, 0.12), roughness=0.3)
+eyes = sphere(0.011, segs=12, rings=8, at=[(-0.032, -0.108, 0.148), (0.032, -0.108, 0.148)]) | mat("dark", color=(0.1, 0.08, 0.1))

@@ -1,0 +1,18 @@
+# A fishing boat, 4.6 m, bow to +X, the waterline at z = 0: a lofted hull with a stripe and a rubbing rail, a deck, a wheelhouse with windows, a mast with a boom, a net drum, floats
+def B(u) = 0.86 * min(1, 0.78 + 0.6 * u) * sqrt(max(0.0012, 1 - pow(max(0, (u - 0.45) / 0.553), 2.2)))
+def S(u) = 0.52 + 0.1 * pow(1 - u, 2) + 0.42 * pow(u, 3)
+def K(u) = 0.42 * pow(max(0, (u - 0.75) / 0.25), 2.2) - 0.34
+def X(u) = -2.3 + 4.6 * u
+_st = [(X(i / 20), B(i / 20), S(i / 20), K(i / 20)) for i in range(21)]
+def U(b, t, k) = [(0 - (k + (t - k) * (1 - pow(sin(pi * j / 14), 0.6))), 0 - b * cos(pi * j / 14)) for j in range(15)]
+hull = loft([(x, U(b, t, k)) for (x, b, t, k) in _st]) | rot(0, 90, 0) | mat("boat_paint", color=(1, 1, 1), roughness=0.4)
+rail = tube([(X(i / 20), 0 - B(i / 20) - 0.01, S(i / 20) + 0.01) for i in range(21)], r=0.05) | mirror(y) | mat("wood_white", color=(0.95, 0.93, 0.88))
+belt = tube([(X(i / 20), 0 - B(i / 20) * 0.975 - 0.012, S(i / 20) - 0.2) for i in range(20)], r=0.032) | mirror(y) | mat("belt_white", color=(0.97, 0.95, 0.9))
+house = box(1.15, 0.98, 0.95, z0=0.5, at=(-0.75, 0, 0)) | bevel(all, 0.04, 2) | cut(box(0.2, 0.74, 0.34, at=(-0.17, 0, 1.12))) | cut(box(0.34, 1.2, 0.32, at=[(-0.5, 0, 1.12), (-1.0, 0, 1.12)])) | mat("house_white", color=(0.97, 0.95, 0.9))
+panes = box(1.0, 0.86, 0.36, at=(-0.77, 0, 1.12)) | mat("pane_lit", color=(1, 0.84, 0.5))
+roof = box(1.4, 1.16, 0.08, z0=1.44, at=(-0.72, 0, 0)) | bevel(all, 0.03, 2) | mat("boat_paint", color=(1, 1, 1), roughness=0.4)
+mast = cyl(0.036, 1.75, segs=16, z0=0.5, at=(0.25, 0, 0)) | add(tube([(0.25, 0, 0.95), (1.35, 0, 1.75)], r=0.026)) | mat("wood_post", color=(0.5, 0.33, 0.2))
+stays = tube([(0.25, 0, 2.22), (2.1, 0, 0.95)], r=0.009) | add(tube([(0.25, 0, 2.22), (-1.4, 0, 1.5)], r=0.009)) | mat("rope_dark", color=(0.24, 0.2, 0.24))
+drum = cyl(0.2, 0.8, segs=26, axis=y, at=(0.95, 0, 0.78)) | add(cyl(0.27, 0.05, segs=26, axis=y, at=[(0.95, -0.42, 0.78), (0.95, 0.42, 0.78)])) | mat("net_green", color=(0.25, 0.55, 0.45))
+floats = sphere(0.1, segs=18, rings=10, at=[(-1.75, -0.35, 0.66), (-1.85, -0.12, 0.66), (-1.72, 0.12, 0.68), (-1.88, 0.32, 0.66), (-1.8, 0.0, 0.8)]) | mat("float_orange", color=(0.98, 0.52, 0.15), roughness=0.3)
+tyres = torus(0.15, 0.055, segs=26, rings=12) | rot(90, 0, 0) | move(-0.5, -0.94, 0.3) | add(torus(0.15, 0.055, segs=26, rings=12) | rot(90, 0, 0) | move(0.5, -0.94, 0.32)) | mirror(y) | mat("rubber", color=(0.2, 0.2, 0.26))

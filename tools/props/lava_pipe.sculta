@@ -1,0 +1,5 @@
+# One piece of plastic water pipe, 2 m along X from the origin, 0.16 m thick, its axis at z = 0.13: two flanges with bolts, two wooden rests
+pipe = cyl(0.08, 1.94, segs=32, axis=x, at=(1, 0, 0.13)) | mat("pipe_blue", color=(0.42, 0.72, 0.86), roughness=0.4)
+flanges = cyl(0.118, 0.05, segs=32, axis=x, at=[(0.03, 0, 0.13), (1.97, 0, 0.13)]) | mat("pipe_deep", color=(0.16, 0.4, 0.62), roughness=0.4)
+bolts = cyl(0.014, 0.075, segs=8, axis=x, at=[(0.03 + 1.94 * (k // 6), 0.095 * cos(k * pi / 3), 0.13 + 0.095 * sin(k * pi / 3)) for k in range(12)]) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)
+rests = box(0.1, 0.3, 0.05, z0=0, at=[(0.4, 0, 0), (1.6, 0, 0)]) | mat("wood_post", color=(0.5, 0.33, 0.2))

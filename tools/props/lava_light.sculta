@@ -1,0 +1,9 @@
+# The light tower at the harbour mouth, 5 m: a stone foot, a tapering tower in red and white bands, a gallery, a lamp room with a glowing lamp, a cap
+foot = cyl(1.0, 0.5, segs=10, z0=0) | mat("stone", color=(0.8, 0.79, 0.84))
+def R(z) = 0.62 - 0.05 * z
+def band(a, b) = revolve([(0, a), (R(a), a), (R(b), b), (0, b)], segs=40)
+white = band(0.5, 1.3) | add(band(2.1, 2.9)) | add(band(3.7, 3.95)) | mat("tower_white", color=(0.97, 0.95, 0.9))
+red = band(1.3, 2.1) | add(band(2.9, 3.7)) | mat("tower_red", color=(0.86, 0.22, 0.17))
+gallery = cyl(0.62, 0.09, segs=40, z0=3.95) | add(torus(0.6, 0.022, segs=40, rings=8) | move(0, 0, 4.3)) | add(cyl(0.015, 0.28, segs=8, z0=4.03, at=[(0.6 * cos(k * pi / 6), 0.6 * sin(k * pi / 6), 0) for k in range(12)])) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)
+glow_lamp = cyl(0.28, 0.5, segs=30, z0=4.04) | mat("lamp_glass", color=(1, 0.86, 0.5))
+cap = cone(0.42, 0.04, 0.34, segs=30, z0=4.54) | add(sphere(0.07, segs=16, rings=10, at=(0, 0, 4.92))) | mat("tower_red", color=(0.86, 0.22, 0.17))

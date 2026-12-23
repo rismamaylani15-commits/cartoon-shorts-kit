@@ -1,0 +1,16 @@
+# A small bathroom, 4.4 x 5.2 x 2.6 m, closed on all sides (Y from 1.5 at the back to -3.7): plaster above, tiles below, a window 1.3 x 0.95 m in the back wall at (-0.45, 1.5, 1.5), a plank floor, a shelf, a towel rail
+back = box(4.64, 0.12, 2.6, z0=0, at=(0, 1.56, 0)) | cut(box(1.3, 1, 0.95, at=(-0.45, 1.56, 1.5))) | mat("wall_cream", color=(0.98, 0.88, 0.7))
+rest = box(4.64, 0.12, 2.6, z0=0, at=(0, -3.76, 0)) | add(box(0.12, 5.2, 2.6, z0=0, at=[(-2.26, -1.1, 0), (2.26, -1.1, 0)])) | mat("wall_cream", color=(0.98, 0.88, 0.7))
+_t = [(k % 20, k // 20) for k in range(100)]
+tiles = box(0.208, 0.03, 0.182, at=[(-2.09 + 0.22 * i, 1.492, 0.1 + 0.194 * j) for (i, j) in _t]) | mat("tile_teal", color=(0.36, 0.68, 0.7), roughness=0.25)
+tiles_side = box(0.03, 0.208, 0.182, at=[(-2.192, 1.39 - 0.22 * i, 0.1 + 0.194 * j) for (i, j) in _t] + [(2.192, 1.39 - 0.22 * i, 0.1 + 0.194 * j) for (i, j) in _t]) | mat("tile_teal", color=(0.36, 0.68, 0.7), roughness=0.25)
+grout = box(4.4, 0.02, 1.0, z0=0, at=(0, 1.494, 0)) | add(box(0.02, 4.45, 1.0, z0=0, at=[(-2.196, -0.72, 0), (2.196, -0.72, 0)])) | mat("grout", color=(0.9, 0.93, 0.9))
+ledge = box(4.4, 0.07, 0.05, at=(0, 1.475, 1.0)) | mat("wood_white", color=(0.95, 0.93, 0.88))
+floor = box(0.43, 5.2, 0.08, z0=-0.08, at=[(-1.98 + 0.44 * i, -1.1, 0) for i in range(10)]) | mat("wood_floor", color=(0.72, 0.48, 0.3))
+ceiling = box(4.4, 5.2, 0.08, z0=2.6, at=(0, -1.1, 0)) | mat("wood_ceiling", color=(0.86, 0.68, 0.48))
+beams = box(0.14, 5.2, 0.16, z0=2.44, at=[(-1.5 + 1.5 * i, -1.1, 0) for i in range(3)]) | mat("wood_beam", color=(0.52, 0.32, 0.2))
+window = box(1.46, 0.16, 1.11, at=(-0.45, 1.53, 1.5)) | cut(box(1.24, 1, 0.89, at=(-0.45, 1.53, 1.5))) | add(box(0.045, 0.06, 0.95, at=(-0.45, 1.56, 1.5))) | add(box(1.3, 0.06, 0.045, at=(-0.45, 1.56, 1.5))) | add(box(1.6, 0.24, 0.05, at=(-0.45, 1.46, 0.95))) | mat("wood_white", color=(0.95, 0.93, 0.88))
+rack = box(0.8, 0.2, 0.04, at=(1.25, 1.38, 1.72)) | add(box(0.04, 0.16, 0.14, at=[(0.95, 1.4, 1.64), (1.55, 1.4, 1.64)])) | mat("wood_post", color=(0.5, 0.33, 0.2))
+rod = cyl(0.014, 0.75, segs=12, axis=x, at=(1.25, 1.36, 1.42)) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)
+towel = box(0.46, 0.05, 0.62, at=(1.2, 1.33, 1.13)) | bevel(all, 0.02, 2) | mat("towel", color=(0.95, 0.42, 0.36))
+towel_band = box(0.47, 0.056, 0.05, at=[(1.2, 1.33, 0.92), (1.2, 1.33, 1.0)]) | mat("towel_white", color=(1, 0.96, 0.9))

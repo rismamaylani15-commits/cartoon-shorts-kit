@@ -1,0 +1,3 @@
+# The lever of the pump, 0.62 m, its pin on the origin, standing up along Z, turning in the X-Z plane, a red ball on top
+bar = tube([(0, 0, -0.08), (0, 0, 0.25), (0.02, 0, 0.56)], r=0.02) | add(cyl(0.05, 0.05, segs=22, axis=y)) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)
+ball = sphere(0.058, segs=24, rings=14, at=(0.02, 0, 0.6)) | mat("ball_red", color=(0.9, 0.2, 0.15), roughness=0.2)
