@@ -10,14 +10,14 @@ import { skyDome } from "../../kit/toon/world";
 import { halo } from "../../kit/toon/fx";
 import { contact, mesh } from "../../kit/toon/props";
 import { noise } from "../../kit/noise";
-import { FENCE, FL, heroBough, iceMat, lumpy, orchard, thing, weathered, type Tree } from "./things";
+import { LIMB, FENCE, FL, deadTwig, heroBough, iceMat, lumpy, orchard, thing, weathered, type Tree } from "./things";
 
 const PI = Math.PI;
 /** what everybody stands next to */
 export const TAP: V3 = [-1.02, 0, -0.3], LAMP: V3 = [-1.5, 0, -0.55], FLAME: V3 = [-1.2, 1.16, -0.55], TAP2: V3 = [3.75, 0, -1.95], OUTLET2: V3 = [3.75 - 0.095, 0.78, -1.95 + 0.185], N: V3 = [2.8, 0, -1.0], OUTLET: V3 = [TAP[0] + 0.1, 0.78, TAP[2] + 0.185], HOUSE: V3 = [6.1, 0, -4.2], WINDOW: V3 = [6.82, 1.18, -4.2], HERO: Tree = { x: -2.9, z: -2.0, h: 3.0, turn: 0.4 };
 const T = (x: number, z: number, h: number, turn: number): Tree => ({ x, z, h, turn });
 /** the trees one meets; the rows behind them are drawn lightly */
-export const NEAR: Tree[] = [HERO, T(0.35, -3.1, 2.9, 2.1), T(-5.7, -2.6, 3.0, 4.0), T(-2.6, -5.6, 3.1, 1.2), T(-0.2, -6.6, 3.0, 5.1), T(-5.4, -6.4, 3.2, 3.3), T(2.9, -4.1, 2.45, 0.9), T(9.5, -2.7, 3.0, 2.6), T(9.8, -6.2, 3.1, 4.4), T(3.1, -7.4, 3.0, 3.0), T(-4.6, 2.9, 3.0, 1.9), T(5.6, 3.2, 3.0, 5.6)];
+export const NEAR: Tree[] = [HERO, T(0.35, -3.1, 2.9, 2.1), T(-5.7, -2.6, 3.0, 4.0), T(-2.6, -5.6, 3.1, 1.2), T(-0.2, -6.6, 3.0, 5.1), T(-5.4, -6.4, 3.2, 3.3), T(2.9, -4.1, 2.45, 0.9), T(9.5, -2.7, 3.0, 2.6), T(8.45, -3.3, 2.0, 0.6), T(9.8, -6.2, 3.1, 4.4), T(3.1, -7.4, 3.0, 3.0), T(-4.6, 2.9, 3.0, 1.9), T(5.6, 3.2, 3.0, 5.6)];
 const height = hills({ seed: 8, at: [1, -2], flat: 15, rise: 60, h: 11 });
 /** an uneven bed of soil under a tree */
 const bed = (x: number, z: number, r: number, seed: number) => {
@@ -44,14 +44,14 @@ export const kebun = () => {
   for (let i = 0; i < 8; i++) g.add(thing("fence", [FENCE, 0, 3.2 - i * 1.6], PI / 2, 1, 2.2)); g.add(thing("sign", [0.5, 0, -1.6], -0.06, 1));
   g.add(thing("tap", TAP, 0.5), thing("hook", LAMP), contact(TAP[0], TAP[2], 0.16), contact(LAMP[0], LAMP[2], 0.12), thing("tap", TAP2, -0.5), thing("wheel", [TAP2[0] + 0.034, 0.87, TAP2[2] - 0.061]), contact(TAP2[0], TAP2[2], 0.16), thing("basket", [FL[0] + 0.06, 0, FL[2] + 0.22], 0.5, 1.1), contact(FL[0] + 0.06, FL[2] + 0.22, 0.24)); const house = thing("house", HOUSE); g.add(house);
   const door = new THREE.Group(); door.position.set(-1.28, 0, -0.03); house.add(door); house.updateWorldMatrix(true, true); for (const o of house.children.filter((o) => o !== door && (o.name === "door" || o.name === "knob"))) door.attach(o);
-  const bough = heroBough(); g.add(bough);
+  const bough = heroBough(), stub = thing("limb", [LIMB[0], LIMB[1], LIMB[2]], PI / 2, 0.62, 2.4, { bark: weathered(toon({ map: paint("bark").map }), 0.3, 0.6) }); stub.rotation.order = "YXZ"; stub.rotation.z = -0.42; const twig = deadTwig([7.12, 0.86, -3.2]); g.add(bough, stub, twig);
   // the room behind the window
   const room = mesh(new THREE.BoxGeometry(3.3, 2, 2.7), toon({ color: "#ffdba0", glow: 0.25, side: THREE.BackSide, relief: 0 }), [HOUSE[0], 1.1, HOUSE[2] - 1.5]); room.userData.noInk = true; room.castShadow = false; g.add(room, thing("bed", [WINDOW[0] + 0.18, 0.12, HOUSE[2] - 0.75], 0, 1), thing("curtain", [WINDOW[0] - 0.6, 1.66, HOUSE[2] - 0.16]), thing("curtain", [WINDOW[0] + 0.33, 1.66, HOUSE[2] - 0.16]));
   const sash = [0, 1].map((i) => thing("casement", [WINDOW[0] + (i ? 0.53 : -0.53), 1.18, HOUSE[2] + 0.02], i ? PI : 0, 1, 2, { ice: iceMat(0.16, 0.3) })); g.add(...sash);
-  return Object.assign(g, { userData: { trees, sash, door, bough } });
+  return Object.assign(g, { userData: { trees, sash, door, bough, twig } });
 };
 
-export const BLOOM: V3 = [0, 1.0, 0], THERMO: V3 = [0.92, 0.22, 0.12];
+export const BLOOM: V3 = [0, 1.0, 0], THERMO: V3 = [0.7, 0.22, 0.2], DROP: V3 = [0.05, 0.2, 0.2];
 /** inside the ice: the bough, the blossom with open face to the lens, soft lights of the frozen orchard far away */
 export const tetes = () => {
   const g = new THREE.Group().add(skyDome()), r = rng(4), leafM = toon({ color: "#4d9a5a" }); g.add(thing("bough", [0, 0.55, -0.12], 0, 1, 3));
@@ -61,7 +61,7 @@ export const tetes = () => {
   const wood = orchard(Array.from({ length: 9 }, (_, i) => { const a = 0.35 + (i / 9) * 2 * PI, d = 17 + 4 * (i % 2); return { x: Math.sin(a) * d - 14, z: -Math.cos(a) * d, y: -11, h: 18, turn: i }; }).concat(Array.from({ length: 10 }, (_, i) => { const a = 0.1 + (i / 10) * 2 * PI, d = 14.5 + 2 * (i % 2); return { x: Math.sin(a) * d - 14, z: -Math.cos(a) * d, y: -13.5, h: 11.5, turn: i * 2 }; })), { seed: 3, size: 0.42, blooms: 150, icicles: 0 }); wood.position.x = 14; g.add(wood);
   for (let i = 0; i < 30; i++) { const a = (i / 30) * 2 * PI, d = 7 + 7 * r(), h = halo(i % 3 ? "#5f86ff" : "#a8d8ff", 1.6 + 2.6 * r(), 0.16 + 0.16 * r()); h.position.set(Math.sin(a) * d, -1.5 + 6.5 * r(), Math.cos(a) * d); g.add(h); }
   const floor = mesh(new THREE.CircleGeometry(1300, 48).rotateX(-PI / 2), toon({ color: "#a8c4e8", relief: 0 }), [0, -11, 0]); floor.userData.noInk = true; g.add(floor);
-  const shell = thing("shell", [BLOOM[0], BLOOM[1] - 0.02, BLOOM[2] - 0.03], 0, 0.5, 3, { ice: iceMat(0.34, 0.45, 0.8), bubble: iceMat(0.7, 0.9) }); shell.rotation.copy(fl.rotation); shell.traverse((o) => { const me = o as THREE.Mesh; if (me.isMesh && o.userData.paint === "ice") me.geometry = lumpy(me.geometry); }); g.add(shell); const thermo = thing("thermo", THERMO, -0.28, 0.9, 3), merc = thing("mercury", [0, 0.2, 0.037], 0, 1, 2); thermo.add(merc); const tip = thing("drop", [BLOOM[0] + 0.06, BLOOM[1] - 0.34, BLOOM[2] + 0.1], 0, 0.11, 3, { ice: iceMat(0.34, 0.45, 0.01) }); tip.rotation.z = PI; g.add(thermo, tip);
-  return Object.assign(g, { userData: { shell, merc, tip, fl } });
+  const shell = thing("shell", [BLOOM[0], BLOOM[1] - 0.02, BLOOM[2] - 0.03], 0, 0.5, 3, { ice: iceMat(0.34, 0.45, 0.8), bubble: iceMat(0.7, 0.9) }); shell.rotation.copy(fl.rotation); shell.traverse((o) => { const me = o as THREE.Mesh; if (me.isMesh && o.userData.paint === "ice") me.geometry = lumpy(me.geometry); }); g.add(shell); const thermo = thing("thermo", THERMO, -0.28, 0.9, 3), merc = thing("mercury", [0, 0.2, 0.037], 0, 1, 2); thermo.add(merc); const tip = thing("drop", DROP, 0, 0.1, 3, { ice: iceMat(0.4, 0.5, 0.01) }), cold = thing("thermo", [-0.95, 0.3, 0.12], 0.25, 0.9, 3), low = thing("mercury", [0, 0.2, 0.037], 0, 1, 2); cold.add(low); g.add(thermo, tip, cold);
+  return Object.assign(g, { userData: { shell, merc, low, tip, fl } });
 };
 export { rgb };

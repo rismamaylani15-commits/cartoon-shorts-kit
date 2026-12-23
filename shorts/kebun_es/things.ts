@@ -116,9 +116,9 @@ export const drift = (o: { n: number; at: V3; box: V3; v: V3; s: number; geo?: T
   } });
 };
 /** all the ice of a crown comes down: n splinters over the trees, each lets go on its own moment, and bounces once. at(seconds since the first) */
-export const iceRain = (list: Tree[], n = 420, over = 1.1) => {
+export const iceRain = (list: Tree[], n = 760, over = 1.1) => {
   const r = rng(31), im = quiet(new THREE.InstancedMesh(partsOf("icicle")[0].geometry, toon({ color: "#dff5ff", glow: 0.6, spec: 1 }), n)), q = new THREE.Object3D(),
-    P = Array.from({ length: n }, (_, i) => { const t = list[i % list.length], a = r() * 6.283, d = Math.sqrt(r()) * 0.42 * t.h; return { x: t.x + Math.cos(a) * d, z: t.z + Math.sin(a) * d, y: t.h * (0.45 + 0.42 * r()), t0: over * r() ** 1.3, s: 0.05 + 0.09 * r(), a: r() * 6, v: (r() - 0.5) * 9 }; });
+    P = Array.from({ length: n }, (_, i) => { const t = list[i % list.length], a = r() * 6.283, d = Math.sqrt(r()) * 0.42 * t.h; return { x: t.x + Math.cos(a) * d, z: t.z + Math.sin(a) * d, y: t.h * (0.45 + 0.42 * r()), t0: over * r() ** 1.3, s: 0.07 + 0.15 * r() ** 1.6, a: r() * 6, v: (r() - 0.5) * 9 }; });
   return Object.assign(im, { at: (t: number) => {
     im.visible = t > 0; P.forEach((c, i) => { const u = t - c.t0, T = Math.sqrt(c.y / 4.9), b = u - T, y = u < 0 ? -9 : b < 0 ? c.y - 4.9 * u * u : Math.max(0, 1.5 * b - 4.9 * b * b) + 0.012, k = b < 0.3 ? 1 : Math.max(0, 1 - (b - 0.3) / 0.9); q.position.set(c.x + (b > 0 ? 0.12 * c.v * Math.min(b, 0.3) : 0), y, c.z); q.rotation.set(c.a + c.v * Math.min(u, T + 0.3), 0, c.a * 2 + c.v * Math.min(u, T + 0.3)); q.scale.set(c.s * 0.8 * k, c.s * k, c.s * 0.8 * k); q.updateMatrix(); im.setMatrixAt(i, q.matrix); }); im.instanceMatrix.needsUpdate = true;
   } });
@@ -139,17 +139,24 @@ export const heroBough = () => {
   } });
 };
 export const lumpy = (g: THREE.BufferGeometry) => roughen(mergeVertices(g.clone().deleteAttribute("normal").deleteAttribute("uv"), 1e-3), { seed: 11, freq: 1.15, amp: 0.3, octaves: 2 });
+/** a twig of the neighbour's garden: three blossoms before his window, they wilt with the garden */
+export const deadTwig = (p: V3) => {
+  const g = new THREE.Group().add(thing("bough", [0, 0, 0], Math.PI, 0.4, 2.4, { bark: bark() })), m = { petal: weathered(toon({ color: "#fff0f4" }), 0.55), petal_pink: weathered(toon({ color: "#f9b2c6" }), 0.55) }, lm = leafy();
+  for (const [x, y, z, s, rx, rz] of [[-0.42, -0.07, 0.07, 0.1, 2.1, 0.2], [-0.12, -0.09, 0.08, 0.11, 1.9, -0.25], [0.16, -0.06, 0.07, 0.1, 2.2, 0.15]]) { const f = thing("flower", [x, y, z], 0, s, 2.4, m); f.rotation.set(rx, 0, rz); f.scale.set(s * 0.8, s, s * 0.72); g.add(f); }
+  for (const [x, ry, rz] of [[-0.28, 0.4, -1.2], [0.02, 2.6, -1.1], [0.32, 0.6, -1.3]]) { const l = thing("leaf", [x, -0.02, 0.02], ry, 0.13, 2.2, { leaf_green: lm }); l.rotation.order = "YXZ"; l.rotation.z = rz; g.add(l); }
+  g.position.set(...p); return g;
+};
 /** the limb that breaks: it hangs lower and lower, snaps on `snap`, lands on the grass before the sign */
 export const LIMB: V3 = [0.35, 1.86, -2.35], FALLEN: V3 = [-0.02, 0.09, -1.16];
 export const limb = () => {
-  const g = new THREE.Group().add(thing("limb", [0, 0, 0], 0, 1, 3.4, { bark: weathered(toon({ map: paint("bark").map }), 0.3, 0.3) })), r = rng(8), lm = weathered(toon({ color: "#5fae52" }), 0, 0.4), fm = weathered(toon({ color: "#ffdbe6" }), 0.55, 0.3), im = iceMat(0.8, 0.7);
+  const g = new THREE.Group().add(thing("limb", [0, 0, 0], 0, 1, 3.4, { bark: weathered(toon({ map: paint("bark").map }), 0.3, 0.55) })), r = rng(8), lm = weathered(toon({ color: "#5fae52" }), 0, 0.7), fm = weathered(toon({ color: "#ffe6ee" }), 0.55, 0.5), im = iceMat(0.8, 0.7);
   for (let i = 0; i < 15; i++) { const u = 0.35 + 1.15 * r(), l = thing("leaf", [u, 0.03 + 0.28 * r(), (r() - 0.5) * 0.36], r() * 6, 0.13 + 0.05 * r(), 2, { leaf_green: lm }); l.rotation.z = 0.5 * r(); g.add(l); }
   for (let i = 0; i < 9; i++) { const f = thing("flower_low", [0.4 + 1.1 * r(), 0.12 + 0.3 * r(), (r() - 0.5) * 0.4], 0, 0.075, 2, { petal: fm }); f.rotation.set(0.9 * r(), 0, 0.8 * (r() - 0.5)); g.add(f); }
-  const tips = Array.from({ length: 9 }, (_, i) => { const d = thing("icicle", [0.2 + 0.15 * i, 0.0, 0.01], 0, 1, 1.6, { ice: im }); g.add(d); return { d, l: 0.16 + 0.07 * ((i * 4) % 3) }; });
+  const tips = Array.from({ length: 9 }, (_, i) => { const d = thing("icicle", [0.2 + 0.15 * i, 0.0, 0.01], 0, 1, 1.6, { ice: im }); g.add(d); return { d, l: 0.24 + 0.09 * ((i * 4) % 3) }; });
   g.rotation.order = "YXZ"; g.position.set(...LIMB);
   return Object.assign(g, { at: (t: number, snap: number, ice: number) => {
-    const load = Math.min(1, Math.max(0, (t - snap + 2.4) / 2.4)) ** 2, u = t - snap, T = 0.46, b = u - T;
-    g.rotation.z = u < 0 ? -0.24 * load - 0.03 * load * Math.sin(t * 21) : b < 0 ? -0.24 + 0.3 * (u / T) : 0.06 * Math.exp(-7 * b) * Math.cos(20 * b); g.rotation.x = u < 0 ? 0 : 0.35 * Math.min(1, u / T);
+    const load = Math.min(1, Math.max(0, (t - snap + 1.5) / 1.5)) ** 2, u = t - snap, T = 0.46, b = u - T;
+    g.rotation.z = u < 0 ? 0.26 - 0.62 * load - 0.03 * load * Math.sin(t * 21) : b < 0 ? -0.36 + 0.42 * (u / T) : 0.06 * Math.exp(-7 * b) * Math.cos(20 * b); g.rotation.x = u < 0 ? 0 : 0.35 * Math.min(1, u / T);
     const out = 1 - (1 - Math.min(1, Math.max(0, u / T))) ** 2; g.rotation.y = -0.98 + 1.1 * out;
     g.position.y = u < 0 ? LIMB[1] : b < 0 ? LIMB[1] - (LIMB[1] - 0.09) * (u / T) ** 2 : 0.09 + Math.abs(0.09 * Math.exp(-6 * b) * Math.sin(13 * b)); g.position.z = LIMB[2] + (FALLEN[2] - LIMB[2]) * out; g.position.x = LIMB[0] + (FALLEN[0] - LIMB[0]) * out;
     tips.forEach((c) => { const q = Math.min(1, Math.max(0, ice * 1.6 - 0.6)); c.d.visible = q > 0.01 && b < 0; c.d.scale.set(c.l * 0.8 * q, c.l * q, c.l * 0.8 * q); });
