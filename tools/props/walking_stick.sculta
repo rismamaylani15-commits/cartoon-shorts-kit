@@ -1,0 +1,5 @@
+# The old man's walking stick, 0.95 m, its foot at z = 0, the crook bends to +X
+stick = cyl(0.016, 0.8, segs=20) | align_z0(0) | mat("wood_dark", color=(0.45, 0.26, 0.15))
+crook = sweep([(0.0165 * cos(k * pi / 9), 0.0165 * sin(k * pi / 9)) for k in range(18)], [(0.075 - 0.075 * cos(a * pi / 14), 0, 0.8 + 0.085 * sin(a * pi / 14)) for a in range(18)]) | mat("wood_dark", color=(0.45, 0.26, 0.15))
+tip = cyl(0.02, 0.05, segs=20) | align_z0(0) | mat("rubber", color=(0.16, 0.14, 0.15))
+ring = cyl(0.0205, 0.035, segs=20) | align_z0(0.755) | mat("brass", color=(0.86, 0.65, 0.18), metallic=1)

@@ -1,0 +1,6 @@
+# A rain-water tank of corrugated iron on a low timber stand, 2.1 m across, 3.2 m high, a tap to -Y
+_wave = [(1.0 + 0.022 * cos(k * pi), 0.0 + 0.055 * k) for k in range(43)]
+shell = revolve([(0, 0)] + _wave + [(0.3, 2.62), (0, 2.66)], segs=48) | move(0, 0, 0.6) | mat("tank_tin", color=(0.72, 0.78, 0.8))
+hatch = cyl(0.26, 0.09, segs=28, at=(0.3, 0.2, 3.24)) | mat("tank_tin", color=(0.62, 0.68, 0.7))
+stand = box(2.4, 0.16, 0.14, at=[(0, -0.9 + 0.45 * i, 0.53) for i in range(5)]) | add(cyl(0.12, 0.46, segs=14, at=[(-0.9, -0.8, 0.23), (0.9, -0.8, 0.23), (-0.9, 0.8, 0.23), (0.9, 0.8, 0.23)])) | mat("stump_wood", color=(0.56, 0.45, 0.38))
+tap = tube([(0, -1.0, 0.86), (0, -1.16, 0.86), (0, -1.2, 0.78)], r=0.028) | add(box(0.1, 0.02, 0.02, at=(0, -1.12, 0.92))) | mat("brass", color=(0.85, 0.65, 0.3), metallic=1)

@@ -3,6 +3,7 @@
 //   npm run animals:real [name …]   → public/animals/real; in a film: await loadReal(url), realAnimal("cow")   (kit/toon/real_animals.ts)
 import fs from "node:fs";
 import { createAnimal, writeBake } from "procedural-animals";
+import toad from "./toad.mjs";
 
 const LION = { variant: "tawny", sex: "male", age: "adult", seed: 3 };
 /** clip: [idle] or [a gear] or [stalk] */
@@ -15,6 +16,8 @@ const RECIPES = {
   goat: { species: "goat", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk" } },
   chicken: { species: "chicken", opts: { variant: "red", sex: "female", age: "adult", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk" } },
   rooster: { species: "chicken", opts: { variant: "red", sex: "male", age: "adult", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk" } },
+  toad: { species: "frog", from: toad, opts: { variant: "bullfrog-pale", sex: "female", age: "adult", seed: 3, quality: "medium", overrides: { plump: 1.32, headWidth: 1.16 } }, clips: { idle: "idle", hop: "hop" } },
+  rat: { species: "rat", opts: { variant: "wild", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "gallop" } },
   lion: { species: "lion", opts: { ...LION, quality: "high" }, clips: { idle: "idle", walk: "walk", run: "gallop", stalk: "stalk" } },
 };
 const DIR = "public/animals/real", FPS = 30, K = 20, W = 20; // W floats a bone
@@ -27,7 +30,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
   const clips = {};
   for (const [clip, how] of Object.entries(r.clips)) {
     let s = 7; Math.random = () => ((s = (s * 16807) % 2147483647) / 2147483647); // the same life every time
-    const a = await createAnimal(r.species, { ...r.opts, worker: false, heading: Math.PI / 2 }), D = a.render.dqs.data, n = D.length, take = 90 + K;
+    const a = await createAnimal(r.from ?? r.species, { ...r.opts, worker: false, heading: Math.PI / 2 }), D = a.render.dqs.data, n = D.length, take = 90 + K;
     if (!Object.keys(clips).length) fs.writeFileSync(`${DIR}/${name}.animal`, Buffer.from(writeBake(a.data)));
     if (how !== "idle") a.move({ speed: how === "stalk" ? 0.45 : a.gears[how], heading: Math.PI / 2 });
     if (how === "stalk") a.play("attack");

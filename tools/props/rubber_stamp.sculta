@@ -1,0 +1,4 @@
+# The office stamp, 0.2 m high: a round wooden grip on a flat foot, the rubber below; z = 0 is the paper
+grip = revolve([(0.0, 0.05), (0.035, 0.05), (0.022, 0.075), (0.02, 0.105), (0.036, 0.135), (0.042, 0.165), (0.032, 0.192), (0.0, 0.2)], segs=36) | mat("wood_red", color=(0.62, 0.22, 0.14))
+foot = box(0.15, 0.09, 0.034, at=(0, 0, 0.035)) | mat("wood_light", color=(0.85, 0.62, 0.36))
+rubber = box(0.14, 0.08, 0.018, at=(0, 0, 0.009)) | mat("rubber", color=(0.55, 0.12, 0.12))

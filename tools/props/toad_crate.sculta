@@ -1,0 +1,10 @@
+# A travelling crate for toads, 1.1 x 0.74 x 0.5 m: slats with air gaps, corner posts, rope handles. "lid" is a frame of slats hinged along +Y (its origin on the hinge); "bed" is the dark floor
+posts = box(0.06, 0.06, 0.5, at=[(-0.52, -0.34, 0.25), (0.52, -0.34, 0.25), (-0.52, 0.34, 0.25), (0.52, 0.34, 0.25)]) | bevel(all, 0.006) | mat("crate", color=(0.92, 0.84, 0.76))
+_long = box(1.1, 0.022, 0.085, at=[(0, -0.38, 0.055 + 0.13 * i) for i in range(4)])
+_short = box(0.022, 0.74, 0.085, at=[(-0.56, 0, 0.055 + 0.13 * i) for i in range(4)])
+slats = _long | add(_long | move(0, 0.76, 0)) | add(_short) | add(_short | move(1.12, 0, 0)) | mat("crate", color=(1, 0.95, 0.88))
+bed = box(1.04, 0.7, 0.03, at=(0, 0, 0.03)) | mat("crate", color=(0.7, 0.6, 0.55))
+_nail = [(-0.52, -0.395, 0.055 + 0.13 * i) for i in range(4)] + [(0.52, -0.395, 0.055 + 0.13 * i) for i in range(4)]
+nails = sphere(0.011, segs=10, rings=6, at=_nail + [(x, 0 - y, z) for (x, y, z) in _nail]) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+_grip = tube([(-0.575 - 0.06 * sin(k * pi / 12), 0.13 * cos(k * pi / 12), 0.34 - 0.07 * sin(k * pi / 12)) for k in range(13)], r=0.014)
+handles = _grip | add(_grip | rot(0, 0, 180)) | smooth(60) | mat("rope", color=(0.85, 0.69, 0.41))

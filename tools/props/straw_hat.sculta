@@ -1,0 +1,5 @@
+# A farmer's straw hat, 1 m across (a film makes it as small or as big as the head under it); the head goes in at z = 0
+brim = revolve([(0.0, 0.0), (0.22, 0.0), (0.34, 0.012), (0.44, -0.02), (0.5, -0.07), (0.497, -0.045), (0.44, 0.012), (0.34, 0.042), (0.22, 0.03), (0.0, 0.03)], segs=48) | mat("straw", color=(0.97, 0.79, 0.36))
+crown = revolve([(0.0, 0.02), (0.23, 0.02), (0.222, 0.12), (0.19, 0.22), (0.13, 0.275), (0.0, 0.285)], segs=48) | mat("straw", color=(0.97, 0.79, 0.36))
+band = cone(0.236, 0.228, 0.07, segs=48) | align_z0(0.03) | mat("band_blue", color=(0.15, 0.4, 0.75))
+rings = [torus(r, 0.0065, segs=48) | move(0, 0, z) | mat("straw_dark", color=(0.82, 0.58, 0.22)) for r, z in [(0.29, 0.037), (0.37, 0.034), (0.44, 0.012)]]
