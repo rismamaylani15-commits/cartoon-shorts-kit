@@ -1,0 +1,9 @@
+# A wooden grandstand for a crowd, 12 m wide, six steps up to 2.7 m, open to -Y, bunting on its front rail; step i has its top at 0.45 (i + 1), its middle at y = 0.8 i
+steps = [box(12.0, 0.84, 0.1, at=(0, 0.8 * i, 0.4 + 0.45 * i)) for i in range(6)] | mat("stand_wood", color=(0.88, 0.64, 0.42))
+risers = [box(12.0, 0.06, 0.4, at=(0, 0.8 * i - 0.38, 0.17 + 0.45 * i)) for i in range(6)] | mat("riser_wood", color=(0.62, 0.4, 0.28))
+def prop(i) = box(0.16, 0.16, 0.42 + 0.45 * i, at=[(-5.6 + 2.8 * k, 0.8 * i + 0.3, 0.17 + 0.225 * i) for k in range(5)])
+props_ = [prop(i) for i in range(6)] | mat("riser_wood", color=(0.62, 0.4, 0.28))
+rail_ = box(12.2, 0.09, 0.09, at=[(0, -0.6, 0.95), (0, 4.5, 3.6)]) | add(box(0.09, 0.09, 1.0, at=[(-6.0, -0.6, 0.48), (-3.0, -0.6, 0.48), (3.0, -0.6, 0.48), (6.0, -0.6, 0.48)])) | add(box(0.09, 0.09, 1.0, at=[(-6.0, 4.5, 3.1), (-3.0, 4.5, 3.1), (0, 4.5, 3.1), (3.0, 4.5, 3.1), (6.0, 4.5, 3.1)])) | mat("stand_white", color=(0.99, 0.96, 0.88))
+def swag(i) = cyl(0.72, 0.05, segs=32, axis=y) | cut(box(2, 1, 1, at=(0, 0, 0.5))) | move(-5.25 + 1.5 * i, -0.66, 0.92)
+bunt_red = [swag(2 * i) for i in range(4)] | mat("tent_red", color=(0.88, 0.22, 0.16))
+bunt_blue = [swag(2 * i + 1) for i in range(4)] | mat("tent_blue", color=(0.16, 0.42, 0.76))

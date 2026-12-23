@@ -1,0 +1,8 @@
+# A railway water tower, 7.6 m: a wooden tub with hoops on four braced legs, a pointed roof, a spout to -Y
+legs = [tube([(1.75 * x, 1.75 * y, 0), (1.35 * x, 1.35 * y, 4.0)], r=0.14) for (x, y) in [(-1, -1), (1, -1), (-1, 1), (1, 1)]] | mat("leg_wood", color=(0.58, 0.36, 0.25))
+braces = [tube([(1.68 * a, 1.68 * b, 0.7), (1.38 * c, 1.38 * d, 3.6)], r=0.06) for (a, b, c, d) in [(-1, -1, 1, -1), (1, -1, 1, 1), (1, 1, -1, 1), (-1, 1, -1, -1), (1, -1, -1, -1), (1, 1, 1, -1), (-1, 1, 1, 1), (-1, -1, -1, 1)]] | mat("leg_wood", color=(0.58, 0.36, 0.25))
+floor_ = cyl(2.1, 0.2, segs=40, at=(0, 0, 4.1)) | mat("leg_wood", color=(0.58, 0.36, 0.25))
+tub = cone(1.95, 1.8, 2.4, segs=40) | align_z0(4.2) | mat("tub_wood", color=(0.76, 0.34, 0.22))
+hoops = [torus(1.95 - 0.06 * i, 0.045, segs=48, rings=10) | move(0, 0, 4.5 + 0.6 * i) for i in range(4)] | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+roof = cone(2.15, 0.06, 1.1, segs=40) | align_z0(6.6) | mat("depot_roof", color=(0.3, 0.46, 0.52))
+spout = tube([(0, -1.8, 4.5), (0, -2.5, 4.4), (0, -3.1, 3.7)], r=0.15) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)

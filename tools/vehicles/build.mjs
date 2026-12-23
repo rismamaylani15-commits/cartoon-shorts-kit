@@ -24,6 +24,11 @@ const VEHICLES = [
   { name: "van", type: "car", params: { style: "van" }, seed: 3, color: "#e9dfc8" },
   { name: "bus", type: "car", params: { style: "bus" }, seed: 2, color: "#e0a32a" },
   { name: "diesel_loco", type: "train", params: { car: "locomotive", traction: "diesel" }, seed: 2, color: "#c8452e" },
+  { name: "steam_green", type: "train", params: { car: "locomotive", traction: "steam" }, seed: 2, color: "#2f9a62", add: american },
+  { name: "steam_red", type: "train", params: { car: "locomotive", traction: "steam" }, seed: 2, color: "#dd4128", add: american },
+  { name: "boxcar", type: "train", params: { car: "freight", freight: "boxcar" }, seed: 2, color: "#e8a92e" },
+  { name: "boxcar_blue", type: "train", params: { car: "freight", freight: "boxcar" }, seed: 2, color: "#3a86b8" },
+  { name: "boxcar_brick", type: "train", params: { car: "freight", freight: "boxcar" }, seed: 2, color: "#b8502f" },
   { name: "fishing_boat", type: "fishing-boat", params: { length: 13, outriggers: true }, seed: 3, color: "#1f5f99" },
   { name: "tugboat", type: "fishing-boat", params: { length: 11, outriggers: false }, seed: 5, color: "#c8452e" },
   { name: "speedboat", type: "speedboat", params: { length: 5 }, seed: 2, color: "#3f8f7c" },
@@ -46,6 +51,18 @@ function barge({ MeshBuilder, paint, FINISH }) {
   m.box([0, 2.05, -4.5], [2.5, 1.72, 1.8], WHITE).box([0, 2.42, -4.5], [2.54, 0.56, 1.3], paint("#2c3b46", 0, 0.4, FINISH.glass)).box([0, 2.42, -4.5], [1.9, 0.56, 1.84], paint("#2c3b46", 0, 0.4, FINISH.glass)).box([0, 2.98, -4.5], [2.8, 0.14, 2.1], paint("#2f6fa8"));
   m.cylinder("y", [0.8, 3.4, -5.0], 0.14, 0.8, TRIM, 14);
   return { parts: [{ name: "body", mesh: m.build(), mounts: [{ position: [0, 0, 0] }] }] };
+}
+/** worldgen's steam engine is a European one: this hangs the American front of the 1890s on it (cowcatcher, funnel stack, box lamp, bell), with worldgen's own MeshBuilder */
+function american({ MeshBuilder, paint, FINISH }) {
+  const m = new MeshBuilder(), BODY = paint("#ffffff", 1), IRON = paint("#33343c"), SLAT = paint("#c23a26"), BRASS = paint("#d9a53a", 0, 0, FINISH.chrome), F = 10.5; // F = the face of the buffer beam
+  for (let i = -5; i <= 5; i++) { const far = 1.75 - 0.24 * Math.abs(i); m.box([i * 0.25, 0.62, F - 0.25 + far / 2], [0.13, 0.94, far], SLAT, [1, 0.16], -far * 0.42); }
+  m.box([0, 0.2, F + 0.2], [2.9, 0.12, 0.3], IRON).box([0, 1.12, F + 0.05], [2.95, 0.2, 0.34], IRON);
+  m.lathe("y", [0, 0, F - 1.6], [[0.27, 3.75], [0.3, 4.1], [0.86, 4.95], [0.86, 5.1], [0.5, 5.42], [0.001, 5.42]], IRON, 28).lathe("y", [0, 0, F - 1.6], [[0.88, 4.93], [0.88, 5.03]], BRASS, 28);
+  m.box([0, 4.02, F - 0.62], [0.86, 0.86, 0.72], BODY).box([0, 4.5, F - 0.62], [0.98, 0.1, 0.84], IRON).box([0, 3.58, F - 0.62], [0.98, 0.08, 0.9], IRON).cylinder("z", [0, 4.02, F - 0.24], 0.36, 0.08, BRASS, 28).cylinder("z", [0, 4.02, F - 0.2], 0.29, 0.08, paint("#fff3c0"), 28);
+  m.lathe("y", [0, 0, F - 4.4], [[0.3, 3.82], [0.26, 3.94], [0.17, 4.2], [0.1, 4.28], [0.001, 4.28]], BRASS, 22);
+  for (const s of [-1, 1]) m.box([s * 0.36, 3.88, F - 4.4], [0.07, 0.8, 0.1], IRON);
+  m.box([0, 4.3, F - 4.4], [0.8, 0.08, 0.12], IRON);
+  return { name: "front", mesh: m.build(), mounts: [{ position: [0, 0, 0] }] };
 }
 const COMMIT = "625146f", ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../.."), SRC = path.join(ROOT, "out/worldgen"), OUT = path.join(ROOT, "public/vehicles");
 const git = (...a) => execFileSync("git", ["-C", SRC, ...a], { stdio: ["ignore", "pipe", "inherit"] });
@@ -85,13 +102,14 @@ const split = ({ position, normal, color, style, index }, body) => {
 };
 const want = process.argv.slice(2);
 fs.mkdirSync(OUT, { recursive: true });
-for (const { name, type, params = {}, seed, color, make } of VEHICLES) {
+for (const { name, type, params = {}, seed, color, make, add } of VEHICLES) {
   if (want.length && !want.includes(name)) continue;
   const m = make ? make(worldgen) : buildVehicle(type, params, seed), g = new THREE.Group(), body = new THREE.Color(color ?? m.palette[0]), list = m.parts.map((part) => ({ part, z: 0, pre: "" }));
   if (params.trailer && params.body !== "rigid") {
     const t = buildVehicle(type, { ...params, piece: "trailer", slot: 0, trailers: 1 }, seed); // hangs with its kingpin on the fifth wheel
     list.push(...t.parts.map((part) => ({ part, z: m.hitch.coupling - t.hitch.kingpin, pre: "trailer_" })));
   }
+  if (add) list.push({ part: add(worldgen), z: 0, pre: "" });
   let tris = 0;
   for (const { part, z, pre } of list) {
     const meshes = split(part.mesh, body); tris += part.mesh.index.length / 3;

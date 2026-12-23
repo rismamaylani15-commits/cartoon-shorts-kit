@@ -1,0 +1,10 @@
+# A steam gauge, 0.6 m across, face to -Y, middle at z = 0.42 on a short brass pipe. "needle" points up and turns about (0, 0.42) on Y; the red field is on the right
+ring = torus(0.29, 0.036, segs=56, rings=16) | rot(90, 0, 0) | move(0, -0.04, 0.42) | mat("brass", color=(0.85, 0.65, 0.2), metallic=1)
+back = cyl(0.3, 0.1, segs=56, axis=y, at=(0, 0.01, 0.42)) | mat("brass", color=(0.85, 0.65, 0.2), metallic=1)
+face = cyl(0.272, 0.02, segs=56, axis=y, at=(0, -0.05, 0.42)) | mat("dial_white", color=(0.99, 0.97, 0.9))
+def tick(i) = box(0.016, 0.012, 0.055, at=(0, 0, 0.225)) | rot(0, -130 + 26 * i, 0) | move(0, -0.062, 0.42)
+ticks = [tick(i) for i in range(8)] | mat("dial_black", color=(0.16, 0.12, 0.15))
+red_ticks = [tick(8 + i) for i in range(3)] | mat("dial_red", color=(0.88, 0.2, 0.14))
+hub = cyl(0.032, 0.03, segs=24, axis=y, at=(0, -0.075, 0.42)) | mat("brass", color=(0.85, 0.65, 0.2), metallic=1)
+needle = loft([(-0.06, [(-0.016, -0.005), (0.016, -0.005), (0.016, 0.005), (-0.016, 0.005)]), (0.2, [(-0.004, -0.005), (0.004, -0.005), (0.004, 0.005), (-0.004, 0.005)])]) | move(0, -0.068, 0.42) | mat("dial_red", color=(0.88, 0.2, 0.14))
+stem = cyl(0.045, 0.16, segs=24, at=(0, 0, 0.06)) | mat("brass", color=(0.85, 0.65, 0.2), metallic=1)
