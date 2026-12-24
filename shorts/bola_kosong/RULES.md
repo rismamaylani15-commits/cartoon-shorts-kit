@@ -22,3 +22,6 @@ Invented: the adviser, every spoken line, the horses that drag him away, the red
 4. Two horses are one a side, ten are five a side, thirty are fifteen a side: seven pairs and one that leads (`PLACES` in `things.ts`).
 5. Copper wears no Material Maker coat: that is only for ground, walls, stone and wood.
 6. No world is cut off: every place closes on all sides. Looked at by eye in 64 directions from eight points; the counted check runs on the whole film.
+7. The horses run away along a lane without trees (|z| < 6), and the adviser lands in the hay cart beside it, at the end of the trodden strip (`HAY`). Nobody is hurt: only his legs look out, and kick.
+8. Nothing appears in the picture: extra horses take their places only while the lens is close to the ball, the pump goes while it looks at the emperor.
+9. When the lens rides with the adviser, the speed of the picture is measured against what it rides with (`checks.ts`).

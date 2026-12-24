@@ -40,23 +40,48 @@ export const HORSE = 0.8;
 export const FIRST = 3.0, STEP = 2.35, PLACES: [number, number][] = Array.from({ length: 15 }, (_, i) => (i < 14 ? [FIRST + STEP * (i >> 1), i % 2 ? 0.66 : -0.66] : [FIRST + STEP * 7, 0]));
 /** collar of a horse whose middle stands at the origin: forward and up (m), and how far it leans */
 const COLLAR: [number, number] = [0.5, 1.02], TINT: [number, number, number][] = [[1, 1, 1], [0.42, 0.4, 0.44], [1.9, 1.75, 1.6], [1.35, 1.0, 0.75], [0.7, 0.55, 0.5], [2.9, 2.9, 3.0]];
-export interface Pull { /** frame of the clock of the legs */ f: number; clip?: "idle" | "walk" | "run"; /** 0 slack, 1 as hard as they can */ pull?: number; /** how many are there (1 to 15) */ n?: number; /** 0 = the first horse stands alone in the middle, 1 = beside its mate */ two?: number; /** every horse stands this much farther out (m) */ out?: (i: number) => number }
+export interface Pull {
+  /** frame of the clock of the legs */ f: number; clip?: "idle" | "walk" | "run"; /** what the legs did before, and how much of it is left (0..1) */ was?: ["idle" | "walk" | "run", number, number];
+  /** 0 slack, 1 as hard as they can */ pull?: number; /** how many are there (1 to 15) */ n?: number; /** 0 = the first horse stands alone in the middle, 1 = beside its mate */ two?: number;
+  /** every horse stands this much farther out (m) */ out?: (i: number) => number;
+  /** seconds since horse i left the place where it waited; it needs COME s to its place. Without it all are there */ come?: (i: number) => number;
+  /** the whole rope lies there already, also where no horse pulls yet */ laid?: boolean;
+  /** m between the rims of the ball; or where the rope begins when it is no longer tied to the ball (the team's own metres) */ gap?: number; start?: V3;
+  /** the rope trembles (m) */ hum?: number;
+}
+/** a horse waits 5 m behind its place and 3.2 m beside the rope, and needs this long (s) to its place */
+export const COME = 0.9;
+const BACK = 5, SIDE = 3.2, clamp = (v: number) => Math.min(1, Math.max(0, v));
 /** a side of the pull: s = 1 pulls to +x, −1 to −x. near = that many have all their hair, the others are the light ones */
 export const team = (s: 1 | -1, near = 4) => {
   const g = new THREE.Group(), H = PLACES.map((_, i) => realAnimal(i < near ? "horse" : "horse_far", { size: HORSE * (0.97 + 0.06 * rng(40 + i + (s > 0 ? 0 : 20))()), tint: TINT[(i * 5 + (s > 0 ? 0 : 2) + (i >> 1)) % 6] })), col = many("horse_collar", 15, 2), bars = many("swingle", 7, 2), tr = ropes(15 * 2, 0.014, "#8a5a38"), main = ropes(16 * 6, 0.026), q = new THREE.Object3D();
-  H.forEach((h) => { h.rotation.y = s > 0 ? 0 : PI; }); g.add(...H, col, bars, tr, main);
+  g.add(...H, col, bars, tr, main);
   return Object.assign(g, { horses: H, at: (o: Pull) => {
-    const k = o.pull ?? 0, n = o.n ?? 15, P = PLACES.map(([x, z], i): V3 => [s * (x + (o.out?.(i) ?? 0)), 0, i ? z : z * (o.two ?? 1)]), heave = (i: number) => k * 0.035 * Math.sin(o.f * 0.42 + i * 1.7);
-    H.forEach((h, i) => { h.visible = i < n; if (!h.visible) return; h.position.set(P[i][0] + s * heave(i), -0.03 * k, P[i][2]); h.rotation.z = -0.07 * k; h.updateMatrixWorld(true); h.at(o.clip ?? "idle", o.f + i * 23); });
-    const neck = (i: number): V3 => [P[i][0] + s * (COLLAR[0] + heave(i)), COLLAR[1] - 0.05 * k, P[i][2]];
-    col.at((i) => { if (i >= n) return null; const c = neck(i); q.position.set(...c); q.rotation.set(0, s > 0 ? 0 : PI, -0.32); q.scale.setScalar(0.86); q.updateMatrix(); return q.matrix; });
-    // the great rope runs from the ball between the pairs to the one that leads; it hangs when nobody pulls
-    const last = Math.max(0, (n >= 15 ? 7 : Math.ceil(n / 2) - 1)), far = P[Math.min(14, last * 2)], end = Math.abs(far[0]) - 1.15, y = (x: number) => { const u = (x - RING) / (end - RING), seg = ((x - RING) % STEP) / STEP; return mix(BALL[1], 0.86, Math.min(1, u * 1.6)) - (1 - k) * 0.42 * Math.sin(PI * Math.min(1, Math.max(0, seg))) * (u > 0.999 ? 0 : 1); };
-    const cut = Math.max(2, Math.ceil((end - RING) / 0.4)); main.at((i) => { if (n < 1 || i >= cut) return null; const a = RING + ((end - RING) * i) / cut, b = RING + ((end - RING) * (i + 1)) / cut; return [[s * a, y(a), 0], [s * b, y(b), 0]]; });
-    const bar = (j: number): V3 => { const x = Math.abs(P[j * 2][0]) - 1.15; return [s * x, y(Math.min(end, x)) + 0.02, 0]; };
-    bars.at((j) => { if (j * 2 >= n) return null; q.position.set(...bar(j)); q.rotation.set(0, s > 0 ? 0 : PI, 0); q.scale.setScalar(1); q.updateMatrix(); return q.matrix; });
-    tr.at((i) => { const h = i >> 1; if (h >= n) return null; const c = neck(h), side = i % 2 ? 1 : -1, b = h < 14 ? bar(h >> 1) : ([s * end, y(end), 0] as V3); return [[b[0], b[1], h < 14 ? P[h][2] + side * 0.24 : 0], [c[0], c[1] - 0.05, c[2] + side * 0.25]]; });
+    const k = o.pull ?? 0, n = o.n ?? 15, heave = (i: number) => k * 0.035 * Math.sin(o.f * 0.42 + i * 1.7), since = (i: number) => (o.come ? o.come(i) : 99);
+    // each horse: [x outwards, z, the way it looks, how far it has come 0..1]
+    const P = PLACES.map(([x, z0], i): [number, number, number, number] => { const z = i ? z0 : z0 * (o.two ?? 1), u = 1 - (1 - clamp(since(i) / COME)) ** 1.5, w = 1 - u, side = i % 2 ? 1 : -1; return [x + (o.out?.(i) ?? 0) - BACK * w, z + side * SIDE * w * w, Math.atan2(2 * side * SIDE * w, BACK), u]; });
+    H.forEach((h, i) => {
+      h.visible = i < n; if (!h.visible) return; const [x, z, a, u] = P[i], t = since(i), own = h.speed("run"), there = u >= 1, kk = there ? k * clamp((t - COME) * 4) : 0;
+      h.position.set(s * (x + (there ? heave(i) * clamp((t - COME) * 4) : 0)), -0.03 * kk, z); h.rotation.set(0, s > 0 ? a : PI - a, -0.07 * kk); h.updateMatrixWorld(true);
+      const run = (BACK * 1.15 * u) / own; if (t <= 0) h.at("idle", o.f + i * 23); else if (!there) h.at("run", run, { from: ["idle", o.f + i * 23, clamp(1 - t * 6)] }); else h.at(o.clip ?? "idle", o.f + i * 23, { from: t < 90 && t - COME < 0.25 ? ["run", run, 1 - (t - COME) * 4] : o.was ? [o.was[0], o.was[1] + i * 23, o.was[2]] : undefined });
+    });
+    const turn = (i: number) => (s > 0 ? P[i][2] : PI - P[i][2]), neck = (i: number): V3 => { const [x, z, a, u] = P[i]; return [s * (x + COLLAR[0] * Math.cos(a) + (u >= 1 ? heave(i) : 0)), COLLAR[1] - 0.05 * k, z - COLLAR[0] * Math.sin(a)]; };
+    col.at((i) => { if (i >= n) return null; q.position.set(...neck(i)); q.rotation.set(0, turn(i), -0.32); q.scale.setScalar(0.86); q.updateMatrix(); return q.matrix; });
+    // the great rope runs from the ball between the pairs to the one that leads. A piece lies on the ground until its horse is hitched; it sags when nobody pulls
+    const from: V3 = o.start ?? [s * (RING + (o.gap ?? 0) / 2), BALL[1], 0], X = Array.from({ length: 8 }, (_, j) => FIRST + STEP * j - 1.15 + (o.out?.(j * 2) ?? 0)), up = X.map((_, j) => (j * 2 < n ? clamp((since(j * 2) - COME) * 5) : 0)), Y = up.map((u) => mix(0.05, 0.86, u));
+    let last = 7; if (!o.laid) while (last > 0 && !up[last]) last--;
+    const x0 = s * from[0], end = X[last], on = (x: number): V3 => { let j = 0; while (j < last && x > X[j]) j++; const xa = j ? X[j - 1] : x0, ya = j ? Y[j - 1] : from[1], v = clamp((x - xa) / Math.max(0.01, X[j] - xa)), low = 1 - up[j]; return [s * x, Math.max(0.035, mix(ya, Y[j], mix(v, 1 - (1 - v) ** 4, low)) - (1 - k) * 0.42 * Math.sin(PI * v) * up[j] + (o.hum ?? 0) * Math.sin(o.f * 2.6 + j) * Math.sin(PI * v)), (j ? 0 : from[2] * (1 - v)) + 0.1 * low * Math.sin(x * 2.3) * Math.min(1, 3 * v)]; };
+    const cut = Math.min(96, Math.max(2, Math.ceil((end - x0) / 0.22))); main.at((i) => (n < 1 && !o.laid) || i >= cut ? null : [on(mix(x0, end, i / cut)), on(mix(x0, end, (i + 1) / cut))]);
+    const bar = (j: number): V3 => add2(on(X[j]), 0.02);
+    bars.at((j) => { if (j > last || (j * 2 >= n && !o.laid)) return null; q.position.set(...bar(j)); q.rotation.set(0, s > 0 ? 0 : PI, 0); q.scale.setScalar(1); q.updateMatrix(); return q.matrix; });
+    tr.at((i) => { const h = i >> 1; if (h >= n || P[h][3] < 1) return null; const c = neck(h), side = i % 2 ? 1 : -1, b = h < 14 ? bar(h >> 1) : on(end); return [[b[0], b[1], h < 14 ? P[h][1] + side * 0.24 : 0], [c[0], c[1] - 0.05, c[2] + side * 0.25]]; });
   } });
+};
+const add2 = (p: V3, y: number): V3 => [p[0], p[1] + y, p[2]];
+/** clods of earth that the hooves of the `first` horses nearest to the ball of a side throw back: at(t, k) k = how many of them fly (0..1) */
+export const clods = (s: 1 | -1, n = 90, first = 15) => {
+  const r = rng(s + 31 + n), m = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), toon({ color: "#a06a40", shade: "#6d4330" }), n), g = new THREE.Group().add(m), q = new THREE.Object3D(), L = Array.from({ length: n }, () => ({ i: Math.floor(r() * first), a: r(), v: 1.4 + 2.6 * r(), h: 1.8 + 2.4 * r(), z: 2.4 * (r() - 0.5), k: 0.02 + 0.045 * r() ** 2, w: 9 * r(), x: r() < 0.5 ? 0.42 : -0.5 })); m.frustumCulled = false; m.castShadow = true; inkAll(g, { px: 1.6, edges: false });
+  return Object.assign(g, { at: (t: number, k = 1) => { m.count = 0; L.forEach((c, j) => { if (j >= n * k) return; const life = (2 * c.h) / 9.8 + 0.25, a = (((t * 1.0 + c.a * life) % life) + life) % life, [x, z] = PLACES[c.i], y = 0.05 + c.h * a - 4.9 * a * a; q.position.set(s * (x + c.x - c.v * Math.min(a, (2 * c.h) / 9.8)), Math.max(0.02, y), z + c.z * 0.15 + c.z * a); q.rotation.set(c.w * a * 3, c.w, c.w * a * 2); q.scale.setScalar(c.k * Math.min(1, (life - a) * 9)); q.updateMatrix(); m.setMatrixAt(m.count++, q.matrix); }); m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; } });
 };
 
 // ---------- the emperor's eagle ----------
