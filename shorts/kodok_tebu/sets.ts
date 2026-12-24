@@ -9,10 +9,10 @@ import { blooms, meadow, turf } from "../../kit/toon/grass";
 import { plants } from "../../kit/toon/plants";
 import { mesa, rock } from "../../kit/toon/terrain";
 import { put } from "../../kit/toon/player";
-import { cloud, skyDome } from "../../kit/toon/world";
+import { cloud, island, jungle, skyDome, toonSea } from "../../kit/toon/world";
 import { shaft } from "../../kit/toon/fx";
 import { inkAll } from "../../kit/toon/ink";
-import { rng, signTex } from "../../kit/toon/tex";
+import { paint, rng, signTex } from "../../kit/toon/tex";
 import { noise, roughen } from "../../kit/noise";
 
 const PI = Math.PI, sm = (a: number, b: number, x: number) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); }, tri = (v: V3) => new THREE.Vector3(...v);
@@ -78,8 +78,8 @@ export const kebun = () => {
   for (let i = 0; i < 59; i++) for (let k = 0; k < 24; k++) { const x = FIELD[0] + 0.6 + 1.5 * i + 0.25 * (r() - 0.5), z = FIELD[3] - 0.5 - 0.82 * k + 0.3 * (r() - 0.5); if (!inField(x, z)) continue; const p: V3 = [x, 0.03, z]; (ill(x, z) ? sick : (Math.abs(x) < 9 && k < 5) || (Math.abs(x - PATH) < 3.2 && k < 14) ? near : mid).push(p); }
   for (let z = -24.2; z > -43.6; z -= 0.85) for (const d of [-3.1, -4.3, 3.1, 4.3]) mid.push([PATH + d + 0.3 * (r() - 0.5), 0.03, z + 0.3 * r()]);
   for (let i = 0; i < 12; i++) mid.push([PATH - 3.3 + 0.6 * i, 0.03, -43.7 - 0.4 * r()]); // the end of the path is cane too
-  const rows = (L: V3[], kind: "sugarcane" | "sugarcane_far", seed: number, c: { dark: string; light: string }, h = 2.75) => plants([kind], L.length, seed, (i, q) => ({ p: L[i], h: h * (0.9 + 0.22 * q()), k: 0.15 + 0.7 * q(), lean: 0.05 * (q() - 0.5) }), c), GREEN = { dark: "#4f8f36", light: "#c4e070" }, DRY = { dark: "#8f6a34", light: "#e0bf6c" };
-  const cane = new THREE.Group().add(rows(near, "sugarcane", 3, GREEN), rows(mid, "sugarcane_far", 4, GREEN), rows(sick, "sugarcane", 6, DRY, 2.35));
+  const rows = (L: V3[], kind: "sugarcane" | "sugarcane_far", seed: number, c: { dark: string; light: string; cell?: number }, h = 2.75) => plants([kind], L.length, seed, (i, q) => ({ p: L[i], h: h * (0.9 + 0.22 * q()), k: 0.15 + 0.7 * q(), lean: 0.05 * (q() - 0.5) }), c), GREEN = { dark: "#4f8f36", light: "#c4e070" }, DRY = { dark: "#8f6a34", light: "#e0bf6c" };
+  const cane = new THREE.Group().add(rows(near, "sugarcane", 3, { ...GREEN, cell: 3 }), rows(mid, "sugarcane_far", 4, GREEN), rows(sick, "sugarcane", 6, DRY, 2.35));
   g.add(cane, canopy([FIELD[0], PATH - 3, FIELD[2], -23.6]), canopy([PATH + 3, FIELD[1], FIELD[2], -23.6]), canopy([PATH - 3.2, PATH + 3.2, FIELD[2], -44]), ...FAR.map((f) => canopy(f)));
   const rim: V3[] = []; for (const [x0, x1, z0, z1] of FAR) { for (let x = x0; x < x1; x += 1.2) for (const z of [z0, z1]) if (Math.abs(x) < 110 && Math.abs(z) < 100) rim.push([x + 0.4 * r(), ground(x, z), z]); for (let z = z0; z < z1; z += 1.2) for (const x of [x0, x1]) if (Math.abs(x) < 110 && Math.abs(z) < 100) rim.push([x, ground(x, z), z + 0.4 * r()]); }
   g.add(rows(rim, "sugarcane_far", 8, GREEN));
@@ -157,7 +157,7 @@ export const tanah = () => {
   });
   roots.traverse((m) => { if ((m as THREE.Mesh).isMesh) { m.castShadow = m.receiveShadow = true; } }); inkAll(roots, { px: 2, edges: false }); g.add(roots);
   // light that falls in where the earth is thin
-  const sun = mesh(new THREE.CircleGeometry(0.85, 40).rotateX(PI / 2), toon({ color: "#fff6d8", glow: 1, side: THREE.DoubleSide }), [-0.9, 5.35, 0.9]); sun.castShadow = false; sun.userData.noInk = sun.userData.noAO = true; g.add(sun, shaft([-1.7, 5.3, 0.9], [-0.1, 5.3, 0.9], [0.18, -1, 0.05], 10, { color: "#ffe2a8", strength: 0.32 }));
+  const sun = mesh(new THREE.CircleGeometry(0.85, 40).rotateX(PI / 2), toon({ color: "#fff6d8", glow: 1, side: THREE.DoubleSide }), [1.15, 5.35, 0.9]); sun.castShadow = false; sun.userData.noInk = sun.userData.noAO = true; g.add(sun, shaft([0.35, 5.3, 0.9], [1.95, 5.3, 0.9], [-0.12, -1, 0.05], 10, { color: "#ffe2a8", strength: 0.32 }));
   return Object.assign(g, { userData: { ROOTS, wallR } });
 };
 
@@ -176,6 +176,20 @@ export const barat = () => {
   const T = { dark: "#5f7f4a", light: "#c9c477" }, spots: V3[] = [[-12, -16, 7.5], [12.5, -23, 8.5], [19, -7, 7], [-24, -14, 8], [-16, 12, 7], [14, 17, 8]]; g.add(plants(["gum"], spots.length, 5, (i) => ({ p: [spots[i][0], plain(spots[i][0], spots[i][1]), spots[i][1]], h: spots[i][2], k: 0.5 }), T));
   const far: { p: V3; h: number }[] = []; while (far.length < 130) { const a = 6.283 * r(), d = 42 + 190 * r(), x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.abs(x) > 9) far.push({ p: [x, plain(x, z), z], h: 5 + 4 * r() }); } g.add(plants(["gum_far"], far.length, 6, (i) => far[i], T));
   for (let i = 0; i < 26; i++) { const x = (r() - 0.5) * 50, z = (r() - 0.5) * 50, h = 0.1 + 0.3 * r() ** 2; if (free(x, z)) g.add(rock([x, plain(x, z) + 0.3 * h, z], [h * 1.5, h, h * 1.2], 200 + i, { color: "#c26a45" })); }
+  return g;
+};
+
+// ---------- 4 · Hawaii ----------
+/** a beach under palms: the sea and an old crater to -Z, the jungle behind the lens */
+export const hawaii = () => {
+  const g = new THREE.Group(), land = island({ shore: (a) => 27 + 2.4 * Math.sin(a * 3 + 1) + 1.6 * Math.sin(a * 5), sea: -0.6, tex: paint("sand").map }); land.position.set(0, -0.02, 17); g.add(skyDome(), toonSea(-0.6), land);
+  // the crater: a wide ring wall, green below and bare above, its rim higher on one side
+  const crater = (at: V3, w: number, h: number, seed: number) => { const q = roughen(new THREE.CylinderGeometry(0.36, 1, 1, 150, 40, true), { seed, freq: 2.4, amp: 0.13, octaves: 5 }), P = q.attributes.position, C = new Float32Array(P.count * 3), low = rgb("#3f8a4c"), up = rgb("#a9a05a"), bare = rgb("#c98f66"); for (let i = 0; i < P.count; i++) { const y = P.getY(i) + 0.5, a = Math.atan2(P.getZ(i), P.getX(i)); P.setY(i, y * (0.82 + 0.18 * Math.cos(a - 2.6)) + 0.05 * y * Math.sin(a * 5)); low.clone().lerp(up, sm(0.15, 0.6, y + 0.2 * rag(a * 3, y * 4))).lerp(bare, sm(0.55, 0.95, y + 0.25 * rag(a * 5, y * 6))).toArray(C, 3 * i); } q.setAttribute("color", new THREE.BufferAttribute(C, 3)); q.computeVertexNormals(); const m = mesh(q, toon({ vertexColors: true, side: THREE.DoubleSide }), [at[0], at[1], at[2]]); m.scale.set(w, h, w); m.castShadow = false; m.userData.noInk = true; return m; };
+  g.add(crater([46, -1, -250], 92, 50, 3), crater([-150, -1, -330], 120, 34, 6), jungle({ at: [-58, -2, -46], w: 60, h: 17, d: 34, n: 900, turn: 0.5 }), jungle({ at: [0, -1, 44], w: 70, h: 9, d: 24, n: 420, seed: 9, turn: PI }), jungle({ at: [-34, -1, 16], w: 40, h: 8, d: 20, n: 300, seed: 8, turn: PI / 2 }), jungle({ at: [34, -1, 16], w: 40, h: 8, d: 20, n: 300, seed: 7, turn: -PI / 2 }));
+  ([[-3.6, -3.4, 6.4, 0.16], [-5.6, -1.2, 5.6, -0.1], [3.9, -4.4, 6.8, -0.18], [5.8, -2.0, 5.4, 0.12], [-7.4, -4.6, 6.6, 0.08], [8.2, -4.8, 6, -0.1]] as const).forEach(([x, z, h, lean], i) => g.add(plants(["palm"], 1, 20 + i, () => ({ p: [x, 0, z], h, lean, k: 0.55 })), contact(x, z, 0.5)));
+  g.add(plants(["fern", "monstera", "banana"], 12, 31, (i) => ({ p: ([[-3.0, -2.2], [-4.4, -2.4], [-6.2, -3], [3.2, -3.1], [4.6, -2.6], [6.6, -3.6], [-4.6, 0.6], [5.2, 0.4], [-7, 1.4], [-2.9, -4.2], [6.4, 1.6], [7.4, -1.6]] as const).map(([x, z]): V3 => [x, 0, z])[i], h: [0.7, 1.1, 2.4][i % 3], k: 0.6 })));
+  g.add(put(sign("HAWAII", { ink: "#1f6f8a" }), [-1.95, -0.02, -2.5], 0.22), rock([2.7, 0.1, -2.6], [0.5, 0.34, 0.4], 61, { color: "#8d7a74" }), rock([3.2, 0.08, -2.1], [0.3, 0.2, 0.26], 62, { color: "#a08a80" }));
+  for (const [x, y, z, w, n] of [[-120, 95, -330, 120, 11], [110, 120, -380, 150, 14], [260, 105, -100, 110, 3], [-300, 115, 60, 120, 4], [60, 120, 300, 130, 5]] as const) g.add(cloud([x, y, z], w, n));
   return g;
 };
 export { contact };

@@ -38,8 +38,8 @@ export interface Shot<S extends string = string> {
   actors: Actor[];
   /** things and effects of this shot; returns what moves them, and the lamps that burn on that second */
   build?: (g: THREE.Group, set: THREE.Group) => (t: number, actors: Pose3[], cam: V3) => Glow[] | void;
-  /** the middle of the action and how far around it things cast shadows (m) */
-  focus: V3;
+  /** the middle of the action and how far around it things cast shadows (m); a shot that travels gives it by its second */
+  focus: V3 | ((t: number) => V3);
   r?: number;
   /** the opening this shot leaves through: its middle, the way it faces (default +Z), how near the camera goes (0.3 m), seconds of flight (1.2).
    *  build() names the mesh that opens: g.userData.gate = mesh */
@@ -218,7 +218,7 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
     cam.rotateZ((-(c.roll ?? 0) * Math.PI) / 180);
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
-    w.sun.fit(new THREE.Vector3(...s.focus), s.r ?? 6);
+    w.sun.fit(new THREE.Vector3(...(typeof s.focus === "function" ? s.focus(t) : s.focus)), s.r ?? 6);
     w.actors.show(
       cam,
       gl.domElement.height,

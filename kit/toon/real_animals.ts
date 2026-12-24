@@ -57,6 +57,7 @@ export const realAnimal = (name: string, o: { size?: number; shells?: number; pa
   const g = new THREE.Group(), size = o.size ?? 1, tails = bones.map((b, i) => (/^tail/.test(b.name) ? i : -1)).filter((i) => i >= 0), m4 = new THREE.Matrix4();
   g.add(R.group); g.scale.setScalar(size);
   R.uniforms.uFurScale.value *= size;
+  if (name === "toad") R.eyeRig.u.uLidColor.value.setRGB(0.3, 0.18, 0.075); // skin, not the green of the bullfrog it is made from
   if (o.shells && k.kind.quality !== "crowd") { R.quality = { ...R.quality, shells: o.shells, fins: true }; R.setCoverings(true); }
   // what the camera does not see is not drawn, and what it sees small gets fewer layers of hair (they fade, so nothing jumps)
   const full = R.quality.shells as number, ball = new THREE.Sphere(new THREE.Vector3(0, 0.8, 0), 2.1), far = new THREE.Vector3();
@@ -104,7 +105,9 @@ export const realAnimal = (name: string, o: { size?: number; shells?: number; pa
     // the eyes ride on the bones: give them the same pose
     for (const b of new Set((R.eyes as THREE.Mesh[]).map((e) => R.skeleton.index[e.userData.bone] as number))) { read(D, b * W); R.skeleton.bones[b].matrixWorld.multiplyMatrices(m4.compose(t, q, ONE), R.skeleton.bind[b]); }
     R.eyes.forEach((e: THREE.Mesh) => { const d = e.userData as { scale: number; nature?: number }; d.nature ??= d.scale; d.scale = d.nature * (mood.eye ?? 1); });
-    Object.assign(R.eyeRig.override, { blink: mood.lid ?? 0, dilation: Math.min(1, mood.pupil ?? 0.3), pupil: (mood.pupil ?? 0) > 1 ? 0.55 + 0.45 * (mood.pupil! - 1) : null, gaze: mood.look ?? [0, 0], eyelid: 0 });
+    // a bird, a frog or a toad shuts its lower lid; `blink` alone draws a grey film over their eye
+    R.eyeRig.lidState = R.eyeRig.look.lids === "bird" ? (mood.lid ?? 0) : 0;
+    Object.assign(R.eyeRig.override, { blink: R.eyeRig.lidState > 0 ? 0 : (mood.lid ?? 0), dilation: Math.min(1, mood.pupil ?? 0.3), pupil: (mood.pupil ?? 0) > 1 ? 0.55 + 0.45 * (mood.pupil! - 1) : null, gaze: mood.look ?? [0, 0], eyelid: R.eyeRig.lidState });
     R.eyeRig.update(0);
     R.group.updateWorldMatrix(true, false);
     for (const e of R.eyes as THREE.Mesh[]) { const own = (e.userData as { own: { uSocketInv: { value: THREE.Matrix4 } } }).own.uSocketInv.value; own.multiply(m4.copy(R.group.matrixWorld).invert()); } // it thinks its own place is the world

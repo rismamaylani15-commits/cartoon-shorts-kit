@@ -67,7 +67,7 @@ export const plants = (
   n: number,
   seed: number,
   place: (i: number, r: () => number) => { p: V3; h: number; k?: number; turn?: number; lean?: number },
-  o: { dark?: string; light?: string; wood?: boolean } = {},
+  o: { dark?: string; light?: string; wood?: boolean; /** the patches it is drawn in (m); 0 = all in one mesh, for a film that moves them itself */ cell?: number } = {},
 ) => {
   const g = new THREE.Group(),
     r = rng(seed),
@@ -80,26 +80,29 @@ export const plants = (
     if (!t) throw new Error(all.size ? `no plant "${kind}" in public/plants` : "loadPlants() has not run");
     const m = Math.ceil((n - j) / kinds.length);
     if (m < 1) return;
-    const L = new THREE.InstancedMesh(t.leaves, t.leafM, m),
-      W = o.wood === false || !t.wood ? null : new THREE.InstancedMesh(t.wood, t.woodM, m);
+    // one mesh per patch of ground, so that what the lens (or the sun's shadow) does not see is not drawn
+    const cell = o.cell ?? (m > 40 ? 14 : 0), patches = new Map<string, { at: THREE.Matrix4; tone: THREE.Vector3 }[]>();
     for (let i = 0; i < m; i++) {
-      const v = place(i * kinds.length + j, r),
-        s = v.h / t.h;
+      const v = place(i * kinds.length + j, r);
       q.position.set(...v.p);
       q.rotation.set(0, v.turn ?? r() * 6.283, v.lean ?? 0);
-      q.scale.setScalar(s);
+      q.scale.setScalar(v.h / t.h);
       q.updateMatrix();
-      L.setMatrixAt(i, q.matrix);
-      W?.setMatrixAt(i, q.matrix);
-      const e = dark.clone().lerp(light, Math.min(1, Math.max(0, (v.k ?? 0.5) + (r() - 0.5) * 0.3)));
-      L.setColorAt(i, c.setRGB(e.x, e.y, e.z));
+      const key = cell ? `${Math.floor(v.p[0] / cell)},${Math.floor(v.p[2] / cell)}` : "all", list = patches.get(key) ?? [];
+      patches.set(key, list);
+      list.push({ at: q.matrix.clone(), tone: dark.clone().lerp(light, Math.min(1, Math.max(0, (v.k ?? 0.5) + (r() - 0.5) * 0.3))) });
     }
-    for (const me of W ? [L, W] : [L]) {
-      me.castShadow = true;
-      me.receiveShadow = me === W;
-      me.frustumCulled = false;
-      me.userData.noInk = me.userData.noAO = true;
-      g.add(me);
+    for (const list of patches.values()) {
+      const L = new THREE.InstancedMesh(t.leaves, t.leafM, list.length),
+        W = o.wood === false || !t.wood ? null : new THREE.InstancedMesh(t.wood, t.woodM, list.length);
+      list.forEach(({ at, tone }, i) => { L.setMatrixAt(i, at); W?.setMatrixAt(i, at); L.setColorAt(i, c.setRGB(tone.x, tone.y, tone.z)); });
+      for (const me of W ? [L, W] : [L]) {
+        me.castShadow = true;
+        me.receiveShadow = me === W;
+        me.frustumCulled = cell > 0;
+        me.userData.noInk = me.userData.noAO = true;
+        g.add(me);
+      }
     }
   });
   return g;

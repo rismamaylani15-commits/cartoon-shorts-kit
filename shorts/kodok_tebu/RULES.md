@@ -13,9 +13,16 @@ Only the Wikipedia articles on the cane toad, the cane toad in Australia, the gr
 
 ## Notes from the user
 1. Voice: take A.
+2. The six set stills are approved: the hiring table, under the ground, the Hawaiian beach, the yard, the path in the cane, the red west.
 
 ## Our own rules
-2. The scientist and the old man have no name in the film and look like nobody in particular.
-3. Toads, beetles and ants are drawn bigger than life so that a phone shows them; under the ground everything is 12 times as big.
-4. The library has no toad and no lizard: the toad is the frog of procedural-animals with other proportions and skin (`tools/animals/toad.mjs`), the goanna and the grub are built in `goanna.ts` and `sets.ts`.
-5. The goanna's death is shown without blood.
+3. The scientist and the old man have no name in the film and look like nobody in particular.
+4. Toads, beetles and ants are drawn bigger than life so that a phone shows them; under the ground everything is 12 times as big.
+5. The library has no toad and no lizard: the toad is the frog of procedural-animals with other proportions and skin (`tools/animals/toad.mjs`), the goanna and the grub are built in `goanna.ts` and `sets.ts`.
+6. The goanna's death is shown without blood.
+7. Joins: the camera flies into a burrow to get under the ground and out through a hole in the earth above it; into the crate to get to Hawaii, and out of the closed crate into the yard; through the hole a beetle has eaten in a leaf into the west; into the old photograph and back to the first picture. Each opening shows the next place, alive, before the camera is through.
+8. A crowd of toads is one `swarm`: at most about 1,700 in the picture, most of them far away and small. None appears or vanishes in the picture: they come over the edge of a crate, out of the water, or from the end of the path.
+9. A thing in a hand stays within the reach of the arm (at most 0.7 to the side when the hand is up): `hold` puts the thing where the hand was asked to be, so beyond that it floats beside the fist. Looked at on enlarged pictures.
+10. The toads blink with their lower lid, in the brown of their skin.
+11. No picture faster than 130 px per frame, no cut, last picture = first picture, every event on its word. Check: `checks.ts` (command in its first lines). No head under the captions: looked at on pictures.
+12. The effects under the crowds (flood, rats, march) are 3 to 4 dB lower than single effects: the voice stays at least 5 dB over them in nine half seconds out of ten.
