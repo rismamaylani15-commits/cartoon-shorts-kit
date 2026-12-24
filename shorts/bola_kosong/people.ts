@@ -26,3 +26,5 @@ export const PEOPLE = {
 } satisfies Record<string, DrawnStyle>;
 /** who stands behind the ropes and along the walls */
 export const CROWD: DrawnStyle[] = [PEOPLE.tamu, PEOPLE.warga, PEOPLE.tamu3, PEOPLE.tamu2, PEOPLE.kusir2, PEOPLE.warga2];
+/** the cloth of the emperor's mantle */
+export const MANTLE = "#c22b3a";

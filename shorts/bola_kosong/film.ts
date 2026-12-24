@@ -13,10 +13,11 @@ import { rng } from "../../kit/toon/tex";
 import { FPS, put, st, toonFilm, type Actor, type Shot } from "../../kit/toon/player";
 import { hold, onHead } from "../../kit/drawn/actions";
 import type { DrawnStyle } from "../../kit/drawn/build";
+import { headAt } from "../../kit/drawn/build";
 import { M_PER_D, toD } from "../../kit/drawn/stage";
 import type { Key } from "../../kit/drawn/perform";
 import type { Face, Pose3 } from "../../kit/character/skeleton";
-import { CROWD, PEOPLE as P } from "./people";
+import { CROWD, MANTLE, PEOPLE as P } from "./people";
 import { BALL, FIRST, RB, RING, STEP, airBalls, ball, ropes, team } from "./things";
 import { BENGKEL, DOOR, HAY, ISTANA, LUB, SIANG, STAND, TEMBAGA, THRONE, TONG, aula, bengkel, dalam, lapangan } from "./sets";
 
@@ -33,8 +34,11 @@ const shot = (set: Place, look: Look, focus: V3, r: number, pos: V3, target: V3,
 const feetOf = (g: THREE.Group, L: [number, number, number?][]) => L.forEach(([x, z, y]) => g.add(contact(x, z + 0.04, 0.42, (y ?? 0) + 0.03)));
 /** he hangs on a rope that flies away along +x: his body lies in the air, his legs flap behind him. at(t) = his hips (m) */
 const dragged = (a: Actor, at: (t: number) => V3): Actor => ({ ...a, fix: (p, t) => { const h = d2(at(t)), f = (s: number): V3 => add(h, [-1.05, 0.12 + 0.16 * Math.sin(t * 19 + s), 0.12 * s]); return { ...p, hips: h, turn: 0.9, lean: [1.12, 0], head: { tilt: -0.25 }, handR: add(h, [2.05, 0.62, 0.12]), handL: add(h, [2.0, 0.5, -0.1]), footR: { ...p.footR, p: f(-1) }, footL: { ...p.footL, p: f(1) } }; } });
-/** the emperor's crown and what else a head wears */
-const crownOf = (g: THREE.Group) => { const c = model("crown", PX); g.add(c); return (p: Pose3, st_: DrawnStyle, cam: V3) => { const h = onHead(p, st_, cam, 0.5); c.position.set(...m2(h.p)); c.rotation.set(0, Math.atan2(cam[0] - c.position.x, cam[2] - c.position.z), h.tilt); c.scale.setScalar(1.05); }; };
+/** what the emperor wears that is a thing: the crown on his hair, the mantle of cloth and fur round his neck. Both turn to the camera with him */
+export const crownOf = (g: THREE.Group, cloth = MANTLE) => {
+  const c = model("crown", PX), m = model("royal_mantle", { ...PX, mats: { cloth: toon({ color: cloth, side: THREE.DoubleSide }) } }); c.scale.setScalar(1.05); g.add(c, m);
+  return (p: Pose3, st_: DrawnStyle, cam: V3) => { const h = onHead(p, st_, cam, 0.37), n = headAt(p, st_, toD(cam)).at(0, 0.56, -0.02), l = p.lean ?? [0, 0]; c.position.set(...m2(h.p)); m.position.set(...m2(n)); const a = Math.atan2(cam[0] - c.position.x, cam[2] - c.position.z); c.rotation.set(0, a, h.tilt); m.rotation.set(0, a, -0.8 * (l[0] * Math.cos(a) - l[1] * Math.sin(a))); };
+};
 /** the emperor on his throne under the canopy, two guards, two of the court */
 const COURT = (face: Face, more: Partial<Key> = {}): Actor[] => [who(P.kaisar, STAND[0], STAND[2] + 0.1, { face, ...more }, STAND[1]), who(P.tamu, -1.75, STAND[2] + 0.5, { turn: 0.3, face: F("O", "smile", [0.3, -0.2], 0, 0.1) }, STAND[1], 5), who(P.tamu2, 1.75, STAND[2] + 0.4, { turn: -0.3, face: F("arc", "laugh", [-0.3, -0.2], 0, 0.08) }, STAND[1], 7)];
 /** the two bowls in his hands, their open sides to the camera (open = 1) or to each other (0) */
