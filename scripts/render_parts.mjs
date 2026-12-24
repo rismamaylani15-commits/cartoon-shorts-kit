@@ -1,4 +1,4 @@
-// npm run render:parts -- <entry> <composition> <out.mp4> [parts=12]     a full render without a graphics card, 3 to 4 times as fast
+// npm run render:parts -- <entry> <composition> <out.mp4> [parts=12]     a full render without a graphics card, about 3 times as fast
 //   JOBS=4 npm run render:parts -- shorts/kodok_tebu/index.tsx KodokTebuNoCaptions out/kodok_tebu/silent.mp4
 // The tabs of one browser share one GPU process, so with --gl=swangle they use one core. Here every worker has a browser of its own and draws a part of the film; then the parts are joined.
 // JOBS = browsers at once: at most the cores of the computer, 1.5 GB of memory each. No sound.
