@@ -1,0 +1,5 @@
+# A brass whistle, 0.11 m, its mouthpiece at the origin, the round body towards +X, a ring for the cord
+barrel_ = cyl(0.024, 0.036, segs=36, axis=y, at=(0.075, 0, -0.012)) | cut(box(0.03, 0.1, 0.012, at=(0.062, 0, 0.012))) | mat("brass", color=(0.95, 0.74, 0.22), metallic=1)
+mouth = box(0.062, 0.032, 0.02, at=(0.03, 0, 0.0)) | bevel(all, 0.004) | mat("brass", color=(0.95, 0.74, 0.22), metallic=1)
+slot = box(0.018, 0.026, 0.006, at=(0.055, 0, 0.012)) | mat("dark", color=(0.15, 0.1, 0.08))
+ring = torus(0.011, 0.003, segs=22, rings=10) | rot(90, 0, 0) | move(0.108, 0, -0.012) | mat("brass", color=(0.95, 0.74, 0.22), metallic=1)

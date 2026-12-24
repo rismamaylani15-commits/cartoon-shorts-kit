@@ -1,0 +1,6 @@
+# The long key that opens a fountain, 1.45 m: a T of iron with wooden grips, its square socket at z = 0
+rod = cyl(0.022, 1.4, segs=16, z0=0.03) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+socket = box(0.1, 0.1, 0.13, z0=0) | bevel(vertical, 0.012) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+bar = cyl(0.02, 0.74, segs=16, axis=x, at=(0, 0, 1.43)) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+grips = cyl(0.034, 0.2, segs=18, axis=x, at=[(-0.27, 0, 1.43), (0.27, 0, 1.43)]) | bevel(all, 0.008) | mat("wood_grip", color=(0.72, 0.42, 0.22))
+hub = sphere(0.045, segs=18, rings=12, at=(0, 0, 1.43)) | mat("brass", color=(0.86, 0.65, 0.18), metallic=1)

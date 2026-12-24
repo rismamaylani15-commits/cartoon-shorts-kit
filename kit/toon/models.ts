@@ -234,3 +234,33 @@ export const model = (
   inkAll(g, { px: o.px ?? 2.6, line: o.line, angle: o.angle });
   return g;
 };
+
+/** n copies of one thing in one go (instanced, an outline but no inner lines): m.at((i) => its matrix, or null for none) */
+export const many = (name: string, n: number, px = 1.6) => {
+  const src = model(name, { px }), g = new THREE.Group(), L: { m: THREE.InstancedMesh; own: THREE.Matrix4 }[] = [], q = new THREE.Matrix4();
+  src.updateMatrixWorld(true);
+  src.traverse((k) => {
+    const s = k as THREE.Mesh;
+    if (!s.isMesh || s.userData.isInk) return;
+    const m = new THREE.InstancedMesh(s.geometry, s.material, n);
+    m.castShadow = m.receiveShadow = true;
+    m.frustumCulled = false;
+    g.add(m);
+    L.push({ m, own: s.matrixWorld.clone() });
+  });
+  inkAll(g, { px, edges: false });
+  return Object.assign(g, {
+    at: (who: (i: number) => THREE.Matrix4 | null) => {
+      for (const { m, own } of L) {
+        m.count = 0;
+        for (let i = 0; i < n; i++) {
+          const w = who(i);
+          if (w) m.setMatrixAt(m.count++, q.multiplyMatrices(w, own));
+        }
+        m.visible = m.count > 0;
+        m.instanceMatrix.needsUpdate = true;
+      }
+      return g;
+    },
+  });
+};

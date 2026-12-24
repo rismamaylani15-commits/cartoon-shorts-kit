@@ -26,7 +26,7 @@ export type Hat =
   | { t: "flatcap"; color: string }
   | { t: "turban"; color: string; hair: string; feather?: string }
   | { t: "visor"; color: string }
-  | { t: "hair"; style: "tuft" | "crop" | "bald" | "bob" | "side"; color: string }
+  | { t: "hair"; style: "tuft" | "crop" | "bald" | "bob" | "side" | "wig"; color: string }
   | { t: "lamp" };
 
 /** black straw hat of the navy sailor, boater, bowler and farmer hat: the same drawing with other numbers */
@@ -67,9 +67,31 @@ const glint = (x: Ctx, cx: number, cy: number, rx: number, ry: number, a0: numbe
 };
 const PI = Math.PI;
 
+/** the locks of a great court wig, one side: x, y, radius (D). Two humps on the crown, then curls down to the chest */
+const LOCKS: [number, number, number][] = [[0.17, -0.6, 0.2], [0.4, -0.47, 0.2], [0.54, -0.25, 0.19], [0.6, 0, 0.19], [0.62, 0.25, 0.19], [0.58, 0.49, 0.18], [0.5, 0.71, 0.15], [0.42, 0.87, 0.1]];
+const curls = (x: Ctx, L: [number, number, number][], c: string, w: number) => {
+  patch(x, () => L.forEach(([a, b, r]) => disc(x, a, b, r)), c, w, () => sheen(x, -0.7, -0.8, 0.8, 0.9, 0.16, 0.3));
+  x.save();
+  x.lineCap = "round";
+  for (const [a, b, r] of L) {
+    x.strokeStyle = mixHex(c, "#1a0c10", 0.42);
+    x.lineWidth = 0.016;
+    x.beginPath();
+    x.arc(a, b, r * 0.62, PI * 0.1, PI * 1.05);
+    x.stroke();
+    x.beginPath();
+    x.arc(a, b, r * 0.26, PI * 0.9, PI * 2.1);
+    x.stroke();
+    glint(x, a, b, r * 0.8, r * 0.8, PI * 1.15, PI * 1.6, 0.02, "rgba(255,240,220,0.4)");
+  }
+  x.restore();
+};
+
 /** hair and cloth behind the head: painted before it */
 export const hatBack = (x: Ctx, o: Hat, s: number) => {
   const b = s > 0 ? -1 : 1;
+  if (o.t === "hair" && o.style === "wig")
+    curls(x, [...LOCKS, ...LOCKS.map(([a, c, r]): [number, number, number] => [-a, c, r])].map(([a, c, r]) => [a + 0.07 * b * Math.abs(s), c, r]), o.color, 0.03);
   if (o.t === "turban" || (o.t === "hair" && o.style === "bob")) {
     const c = o.t === "turban" ? o.hair : o.color;
     patch(
@@ -682,6 +704,31 @@ export const drawHat = (x: Ctx, o: Hat, s: number) => {
           0.009,
         );
         x.restore();
+        break;
+      }
+      if (o.style === "wig") {
+        // parted in the middle, combed up into the two humps, a row of small curls down each cheek
+        const m = 0.12 * s;
+        patch(
+          x,
+          () => {
+            x.moveTo(-0.51, 0.02);
+            x.bezierCurveTo(-0.58, -0.34, -0.4, -0.66, -0.17, -0.66);
+            x.quadraticCurveTo(-0.04, -0.66, m * 0.5, -0.55);
+            x.quadraticCurveTo(0.04, -0.66, 0.17, -0.66);
+            x.bezierCurveTo(0.4, -0.66, 0.58, -0.34, 0.51, 0.02);
+            x.quadraticCurveTo(0.42 + 0.5 * m, -0.2, m, -0.32);
+            x.quadraticCurveTo(-0.42 + 0.5 * m, -0.2, -0.51, 0.02);
+            x.closePath();
+          },
+          c,
+          0.024,
+          () => {
+            sheen(x, -0.4, -0.7, 0.5, 0, 0.16, 0.3);
+            for (const q of [-1, 1]) glint(x, q * 0.19, -0.36, 0.2, 0.22, PI * 1.15, PI * 1.7, 0.03, "rgba(255,240,220,0.4)");
+          },
+        );
+        for (const q of [-1, 1] as const) curls(x, ([[0.47, -0.03, 0.09], [0.485, 0.13, 0.095], [0.46, 0.3, 0.095]] as const).map(([a, y, r]) => [q * a + 0.05 * s, y, r]), c, 0.018);
         break;
       }
       if (o.style === "side") {

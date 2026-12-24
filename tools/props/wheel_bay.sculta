@@ -1,0 +1,8 @@
+# The timber stage for one great wheel, 6 m wide (X), 13 m deep (Y); the axle lies at z = 4.6 over the water at z = 0: piles, braced frames on both sides, a deck at z = 10.6 with a railing, posts that hold a pump beam
+_x = [-2.75, 2.75]
+piles = [cyl(0.24, 13.8, segs=14, z0=-3.2, at=(x, y, 0)) for (x, y) in [(-2.75, -6), (-2.75, -2.1), (-2.75, 2.1), (-2.75, 6), (2.75, -6), (2.75, -2.1), (2.75, 2.1), (2.75, 6)]] | mat("pile_wood", color=(0.45, 0.29, 0.22))
+beams = [box(0.34, 13, 0.4, at=(x, 0, z)) for (x, z) in [(-2.75, 1.0), (-2.75, 4.0), (-2.75, 10.2), (2.75, 1.0), (2.75, 4.0), (2.75, 10.2)]] | mat("beam_wood", color=(0.6, 0.38, 0.24))
+braces = [tube([(x, a, 1.2), (x, b, 10)], r=0.13) for (x, a, b) in [(-2.75, -6, -2.1), (-2.75, 6, 2.1), (2.75, -6, -2.1), (2.75, 6, 2.1)]] | mat("beam_wood", color=(0.6, 0.38, 0.24))
+bearings = box(0.6, 0.9, 0.7, at=[(-2.75, 0, 4.55), (2.75, 0, 4.55)]) | bevel(all, 0.05) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+deck = box(6, 0.34, 0.09, at=[(0.02 * sin(i * 5), -6.4 + 0.366 * i, 10.45) for i in range(36)]) | mat("deck", color=(0.92, 0.74, 0.55))
+rail = box(6, 0.1, 0.1, at=[(0, -6.4, 11.4), (0, -6.4, 10.95), (0, 6.4, 11.4), (0, 6.4, 10.95)]) | add(box(0.12, 0.12, 1.05, z0=10.45, at=[(-2.9, -6.4, 0), (0, -6.4, 0), (2.9, -6.4, 0), (-2.9, 6.4, 0), (0, 6.4, 0), (2.9, 6.4, 0)])) | mat("rail_wood", color=(0.74, 0.48, 0.28))

@@ -1,0 +1,4 @@
+# A rocking pump beam, 5 m along Y, turning about X at the origin: a heavy timber with iron straps and a chain rod down at each end (3 m)
+beam_ = box(0.36, 5.0, 0.5) | bevel(all, 0.03) | mat("beam_wood", color=(0.66, 0.42, 0.26))
+straps = box(0.4, 0.12, 0.54, at=[(0, -2.2, 0), (0, -0.4, 0), (0, 0.4, 0), (0, 2.2, 0)]) | add(cyl(0.12, 0.7, segs=20, axis=x)) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+rods = cyl(0.06, 3.0, segs=12, z0=-3.1, at=[(0, -2.35, 0), (0, 2.35, 0)]) | mat("steel", color=(0.66, 0.69, 0.78), metallic=1)

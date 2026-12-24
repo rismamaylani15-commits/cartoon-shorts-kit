@@ -1,0 +1,18 @@
+# The middle of a palace front, 16 m wide, standing 3 m out (front at y = -3.6), 21 m tall: three arches, eight tall columns with golden heads, a coat of arms with a golden sun on top
+def hole(w, z, h) = box(w, 9, h - w / 2, z0=z) | add(cyl(w / 2, 9, segs=28, axis=y, at=(0, 0, z + h - w / 2)))
+_xs = [-5, 0, 5]
+_jnt = [box(16.4, 0.1, 0.06, at=(0, -3.62, 0.75 + 0.72 * i)) for i in range(7)]
+ground = box(16, 3.6, 5.6, z0=0, at=(0, -1.8, 0)) | cut(_jnt) | cut([hole(2.6, -0.1, 4.8) | move(x, 0, 0) for x in _xs]) | mat("palace_wall", color=(0.93, 0.83, 0.66))
+upper = box(16, 2.4, 8.2, z0=5.6, at=(0, -1.2, 0)) | cut([hole(2.4, 6.6, 6.2) | move(x, 0, 0) for x in _xs]) | mat("palace_wall", color=(0.98, 0.9, 0.74))
+cornices = box(16.6, 4.2, 0.6, z0=5.5, at=(0, -1.95, 0)) | add(box(16.8, 4.4, 0.9, z0=13.4, at=(0, -1.9, 0))) | add(box(16.4, 2.9, 0.4, z0=17.4, at=(0, -1.3, 0))) | mat("palace_wall", color=(1.0, 0.94, 0.8))
+attic = box(16, 2.4, 3.2, z0=14.3, at=(0, -1.2, 0)) | cut(box(1.8, 9, 1.8, z0=15.0, at=[(-5, 0, 0), (0, 0, 0), (5, 0, 0)])) | mat("palace_wall", color=(0.96, 0.87, 0.7))
+_cx = [-7.4, -6.4, -2.95, -2.05, 2.05, 2.95, 6.4, 7.4]
+columns = cyl(0.4, 6.3, segs=28, z0=6.5, at=[(x, -3.3, 0) for x in _cx]) | add(box(0.98, 0.98, 0.4, z0=6.1, at=[(x, -3.3, 0) for x in _cx])) | mat("palace_wall", color=(1.0, 0.95, 0.84))
+heads = cone(0.4, 0.62, 0.62, segs=28, at=[(x, -3.3, 13.08) for x in _cx]) | mat("gold", color=(0.95, 0.72, 0.22), metallic=1)
+panes = [box(2.8, 0.06, 5.0, z0=0, at=(x, -1.2, 0)) for x in _xs] | add([box(2.6, 0.06, 6.4, z0=6.5, at=(x, -1.6, 0)) for x in _xs]) | add([box(2, 0.06, 2, z0=14.9, at=(x, -1.6, 0)) for x in _xs]) | mat("window_glass", color=(0.42, 0.62, 0.74), roughness=0.2)
+bars = [box(0.1, 0.1, 6.1, z0=6.6, at=(x + d, -1.66, 0)) for (x, d) in [(-5, -0.6), (-5, 0), (-5, 0.6), (0, -0.6), (0, 0), (0, 0.6), (5, -0.6), (5, 0), (5, 0.6)]] | add([box(2.5, 0.1, 0.1, at=(x, -1.66, z)) for (x, z) in [(-5, 7.8), (-5, 9), (-5, 10.2), (-5, 11.4), (0, 7.8), (0, 9), (0, 10.2), (0, 11.4), (5, 7.8), (5, 9), (5, 10.2), (5, 11.4)]]) | mat("window_white", color=(0.98, 0.96, 0.9))
+_bal = revolve([(0, 0), (0.1, 0), (0.07, 0.12), (0.14, 0.32), (0.07, 0.62), (0.1, 0.8), (0, 0.8)], segs=12)
+balcony = [_bal | move(-7.8 + 0.52 * i, -3.85, 6.1) for i in range(31)] | add(box(16.4, 0.32, 0.16, z0=6.88, at=(0, -3.85, 0))) | add([_bal | move(-7.6 + 0.52 * i, -2.5, 17.8) for i in range(30)]) | add(box(16.4, 0.36, 0.18, z0=18.58, at=(0, -2.5, 0))) | mat("palace_wall", color=(1.0, 0.94, 0.8))
+crest = cyl(1.35, 0.4, segs=48, axis=y, at=(0, -2.75, 19.4)) | add(box(3.8, 0.6, 1.0, z0=17.8, at=(0, -2.6, 0))) | mat("palace_wall", color=(1.0, 0.94, 0.8))
+sun = cyl(0.72, 0.3, segs=36, axis=y, at=(0, -3.0, 19.4)) | mat("gold", color=(0.95, 0.72, 0.22), metallic=1)
+rays = cone(0.16, 0.02, 0.55, segs=10) | move(0, 0, 0.95) | radial(16, axis=y) | move(0, -2.98, 19.4) | mat("gold", color=(0.95, 0.72, 0.22), metallic=1)

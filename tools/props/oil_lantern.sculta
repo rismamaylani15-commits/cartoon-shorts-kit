@@ -1,0 +1,6 @@
+# A hanging tin lantern, 0.42 m, its hook at the origin: a cap, a glass with a flame, a base, four bars
+hook = arc_tube(center=(0, 0, -0.04), rx=0.04, rz=0.04, start=-60, end=240, r=0.008) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+cap = cone(0.13, 0.03, 0.09, segs=8) | align_z0(-0.17) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+base = cyl(0.125, 0.035, segs=8) | align_z0(-0.42) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+bars = box(0.014, 0.014, 0.22, at=(0.1, 0, -0.28)) | radial(4) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+glass = cyl(0.082, 0.2, segs=16) | align_z0(-0.385) | mat("lamp_light", color=(1.0, 0.82, 0.42))

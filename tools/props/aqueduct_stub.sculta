@@ -1,0 +1,5 @@
+# The unfinished end of the great aqueduct: a pier 5.6 m wide and 16 m tall with the first stones of an arch that stop in the air, broken steps of blocks on top. The finished side is at -X
+pier = box(5.6, 5, 12, z0=0) | add(box(4.6, 5, 2.2, z0=11.9, at=(-0.5, 0, 0))) | add(box(3.0, 5, 1.8, z0=14, at=(-1.3, 0, 0))) | mat("aqueduct_stone", color=(0.92, 0.78, 0.6))
+bands = box(6.2, 5.9, 0.8, z0=0) | mat("aqueduct_stone", color=(0.98, 0.87, 0.7))
+springers = [box(1.5, 5, 0.9) | rot(0, 0 - 16 * i, 0) | move(2.6 + 0.32 * i * i, 0, 11.4 + 0.9 * i) for i in range(4)] | mat("aqueduct_stone", color=(0.98, 0.87, 0.7))
+loose = box(1.3, 0.9, 0.7, at=[(-0.6, -1.4, 16.1), (-1.9, 0.6, 16.1), (1.1, 1.2, 14.4), (1.0, -1.3, 14.4)]) | bevel(all, 0.05) | mat("aqueduct_stone", color=(0.98, 0.87, 0.7))
