@@ -35,6 +35,7 @@ The script downloads them from Poly Haven's own file server, `https://dl.polyhav
 - `public/props/`: things modelled by us in **Sculta** (`tools/props/*.sculta`, tool GPL-3.0-or-later, https://github.com/wrong-nebula/sculta). Only our sources and the exported meshes are here, none of its code.
 - `public/plants/`: plants grown with **ProcThreeTree** (`threejs-tree-gen`, MIT, SamG-Coder, https://github.com/SamG-Coder/ProcThreeTree).
 - `public/city/`, `public/vehicles/`: meshes generated with **threejs-worldgen** (`threejs-city`, `threejs-props`, `threejs-vehicles`, Apache-2.0, https://github.com/AskAlice/threejs-worldgen), changed by us: windows, doors, shop fronts and road markings as geometry, our own colours.
+- `public/krakatau/bumi.webp`: painted by us (`shorts/krakatau/bumi.py`) over the outline of the land from **Natural Earth** (public domain), taken from `world-atlas` 2.0.2 (ISC, Michael Bostock, https://github.com/topojson/world-atlas).
 - `public/animals/`: moving skins baked with **procedural-animals** (MIT, https://github.com/rismamaylani15-commits/threejs-procedural-animals).
 - `kit/toon/grass.ts`: the blade, tufts, presets, thinning and wind of `threejs-grass` (part of **threejs-worldgen**, Apache-2.0), rewritten by us for the WebGL toon shader. The licence is in [`LICENSE-threejs-worldgen`](LICENSE-threejs-worldgen).
 

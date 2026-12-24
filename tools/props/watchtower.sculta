@@ -1,0 +1,11 @@
+# A watchtower of a fort, 7.4 m: four leaning poles, cross braces, a floor at 4.1 m with a rail, a thatched roof, a ladder to -Y
+def leg(a, b) = tube([(1.35 * a, 1.35 * b, 0), (1.0 * a, 1.0 * b, 6.1)], r=0.11, segs=14)
+legs = [leg(a, b) for (a, b) in [(-1, -1), (1, -1), (1, 1), (-1, 1)]] | mat("pole", color=(0.72, 0.5, 0.32))
+braces = [tube([(1.31 * a, 1.31 * b, 0.6), (1.12 * c, 1.12 * d, 3.7)], r=0.055, segs=10) for (a, b, c, d) in [(-1, -1, 1, -1), (1, -1, -1, -1), (1, -1, 1, 1), (1, 1, 1, -1), (1, 1, -1, 1), (-1, 1, 1, 1), (-1, 1, -1, -1), (-1, -1, -1, 1)]] | mat("pole", color=(0.62, 0.42, 0.27))
+floor_ = box(0.29, 2.7, 0.08, at=[(-1.2 + 0.3 * i, 0, 4.1) for i in range(9)]) | mat("deck", color=(0.92, 0.72, 0.5))
+_r = tube([(-1.15, -1.15, 0), (1.15, -1.15, 0), (1.15, 1.15, 0), (-1.15, 1.15, 0), (-1.15, -1.15, 0)], r=0.05, segs=10)
+rails = _r | move(0, 0, 4.95) | add(_r | move(0, 0, 4.55)) | mat("pole", color=(0.72, 0.5, 0.32))
+def sq(s) = [(-s, -s), (s, -s), (s, s), (-s, s)]
+roof = loft([(0, sq(1.95)), (0.5, sq(1.45)), (1.15, sq(0.75)), (1.7, sq(0.08))]) | move(0, 0, 5.75) | mat("thatch", color=(0.86, 0.66, 0.36))
+fringe = [loft([(0, sq(1.98)), (0.09, sq(1.9))]) | move(0, 0, 5.68), loft([(0, sq(1.5)), (0.08, sq(1.42))]) | move(0, 0, 6.2), loft([(0, sq(0.82)), (0.08, sq(0.72))]) | move(0, 0, 6.84)] | mat("thatch_dark", color=(0.62, 0.42, 0.2))
+ladder = [tube([(x, -2.0, 0), (x, -1.38, 4.4)], r=0.05, segs=10) for x in [-0.28, 0.28]] | add([cyl(0.035, 0.6, segs=10, axis=x, at=(0, -1.94 + 0.062 * i, 0.4 + 0.44 * i)) for i in range(9)]) | mat("pole", color=(0.72, 0.5, 0.32))
