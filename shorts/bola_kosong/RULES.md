@@ -16,8 +16,9 @@ Invented: the adviser, every spoken line, the horses that drag him away, the red
 ## Notes from the user
 1. Voice: the one take.
 2. City from threejs-worldgen (`oldtown` in `tools/city/build.mjs`), horses from threejs-procedural-animals (`horse`, `horse_far`), trees from ProcThreeTree, things from Sculta. The animal generator has no elephant, so the two elephants are Sculta (`elephant_sit.sculta`).
+3. "Ganti karakter raja": the first emperor was the Sun King of `air_mancur` in red. The user picked B of four: bald, thick grey moustache, orange tunic, green mantle with fur (`kaisar`, `MANTLE`, `royal_mantle.sculta`). No other king of the shorts may look like him.
 
 ## Our own rules
-3. Two horses are one a side, ten are five a side, thirty are fifteen a side: seven pairs and one that leads (`PLACES` in `things.ts`).
-4. Copper wears no Material Maker coat: that is only for ground, walls, stone and wood.
-5. No world is cut off: every place closes on all sides. Looked at by eye in 64 directions from eight points; the counted check runs on the whole film.
+4. Two horses are one a side, ten are five a side, thirty are fifteen a side: seven pairs and one that leads (`PLACES` in `things.ts`).
+5. Copper wears no Material Maker coat: that is only for ground, walls, stone and wood.
+6. No world is cut off: every place closes on all sides. Looked at by eye in 64 directions from eight points; the counted check runs on the whole film.

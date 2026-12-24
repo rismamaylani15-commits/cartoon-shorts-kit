@@ -6,8 +6,8 @@ const wig = (color: string): Hat => ({ t: "hair", style: "wig", color });
 export const PEOPLE = {
   /** the mayor (Otto von Guericke): round and friendly, black hat, a broad white collar, a golden chain of office */
   walikota: { hats: [{ t: "brim", crown: [0.29, 0.27, 0.35], brim: [0.66, 0.085], color: "#2f2c3c", band: "#e8b93e", bandH: 0.06, y: -0.3, sideburn: "#7a4526" }], wear: { mustache: { kind: "handlebar", color: "#6a3a20" }, beard: "#7a4526" }, body: { shape: "barrel", base: "#35405f", layers: [{ t: "buttons", color: "#e8c04a", n: 4 }, { t: "belt", color: "#7a4a2c", buckle: "#f2c84b", s: 0.14 }, { t: "collar", color: "#fffaf0" }, { t: "chain", color: "#f2c84b" }] } },
-  /** the emperor (Ferdinand III): long dark curls, a red robe with golden dots; the crown is a thing of Sculta */
-  kaisar: { hats: [wig("#4a2c20")], wear: { mustache: { kind: "handlebar", color: "#3a2018" } }, body: { shape: "barrel", base: "#b8283a", layers: [{ t: "dots", color: "#f6cf52" }, { t: "open", color: "#f5ecd8", top: 0.3, s: 0.6 }, { t: "band", color: "#e8b43c", s0: 0.18, s1: 0.28 }, { t: "bow", color: "#fffaf0" }] } },
+  /** the emperor (Ferdinand III; the look is ours, picked by the user): bald with grey sides, a thick grey moustache, an orange tunic; the crown and the green mantle are things of Sculta */
+  kaisar: { hats: [{ t: "hair", style: "bald", color: "#8d8a92" }], wear: { mustache: { kind: "walrus", color: "#a7a4ac" } }, body: { shape: "bean", base: "#e9842c", layers: [{ t: "buttons", color: "#fff1cf", n: 4 }, { t: "band", color: "#7a2430", s0: 0.18, s1: 0.3 }] } },
   /** the adviser: thin, a tall violet hat, a monocle, a thin moustache */
   penasihat: { hats: [{ t: "brim", crown: [0.24, 0.42, 0.2], brim: [0.5, 0.07], color: "#5e3f86", band: "#f2c84b", bandH: 0.07, y: -0.31, sideburn: "#8d8690" }], wear: { glasses: "monocle", mustache: { kind: "thin", color: "#5a5058" } }, body: { shape: "slim", base: "#7650a6", layers: [{ t: "stripes", color: "#8e69bd", period: 0.16 }, { t: "belt", color: "#3a2a40", buckle: "#f2c84b", s: 0.18 }, { t: "scarf", color: "#fff6ea" }] } },
   /** the guards: a steel hat, stripes in yellow and black */
@@ -27,4 +27,4 @@ export const PEOPLE = {
 /** who stands behind the ropes and along the walls */
 export const CROWD: DrawnStyle[] = [PEOPLE.tamu, PEOPLE.warga, PEOPLE.tamu3, PEOPLE.tamu2, PEOPLE.kusir2, PEOPLE.warga2];
 /** the cloth of the emperor's mantle */
-export const MANTLE = "#c22b3a";
+export const MANTLE = "#2f7d56";
