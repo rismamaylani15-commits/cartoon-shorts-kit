@@ -20,4 +20,7 @@ export const PEOPLE = {
   /** a soldier and a digger */
   prajurit: { hats: [{ t: "brim", crown: [0.29, 0.2, 0.4], brim: [0.6, 0.14], color: "#39405e", band: "#f2c84b", bandH: 0.06, y: -0.3, tilt: -0.08, sideburn: "#4a2f26" }], body: { shape: "bean", base: "#e9e2d6", layers: [{ t: "open", color: "#c23a38", top: 0.24, s: 0.6 }, { t: "belt", color: "#5a3420", buckle: "#e8c04a", s: 0.16 }] } },
   penggali: { hats: [{ t: "bandana", color: "#4a78b0" }], body: { shape: "barrel", base: "#c89a5e", layers: [{ t: "belt", color: "#4a3024", s: 0.12 }] } },
+  /** today: the man who still turns the valves by hand, and one who takes his picture */
+  penjaga: { hats: [{ t: "flatcap", color: "#3f7d4a" }], body: { shape: "bean", base: "#f3efe4", layers: [{ t: "overalls", color: "#3f7d4a" }] } },
+  turis: { hats: [{ t: "visor", color: "#f2c23c" }], wear: { glasses: "shades" }, body: { shape: "bean", base: "#e8604c", layers: [{ t: "pocket", side: 1 }] } },
 } satisfies Record<string, DrawnStyle>;

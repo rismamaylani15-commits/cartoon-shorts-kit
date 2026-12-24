@@ -12,6 +12,7 @@ export type Station = {
   travel?: number; // frames of flight INTO this station (0 or missing = a cut on f)
   creep?: number; // while resting here: fraction of the distance to the target covered per second (0.03-0.06 = a slow creep in)
   via?: boolean; // only a bend of a long flight: swoop() and dash() do not slow down here
+  look?: number; // m: what it looks at is farther than 12 m (a view from the air, a hill): a long flight then counts by what is seen, not by a point close to the lens
   orbit?: boolean; // fly round the target (yaw, pitch and distance interpolated) instead of in a straight line
 };
 const FPS = 30;
@@ -78,7 +79,7 @@ export function pathAt(st: Station[], f: number, look = 12): Cam {
   const V = st.map((s) => {
     const d = s.target.map((v, i) => v - s.pos[i]),
       l = Math.hypot(...d);
-    return [Math.atan2(d[0], d[2]), Math.asin(d[1] / l), Math.min(l, look)];
+    return [Math.atan2(d[0], d[2]), Math.asin(d[1] / l), Math.min(l, s.look ?? look)];
   });
   for (let j = 1; j < n; j++) {
     while (V[j][0] - V[j - 1][0] > Math.PI) V[j][0] -= 2 * Math.PI;

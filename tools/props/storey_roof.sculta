@@ -1,0 +1,5 @@
+# The roof of the town house, 5.4 x 4.4 m, 2 m tall: slate with a dormer to the front (-Y) and a brick chimney
+roof = loft([(0, [(-2.7, -2.2), (2.7, -2.2), (2.7, 2.2), (-2.7, 2.2)]), (1.7, [(-1.6, -0.5), (1.6, -0.5), (1.6, 0.5), (-1.6, 0.5)])]) | mat("slate_roof", color=(0.36, 0.44, 0.58))
+dormer = box(1.1, 1.5, 1.0, z0=0.25, at=(0, -1.2, 0)) | add(extrude2d([(-0.7, 1.2), (0.7, 1.2), (0, 1.75)], 0.35, 2.1) | rot(90, 0, 0)) | mat("house_white", color=(0.98, 0.92, 0.82))
+pane = box(0.7, 0.04, 0.7, z0=0.4, at=(0, -1.96, 0)) | mat("window_glass", color=(0.42, 0.62, 0.74), roughness=0.2)
+chimney = box(0.6, 0.6, 1.5, z0=1.0, at=(1.5, 0.3, 0)) | add(box(0.74, 0.74, 0.14, z0=2.4, at=(1.5, 0.3, 0))) | mat("chimney_red", color=(0.8, 0.4, 0.3))

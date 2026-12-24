@@ -1,0 +1,9 @@
+# The ground floor of the town house, 5 x 4 m, 2.75 m tall, front to -Y: a door with a step, two windows, a stone plinth
+wall = box(5, 4, 2.62, z0=0) | cut(box(0.95, 9, 1.6, z0=0.7, at=[(-1.6, 0, 0), (1.6, 0, 0)])) | cut(box(1.1, 3, 2.1, z0=0, at=(0, -2, 0))) | mat("plaster_house", color=(0.98, 0.86, 0.68))
+plinth = box(5.16, 4.16, 0.4, z0=0) | cut(box(1.1, 3, 2.1, z0=0.08, at=(0, -2, 0))) | mat("stone_plinth", color=(0.86, 0.8, 0.74))
+course = box(5.24, 4.24, 0.16, z0=2.59) | bevel(all, 0.02) | mat("stone_course", color=(0.95, 0.9, 0.82))
+room = box(4.7, 3.6, 2.5, z0=0.05) | mat("window_glass", color=(0.42, 0.62, 0.74), roughness=0.2)
+door = box(1.06, 0.1, 2.06, z0=0.05, at=(0, -1.86, 0)) | mat("door_red", color=(0.76, 0.2, 0.18))
+knob = sphere(0.05, segs=14, rings=10, at=(0.36, -1.95, 1.0)) | mat("gold", color=(0.95, 0.72, 0.22), metallic=1)
+frames = box(0.14, 0.2, 2.2, z0=0, at=[(-0.62, -2.02, 0), (0.62, -2.02, 0)]) | add(box(1.38, 0.2, 0.16, at=(0, -2.02, 2.24))) | add(box(1.12, 0.16, 0.1, at=[(-1.6, -2.03, 0.67), (-1.6, -2.03, 2.33), (-1.6, 2.03, 0.67), (-1.6, 2.03, 2.33), (1.6, -2.03, 0.67), (1.6, -2.03, 2.33), (1.6, 2.03, 0.67), (1.6, 2.03, 2.33)])) | add(box(0.07, 0.1, 1.6, z0=0.7, at=[(-1.6, -1.96, 0), (-1.6, 1.96, 0), (1.6, -1.96, 0), (1.6, 1.96, 0)])) | mat("window_white", color=(0.98, 0.96, 0.9))
+step = box(1.6, 0.5, 0.16, z0=0, at=(0, -2.3, 0)) | mat("stone_step", color=(0.9, 0.84, 0.76))

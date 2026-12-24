@@ -7,23 +7,26 @@ import { rng } from "../../kit/toon/tex";
 const NOISE = `float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
   float fb(vec2 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.1 + 7.0) + 0.15 * vn(p * 4.3 + 3.0); }`;
-/** where the water is that was born at uT - a: the valve is open from uOn to uOff (it takes RAMP s) */
-const RAMP = 0.45, BORN = `uniform float uT, uV, uG, uOn, uOff; uniform vec3 uDir;
-  float force(float tb){ return smoothstep(uOn, uOn + ${RAMP}, tb) * (1.0 - smoothstep(uOff, uOff + ${RAMP}, tb)); }
+/** a time the valve is open: from, to (s), and how far (1 = all the way: the share of its height the jet reaches) */
+export type Win = [number, number, number?];
+export const OPEN: Win[] = [[-100, 1e6]];
+/** where the water is that was born at uT - a; turning a valve takes RAMP s */
+const RAMP = 0.45, MAXW = 8, BORN = `uniform float uT, uV, uG; uniform vec3 uDir, uW[${MAXW}];
+  float force(float tb){ float p = 0.0; for (int i = 0; i < ${MAXW}; i++) p = max(p, uW[i].z * smoothstep(uW[i].x, uW[i].x + ${RAMP}, tb) * (1.0 - smoothstep(uW[i].y, uW[i].y + ${RAMP}, tb))); return p; }
   vec3 fly(float a, float p){ return uDir * uV * sqrt(p) * a - vec3(0.0, 0.5 * uG * a * a, 0.0); }`;
 export interface JetOpts { /** the mouth of the nozzle */ at: V3; /** how high it climbs over the nozzle (m) */ H: number; /** the way it leaves (default straight up) */ dir?: V3; /** radius of the water at the nozzle */ r?: number; /** how many drops */ n?: number; /** where it lands: y of the water below */ pool?: number; /** how far the drops scatter (1) */ wide?: number; seed?: number; /** far away: plain drops */ far?: boolean }
 const DROP: [THREE.BufferGeometry, THREE.BufferGeometry] = [new THREE.IcosahedronGeometry(1, 1), new THREE.IcosahedronGeometry(1, 0)];
 export const jet = (o: JetOpts) => {
-  const d = new THREE.Vector3(...(o.dir ?? [0, 1, 0])).normalize(), G = 9.8 * Math.max(1, Math.sqrt(o.H / 12)), V = Math.sqrt(2 * G * o.H) / d.y, r = o.r ?? 0.05 + 0.007 * o.H, n = o.n ?? 500, low = (o.pool ?? 0) - o.at[1], up = (V * d.y) / G, span = up + Math.sqrt(Math.max(0.01, 2 * (o.H - low) / G)), R = rng(o.seed ?? 3), S = new Float32Array(4 * n), g = new THREE.Group();
+  const d = new THREE.Vector3(...(o.dir ?? [0, 1, 0])).normalize(), G = 9.8 * Math.max(1, o.H / 10) /* a high jet is quicker than in the world, so that one sees it rise and fall */, V = Math.sqrt(2 * G * o.H) / d.y, r = o.r ?? 0.05 + 0.007 * o.H, n = o.n ?? 500, low = (o.pool ?? 0) - o.at[1], up = (V * d.y) / G, span = up + Math.sqrt(Math.max(0.01, 2 * (o.H - low) / G)), R = rng(o.seed ?? 3), S = new Float32Array(4 * n), g = new THREE.Group();
   for (let i = 0; i < n; i++) { const a = R() * 6.283, q = Math.sqrt(R()); S.set([(i + R()) / n, Math.cos(a) * q, Math.sin(a) * q, R()], 4 * i); }
-  const uniforms = { uT: { value: 0 }, uV: { value: V }, uG: { value: G }, uOn: { value: -100 }, uOff: { value: 1e6 }, uDir: { value: d }, uUp: { value: up }, uSpan: { value: span }, uLow: { value: low }, uR: { value: r }, uWide: { value: o.wide ?? 1 }, uFar: { value: o.far ? 1.7 : 1 } },
+  const uniforms = { uT: { value: 0 }, uV: { value: V }, uG: { value: G }, uW: { value: Array.from({ length: MAXW }, () => new THREE.Vector3(1e7, 1e7, 0)) }, uDir: { value: d }, uUp: { value: up }, uSpan: { value: span }, uLow: { value: low }, uR: { value: r }, uWide: { value: o.wide ?? 1 }, uFar: { value: o.far ? 1.7 : 1 } },
     tone = `vec3 wet(float k, vec3 wp){ vec3 c = mix(vec3(0.52, 0.76, 0.88), vec3(0.97, 0.995, 1.0), k) * mix(vec3(1.0), uLit, 0.85); return fogged(c + glows(c, wp, vec3(0.0, 1.0, 0.0)) * 0.6, wp, 0.7); }`,
     make = (vertexShader: string, fragmentShader: string) => { const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader, fragmentShader }); Object.assign(m.uniforms, U, uniforms); return m; },
     geo = new THREE.InstancedBufferGeometry(); geo.setAttribute("position", DROP[o.far ? 1 : 0].attributes.position); geo.setAttribute("aS", new THREE.InstancedBufferAttribute(S, 4)); geo.instanceCount = n;
   const drops = new THREE.Mesh(geo, make(`attribute vec4 aS; varying vec3 vN, vWp; varying float vK; uniform float uUp, uSpan, uLow, uR, uWide, uFar; ${BORN}
     void main(){
-      float a = mod(uT + aS.x * uSpan, uSpan), p = force(uT - a), k = a / uUp, big = uR * uFar * (0.15 + 0.34 * aS.w * aS.w) * (0.6 + 0.9 * min(k, 1.5)) * smoothstep(0.0, 0.05, a);
-      vec3 side = normalize(cross(uDir, vec3(0.13, 0.0, 1.0))), side2 = cross(side, uDir), c = fly(a, p) + (side * aS.y + side2 * aS.z) * uR * (0.7 + uWide * (1.7 * k * k + 0.4 * pow(k, 4.0))) + vec3(0.05, 0.0, 0.02) * uWide * k * k;
+      float a = mod(uT + aS.x * uSpan, uSpan), p = force(uT - a), k = a / uUp, thin = mix(0.42, 1.0, smoothstep(0.0, 0.05, k)), big = uR * uFar * thin * (0.15 + 0.34 * aS.w * aS.w) * (0.6 + 0.9 * min(k, 1.5)) * smoothstep(0.03, 0.09, a);
+      vec3 side = normalize(cross(uDir, vec3(0.13, 0.0, 1.0))), side2 = cross(side, uDir), c = fly(a, p) + (side * aS.y + side2 * aS.z) * uR * thin * (0.7 + uWide * (1.7 * k * k + 0.4 * pow(k, 4.0))) + vec3(0.05, 0.0, 0.02) * uWide * k * k;
       vec3 v = uDir * uV * sqrt(p) - vec3(0.0, uG * a, 0.0); float sp = length(v); vec3 T = v / max(sp, 0.001), A = normalize(cross(T, vec3(0.31, 0.2, 0.93))), B = cross(T, A);
       if (p < 0.03 || c.y < uLow) big = 0.0;
       vec3 q = position; float len = 1.0 + 0.2 * min(sp, 20.0); vec3 l = c + big * (A * q.x + B * q.z + T * q.y * len);
@@ -32,13 +35,15 @@ export const jet = (o: JetOpts) => {
   // the column: rings of water, each as old as it is high
   const column = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, o.far ? 7 : 14, o.far ? 10 : 40, true), make(`varying vec2 vQ; varying vec3 vWp, vN; varying float vP; uniform float uUp, uR, uFar; ${BORN}
     void main(){ float k = uv.y, a = k * uUp * 0.84, p = force(uT - a), tb = uT - a, an = uv.x * 6.2832; vec3 side = normalize(cross(uDir, vec3(0.13, 0.0, 1.0))), side2 = cross(side, uDir);
-      float r = uR * mix(1.0, uFar, 0.6) * (1.0 + 1.1 * k * k) * (1.0 - smoothstep(0.7, 1.0, k)) * (1.0 + 0.3 * k * sin(tb * 26.0 + an * 2.0) + 0.16 * sin(tb * 61.0 - an * 3.0)); if (p < 0.03) r = 0.0;
-      vec3 out_ = side * cos(an) + side2 * sin(an), l = fly(a, p) + out_ * r; vN = out_; vP = p; vQ = vec2(uv.x * 3.0, tb * 7.0); vec4 w = modelMatrix * vec4(l, 1.0); vWp = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      float r = uR * mix(1.0, uFar, 0.6) * mix(0.42, 1.0, smoothstep(0.0, 0.05, k)) * (1.0 + 1.1 * k * k) * (1.0 - smoothstep(0.7, 1.0, k)) * (1.0 + 0.3 * k * sin(tb * 26.0 + an * 2.0) + 0.16 * sin(tb * 61.0 - an * 3.0)); if (p < 0.03) r = 0.0;
+      vec3 c = fly(a, p); if (k > 0.08) r *= smoothstep(0.0, 0.06 * uV * uV * uDir.y * uDir.y / uG, c.y); c.y = max(c.y, 0.0); // water that left with little force falls back: its rings close before they wrap the nozzle
+      vec3 out_ = side * cos(an) + side2 * sin(an), l = c + out_ * r; vN = out_; vP = p; vQ = vec2(uv.x * 3.0, tb * 7.0); vec4 w = modelMatrix * vec4(l, 1.0); vWp = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
       `varying vec2 vQ; varying vec3 vWp, vN; varying float vP; ${LOOK_GLSL} ${NOISE} ${tone} void main(){ if (vP < 0.05) discard; float f = fb(vec2(abs(vQ.x - 1.5) * 3.0, vQ.y)); gl_FragColor = vec4(wet(clamp(0.25 + 0.4 * dot(normalize(vN), uSun) + 1.5 * (f - 0.36), 0.0, 1.0), vWp), 1.0); }`));
   for (const m of [drops, column]) { m.frustumCulled = false; m.userData.noInk = m.userData.noAO = true; g.add(m); }
   g.position.set(...o.at);
-  /** t = second; the valve is opened at `on` and shut at `off` */
-  return Object.assign(g, { span, land: new THREE.Vector3(d.x * V * span, low, d.z * V * span), at: (t: number, on = -100, off = 1e6) => { uniforms.uT.value = t; uniforms.uOn.value = on; uniforms.uOff.value = off; g.visible = t > on && t < off + RAMP + span; } });
+  /** t = second, w = when its valve is open */
+  return Object.assign(g, { span, land: new THREE.Vector3(d.x * V * span, low, d.z * V * span), at: (t: number, w: Win[] = OPEN) => { uniforms.uT.value = t; uniforms.uW.value.forEach((v, i) => (w[i] ? v.set(w[i][0], w[i][1], w[i][2] ?? 1) : v.set(1e7, 1e7, 0))); g.visible = w.some(([on, off]) => t > on && t < off + RAMP + span); },
+    /** how much of it arrives below on second t, 0..1 */ wet: (t: number, w: Win[] = OPEN) => Math.max(0, ...w.map(([on, off, k = 1]) => k * THREE.MathUtils.smoothstep(t, on + 0.5 * span, on + 0.75 * span) * (1 - THREE.MathUtils.smoothstep(t, off + 0.5 * span, off + span + 0.6)))) });
 };
 export type Jet = ReturnType<typeof jet>;
 
