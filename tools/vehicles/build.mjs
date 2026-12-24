@@ -11,6 +11,7 @@ import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 
+const PI2 = Math.PI * 2;
 /** type, params and seed go to buildVehicle(); color = the body paint (left out: the first of the model's own palette) */
 const VEHICLES = [
   { name: "tractor", type: "tractor", params: { cab: "rops", family: "red" }, seed: 3 },
@@ -38,6 +39,10 @@ const VEHICLES = [
   { name: "mail_ship", make: (w) => sailSteamer(w, { L: 32, masts: [9.6, -9.6], funnel: 0.6, awning: true, buff: "#2b2c34" }), color: "#24584e" },
   { name: "perahu", make: perahu, color: "#a5673a" },
   { name: "sloop", make: sloop, color: "#f3ead6" },
+  { name: "royal_warship", make: warship, color: "#a9693a" },
+  { name: "royal_warship_old", make: (w) => warship(w, { old: true }), color: "#5a3b2a" },
+  { name: "royal_warship_wreck", make: (w) => warship(w, { old: true, bare: true }), color: "#5a3b2a" },
+  { name: "royal_warship_cut", make: (w) => warship(w, { cut: true }), color: "#a9693a" },
 ];
 /** worldgen has no barge: this one is built with its own MeshBuilder and loft, the way its fishing boat is. 13 m, the water line at y = 0 */
 function barge({ MeshBuilder, paint, FINISH }) {
@@ -114,6 +119,68 @@ function sailSteamer({ MeshBuilder, paint, FINISH }, { L, masts, funnel, guns = 
   m.beam(tip, top[0], 0.05, ROPE).beam(bow, [0, top[0][1] * 0.6, top[0][2]], 0.05, ROPE); for (let i = 1; i < top.length; i++) m.beam(top[i - 1], top[i], 0.045, ROPE);
   // the Dutch flag at the stern, blown out a little
   const st = -L / 2 + 0.2; m.beam([0, Y + 0.5, st], [0, Y + 4.4, st - 1.1], 0.09, WOOD); for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) { const x = (k) => 0.16 * Math.sin(k * 1.15) * Math.min(1, k / 2), z = (k) => st - 1.0 - 0.42 * k; const y = Y + 4.15 - 0.42 * j - 0.06 * i, c = [paint("#c8323a"), WHITE, paint("#2f4f9e")][j]; m.fin([[0, 0], [1, 0], [1, 0.42], [0, 0.42]], [x(i), y - 0.42, z(i)], [x(i + 1) - x(i), -0.06, z(i + 1) - z(i)], [0, 1, 0], 0.03, c); }
+  return { parts: [{ name: "body", mesh: m.build(), mounts: [{ position: [0, 0, 0] }] }] };
+}
+/** a king's warship of 1628 (the Vasa), with worldgen's MeshBuilder: 47 m, two rows of open gun ports, a painted castle at the stern, a lion under the bowsprit, three masts with bare yards (a film hangs its own sails).
+ * The water line at y = 0, the deck between the castles flat at y = 5.2 from z = -6 to 13, bow to +Z. old = bare dark wood, as it stands in its museum; bare = only stumps of her masts are left; cut = the bow half is taken off at z = 3: one looks into its decks */
+function warship({ MeshBuilder, paint, FINISH }, { old = false, cut = false, bare = false } = {}) {
+  const L = 47, W = 11.2, Y = 5.2, CUT = 3, m = new MeshBuilder(), c = (now, then) => paint(old ? then : now), BODY = paint("#ffffff", 1), RED = c("#c23a30", "#6b4530"), DEEP = c("#8e2a2c", "#4c3226"), GOLD = c("#eab53a", "#8a6038"), BLUE = c("#2f6f9e", "#5f4030"), DECK = c("#e0b880", "#8a6244"), DARK = c("#2a1c20", "#21151a"), WOOD = c("#c08748", "#6e4a34"), ROPE = c("#5a4636", "#3c2a24"), TAR = c("#efe3cb", "#4a3024"), GLASS = paint(old ? "#3a2a26" : "#ffdf8a", 0, old ? 0 : 0.35), BRONZE = c("#c98a3c", "#7a5236"), SKIN = c("#f6d9a8", "#7e5638");
+  const half = (z) => { const u = z / L; return (W / 2) * (u > 0.14 ? Math.max(0.03, 1 - ((u - 0.14) / 0.36) ** 2.6) ** 0.8 : u < -0.2 ? 1 - 0.36 * ((-0.2 - u) / 0.3) ** 1.6 : 1); }, sheer = (z) => 1.5 * Math.max(0, (z - 13) / 10.5) ** 1.6 + 1.0 * Math.max(0, (-6 - z) / 17.5) ** 1.5, low = (z) => (z > 14 ? -3 + 4.6 * ((z - 14) / 9.5) ** 2 : z < -20 ? -3 + 3.4 * ((-20 - z) / 3.5) ** 2 : -3);
+  const all = Array.from({ length: 41 }, (_, i) => -L / 2 + (L * i) / 40), S = cut ? [...all.filter((z) => z < CUT - 0.3), CUT] : all, end = cut ? CUT : L / 2;
+  const ring = (z, k, a, b) => ({ z, w: Math.max(0.04, half(z) * k), top: a + sheer(z), bottom: b, round: 0.4, keel: 0.34 });
+  m.loft(S.map((z) => ring(z, 1, Y, low(z))), BODY, 26, { y: 0.35, paint: TAR });
+  // wales and painted strakes follow the sheer
+  const strip = (y0, y1, k, q) => { for (const s of [-1, 1]) for (let i = 0; i < S.length - 1; i++) { const p = (z, y) => { const t = Y + sheer(z), mid = (t + low(z)) / 2, h = (t - low(z)) / 2, sn = Math.min(1, Math.max(-1, (y + sheer(z) - mid) / h)), cs = Math.max(0, 1 - Math.abs(sn) ** (2 / 0.52)) ** 0.26; return [s * (Math.max(0.04, half(z)) * cs * (sn < 0 ? 1 + 0.34 * sn : 1) + k), y + sheer(z), z]; }, a = S[i], b = S[i + 1]; m.face([p(a, y0), p(b, y0), p(b, y1), p(a, y1)], q, [0, Y / 2, (a + b) / 2]); } };
+  strip(1.15, 1.32, 0.1, WOOD); strip(2.86, 3.06, 0.12, GOLD); strip(3.08, 4.62, 0.07, RED); strip(4.64, 4.86, 0.12, GOLD);
+  for (let i = 0; i < 60; i++) { const z = -L / 2 + (L * (i + 0.5)) / 60; if (z < end) m.box([0, Y + 0.03 + sheer(z), z], [2 * half(z) * 0.95, 0.1, L / 60 + 0.02], DECK); }
+  for (const s of [-1, 1]) for (let i = 0; i < S.length - 1; i++) { const a = S[i], b = S[i + 1], p = (z, y) => [s * half(z) * 0.965, Y + y + sheer(z), z]; for (const y of [0.16, 0.38, 0.6]) m.beam(p(a, y), p(b, y), 0.24, y > 0.5 ? RED : BODY); m.beam(p(a, 0.84), p(b, 0.84), 0.2, GOLD); }
+  // two rows of gun ports: the hole, its lid held open, a lion's face on it, the bronze muzzle
+  const wide = (y, z) => { const t = Y + sheer(z), mid = (t + low(z)) / 2, h = (t - low(z)) / 2, sn = (y - mid) / h; return half(z) * Math.max(0, 1 - Math.abs(sn) ** (2 / 0.52)) ** 0.26 * (sn < 0 ? 1 + 0.34 * sn : 1); };
+  for (const [y, n, z0, z1] of [[1.95, 12, -18.2, 15.4], [3.85, 12, -17.0, 16.4]]) for (let i = 0; i < n; i++) { const z = z0 + ((z1 - z0) * i) / (n - 1), q = y + sheer(z), x = wide(q, z); if (z > end - 0.8) continue; for (const s of [-1, 1]) m.box([s * (x + 0.02), q, z], [0.24, 0.84, 0.92], DARK).box([s * (x + 0.36), q + 0.72, z], [0.78, 0.09, 1.0], DEEP, [1, 1]).box([s * (x + 0.36), q + 0.66, z], [0.62, 0.05, 0.84], RED).cylinder("x", [s * (x + 0.36), q - 0.05, z], 0.2, 1.3, BRONZE, 14).cylinder("x", [s * (x + 0.98), q - 0.05, z], 0.27, 0.14, BRONZE, 14).cylinder("x", [s * (x + 1.06), q - 0.05, z], 0.13, 0.04, DARK, 12); }
+  // the castle at the stern: three storeys, each one shorter, all of them leaning in
+  const st = -L / 2, tier = (z1, y0, y1, w0, w1, col) => { const mk = (w, y) => [[-w, y, st], [w, y, st], [w * 1.06, y, z1], [-w * 1.06, y, z1]], a = mk(w0, y0), b = mk(w1, y1), mid = [0, (y0 + y1) / 2, (st + z1) / 2]; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; m.face([a[i], a[j], b[j], b[i]], col, mid); } m.face(b, DECK, mid); for (const s of [-1, 1]) { m.beam([s * w1, y1 + 0.08, st], [s * w1 * 1.06, y1 + 0.08, z1], 0.26, GOLD).beam([s * w1, y1 + 0.9, st], [s * w1 * 1.06, y1 + 0.9, z1], 0.16, GOLD); for (let z = st; z < z1 + 0.1; z += 1.25) m.beam([s * w1, y1, z], [s * w1, y1 + 0.9, z], 0.13, RED); } m.beam([-w1 * 1.06, y1 + 0.08, z1], [w1 * 1.06, y1 + 0.08, z1], 0.26, GOLD); };
+  tier(-7.4, 5.6, 8.1, 4.05, 3.75, RED); tier(-13.6, 8.1, 10.5, 3.65, 3.3, BLUE); tier(-18.4, 10.5, 12.7, 3.2, 2.85, RED);
+  // the front walls of the castle: doors, windows; ladders up to each deck; carved figures along the sides
+  const front = (z, y, w, n) => { for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * ((2 * w) / n), door = i === (n - 1) / 2; m.box([x, y + (door ? 0.95 : 1.15), z + 0.03], door ? [1.0, 1.9, 0.14] : [0.66, 0.8, 0.12], door ? DEEP : GLASS); if (!door) m.box([x, y + 1.15, z + 0.06], [0.08, 0.86, 0.14], GOLD).box([x, y + 0.68, z + 0.08], [0.86, 0.1, 0.2], GOLD); } };
+  front(-7.4, 5.3, 3.6, 5); front(-13.6, 8.1, 3.2, 5);
+  for (const [z, y, h, s] of [[-7.4, 5.2, 2.9, 1], [-7.4, 5.2, 2.9, -1], [-13.6, 8.1, 2.4, 1]]) for (let i = 0; i < 9; i++) m.box([s * 2.9, y + (h * (i + 0.5)) / 9, z + 1.9 - (1.8 * i) / 9], [0.95, 0.09, 0.32], DECK).box([s * 2.9 - 0.5, y + (h * (i + 0.7)) / 9, z + 1.9 - (1.8 * i) / 9], [0.08, 0.5, 0.34], WOOD).box([s * 2.9 + 0.5, y + (h * (i + 0.7)) / 9, z + 1.9 - (1.8 * i) / 9], [0.08, 0.5, 0.34], WOOD);
+  const figure = (x, y, z, s, k = 1) => m.lathe("y", [x + s * 0.12, y, z], [[0.001, 0], [0.2 * k, 0.02], [0.26 * k, 0.3 * k], [0.17 * k, 0.62 * k], [0.24 * k, 0.95 * k], [0.1 * k, 1.14 * k], [0.001, 1.15 * k]], GOLD, 12).ellipsoid([x + s * 0.14, y + 1.3 * k, z], [0.17 * k, 0.2 * k, 0.17 * k], SKIN, 12, 8);
+  for (const s of [-1, 1]) { for (let z = st + 0.9; z < -8; z += 1.9) figure(s * 3.98, 6.0, z, s); for (let z = st + 1.1; z < -14; z += 1.9) figure(s * 3.56, 8.5, z, s); for (let z = st + 1; z < -18.6; z += 1.7) figure(s * 3.1, 10.8, z, s, 0.9);
+    // the closed galleries at the corners, with a dome each
+    m.lathe("y", [s * 4.2, 0, st + 2.6], [[0.001, 4.0], [0.3, 4.2], [1.0, 5.1], [1.08, 5.3], [1.08, 7.7], [1.22, 7.8], [1.22, 8.0], [0.9, 8.5], [0.5, 9.1], [0.14, 9.5], [0.1, 10.0], [0.001, 10.1]], BLUE, 20).lathe("y", [s * 4.2, 0, st + 2.6], [[1.12, 5.2], [1.14, 5.4]], GOLD, 20).lathe("y", [s * 4.2, 0, st + 2.6], [[1.24, 7.74], [1.25, 8.04]], GOLD, 20).ellipsoid([s * 4.2, 10.15, st + 2.6], [0.2, 0.2, 0.2], GOLD, 12, 8);
+    for (let a = 0; a < 5; a++) { const q = -0.9 + 0.45 * a + PI2 / 4; m.box([s * (4.2 + 1.08 * Math.sin(q)), 6.6, st + 2.6 + 1.08 * Math.cos(q)], [0.3, 0.9, 0.3], GLASS); } }
+  // the mirror of the stern: a high red board with windows, two golden lions that hold a shield with a sheaf, a crown over them
+  const Z = st - 0.12, plate = [[-3.3, 4.6], [3.3, 4.6], [4.2, 5.6], [3.8, 8.1], [3.4, 10.5], [2.95, 12.8], [2.3, 14.2], [0, 15.1], [-2.3, 14.2], [-2.95, 12.8], [-3.4, 10.5], [-3.8, 8.1], [-4.2, 5.6]]; m.fin(plate, [0, 0, Z], [1, 0, 0], [0, 1, 0], 0.3, RED);
+  plate.forEach((a, i) => { const b = plate[(i + 1) % plate.length]; m.beam([a[0], a[1], Z - 0.12], [b[0], b[1], Z - 0.12], 0.34, GOLD); });
+  for (const [y, w, n] of [[6.4, 3.3, 6], [8.9, 2.9, 5]]) { for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * ((2 * w) / n); m.box([x, y, Z - 0.16], [0.7, 1.15, 0.14], GLASS).box([x, y, Z - 0.22], [0.08, 1.2, 0.12], GOLD).box([x, y, Z - 0.22], [0.74, 0.08, 0.12], GOLD); } for (let i = 0; i <= n; i++) figure((i - n / 2) * ((2 * w) / n), y - 0.7, Z - 0.3, 0, 0.95); m.box([0, y + 0.86, Z - 0.22], [2 * w + 0.5, 0.2, 0.3], GOLD).box([0, y - 0.82, Z - 0.22], [2 * w + 0.7, 0.2, 0.3], GOLD); }
+  m.ellipsoid([0, 11.7, Z - 0.18], [0.85, 1.0, 0.16], BLUE, 24, 12).lathe("y", [0, 11.2, Z - 0.36], [[0.12, 0], [0.09, 0.4], [0.3, 0.95], [0.001, 1.0]], GOLD, 12); for (const s of [-1, 1]) { m.ellipsoid([s * 1.5, 11.5, Z - 0.3], [0.42, 0.8, 0.26], GOLD, 16, 10).ellipsoid([s * 1.25, 12.4, Z - 0.36], [0.4, 0.42, 0.34], GOLD, 16, 10).beam([s * 1.5, 11.9, Z - 0.4], [s * 0.75, 11.95, Z - 0.4], 0.2, GOLD).beam([s * 1.6, 10.9, Z - 0.35], [s * 1.0, 10.75, Z - 0.35], 0.22, GOLD).beam([s * 1.85, 11.2, Z - 0.3], [s * 2.35, 12.2, Z - 0.3], 0.12, GOLD); }
+  for (let i = -2; i <= 2; i++) m.box([i * 0.36, 13.3 - 0.05 * Math.abs(i), Z - 0.26], [0.14, 0.62, 0.16], GOLD).ellipsoid([i * 0.36, 13.7 - 0.05 * Math.abs(i), Z - 0.26], [0.13, 0.13, 0.13], RED, 10, 6); m.box([0, 13.0, Z - 0.26], [1.8, 0.2, 0.2], GOLD);
+  for (const x of [-2.0, 0, 2.0]) m.beam([x, 14.0 + (x ? 0 : 1), Z + 0.2], [x, 15.2 + (x ? 0 : 1), Z - 0.3], 0.1, DARK).lathe("y", [x, 15.2 + (x ? 0 : 1), Z - 0.3], [[0.001, 0], [0.24, 0.05], [0.34, 0.75], [0.12, 1.0], [0.001, 1.15]], GLASS, 8);
+  m.box([0, 0.6, st - 0.45], [0.3, 7, 1.0], WOOD);
+  const M = bare ? [] : [[14.2, 23, 0.36, 1], [1.2, 27, 0.42, 1], [-11.2, 17, 0.28, 0.72]], base = (z) => (z < -7.4 ? 8.1 : Y);
+  if (!cut) {
+    // the forecastle, the beak with its lion, the bowsprit
+    for (let i = 0; i < 7; i++) { const z = 16.2 + 0.98 * i; m.box([0, 8.0 + 0.05 * i, z], [2 * half(z) * 0.86, 0.14, 1.0], DECK); for (const s of [-1, 1]) m.beam([s * half(z) * 0.86, 5.6 + sheer(z), z], [s * half(z) * 0.86, 8.9 + 0.05 * i, z], 0.14, RED).box([s * half(z) * 0.86, 7.0 + sheer(z) * 0.5, z], [0.14, 1.9, 1.0], BLUE).beam([s * half(z) * 0.86, 8.9 + 0.05 * i, z - 0.5], [s * half(z + 0.98) * 0.86, 8.95 + 0.05 * i, z + 0.5], 0.16, GOLD); } m.box([0, 6.6, 15.72], [2 * half(15.7) * 0.86, 2.9, 0.16], RED); front(15.62, 5.2, 3.0, 3);
+    for (const s of [-1, 1]) for (const [y, e] of [[4.6, 0.12], [5.6, 0.1]]) m.beam([s * 1.7, y, L / 2 - 1.6], [s * e, y + 0.5, L / 2 + 4.8], 0.2, y > 5 ? GOLD : BODY); for (let i = 0; i < 5; i++) m.box([0, 4.9 + 0.09 * i, L / 2 - 0.6 + 1.05 * i], [2.5 - 0.46 * i, 0.12, 1.06], DECK);
+    m.ellipsoid([0, 5.9, L / 2 + 4.6], [0.42, 0.5, 1.0], GOLD, 18, 12).ellipsoid([0, 6.65, L / 2 + 5.4], [0.52, 0.56, 0.5], GOLD, 18, 12).ellipsoid([0, 6.62, L / 2 + 5.85], [0.24, 0.22, 0.26], GOLD, 12, 8); for (const s of [-1, 1]) m.beam([s * 0.25, 6.0, L / 2 + 5.2], [s * 0.3, 6.3, L / 2 + 6.2], 0.2, GOLD).ellipsoid([s * 0.2, 6.85, L / 2 + 5.86], [0.07, 0.07, 0.07], DARK, 8, 6);
+    if (!bare) m.beam([0, 6.9, L / 2 - 3.4], [0, 13.4, L / 2 + 12.6], 0.46, WOOD).cylinder("x", [0, 10.6, L / 2 + 6.4], 0.16, 9, WOOD, 12);
+  }
+  // masts, tops, bare yards, shrouds with ratlines, stays
+  const tops = M.filter(([z]) => z < end).map(([z, H, r, k]) => { const y0 = base(z), x = half(z) * 0.98; m.lathe("y", [0, 0, z], [[r, Y], [r * 0.9, y0 + H * 0.45], [r * 0.66, y0 + H * 0.46], [r * 0.36, y0 + H], [0.001, y0 + H + 0.1]], WOOD, 18).lathe("y", [0, 0, z], [[0.3, y0 + H * 0.42], [1.25 * k, y0 + H * 0.455], [1.3 * k, y0 + H * 0.5], [1.18 * k, y0 + H * 0.5], [0.3, y0 + H * 0.455]], DECK, 20);
+    if (k === 1) for (const [u, w] of [[0.4, 17], [0.8, 10.5]]) m.cylinder("x", [0, y0 + H * u, z + 0.6], 0.2, w, WOOD, 12); else m.beam([0, y0 + 2.6, z + 5.4], [0, y0 + 15, z - 6.6], 0.24, WOOD);
+    for (const s of [-1, 1]) { const y1 = y0 + 0.8, up = y0 + H * 0.45, D = [-2.2, -1.45, -0.7, 0.05]; for (const d of D) m.beam([s * x, y1, z + d], [s * 0.45, up, z - 0.1 + d * 0.12], 0.07, ROPE); const n = Math.round(H * 0.6); for (let j = 1; j < n; j++) { const u = j / n, q = (d) => [s * (x + (0.45 - x) * u), y1 + (up - y1) * u, z + d + (d * 0.12 - 0.1 - d) * u]; m.beam(q(D[0]), q(D[3]), 0.045, ROPE); } for (const d of [-0.9, 0]) m.beam([s * 1.1 * k, y0 + H * 0.5, z + d], [s * 0.1, y0 + H * 0.93, z], 0.05, ROPE); }
+    return [0, y0 + H * 0.95, z]; });
+  if (bare) for (const [z, h, r] of [[14.2, 4.6, 0.36], [1.2, 5.6, 0.42], [-11.2, 6.2, 0.28]]) m.lathe("y", [0, 0, z], [[r, Y], [r * 0.94, Y + h - 0.5], [r * 0.5, Y + h], [0.001, Y + h - 0.2]], WOOD, 18);
+  if (!cut && !bare) m.beam([0, 13.2, L / 2 + 12.2], tops[0], 0.07, ROPE).beam([0, 9.4, L / 2 + 3], [0, 15.4, 14.2], 0.07, ROPE); for (let i = 1; i < tops.length; i++) m.beam(tops[i], [0, base(M[i - 1][0]) + 11, M[i - 1][0]], 0.06, ROPE).beam(tops[i - 1], tops[i], 0.05, ROPE);
+  // the cut: a face of cream boards with three decks; the guns up there, a few stones and barrels down there
+  if (cut) {
+    const IN = paint("#f6dfb0"), BEAM = paint("#7a4a2c"), STONE = paint("#8f8c9a"), face = (k, z, q) => { const s = ring(CUT, k, Y - 0.1, low(CUT) + (1 - k) * 4), p = 0.52, O = Array.from({ length: 26 }, (_, i) => { const a = (i / 26) * PI2, c0 = Math.cos(a), sn = Math.sin(a); return [s.w * Math.sign(c0) * Math.abs(c0) ** p * (sn < 0 ? 1 + 0.34 * sn : 1), (s.top + s.bottom) / 2 + ((s.top - s.bottom) / 2) * Math.sign(sn) * Math.abs(sn) ** p]; }); m.fin(O, [0, 0, z], [1, 0, 0], [0, 1, 0], 0.1, q); };
+    face(1.01, CUT + 0.02, BEAM); face(0.93, CUT + 0.09, IN);
+    for (const [y, w] of [[1.15, 10.0], [3.05, 10.4], [-0.75, 9.2], [4.98, 10.6]]) m.box([0, y, CUT + 0.45], [w, 0.24, 0.9], BEAM).box([0, y + 0.14, CUT + 0.45], [w, 0.08, 0.9], DECK);
+    for (const y of [1.95, 3.85]) for (const s of [-1, 1]) m.box([s * 5.3, y, CUT + 0.42], [0.7, 0.9, 0.84], DARK).lathe("x", [s * 3.0, y - 0.02, CUT + 0.5], (s > 0 ? [[0.001, -0.2], [0.4, -0.1], [0.42, 0.3], [0.32, 1.2], [0.24, 3.0], [0.3, 3.1], [0.3, 3.3], [0.001, 3.3]] : [[0.001, -3.3], [0.3, -3.3], [0.3, -3.1], [0.24, -3.0], [0.32, -1.2], [0.42, -0.3], [0.4, 0.1], [0.001, 0.2]]), BRONZE, 20).box([s * 3.4, y - 0.34, CUT + 0.5], [1.7, 0.34, 0.7], RED).cylinder("z", [s * 2.8, y - 0.44, CUT + 0.9], 0.22, 0.14, DARK, 16).cylinder("z", [s * 4.0, y - 0.44, CUT + 0.9], 0.22, 0.14, DARK, 16);
+    for (const x of [-2.2, 0, 2.2]) for (const y of [2.1, 4.0]) m.box([x * 0.4, y, CUT + 0.3], [0.22, 1.7, 0.3], BEAM); m.box([0, 0.2, CUT + 0.3], [0.26, 1.8, 0.3], BEAM);
+    for (let i = 0; i < 9; i++) m.ellipsoid([-1.9 + 0.48 * i, -2.25 + 0.1 * ((i * 7) % 3), CUT + 0.4], [0.34, 0.27, 0.34], STONE, 12, 8); for (const x of [-2.4, 2.4]) m.cylinder("z", [x, -0.18, CUT + 0.45], 0.45, 0.8, WOOD, 18);
+  }
   return { parts: [{ name: "body", mesh: m.build(), mounts: [{ position: [0, 0, 0] }] }] };
 }
 /** an open rowing boat, 4.6 m, the water line at y = 0, bow to +Z: a shell one looks into, three benches, two oars laid in */
