@@ -194,6 +194,7 @@ Between stops, decide with the references and keep going.
 - `npx remotion render <entry> <Composition> out/<name>_en.mp4 --crf=16 --gl=angle --concurrency=2 --timeout=120000 > logs/render.log 2>&1`
   (`--gl=angle` renders on the graphics card; without it the browser draws in software and a 3D scene can time out. On a
   computer without a graphics card use `--gl=swangle` and `--concurrency=1`.) Rendering in batches: start each batch 5 frames early and drop them (the first frames of each browser tab may come out with a different light).
+- **Toon look without a graphics card: `JOBS=4 npm run render:parts -- <entry> <Composition> <out.mp4>`.** One browser draws on one core only, however high `--concurrency` is; this gives every worker a browser of its own (measured: 4 times as fast on 4 cores) and joins the parts. `JOBS=4 npm run holes` works the same way.
 - Keep one render without subtitles: another language is a new subtitle track over the same frames, never a new render.
 - Sound: cue times come from the animation code (frame / 30), never typed by hand. `audio/sound.py` mixes the voice untouched, effects on their frames, music about 20 LU under the voice. Effects come from the user's own CC0 library (`audio/sfxlib.py`); no effect that sounds like a voice.
 - One review pass: a contact sheet of the whole video, `flaw_scan.py`, the loop strip (last 12 frames + first 6), the loudness. Fix what is serious, once.

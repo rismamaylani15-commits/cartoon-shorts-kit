@@ -26,3 +26,5 @@ Only the Wikipedia articles on the cane toad, the cane toad in Australia, the gr
 10. The toads blink with their lower lid, in the brown of their skin.
 11. No picture faster than 130 px per frame, no cut, last picture = first picture, every event on its word. Check: `checks.ts` (command in its first lines). No head under the captions: looked at on pictures.
 12. The effects under the crowds (flood, rats, march) are 3 to 4 dB lower than single effects: the voice stays at least 5 dB over them in nine half seconds out of ten.
+13. Nobody and nothing pops in or out: every part of a place (`part(g, from, to, ...)` in `film.ts`) begins before it can be seen and ends after it has left the picture. Check: pictures of the frames on both sides of every boundary.
+14. `world_holes.py` on the finished video reports 11 frames of 2 to 3 pixels at 60 s: that is the pink and violet evening sky between leaves, not a hole. Drawn again at full size with holes in magenta: 0 pixels. The gate that counts is `npm run holes`: 0 of 342 frames.

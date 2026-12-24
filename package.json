@@ -18,6 +18,7 @@
     "render:toon-clean": "remotion render examples/cannonballs/index.tsx CannonballsNoCaptions out/toon_clean.mp4 --scale=0.5 --gl=angle --concurrency=2 --timeout=120000",
     "check": "esbuild examples/pirate_ship/checks.ts --bundle --platform=node --outfile=out/checks.cjs --log-level=error && node out/checks.cjs",
     "holes": "node checkers/holes.mjs",
+    "render:parts": "node scripts/render_parts.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test:headball": "esbuild kit/headball/headball.test.ts --bundle --platform=node --outfile=out/headball.test.cjs --log-level=error && node out/headball.test.cjs",
     "trees": "node tools/trees/build.mjs",
