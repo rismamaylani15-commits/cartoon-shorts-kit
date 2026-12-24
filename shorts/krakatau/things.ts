@@ -13,7 +13,9 @@ export const opening = (r: number, p: V3, face: V3, color: string, glow = 1) => 
 
 /** a hole in the clouds, r wide, that looks along `face`: `hole` is the opening, puffs lie round it. at(k, open): k 0 = no cloud yet, 1 = all there; the opening shows only when the lens flies in */
 export const cloudHole = (r: number, p: V3, face: V3, o: { top?: string; low?: string; n?: number; seed?: number } = {}) => {
-  const g = new THREE.Group(), q = rng(o.seed ?? 3), hole = opening(r, [0, 0, 0], [0, 0, 1], o.top ?? "#ffffff", 1), n = o.n ?? 16; g.add(hole); g.position.set(...p); g.quaternion.setFromUnitVectors(Z, v3(face).normalize());
+  const g = new THREE.Group(), q = rng(o.seed ?? 3), hole = opening(r, [0, 0, 0], [0, 0, 1], o.top ?? "#ffffff", 1), n = o.n ?? 16; g.add(hole);
+  hole.material = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); // the opening itself draws nothing: the next place fades in over the sky behind it, not over a white disc
+  g.position.set(...p); g.quaternion.setFromUnitVectors(Z, v3(face).normalize());
   const P = Array.from({ length: n }, (_, i) => { const m = puff({ seed: 1 + (i % 4), top: o.top ?? "#ffffff", low: o.low ?? "#b8c4dc" }), a = (i / n) * 2 * PI + 0.3 * q(), d = r * (1.12 + 0.55 * q() * (i % 2)); m.position.set(Math.cos(a) * d, Math.sin(a) * d, -0.05 * r + 0.12 * r * q()); m.renderOrder = 51; (m.material as THREE.ShaderMaterial).depthTest = false; g.add(m); return { m, s: r * (1.05 + 0.75 * q()) }; });
   return Object.assign(g, { hole, at: (k: number, open: boolean) => { g.visible = k > 0.01; hole.visible = open; for (const p of P) { p.m.scale.set(p.s * k, p.s * k, 1); (p.m.material as THREE.ShaderMaterial).uniforms.uA.value = clamp(k * 1.4); } } });
 };
