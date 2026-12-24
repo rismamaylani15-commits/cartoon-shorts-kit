@@ -1,0 +1,7 @@
+# The air pump of the mayor, 1.5 m: a brass cylinder on three iron legs, a spout with a pipe to -X at 1.02 m, a leather collar. The rod with its long lever is the group "lever", its hinge at (0.34, 0, 1.2)
+def leg(a) = tube([(0.12 * cos(a), 0.12 * sin(a), 0.62), (0.3 * cos(a), 0.3 * sin(a), 0.3), (0.46 * cos(a), 0.46 * sin(a), 0.03)], r=0.028, segs=12) | add(cyl(0.07, 0.03, segs=18, z0=0, at=(0.47 * cos(a), 0.47 * sin(a), 0)))
+legs = [leg(a) for a in [0.5, 2.6, 4.71]] | add(torus(0.3, 0.02, segs=40, rings=10) | move(0, 0, 0.3)) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+cylinder = cyl(0.13, 0.62, segs=40, z0=0.4) | mat("gold", color=(0.9, 0.66, 0.24), metallic=1)
+hoops = pipe(0.15, 0.125, 0.05) | move(0, 0, 0.44) | add(pipe(0.15, 0.125, 0.05) | move(0, 0, 0.72)) | add(pipe(0.16, 0.05, 0.06) | move(0, 0, 1.02)) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+spout = tube([(-0.1, 0, 0.94), (-0.24, 0, 0.98), (-0.34, 0, 1.12)], r=0.034, segs=16) | add(cyl(0.05, 0.05, segs=22, at=(-0.34, 0, 1.13))) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+post = box(0.07, 0.09, 0.9, z0=0.34, at=(0.34, 0, 0)) | add(box(0.3, 0.06, 0.06, at=(0.22, 0, 0.5))) | mat("trestle_wood", color=(0.6, 0.38, 0.22))

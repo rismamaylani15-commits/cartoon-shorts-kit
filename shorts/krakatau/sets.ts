@@ -45,18 +45,18 @@ export const KINI: Look = { ...DAY, sun: [0.5, 0.64, 0.58], fogD: [160, 1400], f
 
 // ---------- ground ----------
 const rag = noise({ seed: 6, freq: 0.4, octaves: 3 }), swell = noise({ seed: 31, freq: 0.02, octaves: 3 }), ridge = noise({ seed: 12, freq: 0.008, octaves: 5 }), patch = noise({ seed: 52, freq: 0.13, octaves: 4 }), gully = noise({ seed: 77, freq: 0.03, octaves: 4 }), shoreN = noise({ seed: 21, freq: 0.03, octaves: 3 });
-const run = (a: number, b: number, d: number) => { const n = Math.max(1, Math.round((b - a) / d)); return Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n); };
+export const run = (a: number, b: number, d: number) => { const n = Math.max(1, Math.round((b - a) / d)); return Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n); };
 /** lines of a ground: d metres apart within r of c, then wider and wider to the end of the picture */
-const lines = (c: number, r: number, d: number, k = 1.16) => { const h: number[] = []; for (let v = 0, s = d; v < 1500; v += s) { h.push(v); if (v > r) s *= k; } return [...h.slice(1).reverse().map((v) => c - v), ...h.map((v) => c + v)]; }, join = (...L: number[][]) => L.flat().sort((a, b) => a - b).filter((v, i, A) => !i || v - A[i - 1] > 0.04);
+export const lines = (c: number, r: number, d: number, k = 1.16) => { const h: number[] = []; for (let v = 0, s = d; v < 1500; v += s) { h.push(v); if (v > r) s *= k; } return [...h.slice(1).reverse().map((v) => c - v), ...h.map((v) => c + v)]; }, join = (...L: number[][]) => L.flat().sort((a, b) => a - b).filter((v, i, A) => !i || v - A[i - 1] > 0.04);
 type Hgt = (x: number, z: number) => number;
-const sheet = (X: number[], Z: number[], y: Hgt, tile = 5) => {
+export const sheet = (X: number[], Z: number[], y: Hgt, tile = 5) => {
   const p: number[] = [], uv: number[] = [], ix: number[] = [], n = X.length;
   for (const z of Z) for (const x of X) { p.push(x, y(x, z), z); uv.push(x / tile, z / tile); }
   for (let i = 0; i < Z.length - 1; i++) for (let j = 0; j < n - 1; j++) { const a = i * n + j; ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return g;
 };
 /** a ground in one colour or one that changes from place to place, with its Material Maker coat: no line round it, no shadow of its own */
-const floor = (geo: THREE.BufferGeometry, color: string | ((x: number, y: number, z: number, ny: number) => THREE.Color), coat: "earth" | "stone" = "earth", coatK = 0.6) => {
+export const floor = (geo: THREE.BufferGeometry, color: string | ((x: number, y: number, z: number, ny: number) => THREE.Color), coat: "earth" | "stone" = "earth", coatK = 0.6) => {
   const P = geo.attributes.position, N = geo.attributes.normal, C = new Float32Array(P.count * 3), c = new THREE.Color();
   for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), k = 1 + 0.18 * patch(x, z) + 0.06 * rag(x, z); if (typeof color === "string") c.setRGB(1, 1, 1); else c.copy(color(x, P.getY(i), z, N.getY(i))); C.set([c.r * k, c.g * k, c.b * 0.98 * k], 3 * i); }
   geo.setAttribute("color", new THREE.BufferAttribute(C, 3)); const m = mesh(geo, toon({ color: typeof color === "string" ? color : "#ffffff", coat, coatK, vertexColors: true, relief: 0.8 })); m.castShadow = false; m.userData.noInk = true; return m;
@@ -64,13 +64,13 @@ const floor = (geo: THREE.BufferGeometry, color: string | ((x: number, y: number
 const SAND = "#f3dcae", CORAL = "#fbeed2";
 /** the raw rgb of a colour for the vertices of a ground */
 const tint = (h: string) => new THREE.Color().setStyle(h, THREE.LinearSRGBColorSpace);
-const woods = (kinds: Parameters<typeof plants>[0], n: number, seed: number, box: [number, number, number, number], y: Hgt, h: number, ok: Hgt | ((x: number, z: number) => boolean) = () => true, cell = 26) => {
+export const woods = (kinds: Parameters<typeof plants>[0], n: number, seed: number, box: [number, number, number, number], y: Hgt, h: number, ok: Hgt | ((x: number, z: number) => boolean) = () => true, cell = 26) => {
   const r = rng(seed), L: { p: V3; h: number; k: number }[] = []; for (let i = 0; L.length < n && i < n * 40; i++) { const x = mix(box[0], box[1], r()), z = mix(box[2], box[3], r()); if (ok(x, z)) L.push({ p: [x, y(x, z) - 0.2, z], h: h * (0.72 + 0.56 * r()), k: 0.1 + 0.65 * r() }); }
   return plants(kinds, L.length, seed, (i) => L[i], { cell });
 };
-const spots = (n: number, seed: number, f: (r: () => number, i: number) => THREE.Matrix4 | null) => { const r = rng(seed), L: THREE.Matrix4[] = []; for (let i = 0; i < n * 20 && L.length < n; i++) { const m = f(r, i); if (m) L.push(m); } return L; };
-const q0 = new THREE.Object3D(), at = (p: V3, ry = 0, s: number | V3 = 1, rx = 0, rz = 0) => { q0.position.set(...p); q0.rotation.set(rx, ry, rz); typeof s === "number" ? q0.scale.setScalar(s) : q0.scale.set(...s); q0.updateMatrix(); return q0.matrix.clone(); };
-const all = (name: string, L: THREE.Matrix4[], px = 1.8) => many(name, L.length, px).at((i) => L[i]);
+export const spots = (n: number, seed: number, f: (r: () => number, i: number) => THREE.Matrix4 | null) => { const r = rng(seed), L: THREE.Matrix4[] = []; for (let i = 0; i < n * 20 && L.length < n; i++) { const m = f(r, i); if (m) L.push(m); } return L; };
+const q0 = new THREE.Object3D(); export const at = (p: V3, ry = 0, s: number | V3 = 1, rx = 0, rz = 0) => { q0.position.set(...p); q0.rotation.set(rx, ry, rz); typeof s === "number" ? q0.scale.setScalar(s) : q0.scale.set(...s); q0.updateMatrix(); return q0.matrix.clone(); };
+export const all = (name: string, L: THREE.Matrix4[], px = 1.8) => many(name, L.length, px).at((i) => L[i]);
 
 // ---------- small things ----------
 const banner = (key: string, w: number, h: number, draw: (x: CanvasRenderingContext2D) => void) => paintTex(`krakatau_${key}`, 384, 256, [w, h], (x) => draw(x as unknown as CanvasRenderingContext2D));
@@ -86,7 +86,7 @@ export const flagpole = (kind: "nl" | "uk", H = 7, w = 1.7) => {
 /** a ship of worldgen on the water; its bow looks along ry (0 = +Z) */
 export const ship = (name: "gunboat" | "mail_ship" | "perahu" | "sloop", far = false) => { const g = new THREE.Group(), b = model(name, far ? FAR : { px: 2, line: 1, angle: 36 }); g.add(b);
   return Object.assign(g, { sail: (t: number, x: number, z: number, ry: number, y = 0, k = 1) => { g.position.set(x, y + 0.07 * k * Math.sin(t * 1.1 + x), z); g.rotation.set(0.012 * k * Math.sin(t * 0.9 + z), ry, 0.02 * k * Math.sin(t * 0.8 + 1)); } }); };
-const clouds = (g: THREE.Group, L: readonly (readonly [number, number, number, number, number])[]) => L.forEach(([x, y, z, w, n]) => g.add(cloud([x, y, z], w, n)));
+export const clouds = (g: THREE.Group, L: readonly (readonly [number, number, number, number, number])[]) => L.forEach(([x, y, z, w, n]) => g.add(cloud([x, y, z], w, n)));
 
 // ---------- 1 · the harbour ----------
 /** the sea lies this far under the quay; the edge of the quay is z = 0, the sea at −Z */

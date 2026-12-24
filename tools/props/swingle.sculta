@@ -1,0 +1,4 @@
+# The crossbar between the ball and its horses, 1.7 m along Y: an oak bar with iron ends, a ring to -X, two hooks to +X
+bar = cyl(0.05, 1.7, segs=18, axis=y) | mat("bar_wood", color=(0.62, 0.38, 0.22))
+ends = cyl(0.062, 0.1, segs=20, axis=y, at=[(0, -0.8, 0), (0, 0.8, 0), (0, 0, 0)]) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+eyes = torus(0.07, 0.016, segs=28, rings=10) | rot(90, 0, 0) | move(-0.11, 0, 0) | add(torus(0.05, 0.014, segs=24, rings=10) | rot(90, 0, 0) | move(0.09, -0.65, 0) | mirror(y)) | mat("iron", color=(0.3, 0.32, 0.4), metallic=1)

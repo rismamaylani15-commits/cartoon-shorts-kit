@@ -13,6 +13,7 @@ const RECIPES = {
   dog: { species: "dog", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "canter" } },
   cat: { species: "cat", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "bound" } },
   horse: { species: "horse", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "canter" } },
+  horse_far: { species: "horse", opts: { seed: 3, quality: "crowd" }, clips: { idle: "idle", walk: "walk", run: "canter" } }, // light, for long teams
   goat: { species: "goat", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk" } },
   chicken: { species: "chicken", opts: { variant: "red", sex: "female", age: "adult", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk" } },
   rooster: { species: "chicken", opts: { variant: "red", sex: "male", age: "adult", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk" } },

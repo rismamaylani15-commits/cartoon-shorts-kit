@@ -1,0 +1,17 @@
+# An elephant that sits and leans its back on something: 2.7 m tall, front to -Y, its back is flat at y = 0.72. A red cloth with a gold rim on its forehead
+_s = (0.62, 0.66, 0.76)
+body = sphere(1.0, segs=48, rings=30) | scale(0.84, 0.76, 1.02) | move(0, 0, 0.98) | mat("elephant_skin", color=_s)
+belly = sphere(1.0, segs=40, rings=26) | scale(0.6, 0.3, 0.72) | move(0, -0.54, 0.95) | mat("elephant_belly", color=(0.76, 0.78, 0.85))
+head = sphere(1.0, segs=44, rings=28) | scale(0.56, 0.5, 0.52) | move(0, -0.34, 2.12) | add(sphere(1.0, segs=32, rings=20) | scale(0.4, 0.3, 0.26) | move(0, -0.62, 1.9)) | mat("elephant_skin", color=(0.66, 0.7, 0.8))
+ears = sphere(1.0, segs=36, rings=22) | scale(0.5, 0.09, 0.56) | rot(0, 16, -24) | move(0.86, -0.12, 2.1) | mirror(x) | mat("elephant_skin", color=(0.58, 0.62, 0.72))
+ear_in = sphere(1.0, segs=32, rings=20) | scale(0.36, 0.06, 0.42) | rot(0, 16, -24) | move(0.85, -0.18, 2.08) | mirror(x) | mat("elephant_pink", color=(0.93, 0.68, 0.7))
+_t = [(0, -0.84, 1.94, 0.17), (0, -0.92, 1.8, 0.162), (0, -0.98, 1.66, 0.154), (0, -1.02, 1.52, 0.146), (0, -1.05, 1.38, 0.139), (0, -1.09, 1.25, 0.132), (0, -1.15, 1.13, 0.126), (0, -1.24, 1.04, 0.12), (0, -1.35, 1.0, 0.115), (0, -1.46, 1.02, 0.11), (0, -1.55, 1.09, 0.105), (0, -1.6, 1.19, 0.1)]
+trunk = [sphere(r, segs=24, rings=16, at=(x, y, z)) for (x, y, z, r) in _t] | mat("elephant_skin", color=(0.64, 0.68, 0.78))
+tusks = tube([(0.24, -0.72, 1.8), (0.3, -0.92, 1.66), (0.32, -1.1, 1.64), (0.3, -1.24, 1.72)], r=0.055, segs=16) | mirror(x) | add(sphere(0.055, segs=14, rings=10, at=[(0.3, -1.24, 1.72), (-0.3, -1.24, 1.72)])) | mat("ivory", color=(0.99, 0.95, 0.84), roughness=0.35)
+eyes = sphere(0.07, segs=20, rings=14, at=[(-0.27, -0.76, 2.2), (0.27, -0.76, 2.2)]) | mat("eye_black", color=(0.1, 0.08, 0.12), roughness=0.2)
+hind = cyl(0.3, 0.95, segs=32, axis=y, at=(0.52, -0.72, 0.31)) | add(sphere(0.38, segs=28, rings=18, at=(0.52, -0.3, 0.38))) | mirror(x) | mat("elephant_skin", color=(0.6, 0.64, 0.74))
+soles = cyl(0.31, 0.07, segs=32, axis=y, at=(0.52, -1.2, 0.31)) | mirror(x) | mat("elephant_belly", color=(0.8, 0.8, 0.86))
+nails = sphere(0.08, segs=16, rings=10, at=[(0.32, -1.2, 0.48), (0.52, -1.2, 0.58), (0.72, -1.2, 0.48)]) | mirror(x) | mat("nail", color=(0.96, 0.93, 0.88))
+arms = tube([(0.6, -0.2, 1.42), (0.78, -0.52, 1.12), (0.66, -0.78, 0.86)], r=0.2, segs=24) | add(sphere(0.23, segs=24, rings=16, at=[(0.6, -0.2, 1.42), (0.66, -0.8, 0.84), (0.78, -0.52, 1.12)])) | mirror(x) | mat("elephant_skin", color=(0.64, 0.68, 0.78))
+cap = sphere(1.0, segs=44, rings=28) | scale(0.585, 0.525, 0.545) | move(0, -0.34, 2.12) | cut(box(4, 4, 4, at=(0, 0, 0.42))) | cut(box(4, 2, 4, at=(0, 0.9, 2))) | mat("velvet_cloth", color=(0.8, 0.12, 0.17))
+cap_rim = torus(0.41, 0.032, segs=44, rings=10) | scale(1.05, 0.93, 1) | move(0, -0.34, 2.44) | add(sphere(0.07, segs=16, rings=12, at=(0, -0.74, 2.4))) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
