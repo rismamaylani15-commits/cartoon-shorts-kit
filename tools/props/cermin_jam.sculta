@@ -1,0 +1,5 @@
+# A big wrist watch, the dial 0.13 m, front to +Z, on the origin; a strap round an arm along Y
+case = cyl(0.068, 0.028, segs=40) | add(cyl(0.012, 0.03, segs=14, axis=x, at=(0.078, 0, 0))) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)
+dial = cyl(0.058, 0.006, segs=40, z0=0.012) | mat("dial_white", color=(0.98, 0.98, 1), roughness=0.1)
+hands = box(0.008, 0.045, 0.004, at=(0, 0.02, 0.021)) | add(box(0.034, 0.008, 0.004, at=(0.014, 0, 0.021))) | mat("dark", color=(0.1, 0.08, 0.1))
+strap = torus(0.055, 0.016, segs=30, rings=8) | scale(1, 1, 1.9) | rot(90, 0, 0) | move(0, 0, -0.056) | mat("strap_red", color=(0.86, 0.24, 0.18))

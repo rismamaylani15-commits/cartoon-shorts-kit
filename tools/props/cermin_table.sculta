@@ -1,0 +1,5 @@
+# A round folding table, 0.8 m wide, 0.56 m high, with a checked cloth, a plate of 0.7 m on it, its top at z = 0.6
+top = cyl(0.42, 0.03, segs=40, z0=0.53) | mat("wood_post", color=(0.55, 0.37, 0.23))
+legs = tube([(-0.28, -0.2, 0), (0.24, 0.2, 0.54)], r=0.022) | add(tube([(0.28, -0.2, 0), (-0.24, 0.2, 0.54)], r=0.022)) | mat("wood_post", color=(0.55, 0.37, 0.23))
+cloth = revolve([(0, 0.56), (0.43, 0.56), (0.44, 0.55), (0.46, 0.42), (0.47, 0.42), (0.45, 0.57), (0, 0.572)], segs=40) | mat("cloth_check", color=(0.95, 0.88, 0.76))
+plate = revolve([(0, 0.575), (0.2, 0.575), (0.36, 0.6), (0.37, 0.61), (0.35, 0.612), (0.2, 0.59), (0, 0.59)], segs=44) | smooth(40) | mat("plate_white", color=(0.98, 0.98, 1), roughness=0.2)

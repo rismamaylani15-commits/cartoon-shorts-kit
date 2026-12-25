@@ -1,0 +1,4 @@
+# The sun lamp of the model, 0.3 m: a glowing ball with twelve rays in the X-Z plane, a brass slider behind it (Y+)
+ball = sphere(0.085, segs=32, rings=20) | mat("sun_lamp", color=(1, 0.86, 0.35))
+rays = extrude2d([(0.1, -0.02), (0.155, 0), (0.1, 0.02)], -0.012, 0.012) | radial(12) | rot(90, 0, 0) | mat("sun_ray", color=(1, 0.62, 0.12))
+slider = box(0.05, 0.1, 0.05, at=(0, 0.1, 0)) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)

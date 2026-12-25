@@ -1,0 +1,3 @@
+# The rail of the sun lamp: a quarter hoop of brass, radius 1.25 m round the origin in the X-Z plane at y = 0.14, from 8 to 76 degrees, a post down at its low end
+hoop = tube([(1.25 * cos(pi * (8 + 68 * i / 26) / 180), 0.14, 1.25 * sin(pi * (8 + 68 * i / 26) / 180)) for i in range(27)], r=0.016) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)
+post = cyl(0.02, 0.79, segs=14, z0=-0.62, at=(1.238, 0.14, 0)) | add(sphere(0.032, segs=16, rings=10, at=[(1.238, 0.14, 0.174), (0.3024, 0.14, 1.2129)])) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)

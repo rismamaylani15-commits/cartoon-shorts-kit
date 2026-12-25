@@ -1,0 +1,12 @@
+# A tool board on the wall, 1.7 x 1.1 m, its back at y = 0, front to -Y: a saw, a hammer, three spanners, a set square, a shelf with jars
+board = box(1.7, 0.04, 1.1, at=(0, -0.02, 0)) | mat("peg_board", color=(0.95, 0.82, 0.58))
+frame = box(1.8, 0.07, 1.2, at=(0, -0.03, 0)) | cut(box(1.66, 1, 1.06)) | mat("wood_post", color=(0.55, 0.37, 0.23))
+saw = extrude2d([(-0.72, 0.3), (-0.2, 0.24), (-0.2, 0.36), (-0.72, 0.42)], 0, 0.014) | rot(90, 0, 0) | move(0, -0.05, 0) | mat("steel", color=(0.72, 0.75, 0.82), roughness=0.2)
+grip = box(0.16, 0.05, 0.2, at=(-0.12, -0.07, 0.31)) | cut(box(0.07, 1, 0.1, at=(-0.12, -0.07, 0.31))) | bevel(all, 0.012, 1) | mat("paint_red", color=(0.86, 0.2, 0.16), roughness=0.3)
+hammer = box(0.2, 0.07, 0.08, at=(0.25, -0.07, 0.4)) | mat("steel", color=(0.72, 0.75, 0.82), roughness=0.2)
+shaft = cyl(0.02, 0.4, segs=12, at=(0.25, -0.07, 0.2)) | mat("paint_yellow", color=(1, 0.76, 0.16), roughness=0.3)
+keys = union([box(0.04, 0.02, 0.26 - 0.04 * i, at=(0.48 + 0.12 * i, -0.055, 0.28)) | add(cyl(0.045, 0.02, segs=16, axis=y, at=(0.48 + 0.12 * i, -0.055, 0.41 - 0.02 * i))) for i in range(3)]) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)
+square = extrude2d([(-0.72, -0.05), (-0.3, -0.05), (-0.72, 0.18)], 0, 0.016, holes=[[(-0.66, -0.01), (-0.46, -0.01), (-0.66, 0.1)]]) | rot(90, 0, 0) | move(0, -0.05, 0) | mat("square_teal", color=(0.2, 0.6, 0.6))
+plank = box(1.6, 0.24, 0.04, at=(0, -0.14, -0.36)) | mat("wood_post", color=(0.55, 0.37, 0.23))
+jars = cyl(0.075, 0.17, segs=22, z0=-0.34, at=[(-0.6 + 0.24 * i, -0.15, 0) for i in range(6)]) | mat("jar_blue", color=(0.55, 0.76, 0.88), roughness=0.15)
+lids = cyl(0.08, 0.04, segs=22, z0=-0.17, at=[(-0.6 + 0.24 * i, -0.15, 0) for i in range(6)]) | mat("paint_red", color=(0.86, 0.2, 0.16), roughness=0.3)

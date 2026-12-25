@@ -1,0 +1,8 @@
+# A model of the valley on a board, 2.1 m along X, 0.8 m deep, cut out of plywood slices: the mirror's mountain on the left (its top at (-0.72, 0, 0.62)), the mountain that hides the sun on the right, a round white square in the middle at (0.05, 0, 0.09)
+board = box(2.1, 0.86, 0.08, z0=0) | bevel(all, 0.015, 1) | mat("wood_board", color=(0.62, 0.42, 0.27))
+def L(k) = [(-1.02, 0.08), (-1.02, 0.34 + 0.16 * k), (-0.9, 0.44 + 0.2 * k), (-0.8, 0.4 + 0.19 * k), (-0.62, 0.4 + 0.19 * k), (-0.52, 0.28 + 0.12 * k), (-0.42, 0.16 + 0.06 * k), (-0.3, 0.08)]
+def R(k) = [(0.42, 0.08), (0.52, 0.2 + 0.1 * k), (0.6, 0.4 + 0.18 * k), (0.72, 0.52 + 0.32 * k), (0.8, 0.44 + 0.2 * k), (0.92, 0.5 + 0.24 * k), (1.02, 0.32 + 0.12 * k), (1.02, 0.08)]
+even = extrude2d(L(0.35), 0.24, 0.4) | add(extrude2d(L(1), -0.08, 0.08)) | add(extrude2d(L(0.5), -0.4, -0.24)) | add(extrude2d(R(0.35), 0.24, 0.4)) | add(extrude2d(R(1), -0.08, 0.08)) | add(extrude2d(R(0.5), -0.4, -0.24)) | rot(90, 0, 0) | mat("ply_blue", color=(0.34, 0.52, 0.95))
+odd = extrude2d(L(0.75), 0.08, 0.24) | add(extrude2d(L(0.8), -0.24, -0.08)) | add(extrude2d(R(0.75), 0.08, 0.24)) | add(extrude2d(R(0.8), -0.24, -0.08)) | rot(90, 0, 0) | mat("ply_pale", color=(0.6, 0.76, 1.0))
+floor = box(1.06, 0.8, 0.012, z0=0.08, at=(0.06, 0, 0)) | mat("snow", color=(0.94, 0.96, 1))
+plaza = cyl(0.15, 0.012, segs=40, z0=0.088, at=(0.05, 0, 0)) | mat("mini_square", color=(0.8, 0.72, 0.66))

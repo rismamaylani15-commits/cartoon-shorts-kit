@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10 (2026-12-25)
+- New short: `shorts/cermin_matahari/` (the giant mirrors of a town without sun). New Sculta models `cermin_*`.
+- New vehicle `helicopter`, built with the mesh builder of threejs-worldgen (the library has none); `drive()` turns its rotors by the second. New town `alpine`.
+
 ## 1.9 (2026-12-22)
 - **Two more defaults** (`references/toon_look.md`): every 3D thing is modelled in Sculta, and vehicles, towns, villages and grass come from threejs-worldgen.
 - New town `old_town` (300 years ago: stone streets, no lamps, signs or markings). New Sculta models `koin_*`.

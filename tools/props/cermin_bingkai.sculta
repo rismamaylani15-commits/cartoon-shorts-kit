@@ -1,0 +1,4 @@
+# The frame of the old plan, 1.5 x 1.1 m outside, its back at y = 0, front to -Y, the paper lies at y = -0.03
+frame = box(1.5, 0.08, 1.1, at=(0, -0.04, 0)) | cut(box(1.32, 1, 0.92)) | bevel(all, 0.015, 1) | mat("wood_dark", color=(0.36, 0.23, 0.16))
+corners = box(0.16, 0.02, 0.16, at=[(-0.68, -0.085, -0.48), (0.68, -0.085, -0.48), (-0.68, -0.085, 0.48), (0.68, -0.085, 0.48)]) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)
+back = box(1.36, 0.01, 0.96, at=(0, -0.012, 0)) | mat("wood_dark", color=(0.36, 0.23, 0.16))

@@ -1,0 +1,5 @@
+# A beach parasol, 2.5 m high, 2.3 m wide, eight panels in two colours
+pole = cyl(0.03, 2.5, segs=14, z0=0) | add(sphere(0.05, segs=14, rings=8, at=(0, 0, 2.53))) | mat("wood_white", color=(0.95, 0.93, 0.88))
+def P(a) = loft([(0, [(1.15 * cos(a), 1.15 * sin(a)), (1.15 * cos(a + pi / 4), 1.15 * sin(a + pi / 4)), (1.1 * cos(a + pi / 4), 1.1 * sin(a + pi / 4)), (1.1 * cos(a), 1.1 * sin(a))]), (0.3, [(0.62 * cos(a), 0.62 * sin(a)), (0.62 * cos(a + pi / 4), 0.62 * sin(a + pi / 4)), (0.56 * cos(a + pi / 4), 0.56 * sin(a + pi / 4)), (0.56 * cos(a), 0.56 * sin(a))]), (0.44, [(0.05 * cos(a), 0.05 * sin(a)), (0.05 * cos(a + pi / 4), 0.05 * sin(a + pi / 4)), (0.02 * cos(a + pi / 4), 0.02 * sin(a + pi / 4)), (0.02 * cos(a), 0.02 * sin(a))])])
+red = P(0) | add(P(pi / 2)) | add(P(pi)) | add(P(3 * pi / 2)) | move(0, 0, 2.05) | mat("cloth_a", color=(0.9, 0.26, 0.2))
+white = P(pi / 4) | add(P(3 * pi / 4)) | add(P(5 * pi / 4)) | add(P(7 * pi / 4)) | move(0, 0, 2.05) | mat("cloth_b", color=(0.98, 0.95, 0.88))

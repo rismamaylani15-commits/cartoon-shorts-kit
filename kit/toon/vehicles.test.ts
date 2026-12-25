@@ -9,6 +9,7 @@ const index = JSON.parse(fs.readFileSync("public/vehicles/index.json", "utf8")) 
 assert(index.length, "no vehicle is baked");
 for (const name of index) {
   const b = fs.readFileSync(`public/vehicles/${name}.glb`), g = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()), nodes = g.nodes as Node[];
+  if (name === "helicopter") { assert.equal(nodes.filter((n) => n.extras?.spin?.by === "time").length, 2, "a helicopter has two rotors that turn"); continue; }
   const wheels = nodes.filter((n) => n.extras?.spin?.by === "distance");
   assert(wheels.length >= 2, `${name}: no wheel turns`);
   for (const w of wheels) {
@@ -24,4 +25,5 @@ const v = new THREE.Group(), mount = new THREE.Group(), roll = new THREE.Group()
 mount.userData.steer = 1; roll.userData.spin = { axis: 0, rate: 2, by: "distance" }; v.add(mount.add(roll));
 drive(v, 3, 0.4);
 assert.deepEqual([mount.rotation.y, roll.rotation.x], [0.4, 6]);
+roll.userData.spin = { axis: 1, rate: 5, by: "time" }; drive(v, 3, 0, 2); assert.equal(roll.rotation.y, 10, "a rotor turns with the seconds");
 console.log(`vehicles: PASS (${index.join(", ")})`);

@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
+import { helicopter } from "./helicopter.mjs";
 
 /** type, params and seed go to buildVehicle(); color = the body paint (left out: the first of the model's own palette) */
 const VEHICLES = [
@@ -24,6 +25,8 @@ const VEHICLES = [
   { name: "van", type: "car", params: { style: "van" }, seed: 3, color: "#e9dfc8" },
   { name: "bus", type: "car", params: { style: "bus" }, seed: 2, color: "#e0a32a" },
   { name: "diesel_loco", type: "train", params: { car: "locomotive", traction: "diesel" }, seed: 2, color: "#c8452e" },
+  /** our own, from worldgen's mesh builder: helicopter.mjs */
+  { name: "helicopter", type: "helicopter", params: {}, seed: 1 },
 ];
 const COMMIT = "625146f", ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../.."), SRC = path.join(ROOT, "out/worldgen"), OUT = path.join(ROOT, "public/vehicles");
 const git = (...a) => execFileSync("git", ["-C", SRC, ...a], { stdio: ["ignore", "pipe", "inherit"] });
@@ -34,10 +37,12 @@ if (!fs.existsSync(path.join(SRC, "packages/vehicles/src/models.ts"))) {
   git("checkout", "-q", COMMIT);
 }
 await build({
-  entryPoints: [path.join(SRC, "packages/vehicles/src/models.ts")], outfile: path.join(ROOT, "out/worldgen_vehicles.mjs"), bundle: true, format: "esm", platform: "node", logLevel: "error",
+  stdin: { contents: `export { buildVehicle } from "./models.ts"; export { MeshBuilder, paint } from "./mesh.ts"; export * as kit from "./kit.ts";`, resolveDir: path.join(SRC, "packages/vehicles/src") }, outfile: path.join(ROOT, "out/worldgen_vehicles.mjs"), bundle: true, format: "esm", platform: "node", logLevel: "error",
   external: ["three"], alias: { "threejs-biomes": path.join(SRC, "packages/biomes/src/noise.ts"), "three/webgpu": "three" },
 });
-const { buildVehicle } = await import(pathToFileURL(path.join(ROOT, "out/worldgen_vehicles.mjs")));
+const W = await import(pathToFileURL(path.join(ROOT, "out/worldgen_vehicles.mjs")));
+
+const buildVehicle = (type, params, seed) => (type === "helicopter" ? helicopter(W) : W.buildVehicle(type, params, seed));
 
 globalThis.FileReader ??= class { readAsArrayBuffer(b) { b.arrayBuffer().then((r) => { this.result = r; this.onloadend(); }); } }; // the exporter wants the browser's
 const hex = (c) => "#" + c.getHexString();

@@ -19,6 +19,8 @@ const TOWNS = {
   town: { size: "town", seed: 1, near: 90, far: 330 },
   city: { size: "city", seed: 1, near: 80, far: 380 },
   old_town: { size: "town", seed: 1, near: 60, far: 170, old: true },
+  /** a mountain town on the floor of a valley: timber houses under steep roofs, only `band` metres to each side of the main street, nothing within `square` metres of the origin */
+  alpine: { size: "city", seed: 1, near: 60, far: 170, alpine: true, band: 33, square: 14.5 },
 };
 const COMMIT = "625146f", ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../.."), SRC = path.join(ROOT, "out/worldgen_city"), OUT = path.join(ROOT, "public/city");
 const git = (...a) => execFileSync("git", ["-C", SRC, ...a], { stdio: ["ignore", "pipe", "inherit"] }), src = (p) => path.join(SRC, "packages", p, "src");
@@ -60,13 +62,14 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
   const o = C.resolveCityOptions({ size: T.size, seed: T.seed, architecture: "temperate" });
   if (T.old) o.roadLook.kerbHeight = 0; // people walk all over the street
   if (T.old) o.architectures.temperate = { ...o.architectures.temperate, houseMaterials: { plaster: 6, brick: 2, stone: 2 }, blockMaterials: { plaster: 6, brick: 1 }, houseRoofs: { gable: 1 }, roofMaterials: { tile: 5, slate: 2 }, pitch: [0.85, 1.2], balconies: 0, airConditioners: 0 };
+  if (T.alpine) o.architectures.temperate = { ...o.architectures.temperate, houseMaterials: { wood: 6, plaster: 4 }, blockMaterials: { wood: 3, plaster: 3 }, houseRoofs: { gable: 1 }, roofMaterials: { slate: 4, tile: 3 }, pitch: [0.9, 1.25], balconies: 0, airConditioners: 0 };
   const plan = C.runToEnd(C.planCity(() => ({ height: 0, waterLevel: NaN }), o, null)), G = plan.graph;
-  if (T.old) for (const b of plan.buildings) b.shops = false;
+  if (T.old || T.alpine) for (const b of plan.buildings) b.shops = false;
   const RISE = o.terrain.roadOffset; // the road lies this much over the ground: it becomes y = 0
 
   // the main street: a crossing-free stretch of a big road with the most buildings close to it; it becomes the X axis
   const mids = G.edges.map((e) => { const [a, b] = [G.nodes[e.a], G.nodes[e.b]], x = (a.x + b.x) / 2, z = (a.z + b.z) / 2; return { e, x, z, a, b, L: Math.hypot(a.x - b.x, a.z - b.z) }; });
-  const score = (m) => (m.e.type === "minor" ? 0.4 : 1) * Math.min(m.L, 60) * plan.buildings.reduce((s, b) => s + (Math.hypot(b.center[0] - m.x, b.center[1] - m.z) < 45 ? (b.shops ? 3 : 1) : 0), 0.01);
+  const score = (m) => T.alpine ? plan.buildings.filter((b) => { const c = Math.atan2(m.b.z - m.a.z, m.b.x - m.a.x), x = b.center[0] - m.x, z = b.center[1] - m.z; return b.style === "house" && Math.abs(x * Math.cos(c) + z * Math.sin(c)) < 120 && Math.abs(z * Math.cos(c) - x * Math.sin(c)) < T.band; }).length : (m.e.type === "minor" ? 0.4 : 1) * Math.min(m.L, 60) * plan.buildings.reduce((s, b) => s + (Math.hypot(b.center[0] - m.x, b.center[1] - m.z) < 45 ? (b.shops ? 3 : 1) : 0), 0.01);
   const M = mids.reduce((p, m) => (score(m) > score(p) ? m : p)), ang = Math.atan2(M.b.z - M.a.z, M.b.x - M.a.x), cs = Math.cos(ang), sn = Math.sin(ang);
   const turn = (x, z) => [x * cs + z * sn, -x * sn + z * cs], at = (x, z) => turn(x - M.x, z - M.z);
 
@@ -92,6 +95,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
   for (const b of plan.buildings) {
     const [bx, bz] = at(...b.center), d = Math.hypot(bx, bz);
     if (d > T.far) continue;
+    if (T.band) { const P = b.parts.flatMap((q) => q.tiers[0].polygon.map((v) => at(...v))); if (P.some((v) => Math.abs(v[1]) > T.band || Math.hypot(...v) < T.square)) continue; }
     shown++;
     const far = d > T.near, r = b.seed, [mat, tones] = WALLS[b.material], wall = hex(pick(tones, rand(r, 1))), flat = b.parts[0].roof === "flat", roof = hex(pick(ROOFS[b.parts[0].roof === "sawtooth" ? "metal" : flat ? "concrete" : b.roofMaterial], rand(r, 2)));
     const m = C.buildingGeometry(b, [0, 0], { wall: WHITE, roof: WHITE, overhang: o.architectures[plan.architecture].overhang, parapet: b.style === "house" ? 0 : 0.9 });
@@ -151,7 +155,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
 
   // roads, and their markings laid 3 cm over them
   const R = C.roadGeometry(G, plan.profiles, [0, 0], () => 0, { kerbHeight: o.roadLook.kerbHeight, offset: RISE, deckThickness: 1.2, pierSpacing: 24 }), road = R.attributes.road;
-  const near = (P) => Math.hypot(P[0][0], P[0][2]) < T.far + 20;
+  const near = (P) => Math.hypot(P[0][0], P[0][2]) < T.far + 20 && P.every((q) => Math.abs(q[2]) < (T.band ?? Infinity));
   each(R, 0, 0, (P, uv, i) => {
     if (!near(P)) return;
     const p = Math.round(road[4 * i + 3]), kind = ROAD[p >= 4 ? 0 : p], m = T.old && p !== 2 ? "flagstone" : (kind[Math.round(road[4 * i + 2])] ?? kind[0]), own = p === 2 || p === 3;
@@ -177,7 +181,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
   const furniture = C.decorateRoads(data.roads, { frame: flatWorld }, { ...deco, streetLights: { ...deco.streetLights, spacing: 28 }, benches: { spacing: 60 }, bins: { spacing: 50 }, seed: ps ?? o.seed }, { frame: flatWorld, lots: data.lots });
   for (const q of T.old ? [] : furniture) {
     const [x, z] = at(q.x, q.z);
-    if (Math.hypot(x, z) > T.near) continue;
+    if (Math.hypot(x, z) > T.near || Math.hypot(x, z) < (T.square ?? 0) || Math.abs(z) > (T.band ?? Infinity)) continue;
     count[q.kind] = (count[q.kind] ?? 0) + 1;
     const here = new THREE.Matrix4().makeRotationY(q.yaw).setPosition(q.x, q.y, q.z);
     for (const p of C.buildProp(q).parts) {

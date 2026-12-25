@@ -206,12 +206,12 @@ const loadAll = async (url: (p: string) => string, dir: string, how: string, onl
 export const loadModels = (url: (p: string) => string) => loadAll(url, "props", "npm run props");
 /** loads vehicles and heavy machines of threejs-worldgen (tools/vehicles, public/vehicles); a film names the ones it uses, before film.init. Then model("tractor") */
 export const loadVehicles = (url: (p: string) => string, names: string[]) => loadAll(url, "vehicles", "npm run vehicles", names);
-/** a vehicle after `metres` of road (+ = forwards), its front wheels turned by `steer` radians: every wheel rolls by its own size */
-export const drive = (v: THREE.Object3D, metres: number, steer = 0) =>
+/** a vehicle after `metres` of road (+ = forwards), its front wheels turned by `steer` radians: every wheel rolls by its own size; rotors turn with the `seconds` */
+export const drive = (v: THREE.Object3D, metres: number, steer = 0, seconds = 0) =>
   v.traverse((o) => {
     if (o.userData.steer) o.rotation.y = steer * o.userData.steer;
     const s = o.userData.spin as { axis: 0 | 1 | 2; rate: number; by: string } | undefined;
-    if (s?.by === "distance") o.rotation[(["x", "y", "z"] as const)[s.axis]] = metres * s.rate;
+    if (s) o.rotation[(["x", "y", "z"] as const)[s.axis]] = (s.by === "distance" ? metres : seconds) * s.rate;
   });
 /** a copy of a model. hide: parts left out; mats: other materials for some names; px and line: width of the outline and of the lines inside it */
 export const model = (

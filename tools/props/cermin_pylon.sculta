@@ -1,0 +1,4 @@
+# A lattice mast for the rope of the cable car, 9 m up from the origin, two arms at the top along X
+legs = tube([(-0.75, -0.75, 0), (-0.2, -0.2, 8.8)], r=0.07) | mirror(x) | mirror(y) | mat("frame_white", color=(0.93, 0.94, 0.97), roughness=0.4)
+rings = union([box(1.5 - 0.125 * z, 0.06, 0.08, at=[(0, -0.75 + 0.0625 * z, z), (0, 0.75 - 0.0625 * z, z)]) | add(box(0.06, 1.5 - 0.125 * z, 0.08, at=[(-0.75 + 0.0625 * z, 0, z), (0.75 - 0.0625 * z, 0, z)])) for z in range(1, 9)]) | mat("frame_white", color=(0.93, 0.94, 0.97), roughness=0.4)
+arms = box(2.6, 0.2, 0.2, at=(0, 0, 8.85)) | add(cyl(0.2, 0.1, segs=22, axis=x, at=[(-1.1, 0, 9.0), (1.1, 0, 9.0)])) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)

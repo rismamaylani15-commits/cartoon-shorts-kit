@@ -1,0 +1,4 @@
+# The post of the hand wheel, 0.95 m, a gear box on top, the axle of the wheel at (0, -0.16, 0.95) along Y
+post = cyl(0.07, 0.86, segs=20, z0=0) | add(cyl(0.2, 0.06, segs=20, z0=0)) | mat("frame_white", color=(0.93, 0.94, 0.97), roughness=0.4)
+box_ = box(0.24, 0.24, 0.24, at=(0, 0.02, 0.95)) | bevel(all, 0.03, 2) | mat("paint_yellow", color=(1, 0.76, 0.16), roughness=0.3)
+axle = cyl(0.03, 0.2, segs=14, axis=y, at=(0, -0.14, 0.95)) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)

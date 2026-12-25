@@ -1,0 +1,5 @@
+# The small mirror of the model, a disc of 0.3 m, its middle on the origin, front to +X, a brass rim, an axle along Y
+glass = cyl(0.14, 0.012, segs=44, axis=x) | mat("glass_mirror", color=(0.75, 0.88, 1), roughness=0.1)
+rim = torus(0.145, 0.013, segs=44, rings=10) | rot(0, 90, 0) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)
+back = cyl(0.135, 0.02, segs=36, axis=x, at=(-0.014, 0, 0)) | mat("paint_red", color=(0.86, 0.2, 0.16), roughness=0.3)
+axle = cyl(0.012, 0.4, segs=12, axis=y) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)
