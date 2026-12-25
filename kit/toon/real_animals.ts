@@ -4,6 +4,7 @@
 // It looks along its own +X. The light is the sun and the sky of mountSun.
 import * as THREE from "three";
 import { Animal, loadSpecies, readBake } from "procedural-animals";
+import "./pigeon.mjs"; // registers the species the library does not have
 
 type Data = ReturnType<typeof readBake>;
 interface Kind { species: string; quality: string; clips: Record<string, { frames: number; speed: number }> }
@@ -23,7 +24,7 @@ export const loadReal = async (url: (p: string) => string, only?: string[]) => {
 const ownTail = (data: Data) => {
   const d = data as unknown as { bones: { name: string; headJ: string; tailJ: string }[]; joints: Record<string, number[]>; pos: Float32Array; skinIndex: Uint16Array; skinWeight: Float32Array; nV: number };
   const tail = d.bones.map((b, i) => ({ b, i })).filter((x) => /^tail/.test(x.b.name));
-  if (!tail.length) return;
+  if (!tail.length || d.bones.some((b) => /^rec\d/.test(b.name))) return; // a bird: its tail is feathers on bones of their own
   const first = d.joints[tail[0].b.headJ], root = d.bones.findIndex((b) => !/^tail/.test(b.name) && (b.tailJ === tail[0].b.headJ || b.headJ === tail[0].b.headJ)), body = root < 0 ? d.bones.findIndex((b) => /pelvis|hip|sacrum/.test(b.name)) : root;
   if (body < 0) throw new Error("no bone for the tail to hang on: " + d.bones.map((b) => b.name).join(" "));
   for (let v = 0; v < d.nV; v++) {

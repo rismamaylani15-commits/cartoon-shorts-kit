@@ -3,10 +3,11 @@
 //   npm run animals:real [name …]   → public/animals/real; in a film: await loadReal(url), realAnimal("cow")   (kit/toon/real_animals.ts)
 import fs from "node:fs";
 import { createAnimal, writeBake } from "procedural-animals";
+import "../../kit/toon/pigeon.mjs";
 
 const LION = { variant: "tawny", sex: "male", age: "adult", seed: 3 };
 /** clip: idle, a gear, stalk, or something it does on the spot (STILL) */
-const STILL = ["rear", "eat", "sleep"];
+const STILL = ["rear", "eat", "sleep", "attack", "flap"];
 const RECIPES = {
   cow: { species: "cow", opts: { seed: 3, quality: "high" }, clips: { idle: "idle", walk: "walk", run: "canter" } },
   cow_far: { species: "cow", opts: { seed: 3, quality: "crowd" }, clips: { idle: "idle" } }, // light, for a herd that fills a hill
@@ -18,6 +19,10 @@ const RECIPES = {
   rooster: { species: "chicken", opts: { variant: "red", sex: "male", age: "adult", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk" } },
   // slow: a rat shown far bigger than life moves as a bigger animal does, and its steps last long enough for 30 pictures a second
   rat: { species: "rat", slow: 0.5, opts: { variant: "agouti", sex: "male", age: "adult", seed: 5, quality: "high" }, clips: { idle: "idle", walk: "walk", run: "trot", rear: "rear", eat: "eat", sleep: "sleep" } },
+  // watch, left, right, down: it keeps its eyes on a point [ahead, up, to its right] m; peck: one strike of the bill straight ahead, out of watch and back into it
+  pigeon: { species: "pigeon", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", eat: "eat", watch: { how: "idle", look: [1, 0.3, 0] }, left: { how: "idle", look: [0.25, 0.3, -1] }, right: { how: "idle", look: [0.25, 0.3, 1] }, peck: { how: "attack", look: [1, 0.3, 0], once: 28 }, flap: { how: "flap", look: [1, 0.3, 0] } } },
+  // it swims in the water of the bake; its middle stays at the origin. A sprint out of the water looks like a fish that flaps on a deck
+  clownfish: { species: "fish", swims: 2, opts: { variant: "clownfish", seed: 3, quality: "medium" }, clips: { idle: "scull", swim: "cruise", flap: "sprint" } },
   lion: { species: "lion", opts: { ...LION, quality: "high" }, clips: { idle: "idle", walk: "walk", run: "gallop", stalk: "stalk" } },
 };
 const DIR = "public/animals/real", FPS = 30, K = 20, W = 20; // W floats a bone
@@ -28,29 +33,32 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
   const r = RECIPES[name];
   if (!r) throw new Error(`no recipe "${name}", there are: ${Object.keys(RECIPES).join(", ")}`);
   const clips = {};
-  for (const [clip, how] of Object.entries(r.clips)) {
+  for (const [clip, c] of Object.entries(r.clips)) {
+    const { how, look, once } = typeof c === "string" ? { how: c } : c;
     let s = 7; Math.random = () => ((s = (s * 16807) % 2147483647) / 2147483647); // the same life every time
-    const a = await createAnimal(r.species, { ...r.opts, worker: false, heading: Math.PI / 2 }), D = a.render.dqs.data, n = D.length, take = 90 + K;
+    const a = await createAnimal(r.species, { ...r.opts, worker: false, heading: Math.PI / 2, ...(r.swims && { water: () => 2 * r.swims, ground: () => -9, position: { x: 0, y: r.swims, z: 0 } }) }), D = a.render.dqs.data, n = D.length, take = 90 + K;
     if (!Object.keys(clips).length) fs.writeFileSync(`${DIR}/${name}.animal`, Buffer.from(writeBake(a.data)));
-    if (STILL.includes(how)) a.play(how, { loop: true });
+    if (look) { a.lookAt({ x: a.position.x + look[0], y: look[1], z: a.position.z + look[2] }); find(a).idleList = [["tailFlick", 1, 0.4]]; } // no preening while it looks
+    if (STILL.includes(how)) once || a.play(how, how === "flap" ? { duration: 1e6 } : { loop: true }); // a looped flap ends in Infinity - Infinity on the ground
     else if (how !== "idle") a.move({ speed: how === "stalk" ? 0.45 : a.gears[how], heading: Math.PI / 2 });
     if (how === "stalk") a.play("attack");
     /** a stalking lion stays in the crouch of its attack and never charges */
     const live = () => { if (how === "stalk") for (const q of find(a).oneshots) if (q.name === "attack") q.tPhase = q.t - 1; a.update((r.slow ?? 1) / FPS); };
     for (let i = 0; i < ((how === "sleep" ? 300 : 90) / (r.slow ?? 1)); i++) live(); // up to speed first
-    const x0 = a.position.x, z0 = a.position.z, all = new Float32Array(n * take);
-    for (let f = 0; f < take; f++) { all.set(D, f * n); live(); }
+    const x0 = a.position.x, y0 = r.swims ? a.position.y : 0, z0 = a.position.z, all = new Float32Array(n * take);
+    for (let f = 0; f < take; f++) { if (once && f === K) a.play(how); all.set(D, f * n); live(); }
     const goes = (a.position.x - x0) / take;
     // back on the spot: a shift (x, z) of a bone adds half of (shift · its rotation) to its dual part; and one sign for a bone all along
     for (let f = 0; f < take; f++) for (let o = f * n; o < (f + 1) * n; o += W) {
-      const [x, y, z, w] = all.subarray(o, o + 4), tx = -x0 - goes * f, tz = -z0;
-      all[o + 4] += 0.5 * (w * tx - tz * y); all[o + 5] += 0.5 * (tz * x - tx * z); all[o + 6] += 0.5 * (w * tz + tx * y); all[o + 7] -= 0.5 * (tx * x + tz * z);
+      const [x, y, z, w] = all.subarray(o, o + 4), tx = -x0 - goes * f, ty = -y0, tz = -z0;
+      all[o + 4] += 0.5 * (w * tx + ty * z - tz * y); all[o + 5] += 0.5 * (w * ty + tz * x - tx * z); all[o + 6] += 0.5 * (w * tz + tx * y - ty * x); all[o + 7] -= 0.5 * (tx * x + ty * y + tz * z);
       if (f && all[o - n] * x + all[o - n + 1] * y + all[o - n + 2] * z + all[o - n + 3] * w < 0) for (let k = 0; k < 8; k++) all[o + k] *= -1;
     }
     // the length after which it looks most like its start, and the last K frames melt into those before the start
     const gap = (L) => { let m = 0; for (const q of [0, 3]) for (let i = 0; i < n; i += W) for (let k = 0; k < 8; k++) m += Math.abs(all[(K + q) * n + i + k] - all[(K + q + L) * n + i + k]); return m; };
-    const len = how === "idle" || STILL.includes(how) ? 90 : Array.from({ length: 74 }, (_, i) => i + 12).reduce((p, L) => (gap(L) < gap(p) * 0.97 ? L : p), 12), melt = Math.min(K, len >> 1);
+    const len = once ? once : how === "idle" || STILL.includes(how) ? 90 : Array.from({ length: 74 }, (_, i) => i + 12).reduce((p, L) => (gap(L) < gap(p) * 0.97 ? L : p), 12), melt = once ? 5 : Math.min(K, len >> 1);
     for (let j = len - melt; j < len; j++) for (let i = 0, u = (j - len + melt + 1) / (melt + 1); i < n; i++) all[(K + j) * n + i] += (all[(K + j - len) * n + i] - all[(K + j) * n + i]) * u;
+    if (!all.every(Number.isFinite)) throw new Error(`${name} ${clip}: a bone is lost`);
     fs.writeFileSync(`${DIR}/${name}_${clip}.dq`, Buffer.from(all.buffer, K * n * 4, len * n * 4));
     clips[clip] = { frames: len, speed: +goes.toFixed(5) };
     console.log(name, clip, a.data.nV, "vertices", n / W, "bones", len, "frames", (goes * FPS).toFixed(2), "m/s");

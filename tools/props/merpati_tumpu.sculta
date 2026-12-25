@@ -1,0 +1,2 @@
+# The block of wood the bird stands on in the training box: 0.34 x 0.26 m, 0.085 high
+block = box(0.34, 0.26, 0.085, z0=0) | bevel(all, 0.012, 2) | mat("wood_block", color=(0.74, 0.52, 0.33))

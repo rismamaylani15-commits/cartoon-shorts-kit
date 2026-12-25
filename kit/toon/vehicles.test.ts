@@ -10,6 +10,7 @@ assert(index.length, "no vehicle is baked");
 for (const name of index) {
   const b = fs.readFileSync(`public/vehicles/${name}.glb`), g = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()), nodes = g.nodes as Node[];
   if (name === "helicopter") { assert.equal(nodes.filter((n) => n.extras?.spin?.by === "time").length, 2, "a helicopter has two rotors that turn"); continue; }
+  if (["warship", "fishing_boat"].includes(name)) { assert(!nodes.some((n) => n.extras?.spin), `${name}: a ship has no wheels`); continue; }
   const wheels = nodes.filter((n) => n.extras?.spin?.by === "distance");
   assert(wheels.length >= 2, `${name}: no wheel turns`);
   for (const w of wheels) {

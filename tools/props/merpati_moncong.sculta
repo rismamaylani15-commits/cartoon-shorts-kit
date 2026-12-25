@@ -1,0 +1,9 @@
+# The nose of the bomb on its test stand, round the pivot at the origin: axis along Y, front at y = -0.75, 1.64 m wide; three cells (0.42 x 0.5 m, floor at z = -0.23) for three birds, the hole of the lens at z = -0.52, a tail cone behind
+body = cyl(0.82, 1.5, segs=72, axis=y) | cut(box(0.42, 0.9, 0.5, at=[(-0.47, -0.4, 0.02), (0, -0.4, 0.02), (0.47, -0.4, 0.02)])) | cut(cyl(0.17, 0.5, segs=40, axis=y, at=(0, -0.7, -0.53))) | mat("paint_olive", color=(0.42, 0.52, 0.30), roughness=0.4)
+liner = box(0.42, 0.88, 0.5, at=[(-0.47, -0.31, 0.02), (0, -0.31, 0.02), (0.47, -0.31, 0.02)]) | cut(box(0.392, 0.88, 0.472, at=[(-0.47, -0.34, 0.02), (0, -0.34, 0.02), (0.47, -0.34, 0.02)])) | mat("cell_cream", color=(0.98, 0.92, 0.76))
+band = cyl(0.835, 0.16, segs=72, axis=y, at=(0, 0.1, 0)) | mat("paint_yellow", color=(1, 0.76, 0.16), roughness=0.3)
+lip = torus(0.8, 0.045, segs=72, rings=12) | rot(90, 0, 0) | move(0, -0.75, 0) | mat("paint_yellow", color=(1, 0.76, 0.16), roughness=0.3)
+lens = torus(0.17, 0.028, segs=40, rings=10) | rot(90, 0, 0) | move(0, -0.75, -0.53) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)
+cone = loft([(0, [(0.82 * cos(k * pi / 24), 0.82 * sin(k * pi / 24)) for k in range(48)]), (0.7, [(0.34 * cos(k * pi / 24), 0.34 * sin(k * pi / 24)) for k in range(48)])]) | rot(-90, 0, 0) | move(0, 0.75, 0) | mat("paint_olive", color=(0.42, 0.52, 0.30), roughness=0.4)
+trunnion = cyl(0.12, 0.2, segs=24, axis=x, at=[(-0.88, 0, 0), (0.88, 0, 0)]) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)
+bolts = sphere(0.022, segs=10, rings=6, at=[(0.8 * cos(k * pi / 10), -0.78, 0.8 * sin(k * pi / 10)) for k in range(20)]) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)

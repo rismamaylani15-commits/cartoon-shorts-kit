@@ -1,0 +1,4 @@
+# A saw horse, 0.8 m along Y, 0.55 m high, a notch for something round
+beam = box(0.1, 0.8, 0.09, z0=0.46) | mat("wood_post", color=(0.55, 0.37, 0.23))
+legs = box(0.06, 0.06, 0.6, at=[(0, 0, 0)]) | rot(0, 16, 0) | move(-0.09, 0.3, 0.25) | add(box(0.06, 0.06, 0.6) | rot(0, -16, 0) | move(0.09, 0.3, 0.25)) | add(box(0.06, 0.06, 0.6) | rot(0, 16, 0) | move(-0.09, -0.3, 0.25)) | add(box(0.06, 0.06, 0.6) | rot(0, -16, 0) | move(0.09, -0.3, 0.25)) | mat("wood_post", color=(0.55, 0.37, 0.23))
+stops = box(0.1, 0.05, 0.14, z0=0.53, at=[(0, 0.2, 0), (0, -0.2, 0)]) | mat("wood_post", color=(0.55, 0.37, 0.23))

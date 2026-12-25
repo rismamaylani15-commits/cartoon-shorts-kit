@@ -1,0 +1,5 @@
+# The feeder: a hopper of glass with a brass foot, the spout at the origin, 0.55 m up to its lid
+hopper = loft([(0.12, [(0.05 * cos(k * pi / 12), 0.05 * sin(k * pi / 12)) for k in range(24)]), (0.26, [(0.17 * cos(k * pi / 12), 0.17 * sin(k * pi / 12)) for k in range(24)]), (0.5, [(0.17 * cos(k * pi / 12), 0.17 * sin(k * pi / 12)) for k in range(24)])]) | mat("paint_yellow", color=(1, 0.76, 0.16), roughness=0.3)
+lid = cyl(0.19, 0.05, segs=30, z0=0.5) | mat("paint_red", color=(0.86, 0.2, 0.16), roughness=0.3)
+spout = cyl(0.045, 0.14, segs=20, z0=0) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)
+flap = box(0.1, 0.1, 0.018, at=(0, 0, 0)) | mat("paint_red", color=(0.86, 0.2, 0.16), roughness=0.3)

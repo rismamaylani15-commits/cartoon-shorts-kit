@@ -1,0 +1,5 @@
+# The stand of the bomb nose: a round foot on the floor, a post, a fork; the pivot at z = 1.32
+foot = cyl(0.62, 0.1, segs=48, z0=0) | bevel(all, 0.02, 1) | mat("paint_red", color=(0.86, 0.2, 0.16), roughness=0.3)
+post = cyl(0.13, 0.34, segs=28, z0=0.1) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)
+fork = box(2.16, 0.24, 0.12, at=(0, 0, 0.44)) | add(box(0.12, 0.24, 1.0, at=[(-1.02, 0, 0.9), (1.02, 0, 0.9)])) | bevel(all, 0.02, 1) | mat("paint_red", color=(0.86, 0.2, 0.16), roughness=0.3)
+hubs = cyl(0.17, 0.14, segs=30, axis=x, at=[(-1.02, 0, 1.32), (1.02, 0, 1.32)]) | mat("paint_yellow", color=(1, 0.76, 0.16), roughness=0.3)

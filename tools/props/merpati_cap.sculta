@@ -1,0 +1,4 @@
+# A rubber stamp, 0.26 m high, the rubber at z = 0
+plate = box(0.24, 0.13, 0.03, z0=0) | mat("rubber", color=(0.75, 0.15, 0.15))
+block = box(0.26, 0.15, 0.05, z0=0.03) | bevel(all, 0.01, 1) | mat("wood_post", color=(0.55, 0.37, 0.23))
+grip = cyl(0.028, 0.12, segs=20, z0=0.08) | add(sphere(0.052, segs=22, rings=14, at=(0, 0, 0.22))) | mat("wood_dark", color=(0.36, 0.23, 0.16))

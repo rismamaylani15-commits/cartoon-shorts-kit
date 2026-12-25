@@ -1,0 +1,10 @@
+# The bomb cut open along its length, axis X, 7 m long, the nose at +X, open to -Y: a half shell 1.35 m in radius, ribs, a floor at z = -0.72, the wall of the lens at x = 2.7, the wall of the tail at x = -2.6
+shell = cyl(1.35, 5.4, segs=80, axis=x) | cut(cyl(1.25, 6, segs=80, axis=x)) | cut(box(8, 3, 4, at=(0, -1.55, 0))) | mat("paint_olive", color=(0.42, 0.52, 0.30), roughness=0.4)
+edge = box(5.4, 0.05, 0.11, at=[(0, -0.055, 1.3), (0, -0.055, -1.3)]) | mat("paint_yellow", color=(1, 0.76, 0.16), roughness=0.3)
+nose = loft([(2.7, [(1.35 * cos(k * pi / 18), 1.35 * sin(k * pi / 18)) for k in range(36)]), (3.05, [(1.2 * cos(k * pi / 18), 1.2 * sin(k * pi / 18)) for k in range(36)]), (3.3, [(0.86 * cos(k * pi / 18), 0.86 * sin(k * pi / 18)) for k in range(36)]), (3.42, [(0.46 * cos(k * pi / 18), 0.46 * sin(k * pi / 18)) for k in range(36)])]) | rot(0, 90, 0) | cut(cyl(0.34, 4, segs=44, axis=x, at=(3, 0, 0))) | mat("paint_yellow", color=(1, 0.76, 0.16), roughness=0.3)
+rim = torus(0.38, 0.06, segs=44, rings=12) | rot(0, 90, 0) | move(3.43, 0, 0) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)
+front = cyl(1.3, 0.08, segs=64, axis=x, at=(2.66, 0, 0)) | cut(cyl(0.42, 1, segs=44, axis=x, at=(2.7, 0, 0))) | mat("cell_cream", color=(0.98, 0.92, 0.76))
+back = cyl(1.3, 0.08, segs=64, axis=x, at=(-2.66, 0, 0)) | cut(cyl(0.12, 1, segs=24, axis=x, at=(-2.66, 0, -0.66))) | mat("cell_cream", color=(0.98, 0.92, 0.76))
+tail = loft([(0, [(1.35 * cos(k * pi / 18), 1.35 * sin(k * pi / 18)) for k in range(36)]), (1.3, [(0.5 * cos(k * pi / 18), 0.5 * sin(k * pi / 18)) for k in range(36)])]) | rot(0, -90, 0) | move(-2.7, 0, 0) | mat("paint_olive", color=(0.42, 0.52, 0.30), roughness=0.4)
+floor = box(5.3, 1.06, 0.06, z0=-0.78, at=(0, 0.52, 0)) | mat("wood_floor", color=(0.8, 0.58, 0.38))
+ribs = cyl(1.26, 0.09, segs=80, axis=x, at=[(-1.7, 0, 0), (-0.75, 0, 0), (1.75, 0, 0)]) | cut(cyl(1.15, 9, segs=80, axis=x)) | cut(box(8, 3, 4, at=(0, -1.5, 0))) | cut(box(8, 3, 1, at=(0, 0, -1.28))) | mat("cell_cream", color=(0.98, 0.92, 0.76))

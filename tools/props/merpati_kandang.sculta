@@ -1,0 +1,5 @@
+# A bird cage, 0.5 m wide, 0.62 m high with its ring, the floor at 0, a carrying ring at the top
+foot = cyl(0.262, 0.05, segs=40, z0=0) | cut(cyl(0.238, 1, segs=40)) | mat("paint_orange", color=(0.93, 0.42, 0.16), roughness=0.35)
+hoop = torus(0.25, 0.012, segs=40, rings=8, at=[(0, 0, 0.2), (0, 0, 0.36)]) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)
+wires = union([tube([(0.25 * cos(k * pi / 9), 0.25 * sin(k * pi / 9), 0.04), (0.25 * cos(k * pi / 9), 0.25 * sin(k * pi / 9), 0.36), (0.17 * cos(k * pi / 9), 0.17 * sin(k * pi / 9), 0.49), (0, 0, 0.55)], r=0.0065) for k in range(18)]) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)
+ring = torus(0.055, 0.011, segs=26, rings=8) | rot(90, 0, 0) | move(0, 0, 0.6) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)

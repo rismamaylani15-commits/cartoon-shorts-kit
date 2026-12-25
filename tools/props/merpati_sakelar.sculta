@@ -1,0 +1,3 @@
+# A switch box, 0.22 x 0.3 m, its back at y = 0, front to -Y; the lever turns on (0, -0.1, 0)
+case = box(0.22, 0.09, 0.3, at=(0, -0.045, 0)) | bevel(all, 0.012, 1) | mat("case_beige", color=(0.93, 0.88, 0.76))
+slot = box(0.05, 0.02, 0.2, at=(0, -0.088, 0)) | mat("dark", color=(0.15, 0.13, 0.17))

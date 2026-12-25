@@ -1,0 +1,2 @@
+# The floor of the bird cage, a disc of 0.47 m
+disc = cyl(0.236, 0.035, segs=40, z0=0) | mat("paint_orange", color=(0.93, 0.42, 0.16), roughness=0.35)

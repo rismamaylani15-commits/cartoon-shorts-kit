@@ -1,0 +1,4 @@
+# A stand for the toy ship, 1.12 m high, a round blue table top (the sea)
+post = cyl(0.05, 1.04, segs=20, z0=0) | add(cyl(0.24, 0.05, segs=32, z0=0)) | mat("wood_post", color=(0.55, 0.37, 0.23))
+sea = cyl(0.52, 0.07, segs=48, z0=1.04) | mat("sea_blue", color=(0.25, 0.6, 0.85), roughness=0.3)
+waves = torus(0.42, 0.014, segs=48, rings=8, at=(0, 0, 1.11)) | mat("foam_white", color=(0.95, 0.98, 1))

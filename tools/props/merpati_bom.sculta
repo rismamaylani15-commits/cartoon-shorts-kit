@@ -1,0 +1,6 @@
+# A bomb, 1.7 m along X, the nose at +X: a green body, a yellow nose, a tail with fins and a ring
+body = loft([(-0.55, [(0.13 * cos(k * pi / 16), 0.13 * sin(k * pi / 16)) for k in range(32)]), (-0.2, [(0.25 * cos(k * pi / 16), 0.25 * sin(k * pi / 16)) for k in range(32)]), (0.4, [(0.27 * cos(k * pi / 16), 0.27 * sin(k * pi / 16)) for k in range(32)])]) | rot(0, 90, 0) | mat("paint_olive", color=(0.42, 0.52, 0.30), roughness=0.4)
+nose = loft([(0.4, [(0.27 * cos(k * pi / 16), 0.27 * sin(k * pi / 16)) for k in range(32)]), (0.62, [(0.235 * cos(k * pi / 16), 0.235 * sin(k * pi / 16)) for k in range(32)]), (0.78, [(0.15 * cos(k * pi / 16), 0.15 * sin(k * pi / 16)) for k in range(32)]), (0.86, [(0.03 * cos(k * pi / 16), 0.03 * sin(k * pi / 16)) for k in range(32)])]) | rot(0, 90, 0) | mat("paint_yellow", color=(1, 0.76, 0.16), roughness=0.3)
+band = cyl(0.275, 0.07, segs=40, axis=x, at=(0.1, 0, 0)) | mat("paint_red", color=(0.86, 0.2, 0.16), roughness=0.3)
+fins = box(0.42, 0.62, 0.025, at=(-0.68, 0, 0)) | add(box(0.42, 0.025, 0.62, at=(-0.68, 0, 0))) | mat("paint_orange", color=(0.93, 0.42, 0.16), roughness=0.35)
+ring = cyl(0.33, 0.12, segs=44, axis=x, at=(-0.8, 0, 0)) | cut(cyl(0.305, 1, segs=44, axis=x, at=(-0.8, 0, 0))) | mat("paint_orange", color=(0.93, 0.42, 0.16), roughness=0.35)

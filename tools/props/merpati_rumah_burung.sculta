@@ -1,0 +1,5 @@
+# A dovecote on a post, 2.3 m high: a white box with six round holes, a red roof, ledges; front to -Y
+post = box(0.14, 0.14, 1.5, z0=0) | mat("wood_post", color=(0.55, 0.37, 0.23))
+box_ = box(0.8, 0.5, 0.6, z0=1.42) | cut(cyl(0.085, 0.4, segs=26, axis=y, at=[(-0.25, -0.2, 1.83), (0, -0.2, 1.83), (0.25, -0.2, 1.83), (-0.25, -0.2, 1.57), (0, -0.2, 1.57), (0.25, -0.2, 1.57)])) | mat("wood_white", color=(0.95, 0.93, 0.88))
+ledge = box(0.86, 0.12, 0.025, at=[(0, -0.29, 1.7), (0, -0.29, 1.44)]) | mat("wood_post", color=(0.55, 0.37, 0.23))
+roof = extrude2d([(-0.4, 0), (0.4, 0), (0, 0.36)], -0.52, 0.52) | rot(90, 0, 90) | move(0, 0, 2.02) | mat("paint_red", color=(0.86, 0.2, 0.16), roughness=0.3)

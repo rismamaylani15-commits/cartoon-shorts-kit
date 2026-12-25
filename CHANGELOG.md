@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11 (2026-12-25)
+- New short: `shorts/merpati_bom/` (Project Pigeon: three birds that steer a bomb). New Sculta models `merpati_*`.
+- New realistic animals: `pigeon` (our own species, bred from the crow of procedural-animals: `kit/toon/pigeon.mjs`) and `clownfish`. A clip of `bake_real.mjs` can keep its eyes on a point (`look`), run once (`once`), and an animal can swim (`swims`).
+- New vehicles `warship` (built with the mesh builder of threejs-worldgen, which has none of this size) and `fishing_boat` (its own). Ships now come from threejs-worldgen like the other vehicles.
+
 ## 1.10 (2026-12-25)
 - New short: `shorts/cermin_matahari/` (the giant mirrors of a town without sun). New Sculta models `cermin_*`.
 - New vehicle `helicopter`, built with the mesh builder of threejs-worldgen (the library has none); `drive()` turns its rotors by the second. New town `alpine`.

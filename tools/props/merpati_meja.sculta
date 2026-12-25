@@ -1,0 +1,6 @@
+# The long table of the generals, 2.7 x 1.0 m, 0.72 m high, green cloth with a gold edge
+top = box(2.7, 1.0, 0.07, z0=0.65) | bevel(all, 0.02, 2) | mat("wood_dark", color=(0.36, 0.23, 0.16))
+cloth = box(2.5, 0.8, 0.012, z0=0.715) | mat("cloth_green", color=(0.2, 0.5, 0.38))
+gold = box(2.56, 0.86, 0.008, z0=0.714) | mat("cloth_gold", color=(0.95, 0.76, 0.32))
+legs = box(0.13, 0.13, 0.66, z0=0, at=[(-1.2, -0.38, 0), (1.2, -0.38, 0), (-1.2, 0.38, 0), (1.2, 0.38, 0)]) | bevel(all, 0.02, 1) | mat("wood_dark", color=(0.36, 0.23, 0.16))
+apron = box(2.5, 0.05, 0.14, z0=0.51, at=[(0, -0.42, 0), (0, 0.42, 0)]) | mat("wood_dark", color=(0.36, 0.23, 0.16))

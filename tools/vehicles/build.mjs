@@ -11,6 +11,7 @@ import * as THREE from "three";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 import { helicopter } from "./helicopter.mjs";
+import { warship } from "./warship.mjs";
 
 /** type, params and seed go to buildVehicle(); color = the body paint (left out: the first of the model's own palette) */
 const VEHICLES = [
@@ -27,6 +28,9 @@ const VEHICLES = [
   { name: "diesel_loco", type: "train", params: { car: "locomotive", traction: "diesel" }, seed: 2, color: "#c8452e" },
   /** our own, from worldgen's mesh builder: helicopter.mjs */
   { name: "helicopter", type: "helicopter", params: {}, seed: 1 },
+  /** our own as well: warship.mjs */
+  { name: "warship", type: "warship", params: {}, seed: 1 },
+  { name: "fishing_boat", type: "fishing-boat", params: { outriggers: true }, seed: 2, color: "#3f7fa8" },
 ];
 const COMMIT = "625146f", ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../.."), SRC = path.join(ROOT, "out/worldgen"), OUT = path.join(ROOT, "public/vehicles");
 const git = (...a) => execFileSync("git", ["-C", SRC, ...a], { stdio: ["ignore", "pipe", "inherit"] });
@@ -42,7 +46,7 @@ await build({
 });
 const W = await import(pathToFileURL(path.join(ROOT, "out/worldgen_vehicles.mjs")));
 
-const buildVehicle = (type, params, seed) => (type === "helicopter" ? helicopter(W) : W.buildVehicle(type, params, seed));
+const buildVehicle = (type, params, seed) => (type === "helicopter" ? helicopter(W) : type === "warship" ? warship(W) : W.buildVehicle(type, params, seed));
 
 globalThis.FileReader ??= class { readAsArrayBuffer(b) { b.arrayBuffer().then((r) => { this.result = r; this.onloadend(); }); } }; // the exporter wants the browser's
 const hex = (c) => "#" + c.getHexString();
