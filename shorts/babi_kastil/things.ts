@@ -15,10 +15,11 @@ const TAU = 2 * Math.PI, frac = (v: number) => v - Math.floor(v), alpha = (m: TH
 
 /** a bed of flames w wide (x), d deep (z), h high; at(t, power 0..1) */
 export const blaze = (w: number, d: number, h: number, n = 90, seed = 5) => {
-  const f = balls(n, flameMat(h * 1.05), "#7a1a10"), r = rng(seed), S = Array.from({ length: n }, () => [r(), r() - 0.5, r() - 0.5, 0.7 + 0.6 * r(), r()]), gust = noise({ seed, freq: 0.7 }), flick = noise({ seed: seed + 1, freq: 0.9 }), g = f.g;
+  const f = balls(n, flameMat(h * 1.05), "#7a1a10"), r = rng(seed), S = Array.from({ length: n }, () => [r(), r() - 0.5, r() - 0.5, 0.7 + 0.6 * r(), r()]), P = f.im.geometry.attributes.position, gust = noise({ seed, freq: 0.7 }), flick = noise({ seed: seed + 1, freq: 0.9 }), g = f.g;
+  for (let i = 0; i < P.count; i++) { const y = P.getY(i), k = y > 0 ? 1 - 0.62 * y ** 0.8 : 1; P.setXYZ(i, P.getX(i) * k, y > 0 ? y * 1.75 : y * 0.8, P.getZ(i) * k); } // a ball drawn out to a tongue of flame
   return Object.assign(g, { at: (t: number, power: number) => { g.visible = power > 0.01; S.forEach(([a, x, z, s, q], i) => {
     const k = frac(a + t * (0.95 + 0.4 * q)), H = h * power * (0.55 + 0.45 * Math.cos(x * 2.6)), sway = 0.16 * k * gust(x * 3 + t * 1.8, i * 0.3);
-    f.set(i, [x * w * (1 - 0.5 * k) + sway, H * k, z * d * (1 - 0.4 * k)], s * 0.17 * Math.sqrt(w * h) * 0.55 * Math.sin(Math.PI * k ** 0.6) * power * (1 - 0.55 * k) * (1 + 0.3 * flick(i * 3.1, t * 2)), 2.3, 0.02); }); } });
+    f.set(i, [x * w * (1 - 0.5 * k) + sway, H * k, z * d * (1 - 0.4 * k)], s * 0.17 * Math.sqrt(w * h) * 0.55 * Math.sin(Math.PI * k ** 0.6) * power * (1 - 0.55 * k) * (1 + 0.3 * flick(i * 3.1, t * 2)), 1.5, 0.018); }); } });
 };
 /** smoke that rolls out of `from` and climbs along `dir` (m); at(t, power) */
 export const fume = (from: V3, dir: V3, s = 0.5, n = 14, o: { top?: string; low?: string; rate?: number; seed?: number } = {}) => {
@@ -45,7 +46,7 @@ export const smell = (path: V3[], width = 0.3, len = 0.5) => {
 export const FALL = { g: 15, layers: 13 };
 export const stones = (foot: V3, out: [number, number]) => {
   const g = new THREE.Group(), r = rng(31), n = FALL.layers * 4, L = Math.hypot(...out), o: [number, number] = [out[0] / L, out[1] / L], B = Array.from({ length: n }, (_, i) => {
-    const l = Math.floor(i / 4), q = i % 4, p: V3 = [(q % 2 ? 0.75 : -0.75), l + 0.5, q < 2 ? 0.75 : -0.75], u = l / FALL.layers, far = 0.7 + 3.9 * u + 1.2 * (r() - 0.5), side = 2.6 * (r() - 0.5) * (0.6 + 0.6 * u), s = 0.62 + 0.36 * r(), m = thing("batu", [0, 0, 0], 0, 1, 2.4); g.add(m);
+    const l = Math.floor(i / 4), q = i % 4, p: V3 = [(q % 2 ? 0.75 : -0.75), l + 0.5, q < 2 ? 0.75 : -0.75], u = l / FALL.layers, far = 0.7 + 3.9 * u + 1.2 * (r() - 0.5), side = 2.6 * (r() - 0.5) * (0.6 + 0.6 * u), s = 0.62 + 0.36 * r(), m = new THREE.Group().add(thing("batu", [0, 0, 0], 0, 1, 2.4)); if (l === FALL.layers - 1) for (const [a, b] of [[0.45, 0.45], [-0.45, 0.45], [0.45, -0.45]]) m.add(thing("merlon", [Math.sign(p[0]) * a, 0.5, Math.sign(p[2]) * b], 0, 1, 2.4)); else if (q === 0 && (l === 4 || l === 9)) m.add(thing("merlon_gelap", [0, 0, 0.62], 0, 1, 2.4)); g.add(m);
     return { m, p, s, end: [o[0] * far + o[1] * side + p[0] * 0.4, 0.3 * s + 0.95 * Math.max(0, 1 - far / 4.2) * (0.35 + 0.65 * r()), o[1] * far - o[0] * side + p[2] * 0.4] as V3, rot: [r() * 5 - 2.5, r() * 5, r() * 5 - 2.5] as V3, late: 0.05 * r() };
   }), axis = new THREE.Vector3(o[1], 0, -o[0]);
   g.position.set(...foot);
@@ -57,12 +58,13 @@ export const stones = (foot: V3, out: [number, number]) => {
 // ---------- the toy tower ----------
 export const CUBE = 0.17, TOYS = ["#ffc935", "#3f8fe0", "#f28a2e", "#58b36a", "#e2564a"];
 /** five blocks and a battlement on the point `foot`. at(t, pull, hand): the lowest block leaves with the hand at `pull` (s), the rest comes down */
-export const toyTower = (foot: V3, floor: number) => {
-  const g = new THREE.Group(), r = rng(8), l = TOYS.map((c, i) => { const m = thing("kubus", [0, 0, 0], 0, 1, 3, { toy: toon({ color: c, spec: 0.5 }) }); g.add(m); return { m, i, vx: 0.2 + 0.3 * i + 0.25 * r(), vz: 0.9 * (r() - 0.3), w: 3 + 5 * r() }; }), top = thing("mainan_atas", [0, 0, 0], 0, 1, 3); g.add(top); l.push({ m: top, i: 5, vx: 1.9, vz: 0.5, w: 7 });
-  return Object.assign(g, { at: (t: number, pull: number, hand: V3 | null) => l.forEach(({ m, i, vx, vz, w }) => {
+/** where each block comes to rest from the foot: on the table, in the picture */ const REST_AT: [number, number][] = [[0, 0], [-0.03, 0.02], [0.13, 0.08], [-0.27, 0.12], [-0.08, 0.25], [0.12, 0.29]];
+export const toyTower = (foot: V3) => {
+  const g = new THREE.Group(), l = TOYS.map((c, i) => { const m = thing("kubus", [0, 0, 0], 0, 1, 3, { toy: toon({ color: c, spec: 0.5 }) }); g.add(m); return { m, i, }; }), top = thing("mainan_atas", [0, 0, 0], 0, 1, 3); g.add(top); l.push({ m: top, i: 5 });
+  return Object.assign(g, { at: (t: number, pull: number, hand: V3 | null) => l.forEach(({ m, i }) => {
     const y0 = foot[1] + CUBE * (i + 0.5); if (i === 0) { if (hand) m.position.set(...hand); else m.position.set(foot[0], y0, foot[2]); m.rotation.set(0, 0.12, 0); return; }
-    const a = Math.max(0, t - pull), d = Math.min(CUBE, 4.9 * a * a), T = Math.max(0, a - 0.16 - 0.02 * i), x = foot[0] + vx * T, z = foot[2] + vz * T, on = Math.abs(x - TABLE_X) < 0.62 && z < foot[2] + 0.3, base = (on && i < 3 ? foot[1] : floor) + CUBE / 2, y = y0 - d + 0.5 * T - 4.9 * T * T, land = y < base, stop = land ? Math.min(T, 0.25 + Math.sqrt((2 * (y0 - base)) / 9.8)) : T;
-    m.position.set(foot[0] + vx * stop, Math.max(base, y), foot[2] + vz * stop); m.rotation.set(0, 0.1 * i, -Math.min(w * stop, Math.round((w * 0.6) / (Math.PI / 2)) * (Math.PI / 2) + (land ? 0 : 9))); }) });
+    const a = Math.max(0, t - pull), d = Math.min(CUBE, 4.9 * a * a), T = Math.max(0, a - 0.16 - 0.02 * i), base = foot[1] + CUBE / 2, fall = Math.sqrt((y0 - CUBE - base + 0.02) / 4.9) + 0.06, k = clamp(T / fall), hop = 0.07 * Math.abs(Math.sin(clamp((T - fall) / 0.3) * Math.PI)), y = mix(y0 - d, base, k * k);
+    m.position.set(foot[0] + REST_AT[i][0] * k, y + hop, foot[2] + REST_AT[i][1] * k); m.rotation.set(0, 0.1 * i + 0.5 * k * (i % 2 ? 1 : -1), (i % 2 ? -1 : 1) * (Math.PI / 2) * (i === 5 ? 1 : i > 2 ? 2 : 1) * k); }) });
 };
 /** the middle of the table under the toy */ export const TABLE_X = -0.9;
 /** a thing worn on the head of person p; dy = how high its brow sits */

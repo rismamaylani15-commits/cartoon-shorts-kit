@@ -19,7 +19,7 @@ const clouds = (g: THREE.Object3D, n: number, d: number, y: number) => { for (le
 const keep = (p: V3, flag: string) => { const g = new THREE.Group().add(thing("benteng", [0, 0, 0], 0, 1, 3)); for (const [x, z] of [[-3.85, 3.85], [-3.85, -3.85], [3.85, -3.85]]) g.add(thing("panji", [x, 12.6, z], 0.3, 1, 2.4, { flag_blue: toon({ color: flag }) })); g.position.set(...p); return g; };
 const field = (o: { war: boolean }) => {
   const H = hills({ seed: 6, at: [0, -6], flat: 24, rise: 46, h: 9 }), g = new THREE.Group().add(skyDome()); clouds(g, 10, 175, 36);
-  g.add(lawn({ preset: o.war ? "toonMeadow" : "lawn", at: [0, -5], r: 22, h: o.war ? 0.19 : 0.13, thick: 2.4, height: H, flowers: o.war ? 0.3 : 0.2, bare: (x, z) => (Math.abs(x) < 5.8 && z < -9.2 && z > -21) || Math.hypot(x - LUBANG[0], z - LUBANG[2] + 1.6) < (o.war ? 2.3 : 0) }));
+  g.add(lawn({ preset: "toonMeadow", at: [0, -5], r: 22, h: 0.19, thick: 2.4, height: H, flowers: o.war ? 0.3 : 0.2, bare: (x, z) => (Math.abs(x) < 5.8 && z < -9.2 && z > -21) || Math.hypot(x - LUBANG[0], z - LUBANG[2] + 1.6) < (o.war ? 2.3 : 0) }));
   // taller tufts in the damp at the foot of the walls, and here and there on the field
   const hide = (x: number, z: number) => (Math.abs(x) < 5.3 && z < -9.6 && z > -20.4) || (o.war && Math.hypot(x - LUBANG[0], z - LUBANG[2] + 1.6) < 2.5) || Math.hypot(x - PIG0[0], z - PIG0[2] - 0.8) < 1.5;
   g.add(grass(620, 12, (i, r) => { let x = 0, z = 0; do { if (i < 260) { const u = r(); x = u < 0.6 ? -5.4 + 10.8 * r() : (r() < 0.5 ? -1 : 1) * (5.35 + 0.3 * r()); z = u < 0.6 ? -9.5 + 0.35 * r() : -20 + 10.4 * r(); } else { const a = r() * 2 * PI, d = 1.8 + 15 * Math.sqrt(r()); x = Math.sin(a) * d; z = -3 + Math.cos(a) * d; } } while (hide(x, z)); return { p: [x, H(x, z), z], h: (i < 260 ? 0.34 : 0.26) + 0.2 * r() }; }));
@@ -35,9 +35,10 @@ const camp = (g: THREE.Group) => {
   // the mine: a heap of earth, a timber mouth
   const soil = { color: "#a8744c", shade: "#6e4632" }; for (const [p, s, q] of [[[2.4, 0.1, -5.7], [2.6, 2.85, 2.2], 4], [[0.75, 0, -3.6], [1.15, 1.35, 1.2], 7], [[4.85, 0, -4.7], [1.2, 1.5, 1.2], 9]] as [V3, V3, number][]) { mine.add(rock(p, s, q, soil)); }
   const mouth = quiet(new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.9), toon({ color: "#1d1216", glow: 1, fog: 0 }))); mouth.position.set(...MOUTH); mine.add(thing("lubang", LUBANG, 0, 1, 2.8), mouth);
+  g.add(grass(150, 17, (_, r) => ({ p: [LUBANG[0] - 1.1 + 2.2 * r(), 0, LUBANG[2] + 0.12 + 0.75 * r()], h: 0.12 + 0.1 * r() })));
   const arms = TREB.map((p, i) => { const a = new THREE.Group(), l = thing("lengan", [0, 0, 0], PI, 1, 2.8), w = thing("beban", [0, 0, 0], 0, 1, 2.6); a.add(l); a.position.set(0, 3, 0); const t = new THREE.Group().add(thing("rangka", [0, 0, 0], 0, 1, 2.6), a, w); t.position.set(...p); t.rotation.y = i ? -0.32 : -0.16; g.add(t, contact(p[0], p[2], 1.9, 0.02, 0.3, 2.2)); return { a, w, t }; });
   g.add(thing("tenda", [-4.6, 0, 1.2], 0.5, 1, 2.4), contact(-4.6, 1.2, 1.9, 0.02, 0.3, 1.8), thing("tenda", [10.2, 0, -4.4], -0.5, 1, 2.4, { tent_red: toon({ color: "#e0913a" }) }), contact(10.2, -4.4, 1.9, 0.02, 0.3, 1.8), thing("tenda", [-9.4, 0, -1.6], 0.6, 1, 2.2, { tent_red: toon({ color: "#4f9a58" }) }));
-  g.add(thing("panji", [-5.6, 0, -1.4], 0.2, 1, 2.4, { flag_blue: toon({ color: "#d23a2e" }) }), thing("panji", [5.0, 0, -1.6], -0.2, 1, 2.4, { flag_blue: toon({ color: "#d23a2e" }) }));
+  g.add(thing("panji", [-5.6, 0, -1.4], 0.2, 1, 2.4, { flag_blue: toon({ color: "#d23a2e" }) }), thing("panji", [9.4, 0, -8.6], -0.2, 1, 2.4, { flag_blue: toon({ color: "#d23a2e" }) }));
   return { arms, mouth, mine };
 };
 /** the long arm of a trebuchet at angle a over the ground (it points away from the castle at 0) */
@@ -52,13 +53,13 @@ export interface Camp { arms: Arm[]; mouth: THREE.Mesh; mine: THREE.Object3D; su
 const RINGS: [string, number][] = [["cincin", 0], ["celah", 1], ["cincin", 3], ["cincin", 4], ["cincin", 5], ["cincin", 6], ["celah", 7], ["cincin", 9], ["cincin", 10], ["cincin", 11], ["mahkota", 12]];
 const round = (g: THREE.Group) => RINGS.map(([n, y]) => { const m = thing(n, [SUDUT[0], y, SUDUT[2]], n === "cincin" ? y * 1.3 : 0, 1, 2.8); g.add(m); return { m, y }; });
 export const runtuh = () => {
-  const g = field({ war: true }), c = camp(g), broken = stones(SUDUT, OUT), k = keep(KEEP, "#3f6cc0"), rings = round(g), slit = quiet(new THREE.Mesh(new THREE.PlaneGeometry(0.6, 1.42), toon({ color: "#8fc6ee", glow: 1, fog: 0 }))), dark = quiet(new THREE.Mesh(new THREE.CylinderGeometry(1.28, 1.28, 12, 30), toon({ color: "#4a3530", glow: 0.7 }))); broken.at(99, 0.16);
-  const scaf = thing("perancah", [SUDUT[0] + 3.0, 0, SUDUT[2] + 0.6], PI / 2 - 0.2, 1, 2.6), toy = toyTower(TOY, 0); g.add(k, broken, slit, dark, scaf, thing("meja", [-0.9, 0, TOY[2] + 0.02], 0, 1, 2.8), contact(-0.9, TOY[2], 0.8, 0.02, 0.32, 0.5), toy);
+  const g = field({ war: true }), c = camp(g), broken = stones(SUDUT, OUT), k = keep(KEEP, "#3f6cc0"), rings = round(g), slit = quiet(new THREE.Mesh(new THREE.PlaneGeometry(0.6, 1.42), toon({ color: "#1d1216", glow: 1, fog: 0 }))), dark = quiet(new THREE.Mesh(new THREE.CylinderGeometry(1.28, 1.28, 12, 30), toon({ color: "#4a3530", glow: 0.7 }))); broken.at(99, 0.16);
+  const scaf = thing("perancah", [SUDUT[0] + 3.0, 0, SUDUT[2] + 0.6], PI / 2 - 0.2, 1, 2.6), toy = toyTower(TOY); g.add(k, broken, slit, dark, scaf, thing("meja", [-0.9, 0, TOY[2] + 0.02], 0, 1, 2.8), contact(-0.9, TOY[2], 0.8, 0.02, 0.32, 0.5), toy);
   slit.position.set(SLIT[0], SLIT[1], SLIT[2] - 0.5); dark.position.set(SUDUT[0], 6, SUDUT[2]); g.userData = { ...c, broken, rings, slit, dark, scaf, toy }; return g;
 };
 export interface Ruin extends Camp { rings: { m: THREE.Object3D; y: number }[]; slit: THREE.Mesh; dark: THREE.Mesh; scaf: THREE.Object3D; toy: ReturnType<typeof toyTower> }
 export const kini = () => {
-  const g = field({ war: false }), k = keep(KEEP, "#e2564a"), rings = round(g); g.add(k, thing("papan", [0.32, 0, -4.4], 0, 1.35, 2.6), contact(0.32, -4.4, 0.8, 0.02, 0.3, 0.3));
+  const g = field({ war: false }), k = keep(KEEP, "#e2564a"), rings = round(g), floor = quiet(new THREE.Mesh(new THREE.CylinderGeometry(1.28, 1.28, 11.6, 30), toon({ color: "#5a4034", glow: 0.5 }))); floor.position.set(SUDUT[0], 5.8, SUDUT[2]); g.add(k, floor, thing("papan", [0.32, 0, -4.4], 0, 1.35, 2.6), contact(0.32, -4.4, 0.8, 0.02, 0.3, 0.3));
   // a rope on posts keeps the visitors off the walls
   const N = 13, X = (i: number) => -7.2 + i * 1.2; for (let i = 0; i < N; i++) g.add(thing("rambu", [X(i), 0, -5.6], 0, 1, 2.2)); const rope = Array.from({ length: (N - 1) * 8 + 1 }, (_, i) => { const u = (i % 8) / 8; return new THREE.Vector3(X(0) + (i / 8) * 1.2, 0.66 - 0.72 * u * (1 - u), -5.6); }); g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rope), 220, 0.02, 8), toon({ color: "#c9382e" })));
   g.add(plant("apple", { at: [5.6, 0, -4.4], h: 3.6, k: 0.2, seed: 3 }), plant("maple", { at: [-8.6, 0, -5.4], h: 5.6, k: 0.3, seed: 6 })); g.userData = { rings }; return g;

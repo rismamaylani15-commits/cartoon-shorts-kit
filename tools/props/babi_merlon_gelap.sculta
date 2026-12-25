@@ -1,0 +1,2 @@
+# The dark of an arrow slit on a lump, 0.3 m wide, its middle on the origin
+slot = box(0.3, 0.28, 0.96) | mat("dark", color=(0.15, 0.13, 0.17))

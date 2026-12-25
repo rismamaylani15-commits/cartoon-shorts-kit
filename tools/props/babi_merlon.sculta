@@ -1,0 +1,2 @@
+# One merlon of the broken turret, from z 0
+top = box(0.6, 0.6, 0.75, z0=0) | mat("castle", color=(1.0, 0.95, 0.84))
