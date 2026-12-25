@@ -1,0 +1,5 @@
+# One of the eighteen slides seen from inside the lock, 13 m long, lying along Y: an iron fin 1.7 m high (z = 0 its inner edge) and 0.2 m thick; one deep true notch at y = 0, three shallow false ones beside it, a bent end towards -Y where the key presses
+_n = box(1, 0.62, 1.04, z0=-0.1) | add(box(1, 0.62, 0.42, z0=-0.1, at=[(0, -1.7, 0), (0, 1.5, 0), (0, 3.1, 0)]))
+fin = box(0.2, 13, 1.7, z0=0) | cut(_n) | bevel(sharp, 0.025) | mat("blade_iron", color=(0.36, 0.46, 0.64), metallic=1, roughness=0.3)
+lip = box(0.21, 0.09, 0.9, z0=0, at=[(0, -0.36, 0), (0, 0.36, 0)]) | mat("brass", color=(0.8, 0.56, 0.24), metallic=1)
+toe = box(0.42, 0.34, 0.9, z0=0.1, at=(0, -6.4, 0)) | bevel(all, 0.04) | mat("steel", color=(0.7, 0.74, 0.82), metallic=1)

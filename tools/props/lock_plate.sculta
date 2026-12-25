@@ -1,0 +1,3 @@
+# The locking plate seen from inside the lock: a steel ring round the Y axis, 3.55 to 4.75 m radius, 0.4 m thick, with eighteen slots in which the slides run
+plate = pipe(4.75, 3.55, 0.4, segs=144) | cut(box(0.36, 2, 1.2, z0=3.85) | rot(0, 0, 0) | rot(-90, 0, 0) | radial(18)) | rot(90, 0, 0) | mat("steel", color=(0.66, 0.7, 0.8), metallic=1)
+rim_ = torus(3.56, 0.13, segs=120, rings=14) | rot(90, 0, 0) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)

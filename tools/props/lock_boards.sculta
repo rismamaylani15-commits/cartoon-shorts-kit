@@ -1,0 +1,9 @@
+# The lock between two boards, 0.62 m wide, 0.62 m tall, standing on its foot, front to -Y: the front board has a round hole (0.047 m radius, its middle at z = 0.36) through which only the keyhole shows; iron straps, screws under red seals
+_h = cyl(0.05, 0.4, segs=48, axis=y, at=(0, 0, 0.36))
+front = box(0.56, 0.045, 0.52, z0=0.08, at=(0, -0.075, 0)) | cut(_h) | mat("oak_board", color=(0.74, 0.48, 0.28))
+back = box(0.56, 0.045, 0.52, z0=0.08, at=(0, 0.075, 0)) | mat("oak_board", color=(0.62, 0.38, 0.22))
+sides = box(0.05, 0.11, 0.5, z0=0.09, at=[(-0.245, 0, 0), (0.245, 0, 0)]) | add(box(0.5, 0.11, 0.05, at=(0, 0, 0.575))) | mat("beam_wood", color=(0.5, 0.31, 0.2))
+foot = box(0.7, 0.34, 0.08, z0=0) | bevel(top, 0.015) | mat("beam_wood", color=(0.5, 0.31, 0.2))
+straps = box(0.6, 0.2, 0.045, at=[(0, 0, 0.17), (0, 0, 0.53)]) | cut(box(0.57, 0.18, 1, at=(0, 0, 0.4))) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+ring_ = pipe(0.064, 0.05, 0.02, segs=48) | rot(90, 0, 0) | move(0, -0.102, 0.36) | mat("brass", color=(0.8, 0.56, 0.24), metallic=1)
+seals = cyl(0.026, 0.014, segs=20, axis=y, at=[(-0.23, -0.108, 0.17), (0.23, -0.108, 0.17), (-0.23, -0.108, 0.53), (0.23, -0.108, 0.53)]) | add(sphere(0.012, segs=12, rings=8, at=[(-0.23, -0.114, 0.17), (0.23, -0.114, 0.17), (-0.23, -0.114, 0.53), (0.23, -0.114, 0.53)])) | mat("wax_red", color=(0.78, 0.14, 0.14), roughness=0.3)
