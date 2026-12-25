@@ -44,7 +44,7 @@ export const laut = () => {
 
 // ---------- the meeting room ----------
 /** the pivot of the bomb nose; the middle of the toy ship; how far the nose turns to point at it; the table */
-export const RIG: V3 = [1.9, 1.32, -0.7], TOY: V3 = [3.55, 1.27, 1.75], AIM = Math.atan2(TOY[0] - RIG[0], TOY[2] - RIG[2]), TABLE: V3 = [-1.25, 0, -0.2], TOP = 0.727, WINDOW: V3 = [-2.75, 1.75, -2.98], BIRD = 1.05, PAPER: V3 = [-1.25, TOP + 0.006, -0.42];
+export const RIG: V3 = [1.9, 1.32, -0.7], TOY: V3 = [3.55, 1.27, 1.75], AIM = Math.atan2(TOY[0] - RIG[0], TOY[2] - RIG[2]), TABLE: V3 = [-1.25, 0, -0.2], TOP = 0.727, WINDOW: V3 = [-2.75, 1.75, -2.96], BIRD = 1.05, PAPER: V3 = [-1.12, TOP + 0.006, -0.46];
 /** a point of the nose (its own metres, front to +Z) in the room, when it is turned by yaw */
 export const onRig = (p: V3, yaw: number): V3 => [RIG[0] + p[0] * Math.cos(yaw) + p[2] * Math.sin(yaw), RIG[1] + p[1], RIG[2] - p[0] * Math.sin(yaw) + p[2] * Math.cos(yaw)];
 export const CELL_X = [-0.47, 0, 0.47], cell = (i: number): V3 => [CELL_X[i], -0.232, 0.466], LENS: V3 = [0, -0.53, 0.765];
@@ -52,7 +52,7 @@ const signal = (c: string, glow: number) => ({ signal: toon({ color: c, glow, sp
 /** a lamp that is dark, green or red: set(0 | 1 | 2) */
 const lamp = (p: V3, s: number) => { const g = new THREE.Group(), L = [thing("lampu", [0, 0, 0], 0, s, 2.6, signal("#8f9a92", 0)), thing("lampu", [0, 0, 0], 0, s, 2.6, signal("#4dff7a", 0.9)), thing("lampu", [0, 0, 0], 0, s, 2.6, signal("#ff3b30", 0.9))]; g.add(...L); g.position.set(...p); return Object.assign(g, { set: (k: number) => L.forEach((l, i) => (l.visible = i === k)) }); };
 export const moncong = (pics: ("ship" | "cloud")[] = ["ship", "ship", "ship"]) => {
-  const g = new THREE.Group().add(thing("moncong", [0, 0, 0], 0, 1, 2.8)), fins = [0, 1, 2, 3].map((k) => { const a = new THREE.Group(), f = thing("kemudi", [0, 0.56, -1.02], 0, 1.5); a.rotation.z = (k * PI) / 2; a.add(f); g.add(a); return f; });
+  const g = new THREE.Group().add(thing("moncong", [0, 0, 0], 0, 1, 2.8)), fins = [0, 1, 2, 3].map((k) => { const a = new THREE.Group(), f = thing("kemudi", [0, 0.56, -1.02], 0, 1.5); a.rotation.z = (k * PI) / 2 + PI / 4; a.add(f); g.add(a); return f; });
   const doors = CELL_X.map((x, i) => { const h = new THREE.Group(), s = pane(0.36, 0.41, pics[i], "cloud", { zoom: 0.66 }); h.position.set(x, 0.252, 0.745); s.position.set(0, -0.23, 0); h.add(thing("layar", [0, -0.23, 0], 0, 1, 2.4), s); g.add(h); return { h, s }; });
   const lamps = CELL_X.map((x) => { const l = lamp([x, 0.41, 0.755], 1); g.add(l); return l; }), lens = quiet(new THREE.Mesh(new THREE.CircleGeometry(0.168, 44), toon({ color: "#2c4a78", glow: 0.35, spec: 1 }))); lens.position.set(LENS[0], LENS[1], 0.752); g.add(lens);
   g.position.set(...RIG); return Object.assign(g, { fins, doors, lamps, lens });

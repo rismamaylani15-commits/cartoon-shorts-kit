@@ -28,7 +28,8 @@ export const dove = (o: { size?: number; vest?: number; seed?: number; shells?: 
   const uVest = { value: o.vest ?? 0 }, a = realAnimal("pigeon", { size: o.size ?? 1, shells: o.shells ?? 12, tint: o.tint, uniforms: { uVest }, paint: "uniform float uVest;\n" + VEST }), s = (o.seed ?? 1) * 17;
   return Object.assign(a, { vest: uVest, pose: (t: number, p: Pose = {}) => {
     const u = strike(t, p.hits ?? []), f = t * 30 + s, l = p.look ?? 0, mood = { lid: p.lid ?? 0, pupil: p.pupil ?? 0.35 };
-    if (u > 0.002) a.at("peck", 5 + 8 * u, { ...mood, from: ["watch", f, 1 - Math.min(1, u * 3)] });
+    // a bird in the air goes on flapping while it pecks
+    if (u > 0.002) a.at("peck", 5 + 8 * u, { ...mood, from: p.flap ? ["flap", f, 1 - 0.55 * Math.min(1, u * 1.5)] : ["watch", f, 1 - Math.min(1, u * 3)] });
     else if ((p.walk ?? 0) > 0) a.at("walk", f * 1.2, { ...mood, from: ["watch", f, 1 - p.walk!] });
     else if ((p.eat ?? 0) > 0) a.at("eat", f, { ...mood, from: ["watch", f, 1 - p.eat!] });
     else if ((p.flap ?? 0) > 0) a.at("flap", f, { ...mood, from: ["watch", f, 1 - p.flap!] });
@@ -74,7 +75,7 @@ export const pane = (w: number, h: number, a: Kind = "ship", b: Kind = "ship", o
   void main(){ vec4 a = get(uA, (v * uS - uOff) / uZ), b = uPhoto.y > 0.5 ? get(uB, v * uS) : get(uB, (v * uS - uOff) / uZ); float d = length(v * uS - uAt);
     vec3 glass = mix(vec3(0.45, 0.80, 0.92), vec3(0.74, 0.95, 0.98), 0.5 + 0.5 * v.y); float ga = uBase * uOn + 0.07;
     float aim = uAim * uOn * max(max(step(abs(d - 0.24), 0.010), step(abs(v.x * uS.x - uAt.x), 0.010) * step(0.18, d) * step(d, 0.31)), step(abs(v.y * uS.y - uAt.y), 0.010) * step(0.18, d) * step(d, 0.31));
-    float pa = a.a * mix(mix(0.40, 0.86, ink(a.rgb)), 0.62, uPhoto.x), pb = b.a * mix(mix(0.40, 0.86, ink(b.rgb)), 0.62, uPhoto.y), k = mix(pa, pb, uK) * uOn; vec3 c = mix(glass, mix(a.rgb, b.rgb, pb < 0.01 ? 0.0 : pa < 0.01 ? 1.0 : uK), k); float al = max(ga, k);
+    float pa = a.a * mix(mix(0.40, 0.86, ink(a.rgb)), 0.62, uPhoto.x), pb = b.a * mix(mix(0.40, 0.86, ink(b.rgb)), max(mix(0.40, 0.55, step(0.3, b.r - b.g)), 0.88 * ink(b.rgb)), uPhoto.y), k = mix(pa, pb, uK) * uOn; vec3 c = mix(glass, mix(a.rgb, b.rgb, pb < 0.01 ? 0.0 : pa < 0.01 ? 1.0 : uK), max(k, 0.9 * uPhoto.y * uK * step(0.05, pb))); float al = max(ga, k);
     c = mix(c, vec3(0.90, 0.22, 0.16), aim); al = max(al, aim * 0.9); float r = uHit * 1.5, ring = uHit < 0.45 ? smoothstep(0.05, 0.0, abs(d - r)) * (1.0 - uHit / 0.45) : 0.0; c = mix(c, vec3(1.0, 0.97, 0.75), ring); al = max(al, ring);
     float gl = smoothstep(0.02, 0.0, abs(fract((v.x + v.y * 0.6) * 0.7 + 0.31) - 0.5) - 0.045); c = mix(c, vec3(1.0), 0.22 * gl); al = max(al, 0.16 * gl); gl_FragColor = vec4(c, al); }` });
   const g = quiet(new THREE.Mesh(new THREE.PlaneGeometry(w, h), m)); g.renderOrder = 4;
