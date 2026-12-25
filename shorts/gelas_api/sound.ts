@@ -1,0 +1,39 @@
+// Gelas api · SOUND: every effect on the second of its movement (film.ts). Makes the effects with earshot, writes cues.json, mixes with the voice (audio/sound.py).
+//   npx esbuild shorts/gelas_api/sound.ts --bundle --platform=node --format=esm --outfile=out/gelas_api/sound.mjs && node out/gelas_api/sound.mjs
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { END, T, bursts } from "./film";
+
+type Cue = { t: number; s: string; db: number; pan?: number; rate?: number; max?: number };
+const every = (a: number, b: number, d: number, f: (t: number, i: number) => Cue) => Array.from({ length: Math.floor((b - a) / d) + 1 }, (_, i) => f(a + i * d, i));
+const steps = (a: number, b: number, d: number, s = "step/grass", db = -15, p0 = 0, p1 = 0) => every(a, b, d, (t, i) => ({ t, s, db, pan: p0 + ((p1 - p0) * (t - a)) / Math.max(0.1, b - a), rate: 0.94 + 0.05 * (i % 3) }));
+const CUES: Cue[] = [
+  // the cup on the fire, the pot goes over the brink
+  { t: 0.02, s: "fire/whoosh", db: -7 }, { t: 0.1, s: "fire/camp", db: -12, max: 3.2 }, { t: 0.7, s: "whoosh/long", db: -13 }, { t: 1.9, s: "sting/soft", db: -15 }, ...every(T.roll, 4.5, 0.19, (t, i) => ({ t, s: "pot/clang", db: -17 + i, rate: 0.9 + 0.06 * (i % 3), max: 0.25, pan: -0.2 - 0.05 * i })), ...steps(T.roll, 4.4, 0.17, "step/grass", -13, -0.2, -0.5), { t: 3.55, s: "whoosh/soft", db: -13 }, { t: T.edge + 0.05, s: "fall/air", db: -11, max: 1.2, pan: -0.5 }, ...T.clang.map((t, i) => ({ t, s: i % 2 ? "saucepan/hit" : "pot/clang", db: -5 - 3 * i, rate: 1 - 0.08 * i, pan: -0.4 })), ...steps(5.6, 6.05, 0.16, "step/grass", -16, -0.4, 0),
+  // cold night, one cup
+  { t: 5.65, s: "whoosh/long", db: -13 }, { t: T.cold, s: "wind/window", db: -11, max: 2.0 }, { t: T.cold + 0.1, s: "teeth/chatter", db: -10, max: 1.3 }, { t: 7.55, s: "whoosh/soft", db: -13 }, { t: 8.25, s: "notify/single", db: -15 }, { t: 8.3, s: "fire/camp", db: -16, max: 6 },
+  // he laughs, his broom is ready
+  { t: 9.3, s: "whoosh/soft", db: -13 }, ...every(T.sweep + 0.05, 13.9, 0.28, (t, i) => ({ t, s: "swipe/cloth", db: -11, rate: 1 + 0.08 * (i % 2), pan: 0.4 })), { t: 12.1, s: "whoosh/low", db: -14 },
+  // flames, a black brim, a bubble
+  { t: T.lick - 0.1, s: "fire/whoosh", db: -8 }, { t: T.lick, s: "fire/small", db: -9, max: 4 }, { t: T.char, s: "pan/sizzle", db: -13, max: 1.6 }, { t: 17.3, s: "rise/tension", db: -15, max: 1.1 }, ...[17.5, 17.95, 18.2].map((t, i) => ({ t, s: "drip/bloop", db: -14 + 2 * i, rate: 1 + 0.08 * i })), { t: T.blup, s: "pop/bubble", db: -2 }, { t: T.blup + 0.05, s: "splash/small", db: -9 }, ...every(T.blup + 0.35, 22.2, 0.23, (t, i) => ({ t, s: i % 3 ? "drip/bloop" : "water/plop", db: -17, rate: 0.9 + 0.1 * (i % 4) })), { t: 19.1, s: "success/triad", db: -12 }, { t: T.broom + 0.5, s: "sticks/count", db: -7, pan: 0.4 }, { t: T.broom + 0.52, s: "metal/drop", db: -11, pan: 0.3 }, { t: 21.65, s: "sting/reveal", db: -14 },
+  // into the cup
+  { t: 22.35, s: "whoosh/deep", db: -7 }, { t: 23.35, s: "splash/plunge", db: -4 }, { t: 23.7, s: "stream/river", db: -21, max: 21.5 }, ...every(24.2, 44, 0.62, (t, i) => ({ t, s: i % 2 ? "drip/bloop" : "water/drop", db: -19, rate: 0.85 + 0.12 * (i % 4), pan: 0.4 * ((i % 3) - 1) })), { t: 24.5, s: "whoosh/long", db: -14 }, { t: 25.75, s: "warning/pulse", db: -12, max: 0.7, pan: -0.2 }, { t: 26.6, s: "whoosh/low", db: -13 }, { t: 27.2, s: "fire/large", db: -13, max: 5.4 }, { t: 27.9, s: "paper/page", db: -11 }, { t: 29.6, s: "water/plop", db: -11 },
+  // hot balls: snatched, carried, down again
+  ...every(30.45, 32.6, 0.45, (t, i) => ({ t, s: "fire/whoosh", db: -13, rate: 1.2 + 0.08 * (i % 3), max: 0.5, pan: i % 2 ? 0.2 : -0.2 })), ...every(30.75, 32.8, 0.45, (t, i) => ({ t, s: "water/sizzle", db: -13, max: 0.4, pan: i % 2 ? 0.2 : -0.2 })), { t: T.snatch + 0.5, s: "swipe/hand", db: -8 }, { t: 32.7, s: "rise/air", db: -12, max: 1.2 }, { t: 34.0, s: "whoosh/deep", db: -13 }, { t: 34.75, s: "slide/sweep", db: -15, max: 0.8 }, { t: 35.6, s: "whoosh/soft", db: -13 }, { t: T.kuli, s: "drop/sack", db: -6 }, { t: T.kuli + 0.04, s: "water/sizzle", db: -11, max: 0.5 }, { t: 38.2, s: "whoosh/heavy", db: -12 }, { t: 38.7, s: "whoosh/long", db: -13 },
+  // a hundred, and no more; steam
+  ...every(T.hundred, 41.2, 0.32, (t, i) => ({ t, s: "tick/glass", db: -12, rate: 1 + 0.05 * (i % 2), pan: -0.2 })), { t: 41.0, s: "whoosh/low", db: -12 }, ...bursts.filter((t) => t < 45.2).map((t, i) => ({ t, s: "blow/puff", db: -9, rate: 0.95 + 0.07 * (i % 4), pan: 0.3 * ((i % 3) - 1) })), { t: 42.9, s: "rise/air", db: -11, max: 1.4 }, { t: 43.6, s: "sparkle/burst", db: -13 }, { t: 44.25, s: "whoosh/long", db: -12 }, { t: T.sulk, s: "power_down/fall", db: -11 }, { t: 45.6, s: "whoosh/deep", db: -9 },
+  // the water goes down, from hand to hand
+  { t: 46.75, s: "fire/camp", db: -15, max: 9 }, { t: 47.2, s: "drain/gurgle", db: -12, max: 1.4 }, { t: T.lift, s: "swipe/hand", db: -8 }, { t: 49.1, s: "whoosh/long", db: -14 }, { t: T.give, s: "swish/flick", db: -9 }, { t: 51.0, s: "whoosh/soft", db: -14 }, { t: T.pour + 0.1, s: "water/pour", db: -7, max: 1.1, pan: 0.3 }, { t: T.poured, s: "pan/sizzle", db: -17, max: 0.6, pan: 0.3 }, { t: 53.0, s: "whoosh/soft", db: -14 }, { t: T.back, s: "cup/set", db: -7 }, { t: 54.8, s: "whoosh/low", db: -13 }, { t: 54.9, s: "wind/window", db: -13, max: 0.8 }, { t: T.empty, s: "knock/hollow", db: -9 },
+  { t: T.wus - 0.06, s: "fire/whoosh", db: 0 }, { t: T.wus, s: "explosion/near", db: -8, max: 0.9 }, { t: T.wus + 0.35, s: "fire/large", db: -13, max: 1.0 }, { t: 56.75, s: "blow/puff", db: -12 },
+  // the last paper
+  { t: T.map, s: "paper/page", db: -5, pan: -0.2 }, { t: 58.6, s: "note/pizzicato", db: -12 }, { t: T.fold, s: "swipe/paper", db: -5 }, { t: T.fold + 0.2, s: "page/turn", db: -8 }, { t: 59.95, s: "whoosh/long", db: -12 }, { t: T.set, s: "cup/set", db: -7 }, { t: T.set + 0.2, s: "fire/small", db: -9, max: 0.7 },
+];
+const out = process.cwd() + "/out/gelas_api", lib = out + "/sfx", file = (s: string) => `${lib}/${s.replace("/", "_")}.wav`, ear = process.env.EARSHOT || "earshot", bed = "night/crickets";
+mkdirSync(lib, { recursive: true });
+const failed = new Set<string>();
+for (const s of new Set([...CUES.map((c) => c.s), bed])) if (!existsSync(file(s))) try { execFileSync(ear, ["make", "--sound", s, "--lufs", "-18", "-o", file(s)], { stdio: "pipe" }); } catch { failed.add(s); }
+if (failed.size) { console.error("no such sound:", [...failed].join(", ")); process.exit(1); }
+writeFileSync(out + "/cues.json", JSON.stringify(CUES.map(({ s, ...c }) => ({ ...c, file: file(s) })), null, 1));
+// silence behind the last word up to the end of the film
+execFileSync("ffmpeg", ["-v", "error", "-y", "-i", "shorts/gelas_api/voice/voice_id.mp3", "-af", `apad=whole_dur=${END}`, "-c:a", "pcm_s24le", out + "/voice.wav"]);
+console.log(execFileSync("python3", ["audio/sound.py", "--voice", out + "/voice.wav", "--cues", out + "/cues.json", "--ambience", file(bed), "--out", out + "/mix.wav"], { encoding: "utf8" }));

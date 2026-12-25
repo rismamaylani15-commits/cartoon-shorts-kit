@@ -1,0 +1,6 @@
+# A rucksack, 0.42 m wide, 0.62 m high, front to -Y, a rolled mat on top
+body = box(0.42, 0.26, 0.56, z0=0) | bevel(all, 0.08, 4) | mat("bag_green", color=(0.3, 0.6, 0.45))
+pocket = box(0.28, 0.1, 0.2, z0=0.06, at=(0, -0.15, 0)) | bevel(all, 0.035, 3) | mat("bag_green_dark", color=(0.2, 0.45, 0.35))
+flap = box(0.4, 0.3, 0.12, z0=0.44, at=(0, -0.01, 0)) | bevel(all, 0.05, 3) | mat("bag_green_dark", color=(0.2, 0.45, 0.35))
+roll = cyl(0.08, 0.5, segs=24, axis=x, at=(0, 0, 0.62)) | mat("bag_red", color=(0.88, 0.32, 0.26))
+strap = box(0.03, 0.31, 0.16, at=[(-0.12, 0, 0.55), (0.12, 0, 0.55)]) | mat("strap", color=(0.36, 0.23, 0.16))

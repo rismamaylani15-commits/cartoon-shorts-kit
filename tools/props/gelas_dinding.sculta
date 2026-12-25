@@ -1,0 +1,3 @@
+# The paper wall of the cup, the half behind the cut: radius 6.7 outside, 0.4 thick, 17 m high; a rolled brim
+wall = extrude2d([(6.7 * cos(k * pi / 48), 6.7 * sin(k * pi / 48)) for k in range(49)] + [(6.3 * cos((48 - k) * pi / 48), 6.3 * sin((48 - k) * pi / 48)) for k in range(49)], -0.4, 17) | mat("paper_wall", color=(0.98, 0.93, 0.82))
+brim = extrude2d([(7.0 * cos(k * pi / 48), 7.0 * sin(k * pi / 48)) for k in range(49)] + [(6.1 * cos((48 - k) * pi / 48), 6.1 * sin((48 - k) * pi / 48)) for k in range(49)], 16.6, 17.5) | bevel(all, 0.1, 2) | mat("paper_wall", color=(0.98, 0.93, 0.82))

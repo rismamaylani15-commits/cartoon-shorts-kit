@@ -1,0 +1,2 @@
+# The water in a cup: a disc of radius 1, 0.02 thick
+water = cyl(1, 0.02, segs=48) | mat("water_blue", color=(0.45, 0.78, 0.95), roughness=0.1)

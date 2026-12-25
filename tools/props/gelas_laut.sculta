@@ -1,0 +1,2 @@
+# The water seen from the cut: a blue skin on the wall behind, 9 m high
+skin = extrude2d([(6.28 * cos(k * pi / 48), 6.28 * sin(k * pi / 48)) for k in range(49)] + [(6.2 * cos((48 - k) * pi / 48), 6.2 * sin((48 - k) * pi / 48)) for k in range(49)], 0, 9) | mat("water_deep", color=(0.28, 0.62, 0.88))
