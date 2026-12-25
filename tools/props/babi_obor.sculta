@@ -1,0 +1,4 @@
+# A torch: the stick along Z from the hand at 0, the head at 0.42
+stick = cyl(0.024, 0.56, segs=12, z0=-0.14) | mat("wood_light", color=(0.82, 0.6, 0.38))
+head = cyl(0.055, 0.14, segs=16, z0=0.38) | mat("burlap_head", color=(0.35, 0.24, 0.2))
+band = torus(0.056, 0.012, segs=18, rings=6, at=(0, 0, 0.42)) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)

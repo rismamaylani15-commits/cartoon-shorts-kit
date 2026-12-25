@@ -1,0 +1,4 @@
+# A pickaxe: the handle along Z from the hand at 0 to 0.62, the head along X
+handle = cyl(0.022, 0.86, segs=12, z0=-0.2) | mat("wood_light", color=(0.82, 0.6, 0.38))
+head = tube([(-0.32, 0, 0.52), (-0.16, 0, 0.61), (0, 0, 0.64), (0.16, 0, 0.61), (0.32, 0, 0.52)], r=0.03) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)
+eye = box(0.09, 0.08, 0.1, at=(0, 0, 0.62)) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)

@@ -1,0 +1,6 @@
+# The frame of the trebuchet, 2.2 m wide (X), 3.6 m long, the axle at z 3.0, X along the axle
+beams = box(0.24, 4.2, 0.24, z0=0, at=[(-0.8, 0, 0), (0.8, 0, 0)]) | add(box(2.1, 0.22, 0.22, z0=0.02, at=[(0, -1.8, 0), (0, 0, 0), (0, 1.8, 0)])) | bevel(all, 0.02, 1) | mat("wood_post", color=(0.62, 0.42, 0.26))
+legs = union([tube([(x, -1.5, 0.2), (x, 0, 3.05)], r=0.11) | add(tube([(x, 1.5, 0.2), (x, 0, 3.05)], r=0.11)) | add(tube([(x, 0, 0.2), (x, 0, 2.95)], r=0.1)) | add(tube([(x, -0.8, 1.55), (x, 0.8, 1.55)], r=0.08)) for x in (-0.8, 0.8)]) | mat("wood_post", color=(0.62, 0.42, 0.26))
+axle = cyl(0.1, 2.1, segs=20, axis=x, at=(0, 0, 3.0)) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)
+caps = cyl(0.2, 0.12, segs=20, axis=x, at=[(-1.0, 0, 3.0), (1.0, 0, 3.0)]) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)
+wheels = cyl(0.42, 0.14, segs=28, axis=x, at=[(-1.05, -1.5, 0.42), (1.05, -1.5, 0.42), (-1.05, 1.5, 0.42), (1.05, 1.5, 0.42)]) | mat("wood_dark", color=(0.36, 0.23, 0.16))

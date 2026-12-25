@@ -1,0 +1,2 @@
+# The boards on the floor of the tunnel, 1 m long along X, 1.6 m deep
+boards = box(0.3, 1.7, 0.05, z0=0, at=[(-0.34, 0.9, 0), (0, 0.9, 0), (0.34, 0.9, 0)]) | mat("wood_dark", color=(0.36, 0.23, 0.16))

@@ -1,0 +1,6 @@
+# The timber mouth of the mine, 1.7 m wide and 1.75 m high inside, front to -Y
+posts = box(0.22, 0.24, 1.9, z0=0, at=[(-0.95, 0, 0), (0.95, 0, 0)]) | bevel(all, 0.02, 1) | mat("wood_post", color=(0.62, 0.42, 0.26))
+lintel = box(2.5, 0.3, 0.26, z0=1.88) | bevel(all, 0.03, 1) | mat("wood_post", color=(0.62, 0.42, 0.26))
+back = box(0.18, 0.2, 1.85, z0=0, at=[(-0.88, 0.8, 0), (0.88, 0.8, 0), (-0.84, 1.6, 0), (0.84, 1.6, 0)]) | add(box(2, 0.2, 0.2, z0=1.82, at=[(0, 0.8, 0), (0, 1.6, 0)])) | mat("wood_dark", color=(0.36, 0.23, 0.16))
+sides = box(0.06, 2.0, 1.8, z0=0, at=[(-1.0, 1.0, 0), (1.0, 1.0, 0)]) | add(box(2.1, 2.0, 0.06, z0=2.04, at=(0, 1.0, 0))) | mat("wood_dark", color=(0.36, 0.23, 0.16))
+bolts = sphere(0.035, segs=10, rings=6, at=[(-0.95, -0.17, 2.0), (0.95, -0.17, 2.0)]) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)

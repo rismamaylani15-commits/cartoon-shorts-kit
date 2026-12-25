@@ -1,0 +1,2 @@
+# A stone ball, 0.62 m
+ball = sphere(0.31, segs=26, rings=16) | mat("stone", color=(0.72, 0.71, 0.76))

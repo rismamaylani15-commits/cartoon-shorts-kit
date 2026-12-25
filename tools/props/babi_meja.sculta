@@ -1,0 +1,5 @@
+# The camp table of the king, 1.3 x 0.7 m, 0.62 m high, a red cloth
+top = box(1.3, 0.7, 0.05, z0=0.57) | bevel(all, 0.015, 1) | mat("wood_post", color=(0.62, 0.42, 0.26))
+cloth = box(1.12, 0.74, 0.02, z0=0.61) | add(box(1.12, 0.02, 0.24, z0=0.38, at=(0, -0.37, 0))) | mat("cloth_red", color=(0.82, 0.2, 0.18))
+gold = box(1.12, 0.024, 0.035, z0=0.37, at=(0, -0.372, 0)) | mat("cloth_gold", color=(0.96, 0.76, 0.3))
+legs = box(0.09, 0.09, 0.57, z0=0, at=[(-0.55, -0.27, 0), (0.55, -0.27, 0), (-0.55, 0.27, 0), (0.55, 0.27, 0)]) | mat("wood_dark", color=(0.36, 0.23, 0.16))

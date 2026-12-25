@@ -1,0 +1,5 @@
+# A prop of the mine: a trunk 2.72 m high with a head beam, from z 0
+trunk = cyl(0.15, 2.72, segs=18, z0=0) | mat("wood_light", color=(0.82, 0.6, 0.38))
+head = box(0.72, 0.34, 0.24, z0=2.72) | bevel(all, 0.03, 1) | mat("wood_post", color=(0.62, 0.42, 0.26))
+foot = box(0.44, 0.44, 0.08, z0=0) | mat("wood_post", color=(0.62, 0.42, 0.26))
+rings = torus(0.152, 0.014, segs=20, rings=6, at=[(0, 0, 0.7), (0, 0, 2.1)]) | mat("wood_dark", color=(0.36, 0.23, 0.16))

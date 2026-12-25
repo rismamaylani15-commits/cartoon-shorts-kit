@@ -1,0 +1,3 @@
+# A toy block, 0.17 m, its middle on the origin, a star-like diamond on each side
+block = box(0.17, 0.17, 0.17) | bevel(all, 0.014, 2) | mat("toy", color=(1, 1, 1), roughness=0.4)
+mark = box(0.075, 0.176, 0.075) | rot(0, 45, 0) | add(box(0.176, 0.075, 0.075) | rot(45, 0, 0)) | mat("toy_white", color=(1, 0.96, 0.86))

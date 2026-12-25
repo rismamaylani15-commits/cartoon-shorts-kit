@@ -15,7 +15,7 @@ export const MOUTH = 1.0; // the pipe of the well ends here (m)
 
 // ---------- fire, oil, water ----------
 /** many balls in one draw: at(i) gives place, size and stretch; `hull` = the dark line round the whole heap */
-const balls = (n: number, m: THREE.Material, hull?: string) => {
+export const balls = (n: number, m: THREE.Material, hull?: string) => {
   const g = new THREE.Group(), geo = new THREE.SphereGeometry(1, 18, 12), im = new THREE.InstancedMesh(geo, m, n), q = new THREE.Object3D(),
     back = hull ? new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: hull, side: THREE.BackSide }), n) : null;
   im.frustumCulled = false; g.add(im); g.userData.noInk = g.userData.noAO = true;
@@ -29,7 +29,7 @@ const balls = (n: number, m: THREE.Material, hull?: string) => {
   return { g, im, set };
 };
 /** the paint of a flame: white-yellow where it looks at us, orange at the rim, red towards `top` (m) */
-const flameMat = (top: number, foot = 0) => new THREE.ShaderMaterial({
+export const flameMat = (top: number, foot = 0) => new THREE.ShaderMaterial({
   uniforms: { uTop: { value: top }, uFoot: { value: foot } },
   vertexShader: `varying vec3 vN, vW; void main(){ vec4 p = vec4(position, 1.0); vec3 n = normal;
 #ifdef USE_INSTANCING

@@ -1,0 +1,3 @@
+# An empty plate, 0.3 m, its middle on the origin, facing up
+plate = revolve([(0, 0), (0.09, 0), (0.15, 0.028), (0.155, 0.022), (0.092, -0.012), (0, -0.012)], segs=44) | mat("china", color=(0.97, 0.96, 0.92), roughness=0.2)
+ring = torus(0.128, 0.006, segs=40, rings=6, at=(0, 0, 0.02)) | mat("china_blue", color=(0.25, 0.45, 0.8))

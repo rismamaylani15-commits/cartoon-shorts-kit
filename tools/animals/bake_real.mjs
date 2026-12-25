@@ -23,6 +23,9 @@ const RECIPES = {
   pigeon: { species: "pigeon", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", eat: "eat", watch: { how: "idle", look: [1, 0.3, 0] }, left: { how: "idle", look: [0.25, 0.3, -1] }, right: { how: "idle", look: [0.25, 0.3, 1] }, peck: { how: "attack", look: [1, 0.3, 0], once: 28 }, flap: { how: "flap", look: [1, 0.3, 0] } } },
   // it swims in the water of the bake; its middle stays at the origin. A sprint out of the water looks like a fish that flaps on a deck
   clownfish: { species: "fish", swims: 2, opts: { variant: "clownfish", seed: 3, quality: "medium" }, clips: { idle: "scull", swim: "cruise", flap: "sprint" } },
+  // eat: it roots in the ground; watch: it keeps its snout to the lens [ahead, up, to its right] m
+  pig: { species: "pig", opts: { variant: "landrace", sex: "female", age: "adult", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "trot", eat: "eat", watch: { how: "idle", look: [1.6, 0.75, 0] }, left: { how: "idle", look: [0.5, 0.75, -1.4] }, right: { how: "idle", look: [0.5, 0.75, 1.4] } } },
+  pig_far: { species: "pig", opts: { variant: "landrace", sex: "female", age: "adult", seed: 3, quality: "crowd" }, clips: { idle: "idle", walk: "walk", run: "trot" } }, // light, for the drove
   lion: { species: "lion", opts: { ...LION, quality: "high" }, clips: { idle: "idle", walk: "walk", run: "gallop", stalk: "stalk" } },
 };
 const DIR = "public/animals/real", FPS = 30, K = 20, W = 20; // W floats a bone

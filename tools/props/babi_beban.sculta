@@ -1,0 +1,5 @@
+# The counterweight of the trebuchet, hung from the origin: a box of stones
+bars = box(0.06, 0.06, 0.6, z0=-0.6, at=[(-0.4, 0, 0), (0.4, 0, 0)]) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)
+crate = box(1.15, 1.0, 1.0, z0=-1.55) | cut(box(1.0, 0.85, 1, z0=-1.45)) | mat("wood_post", color=(0.62, 0.42, 0.26))
+bands = box(1.19, 1.04, 0.1, at=[(0, 0, -1.4), (0, 0, -0.7)]) | cut(box(1.0, 0.85, 4)) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)
+stones = sphere(0.24, segs=14, rings=9, at=[(-0.27, -0.2, -0.62), (0.22, -0.22, -0.6), (0, 0.15, -0.55), (-0.3, 0.24, -0.65), (0.32, 0.2, -0.62)]) | mat("stone", color=(0.75, 0.74, 0.78))

@@ -1,0 +1,4 @@
+# A helmet for a 0.5 m head: a pointed steel cap with a brow band and a nose guard to the front, the brow at z 0
+cap = revolve([(0, 0), (0.255, 0), (0.25, 0.09), (0.215, 0.19), (0.13, 0.28), (0.02, 0.345), (0, 0.35)], segs=44) | mat("steel", color=(0.75, 0.78, 0.85), metallic=1)
+band = torus(0.252, 0.022, segs=44, rings=10) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)
+rivets = sphere(0.014, segs=10, rings=6, at=(0, -0.275, 0)) | radial(12) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)

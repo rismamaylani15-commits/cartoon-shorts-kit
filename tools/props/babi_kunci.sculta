@@ -1,0 +1,4 @@
+# A big old key, 0.34 m along Z, the ring at the hand (z 0)
+ring = torus(0.065, 0.016, segs=28, rings=8) | rot(90, 0, 0) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+shaft = cyl(0.016, 0.24, segs=12, z0=0.06) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+bit = box(0.09, 0.025, 0.035, at=[(0.05, 0, 0.28), (0.05, 0, 0.22)]) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)

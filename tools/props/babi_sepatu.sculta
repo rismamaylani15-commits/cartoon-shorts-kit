@@ -1,0 +1,5 @@
+# An old leather boot, 0.3 m long, 0.32 m high, toe to +X, a bite out of its tip
+shaft = cyl(0.075, 0.24, segs=22, z0=0.08, at=(-0.07, 0, 0)) | cut(cyl(0.062, 0.3, segs=20, z0=0.14, at=(-0.07, 0, 0))) | mat("leather", color=(0.5, 0.29, 0.18), roughness=0.4)
+foot = sphere(0.1, segs=24, rings=14) | scale(1.6, 0.8, 0.8) | move(0.02, 0, 0.09) | cut(sphere(0.05, segs=14, rings=9, at=[(0.19, -0.03, 0.12), (0.19, 0.04, 0.1)])) | mat("leather", color=(0.5, 0.29, 0.18), roughness=0.4)
+sole = box(0.31, 0.15, 0.03, z0=0, at=(0.01, 0, 0)) | bevel(all, 0.012, 1) | mat("wood_dark", color=(0.36, 0.23, 0.16))
+cuff = torus(0.075, 0.018, segs=24, rings=8, at=(-0.07, 0, 0.31)) | mat("leather_light", color=(0.72, 0.48, 0.3))

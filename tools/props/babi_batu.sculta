@@ -1,0 +1,2 @@
+# One lump of the broken turret, 1.5 x 1.5 x 1 m, its middle on the origin
+lump = box(1.49, 1.49, 0.99) | bevel(all, 0.07, 1) | mat("block", color=(0.97, 0.88, 0.74))

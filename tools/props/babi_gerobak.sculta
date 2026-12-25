@@ -1,0 +1,6 @@
+# A wheelbarrow full of earth, along X, the wheel at +X, handles at -X, 0.5 m high
+tub = loft([(0.28, [(-0.35, -0.2), (0.35, -0.2), (0.35, 0.2), (-0.35, 0.2)]), (0.56, [(-0.48, -0.3), (0.5, -0.3), (0.5, 0.3), (-0.48, 0.3)])]) | mat("wood_light", color=(0.82, 0.6, 0.38))
+load = sphere(0.4, segs=22, rings=12) | scale(1.05, 0.65, 0.5) | move(0, 0, 0.55) | mat("earth", color=(0.6, 0.4, 0.28))
+wheel = cyl(0.2, 0.07, segs=26, axis=y, at=(0.62, 0, 0.2)) | mat("wood_dark", color=(0.36, 0.23, 0.16))
+bars = tube([(-0.95, -0.24, 0.5), (0.62, -0.07, 0.22)], r=0.025) | add(tube([(-0.95, 0.24, 0.5), (0.62, 0.07, 0.22)], r=0.025)) | mat("wood_post", color=(0.62, 0.42, 0.26))
+legs = box(0.05, 0.05, 0.3, z0=0, at=[(-0.35, -0.2, 0), (-0.35, 0.2, 0)]) | mat("wood_post", color=(0.62, 0.42, 0.26))

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12 (2026-12-25)
+- New short: `shorts/babi_kastil/` (the king who brought down a castle with 40 pigs). New Sculta models `babi_*`: a castle, its engines, a mine, the ground cut open.
+- New realistic animals: `pig` and `pig_far` (light, for a drove).
+
 ## 1.11 (2026-12-25)
 - New short: `shorts/merpati_bom/` (Project Pigeon: three birds that steer a bomb). New Sculta models `merpati_*`.
 - New realistic animals: `pigeon` (our own species, bred from the crow of procedural-animals: `kit/toon/pigeon.mjs`) and `clownfish`. A clip of `bake_real.mjs` can keep its eyes on a point (`look`), run once (`once`), and an animal can swim (`swims`).
