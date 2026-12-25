@@ -46,7 +46,7 @@ const ONLY: Record<string, string> = {
   concrete: "concrete cement block painted_floor",
   asphalt: "asphalt",
   dirt_road: "dirt_road",
-  stone: "stone flagstone cliff coal granite ballast",
+  stone: "castle stone flagstone cliff coal granite ballast",
   wood: "wood deck hull_red hull_dark cabin_wall cabin_floor beam crate mast staves bark palm_bark old_wood",
   by_name_only: "burlap train_paint train_steel roof_tiles", // asked for in one film: sandbags, and the train and station of shorts/batu_rel
 };
