@@ -14,7 +14,7 @@ const pivot = (g: THREE.Object3D, names: string[], p: V3) => { const q = new THR
 /** the padlock, its front to +Z. at({ turn: the keyhole turns (rad), open: 0 shut .. 1 the shackle has sprung up and swung away }) */
 export const lock = (o: { px?: number; line?: number; steel?: boolean } = {}) => {
   const g = new THREE.Group(), b = model("bramah_lock", { px: o.px ?? 2.4, line: o.line ?? 1.2, angle: 34 }); g.add(b);
-  const barrel = pivot(b, ["slides", "pin"], [0, HOLE, 0.06]), arm = pivot(b, ["shackle"], [-0.078, 0.19, 0]);
+  const barrel = pivot(b, ["slides", "pin"], [0, HOLE, 0.06]), arm = pivot(b, ["shackle"], [-0.078, 0.19, 0]); const leg = new THREE.Group().add(mesh(new THREE.CylinderGeometry(0.0185, 0.0185, 0.1, 20), toon({ color: "#9ea6bd", spec: 0.6 }), [0, -0.048, 0])); inkAll(leg, { px: o.px ?? 2.4 }); arm.add(leg); /* the hinge leg stays in the body when it springs up */
   return Object.assign(g, { at: (q: { turn?: number; open?: number } = {}) => { barrel.rotation.z = -(q.turn ?? 0); const k = q.open ?? 0; arm.position.y = 0.19 + 0.062 * Math.min(1, k * 2.2); arm.rotation.y = 1.0 * Math.max(0, (k - 0.35) / 0.65); } });
 };
 /** the sign of the challenge: a picture of the lock with a wire, an arrow, a heap of coins and the number 200. No sentence: everybody understands it */
@@ -36,4 +36,8 @@ export const plate = (w = 0.4) => {
 };
 /** the lock clamped between its two boards, standing on a table: only the keyhole can be reached. Its hole is SLOT high */
 export const SLOT = 0.36;
-export const clamped = (o: { px?: number; line?: number } = {}) => { const g = new THREE.Group(), l = lock(o); g.add(model("lock_boards", { px: o.px ?? 2.4, line: o.line ?? 1.2, angle: 34 }), put(l, [0, SLOT - HOLE, -0.04])); return Object.assign(g, { at: l.at }); };
+export const clamped = (o: { px?: number; line?: number } = {}) => {
+  const g = new THREE.Group(), l = lock(o), b = model("lock_boards", { px: o.px ?? 2.4, line: o.line ?? 1.2, angle: 34 }), lid = pivot(b, ["front", "ring_", "seals"], [0, 0, 0]), iron = pivot(b, ["straps"], [0, 0, -0.1]); g.add(b, put(l, [0, SLOT - HOLE, -0.04]));
+  /** lid = how far the front board is off the lock; strap = 0..1: the irons come round from behind */
+  return Object.assign(g, { at: (q: { turn?: number; open?: number; lid?: V3; strap?: number } = {}) => { l.at(q); lid.position.set(...(q.lid ?? [0, 0, 0])); iron.scale.z = Math.max(0.05, q.strap ?? 1); } });
+};
