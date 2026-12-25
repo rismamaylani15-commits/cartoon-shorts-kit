@@ -2,7 +2,7 @@
 // Things and buildings: Sculta. Grass: threejs-worldgen. Trees: ProcThreeTree. Pigs: procedural-animals. Hills: FastNoiseLite. Metres, y up.
 import * as THREE from "three";
 import { toon, type V3 } from "../../kit/toon/look";
-import { lawn } from "../../kit/toon/grass";
+import { grass, lawn } from "../../kit/toon/grass";
 import { plant, plants } from "../../kit/toon/plants";
 import { cloud, skyDome } from "../../kit/toon/world";
 import { contact } from "../../kit/toon/props";
@@ -19,8 +19,14 @@ const clouds = (g: THREE.Object3D, n: number, d: number, y: number) => { for (le
 const keep = (p: V3, flag: string) => { const g = new THREE.Group().add(thing("benteng", [0, 0, 0], 0, 1, 3)); for (const [x, z] of [[-3.85, 3.85], [-3.85, -3.85], [3.85, -3.85]]) g.add(thing("panji", [x, 12.6, z], 0.3, 1, 2.4, { flag_blue: toon({ color: flag }) })); g.position.set(...p); return g; };
 const field = (o: { war: boolean }) => {
   const H = hills({ seed: 6, at: [0, -6], flat: 24, rise: 46, h: 9 }), g = new THREE.Group().add(skyDome()); clouds(g, 10, 175, 36);
-  g.add(lawn({ preset: o.war ? "toonMeadow" : "lawn", at: [0, -5], r: 19, h: o.war ? 0.1 : 0.06, height: H, flowers: o.war ? 0.12 : 0.05, bare: (x, z) => (Math.abs(x) < 5.8 && z < -9.2 && z > -21) || Math.hypot(x - LUBANG[0], z - LUBANG[2] + 1.6) < (o.war ? 2.6 : 0) || (o.war && Math.hypot(x - 0.3, (z - 0.6) * 1.2) < 1.9) }));
-  g.add(plants(["oak_far", "maple_far", "spruce_far"], 110, 9, (i, r) => { const a = (i / 110) * 2 * PI + r() * 0.05, d = 27 + 34 * r(), x = Math.sin(a) * d, z = -6 + Math.cos(a) * d; return { p: [x, H(x, z) - 0.3, z], h: 5 + 4 * r(), k: 0.4 * r() }; }, { wood: false }));
+  g.add(lawn({ preset: o.war ? "toonMeadow" : "lawn", at: [0, -5], r: 22, h: o.war ? 0.19 : 0.13, thick: 2.4, height: H, flowers: o.war ? 0.3 : 0.2, bare: (x, z) => (Math.abs(x) < 5.8 && z < -9.2 && z > -21) || Math.hypot(x - LUBANG[0], z - LUBANG[2] + 1.6) < (o.war ? 2.3 : 0) }));
+  // taller tufts in the damp at the foot of the walls, and here and there on the field
+  const hide = (x: number, z: number) => (Math.abs(x) < 5.3 && z < -9.6 && z > -20.4) || (o.war && Math.hypot(x - LUBANG[0], z - LUBANG[2] + 1.6) < 2.5) || Math.hypot(x - PIG0[0], z - PIG0[2] - 0.8) < 1.5;
+  g.add(grass(620, 12, (i, r) => { let x = 0, z = 0; do { if (i < 260) { const u = r(); x = u < 0.6 ? -5.4 + 10.8 * r() : (r() < 0.5 ? -1 : 1) * (5.35 + 0.3 * r()); z = u < 0.6 ? -9.5 + 0.35 * r() : -20 + 10.4 * r(); } else { const a = r() * 2 * PI, d = 1.8 + 15 * Math.sqrt(r()); x = Math.sin(a) * d; z = -3 + Math.cos(a) * d; } } while (hide(x, z)); return { p: [x, H(x, z), z], h: (i < 260 ? 0.34 : 0.26) + 0.2 * r() }; }));
+  g.add(plants(["oak_far", "maple_far", "spruce_far"], 230, 9, (i, r) => { const a = (i / 230) * 2 * PI + r() * 0.05, d = 27 + 34 * r(), x = Math.sin(a) * d, z = -6 + Math.cos(a) * d; return { p: [x, H(x, z) - 0.3, z], h: 5 + 4 * r(), k: 0.4 * r() }; }, { wood: false }));
+  // a wood that comes close on three sides: not in front, where the lens flies
+  g.add(plants(["oak_far", "maple_far", "spruce_far", "oak_far"], 58, 21, (_, r) => { let x = 0, z = 0; do { const a = r() * 2 * PI, d = 12 + 15 * r(); x = Math.sin(a) * d; z = KEEP[2] + Math.cos(a) * d; } while ((x > -11.5 && x < 13 && z > -22) || z > 0); return { p: [x, H(x, z) - 0.2, z], h: 4.5 + 4 * r(), k: 0.35 * r() }; }, { wood: false }));
+  g.add(plant("maple", { at: [-10.6, 0, -9.5], h: 5.6, k: 0.3, seed: 11 }), plant("hazel", { at: [-9.2, 0, -7.4], h: 1.4, seed: 4 }), plant("oak", { at: [12.6, 0, -17.5], h: 6.8, k: 0.3, seed: 9 }));
   g.add(plant("oak", { at: [-12.5, 0, -17], h: 7.5, k: 0.4, seed: 5 }), plant("hazel", { at: [7.4, 0, -13], h: 1.5, seed: 2 }), plant("hazel", { at: [-7.0, 0, -11.5], h: 1.3, seed: 8 }), contact(0, KEEP[2] + 0.2, 6.4, 0.02, 0.28, 5.4));
   return g;
 };
@@ -64,11 +70,14 @@ export interface Now { rings: { m: THREE.Object3D; y: number }[] }
 export const GRASS = 4.2, KAKI: V3 = [1.9, GRASS, -1.8], PROPS: V3[] = [[0.75, 0, -0.75], [3.05, 0, -0.75], [1.9, 0, -0.75], [1.2, 0, -2.4], [2.6, 0, -2.4]];
 export const tanah = () => {
   const g = new THREE.Group().add(skyDome()); clouds(g, 9, 170, 34); g.add(thing("tebing", [0, 0, 0], 0, 1, 3));
-  const H = hills({ seed: 9, at: [0, 251], flat: 22, rise: 50, h: 9 }), far = land({ paint: "fields", color: "#a9d46a", height: H, size: 520 }); far.position.set(0, GRASS - 0.06, -268.4); g.add(far, plants(["oak_far", "maple_far"], 60, 4, (i, r) => { const x = -46 + 92 * r(), z = -16 - 30 * r(); return { p: [x, GRASS + H(x, z + 268.4) - 0.4, z], h: 4 + 3 * r(), k: 0.4 * r() }; }, { wood: false }));
-  g.add(lawn({ preset: "toonMeadow", at: [0, -4.2], r: 4.2, size: 0.1, cells: 1, h: 0.1, flowers: 0.1, height: () => GRASS + 0.02, bare: (x, z) => Math.abs(z + 4.2) > 3.95 || (x > -7 && x < 3.5 && z < -0.25) }));
+  const H = hills({ seed: 9, at: [0, 251], flat: 22, rise: 50, h: 9 }), far = land({ paint: "fields", color: "#a9d46a", height: H, size: 520 }); far.position.set(0, GRASS - 0.06, -268.4); g.add(far, plants(["oak_far", "maple_far"], 130, 4, (i, r) => { const x = -46 + 92 * r(), z = -13 - 33 * r(); return { p: [x, GRASS + H(x, z + 268.4) - 0.4, z], h: 4 + 3 * r(), k: 0.4 * r() }; }, { wood: false }));
+  g.add(lawn({ preset: "toonMeadow", at: [0, -4.2], r: 4.2, size: 0.1, cells: 1, h: 0.2, thick: 2.6, flowers: 0.4, height: () => GRASS + 0.02, bare: (x, z) => Math.abs(z + 4.2) > 3.95 || (x > -7 && x < 3.5 && z < -0.25) }));
   const k = keep([KAKI[0] - 3.85, GRASS, KAKI[2] - 3.85], "#3f6cc0"), sudut = new THREE.Group().add(thing("sudut", [0, 0, 0], 0, 1, 3)); sudut.position.set(...KAKI); g.add(k, sudut);
   for (let i = 0; i < 12; i++) g.add(thing("lantai", [-10.6 + i * 1.02, 0, 0], 0, 1, 2)); for (const x of [-9, -7, -5, -3, -1]) g.add(thing("penyangga", [x, 0, 0], 0, 1, 2.6));
   const props = PROPS.map((p) => { const m = thing("tiang", p, 0, 1, 2.8); g.add(m); return m; });
+  // the turf at the cut, and trees beside the castle
+  g.add(grass(520, 5, (_, r) => { let x = 0; do x = -9 + 20 * r(); while (Math.abs(x - KAKI[0]) < 1.75); return { p: [x, GRASS, -0.08 - 1.5 * r() * r()], h: 0.24 + 0.2 * r() }; }));
+  g.add(plants(["oak_far", "maple_far", "spruce_far"], 16, 6, (i, r) => ({ p: [i % 4 ? 6.6 + 9 * r() : -14 - 7 * r(), GRASS - 0.1, -5.5 - 6 * r()], h: 3.6 + 2.6 * r(), k: 0.3 * r() }), { wood: false }));
   // stones in the earth
   for (const [x, y, s, q] of [[-3.4, 3.05, 0.3, 1], [-6.2, -1.1, 0.5, 2], [0.2, -1.5, 0.62, 3], [5.6, 1.4, 0.55, 4], [4.9, 2.9, 0.3, 5], [3.2, -2.6, 0.45, 6], [-1.6, -2.7, 0.4, 7], [6.6, -1.2, 0.7, 8], [-8.4, 3.0, 0.36, 9], [7.4, 2.7, 0.42, 10], [-4.4, -3.4, 0.6, 11]]) g.add(rock([x, y, -0.05], [s * 1.25, s, 0.22], q, { color: "#c9b8a8" }));
   g.userData = { sudut, props }; return g;

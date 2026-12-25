@@ -2,6 +2,7 @@
 
 ## 1.12 (2026-12-25)
 - New short: `shorts/babi_kastil/` (the king who brought down a castle with 40 pigs). New Sculta models `babi_*`: a castle, its engines, a mine, the ground cut open.
+- New painted material `castle` (hewn stones, chisel marks, moss), made with Material Maker.
 - New realistic animals: `pig` and `pig_far` (light, for a drove).
 
 ## 1.11 (2026-12-25)

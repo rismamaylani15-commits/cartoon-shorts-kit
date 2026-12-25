@@ -1,4 +1,4 @@
 # The top of the round turret: a band and merlons, from z 0
-band = cyl(2.14, 0.3, segs=56, z0=0) | cut(cyl(1.5, 3, segs=40)) | mat("block", color=(0.88, 0.76, 0.62))
-rim = cyl(2.0, 0.7, segs=56, z0=0.3) | cut(cyl(1.55, 5, segs=40)) | mat("block", color=(0.97, 0.88, 0.74))
-merlons = union([box(0.42, 0.8, 0.72, z0=1.0, at=(1.78, 0, 0)) | rot(0, 0, k * 45) for k in range(8)]) | mat("block", color=(0.97, 0.88, 0.74))
+band = cyl(2.14, 0.3, segs=56, z0=0) | cut(cyl(1.5, 3, segs=40)) | mat("castle", color=(0.95, 0.84, 0.7))
+rim = cyl(2.0, 0.7, segs=56, z0=0.3) | cut(cyl(1.55, 5, segs=40)) | mat("castle", color=(1.0, 0.95, 0.84))
+merlons = union([box(0.42, 0.8, 0.72, z0=1.0, at=(1.78, 0, 0)) | rot(0, 0, k * 45) for k in range(8)]) | mat("castle", color=(1.0, 0.95, 0.84))

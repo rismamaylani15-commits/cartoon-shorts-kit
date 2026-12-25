@@ -99,6 +99,13 @@
   ],
   "level": true
  },
+ "castle": {
+  "size": [
+   4.8,
+   4.8
+  ],
+  "level": true
+ },
  "sand": {
   "size": [
    4,
@@ -120,7 +127,7 @@
   ],
   "level": false
  },
-  "coal": {
+ "coal": {
   "size": [
    1.6,
    1.6

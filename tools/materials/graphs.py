@@ -183,6 +183,45 @@ def blocks(base="#f1eeec", line="#8c8c9c", rows=8, cols=4):
     return g.finish(al, h, 0.12, 0.012, 7, 7)
 
 
+def castle():
+    """an old castle wall in light tones (the model gives the colour): hewn stones of uneven tone in deep mortar, tooled faces, chipped edges, soot and rain. One repeat = 4.8 m"""
+    g = G(71)
+    ragged = g.color(g.noise(24, 24, 4, 0.6), (0, "#3a3a3a"), (1, "#ffffff"))
+    p = g.add("bricks3", ragged, pattern=0, repeat=1, rows=12, columns=7, row_offset=0.43, mortar=0.05, bevel=0.09, round=0.08, corner=0.1)
+    fill = g.out(p, 1)
+    uv = g.add("decompose", g.add("fill_to_uv2", fill, mode=0))
+    al = g.color(g.add("fill_to_random_grey2", fill, edgecolor=0.5), (0, "#bfaa9a"), (0.2, "#e6d9ca"), (0.45, "#fdf6ea"), (0.7, "#dccfc6"), (0.85, "#fff3dc"), (1, "#ffffff"))
+    # cloudy stone, pale and dark grain, rust
+    al = g.over(al, g.color(g.noise(14, 14, 5, 0.65), (0.25, "#b9aea6"), (0.5, "#ffffff")), None, 0.5, 2)
+    al = g.over(al, g.flat("#b98a5c"), g.mask(g.noise(9, 11, 5, 0.6), 0.58, 0.72), 0.3)
+    fine = g.noise(110, 110, 4, 0.7)
+    al = g.over(al, g.color(fine, (0.28, "#a8a09c"), (0.55, "#ffffff")), None, 0.4, 2)
+    # the marks of the chisel, slanting
+    tool = g.add("transform2", g.hair(14, 150), translate_x=0, translate_y=0, rotate=45, scale_x=1, scale_y=1, mode=1)
+    al = g.over(al, g.flat("#6f615c"), g.times(g.mask(tool, 0.6, 0.85), g.mask(g.noise(16, 16, 3), 0.42, 0.6)), 0.34)
+    # light on the upper left edge, shade on the lower right
+    rim = g.color(p, (0, "#000000"), (0.1, "#ffffff"), (0.7, "#ffffff"), (0.95, "#000000"))
+    lit = g.add("math", g.mask(g.out(uv, 0), 0.5, 0.0), g.mask(g.out(uv, 1), 0.5, 0.0), op=14, default_in1=0, default_in2=0, clamp=False)
+    al = g.over(al, g.flat("#fffdf4"), g.times(rim, lit), 0.6)
+    al = g.over(al, g.flat("#53423c"), g.times(rim, g.mask(lit, 0.2, 0.0)), 0.42)
+    # hair cracks and pits
+    net = g.add("voronoi2", scale_x=11, scale_y=10, stretch_x=1, stretch_y=1, intensity=1, randomness=1)
+    crack = g.shaky(g.times(g.mask(g.out(net, 1), 0.03, 0.01), g.mask(g.noise(7, 7, 3), 0.63, 0.68)), 0.03, 18, 18)
+    al = g.over(al, g.flat("#6a5850"), crack, 0.6)
+    pits = dots(g, 90, 0.16, 0.6)
+    al = g.over(al, g.flat("#74635c"), pits, 0.5)
+    # rain and soot run down, a little moss sits in the damp
+    run = g.color(g.noise(22, 3, 5, 0.6), (0.52, "#000000"), (0.74, "#ffffff"))
+    al = g.over(al, g.flat("#8a7e78"), run, 0.3)
+    al = g.over(al, g.flat("#7f8f55"), g.times(g.mask(g.noise(8, 8, 5, 0.65), 0.6, 0.68), g.mask(g.noise(60, 60, 3), 0.42, 0.6)), 0.42)
+    al = g.over(al, g.color(g.noise(40, 40, 3), (0.3, "#8c796c"), (0.7, "#ab998a")), g.mask(p, 0.13, 0.03))
+    rough = g.over(g.color(g.noise(26, 26, 5, 0.65), (0.2, "#8c8c8c"), (0.8, "#ffffff")), fine, None, 0.2)
+    h = g.over(g.color(p, (0, "#000000"), (0.55, "#c8c8c8"), (1, "#f0f0f0")), rough, None, 0.6, 2)
+    h = g.over(h, g.flat("#000000"), crack, 0.55)
+    h = g.over(h, g.flat("#202020"), pits, 0.4)
+    return g.finish(al, h, 0.95, 0.022, 9, 9)
+
+
 def ground(base, dark, light, speck=None, relief=0.35, seed=1, x=5, fleck=70):
     """sand, plaster, a painted floor: a flat colour, soft brush patches, a few specks"""
     g = G(seed)
@@ -544,6 +583,7 @@ LIST = {
     "brick_hot": (lambda: bricks("#f08a2e", "#a8501c", seed=6), [1.6, 1.6], 1),
     "flagstone": (lambda: stones("#d9c2a6", "#7a6a56"), [3.6, 3.6], 1),
     "block": (blocks, [2.4, 2.4], 1),
+    "castle": (castle, [4.8, 4.8], 1),
     "sand": (lambda: ground("#dfc188", "#966937", "#ecd49c", "#7a5a34", seed=20), [4, 4], 0),
     "plaster": (lambda: ground("#e2703f", "#a03c1c", "#f0885a", seed=21, x=4, relief=0.5), [3, 3], 0),
     "painted_floor": (lambda: painted_floor("#6b3c4d"), [3, 3], 0),
