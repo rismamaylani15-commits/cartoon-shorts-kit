@@ -71,10 +71,10 @@ export const pane = (w: number, h: number, a: Kind = "ship", b: Kind = "ship", o
     fragmentShader: `varying vec2 v; uniform sampler2D uA, uB; uniform float uK, uOn, uHit, uZ, uAim, uBase; uniform vec2 uOff, uAt, uS, uPhoto;
   vec4 get(sampler2D s, vec2 p){ vec2 q = p * 0.5 + 0.5; return texture2D(s, q) * step(0.0, q.x) * step(q.x, 1.0) * step(0.0, q.y) * step(q.y, 1.0); }
   float ink(vec3 c){ return 1.0 - smoothstep(0.22, 0.42, dot(c, vec3(0.34))); }
-  void main(){ vec2 p = (v * uS - uOff) / uZ; vec4 a = get(uA, p), b = get(uB, p); float d = length(v * uS - uAt);
+  void main(){ vec4 a = get(uA, (v * uS - uOff) / uZ), b = uPhoto.y > 0.5 ? get(uB, v * uS) : get(uB, (v * uS - uOff) / uZ); float d = length(v * uS - uAt);
     vec3 glass = mix(vec3(0.45, 0.80, 0.92), vec3(0.74, 0.95, 0.98), 0.5 + 0.5 * v.y); float ga = uBase * uOn + 0.07;
-    float aim = uAim * uOn * max(max(step(abs(d - 0.30), 0.012), step(abs(v.x * uS.x - uAt.x), 0.010) * step(0.22, d) * step(d, 0.42)), step(abs(v.y * uS.y - uAt.y), 0.010) * step(0.22, d) * step(d, 0.42));
-    float pa = a.a * mix(mix(0.40, 0.86, ink(a.rgb)), 0.74, uPhoto.x), pb = b.a * mix(mix(0.40, 0.86, ink(b.rgb)), 0.74, uPhoto.y), k = mix(pa, pb, uK) * uOn; vec3 c = mix(glass, mix(a.rgb, b.rgb, pb < 0.01 ? 0.0 : pa < 0.01 ? 1.0 : uK), k); float al = max(ga, k);
+    float aim = uAim * uOn * max(max(step(abs(d - 0.24), 0.010), step(abs(v.x * uS.x - uAt.x), 0.010) * step(0.18, d) * step(d, 0.31)), step(abs(v.y * uS.y - uAt.y), 0.010) * step(0.18, d) * step(d, 0.31));
+    float pa = a.a * mix(mix(0.40, 0.86, ink(a.rgb)), 0.62, uPhoto.x), pb = b.a * mix(mix(0.40, 0.86, ink(b.rgb)), 0.62, uPhoto.y), k = mix(pa, pb, uK) * uOn; vec3 c = mix(glass, mix(a.rgb, b.rgb, pb < 0.01 ? 0.0 : pa < 0.01 ? 1.0 : uK), k); float al = max(ga, k);
     c = mix(c, vec3(0.90, 0.22, 0.16), aim); al = max(al, aim * 0.9); float r = uHit * 1.5, ring = uHit < 0.45 ? smoothstep(0.05, 0.0, abs(d - r)) * (1.0 - uHit / 0.45) : 0.0; c = mix(c, vec3(1.0, 0.97, 0.75), ring); al = max(al, ring);
     float gl = smoothstep(0.02, 0.0, abs(fract((v.x + v.y * 0.6) * 0.7 + 0.31) - 0.5) - 0.045); c = mix(c, vec3(1.0), 0.22 * gl); al = max(al, 0.16 * gl); gl_FragColor = vec4(c, al); }` });
   const g = quiet(new THREE.Mesh(new THREE.PlaneGeometry(w, h), m)); g.renderOrder = 4;

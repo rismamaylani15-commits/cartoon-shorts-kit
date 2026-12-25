@@ -10,7 +10,7 @@ import { loadVehicles } from "../../kit/toon/models";
 import { drift } from "../kebun_es/things";
 import { beam } from "../cermin_matahari/things";
 import { BILL, dove, feather, pane, paper, plume, quiet, since, spill, strike, thing, usul } from "./things";
-import { AIM, BIG, BIRD, FEET, KACA, KACA_S, LENS, MARK, DECK, PAPER, PERCH, PET, PORT, RIG, SCREEN, SHELL, SHIP, SPOUT, SWITCH, TOP, TOY, WATER, WINDOW, cell, halaman, langit, laut, onRig, ruang, type Cut, type Room, type Yard } from "./sets";
+import { AIM, ASIDE, BIG, BIRD, FEET, KACA, KACA_S, LENS, MARK, DECK, PAPER, PERCH, PET, PORT, RIG, SCREEN, SHELL, SHIP, SPOUT, SWITCH, TOP, TOY, WATER, WINDOW, cell, halaman, langit, laut, onRig, ruang, type Cut, type Room, type Yard } from "./sets";
 import { GUGUR, HALAMAN, JENDERAL, KAPTEN, LANGIT, LAUT, PELATIH, PERWIRA, RUANG, SALJU } from "./cast";
 export { CAPTIONS } from "./words";
 
@@ -52,8 +52,8 @@ const kail: Shot = {
   cam: early([at(0, 0, ...NEAR0, 60), at(0, 0.55, [0.02, 1.02, 1.15], [0, 0.99, 0], 60), at(0, 1.45, [-0.12, 1.45, 3.7], [-0.16, 1.0, -0.2], 60), at(0, 2.4, [-0.06, 1.35, 3.2], [-0.1, 1.0, -0.2], 59)]),
   actors: [{ style: PELATIH, script: { seed: 3, keys: [{ t: 0, at: D(MAN[0], MAN[2]), turn: 0.15, ...REST, face: F("dot", "smile", [0.8, 0], 0, 0.09) }, { t: 0.95, handL: [-0.62, 0.95, 0.35], lean: [-0.05, 0.03], face: F("arc", "grin", [0.6, 0], 0, 0.1), k: 1.4 }, { t: 1.8, handL: [-0.62, 1.05, 0.3], head: { tilt: -0.05 }, face: F("lid", "grin", [0.8, 0.1], 0, 0.1) }] } }],
   build: (g, set) => {
-    const u = set.userData as Yard, bird = dove({ size: PET, seed: 4, shells: 14 }), food = spill(26, { from: [TRAY[0] - 0.2, 1.5, TRAY[2] + 0.02], spread: 0.05, v: [0.12, 0.3], size: 0.016, color: "#ffc935", floor: 0.625, time: 0.4 }), door = gateDisc(g, new THREE.PlaneGeometry(...KACA_S), [KACA[0], KACA[1], KACA[2] + 0.012], 0, "#a8e2ee"); bird.position.set(...PERCH); bird.rotation.y = -PI / 2; g.add(bird, food);
-    return (t) => { u.lever.rotation.x = 0.9; u.glass.at({ on: 1, hit: since(t, T.tap0), aimK: 1 }); bird.pose(t, { hits: T.tap0 }); food.at(t - 1.15); door.visible = t > len(0) - 0.76; return [{ pos: [0, 1.1, 0.75], color: "#a8f0ff", strength: 0.22, reach: 0.9 }]; };
+    const u = set.userData as Yard, bird = dove({ size: PET, seed: 4, shells: 14 }), food = spill(26, { from: [TRAY[0] - 0.2, 1.5, TRAY[2] + 0.02], spread: 0.05, v: [0.12, 0.3], size: 0.016, color: "#ffc935", floor: 0.625, time: 0.4 }), door = gateDisc(g, new THREE.PlaneGeometry(...KACA_S), [KACA[0], KACA[1], KACA[2] + 0.012], 0, "#a8e2ee"); bird.position.set(...PERCH); bird.rotation.y = -PI / 2 + ASIDE; g.add(bird, food);
+    return (t) => { u.lever.rotation.x = 0.9; u.glass.at({ on: 1, hit: since(t, T.tap0), aimK: 1, off: [0, -0.24] }); bird.pose(t, { hits: T.tap0 }); food.at(t - 1.15); door.visible = t > len(0) - 0.76; return [{ pos: [0, 1.1, 0.75], color: "#a8f0ff", strength: 0.22, reach: 0.9 }]; };
   },
 };
 
@@ -183,8 +183,8 @@ const pulang: Shot = {
     return (t0, [me]) => {
       const t = t0 + START[5], h = m2(me.handR), k = win(t, T.home - 0.05, T.home + 0.2), c = lerp([h[0], h[1] - 0.6 * CS, h[2]], CAGE5, k); c[1] = Math.max(0, c[1]); cage.position.set(...c); cage.rotation.z = 0.06 * Math.sin(t * 8) * (1 - k); disc.position.set(c[0], c[1] + 0.006, c[2]); leaves.at(t, autumn(t)); snow.at(t, winter(t));
       // it rides home on his head, hops to its old place, sleeps through the years
-      const head: V3 = [me.hips[0] / 2, me.hips[1] / 2 + 0.845, me.hips[2] / 2 + 0.02], f = clamp((t - T.leap) / 0.42), p = arc(head, PERCH, ease(f), 0.3); bird.position.set(...p); bird.rotation.y = mix(-0.55, -PI / 2, ease(f)); const nap = win(t, 58.95, 59.15) * (1 - win(t, T.lever + 0.05, T.lever + 0.2)); bird.pose(t, { hits: T.tap5.concat(END), flap: f > 0 && f < 1 ? Math.sin(PI * f) : 0, lid: nap, look: f < 1 ? 0.6 * Math.sin(t * 1.7) * (1 - f) : 0.7 * (win(t, 61.0, 61.25) - win(t, 62.2, 62.4)), pupil: 0.35 + 0.6 * win(t, T.photo + 0.1, T.photo + 0.3) * (1 - win(t, 63.4, 63.7)) });
-      const on = 1 - win(t, 56, 56.01) + win(t, T.lever + 0.05, T.lever + 0.2); u.lever.rotation.x = 0.9 * win(t, T.lever - 0.1, T.lever + 0.05) - 0.5 * (1 - win(t, T.lever - 0.1, T.lever + 0.05)); u.glass.at({ on: Math.min(1, on), k: win(t, T.photo, T.photo + 0.2) * (1 - win(t, T.back + 0.12, T.back + 0.34)), hit: since(t, T.tap5.concat(END)), aimK: 1 - win(t, T.photo - 0.1, T.photo) + win(t, T.back + 0.2, T.back + 0.4) });
+      const head: V3 = [me.hips[0] / 2, me.hips[1] / 2 + 0.845, me.hips[2] / 2 + 0.02], f = clamp((t - T.leap) / 0.42), p = arc(head, PERCH, ease(f), 0.3); bird.position.set(...p); bird.rotation.y = mix(-0.55, -PI / 2 + ASIDE, ease(f)); const nap = win(t, 58.95, 59.15) * (1 - win(t, T.lever + 0.05, T.lever + 0.2)); bird.pose(t, { hits: T.tap5.concat(END), flap: f > 0 && f < 1 ? Math.sin(PI * f) : 0, lid: nap, look: f < 1 ? 0.6 * Math.sin(t * 1.7) * (1 - f) : 0.7 * (win(t, 61.0, 61.25) - win(t, 62.2, 62.4)), pupil: 0.35 + 0.6 * win(t, T.photo + 0.1, T.photo + 0.3) * (1 - win(t, 63.4, 63.7)) });
+      const on = 1 - win(t, 56, 56.01) + win(t, T.lever + 0.05, T.lever + 0.2); u.lever.rotation.x = 0.9 * win(t, T.lever - 0.1, T.lever + 0.05) - 0.5 * (1 - win(t, T.lever - 0.1, T.lever + 0.05)); u.glass.at({ on: Math.min(1, on), off: [0, -0.24], k: win(t, T.photo, T.photo + 0.2) * (1 - win(t, T.back + 0.12, T.back + 0.34)), hit: since(t, T.tap5.concat(END)), aimK: 1 - win(t, T.photo - 0.1, T.photo) + win(t, T.back + 0.2, T.back + 0.4) });
       return [{ pos: [0, 1.1, 0.75], color: "#a8f0ff", strength: 0.22 * Math.min(1, on), reach: 0.9 }];
     };
   },

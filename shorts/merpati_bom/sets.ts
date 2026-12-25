@@ -16,12 +16,12 @@ const clouds = (g: THREE.Object3D, n: number, d: number, y: number) => Array.fro
 
 // ---------- his yard ----------
 /** the glass of the training box: its middle, its size; the feet of the bird that pecks it; its size */
-export const KACA: V3 = [0, 1.05, 0.45], KACA_S: [number, number] = [0.94, 0.78], PERCH: V3 = [0, 0.705, 0.022], PET = 1.6, SWITCH: V3 = [-0.6, 0.98, 0.49], HOME: V3 = [-3.3, 0, -7.6];
+export const KACA: V3 = [0, 1.05, 0.45], KACA_S: [number, number] = [0.94, 0.78], /** it stands a little aside, so that its head and bill show; its bill still hits the middle of the glass */ ASIDE = 0.42, PERCH: V3 = [-0.4256 * Math.sin(0.42), 0.705, 0.4476 - 0.4256 * Math.cos(0.42)], PET = 1.6, SWITCH: V3 = [-0.6, 0.98, 0.49], HOME: V3 = [-3.3, 0, -7.6];
 export const halaman = () => {
   const H = hills({ seed: 8, flat: 15, rise: 40, h: 7 }), g = new THREE.Group().add(skyDome()); clouds(g, 9, 170, 34);
   g.add(lawn({ preset: "toonMeadow", at: [0, -0.6], r: 14, h: 0.12, height: H, flowers: 0.3, bare: (x, z) => (Math.abs(x) < 0.75 && Math.abs(z) < 0.62) || (Math.abs(x + 3.3) < 3.4 && z < -7.4) }));
   const home = model("cermin_house", { px: 2.2, line: 1.6, mats: { house: toon({ color: "#f3dfb4" }), roof_tile: toon({ color: "#c4553c" }) } }); home.position.set(...HOME); home.rotation.y = 0.12; g.add(home);
-  const alat = thing("alat", [0, 0, 0], 0, 1, 2.6), glass = pane(...KACA_S, "ship", "photo", { zoom: 1 }), lever = thing("tuas", [SWITCH[0], SWITCH[1], SWITCH[2] + 0.1], 0, 1); glass.position.set(...KACA); g.add(alat, glass, thing("tumpu", [0, 0.62, -0.02]), thing("sakelar", SWITCH), lever, contact(0, 0, 0.8, 0.02, 0.3, 0.6));
+  const alat = thing("alat", [0, 0, 0], 0, 1, 2.6), glass = pane(...KACA_S, "ship", "photo", { zoom: 0.62, base: 0.08 }), lever = thing("tuas", [SWITCH[0], SWITCH[1], SWITCH[2] + 0.1], 0, 1); glass.position.set(...KACA); g.add(alat, glass, thing("tumpu", [PERCH[0], 0.62, PERCH[2] - 0.03], ASIDE), thing("sakelar", SWITCH), lever, contact(0, 0, 0.8, 0.02, 0.3, 0.6));
   // a real bomb on two saw horses: what the birds are for
   const bom = thing("bom", [1.62, 0.84, -0.95], 0.32, 1.12, 2.5); g.add(bom, thing("kuda", [1.32, 0, -0.85], 0.32), thing("kuda", [1.98, 0, -1.07], 0.32), contact(1.62, -0.95, 0.9, 0.02, 0.3, 0.4), thing("rumah_burung", [2.55, 0, -3.1], -0.25, 1.05), contact(2.55, -3.1, 0.3));
   for (let i = 0; i < 9; i++) g.add(thing("pagar", [-9.6 + i * 2.4, 0, -5.4 - 0.0 * i], 0, 1, 2.2)); for (const s of [-1, 1]) for (let i = 0; i < 6; i++) g.add(thing("pagar", [s * 10.8, 0, -4.2 + i * 2.4], PI / 2, 1, 2.2));
