@@ -22,5 +22,6 @@
    glass; it turns until its brightest light stands where the light of the picture comes from. The sky one sees stays painted. [checks.ts]
 6. Nobody looks like a person of an earlier short, the king neither. [checks.ts]
 7. Whoever sits really sits. [checks.ts]
-8. One flying take, swoop camera, no hard cut. No hole in the world. Nobody pops in or out on screen. The head bounces on every blink.
-9. The narration is never sped up or trimmed. No sentence on screen, only signs of the world.
+8. One flying take, swoop camera, no hard cut. No hole in the world. Nobody pops in or out on screen. The head bounces on every blink. The camera never moves the picture faster than 130 px per frame, keeps 0.42 m from
+   every head, never hides a head behind the captions, and goes through the bars in the middle between two of them. The last picture is the first. [checks.ts; `npm run holes`]
+9. The narration is never sped up or trimmed. No sentence on screen, only signs of the world. What a word names is seen on that word, within 0.1 s. [checks.ts]
