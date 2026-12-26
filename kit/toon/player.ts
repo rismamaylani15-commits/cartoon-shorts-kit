@@ -4,7 +4,8 @@
 // ONE FLYING TAKE is the default: there is no cut between two shots. The camera flies into an opening of a story object (`gate`), the next place is already
 // alive inside it, and it opens until it fills the lens. A shot without a gate keeps pushing in and the next one dissolves in on the motion. `cut: true` = a hard cut.
 import * as THREE from "three";
-import { mountSun, setLook, type Glow, type Look, type V3 } from "./look";
+import { LIGHT_LAYER, bloom, lampsOf, lightAt, mountLamps } from "./lamps";
+import { U, mountSun, setLook, type Glow, type Look, type V3 } from "./look";
 import { renderToon } from "./ao";
 import { inkHour } from "./ink";
 import { loadPaints, signFonts } from "./tex";
@@ -156,7 +157,7 @@ export interface Sound {
   cues: [number, number, string, number, number?, number?][];
 }
 
-type World = { scene: THREE.Scene; set: THREE.Group; sun: ReturnType<typeof mountSun>; actors: ReturnType<typeof stageActors> };
+type World = { scene: THREE.Scene; set: THREE.Group; sun: ReturnType<typeof mountSun>; lamps?: ReturnType<typeof mountLamps>; actors: ReturnType<typeof stageActors> };
 /** hdri: false = only painted light, for the shorts that were finished before HDRI became the default */
 export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, shots: Shot<S>[], o: { hdri?: boolean } = {}) => {
   const starts = shots.map((_, i) => shots.slice(0, i).reduce((s, q) => s + q.len, 0)),
@@ -181,7 +182,7 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
     const scene = new THREE.Scene(),
       set = sets[n]();
     scene.add(set);
-    const w = { scene, set, sun: mountSun(scene, gl), actors: stageActors(scene) };
+    const w = { scene, set, sun: mountSun(scene, gl), lamps: o.hdri === false ? undefined : mountLamps(scene), actors: stageActors(scene) };
     worlds.set(n, w);
     return w;
   };
@@ -207,7 +208,8 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
       }
     }
     for (const [q, x] of built) x.g.visible = q === s;
-    const glows = b?.play(t, poses, eye) || [];
+    const named = b?.play(t, poses, eye) || [], focus = typeof s.focus === "function" ? s.focus(t) : s.focus,
+      glows = w.lamps ? lampsOf(w.scene, named, focus, T) : named;
     setLook(o.hdri === false ? { ...s.look(t), hdri: undefined } : s.look(t), { t: T, glows });
     inkHour();
     const kicks = (s.hits ?? []).map((h) => ({ f: h.t * FPS, px: h.px })),
@@ -220,13 +222,17 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
     cam.rotateZ((-(c.roll ?? 0) * Math.PI) / 180);
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
-    w.sun.fit(new THREE.Vector3(...(typeof s.focus === "function" ? s.focus(t) : s.focus)), (typeof s.r === "function" ? s.r(t) : s.r) ?? 6);
+    w.lamps?.fit(glows, focus, T);
+    w.sun.fit(new THREE.Vector3(...focus), (typeof s.r === "function" ? s.r(t) : s.r) ?? 6);
     w.actors.show(
       cam,
       gl.domElement.height,
       s.actors.map((a, i) => ({ pose: poses[i], style: a.style })),
+      w.lamps && ((p) => lightAt(p, glows)),
+      w.lamps && LIGHT_LAYER,
     );
     renderToon(gl, w.scene, cam);
+    if (w.lamps && !U.uHoles.value) bloom(gl, w.scene, cam);
   };
   const draw = (gl: THREE.WebGLRenderer, f: number) => {
     let i = shots.length - 1;

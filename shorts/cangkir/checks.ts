@@ -67,6 +67,9 @@ const away = (a: V3, b: V3, l: Look) => (unit(a.map((v, i) => v - b[i]) as V3).a
 for (const [n, l, at] of [["sel", SEL, [0.25, 0.9, 1.3]], ["tungku", BARA, [0, 0.9, 0.6]]] as const) { const d = away(LENTERA[n], at as unknown as V3, l); ok(d < 40, `${n}: the light comes from the lantern (${d.toFixed(0)} degrees off)`); }
 ok(APITUNGKU.sun[2] < -0.5 && KILN[2] < -1, "before the open kiln the light comes from the fire behind them");
 ok(!SHOTS.some((s) => s.set === "tungku" && ![BARA, APITUNGKU, LILINAN].includes(typeof s.look === "function" ? s.look(0) : s.look)), "every picture in the cellar has the light of one of its own sources");
+// everything that glows is a lamp, and the shadows fall away from it
+ok([SEL, BARA].every((l) => (l.sunShadow ?? 1) <= 0.25) && [APITUNGKU, LILINAN].every((l) => l.sunShadow === 0) && [KOTA, AULA, PABRIK, MALAM].every((l) => (l.sunShadow ?? 1) === 1), "lantern, fire and candle throw the shadows of their places, the sun and the moon those outside");
+ok(!/hdri: false/.test(src.film) && /wicks/.test(src.sets), "the lamps of the kit are on, and the lanterns hold a flame");
 // the sun through the windows of the king's room reaches the floor inside the room
 for (const z of WIN) { const k = 4.9 / AULA.sun[1], x = -HX - k * AULA.sun[0], zz = z - k * AULA.sun[2]; ok(x > -HX + 1 && x < HX && zz > -HZ, `the sun of the window at ${z} m paints the floor up to x ${x.toFixed(1)}, z ${zz.toFixed(1)}`); }
 

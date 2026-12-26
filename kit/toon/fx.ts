@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { LOOK_GLSL, U, rgb, toon, type V3 } from "./look";
 import { inkAll } from "./ink";
+import { shine } from "./lamps";
 import { rng } from "./tex";
 import { puff } from "./world";
 
@@ -41,6 +42,7 @@ export const blast = (o: { R?: number; seed?: number; dir?: V3; drops?: number }
     hull = new THREE.InstancedMesh(im.geometry, new THREE.MeshBasicMaterial({ color: "#5a1410", side: THREE.BackSide }), im.count);
   im.frustumCulled = hull.frustumCulled = false;
   g.add(hull, im);
+  shine(g, { color: "#ff9a3c", strength: 1.6, reach: 7 * R });
   const B = Array.from({ length: im.count }, (_, i) => {
       const v = new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).normalize(),
         drop = i >= n;
@@ -56,6 +58,7 @@ export const blast = (o: { R?: number; seed?: number; dir?: V3; drops?: number }
     if (!g.visible) return;
     const e = out(t / 0.28),
       fade = clamp((1.1 - t) / 0.45);
+    g.userData.lampK = fade * clamp(t / 0.04);
     m.uniforms.uHeat.value = clamp(1.25 - t * 1.5);
     B.forEach((b, i) => {
       q.position.copy(b.v).multiplyScalar(R * (0.35 + 0.85 * e + 0.25 * t));
@@ -275,7 +278,8 @@ export const fire = (w = 1, h = 1, o: { n?: number; seed?: number } = {}) => {
     }),
   );
   m.frustumCulled = false; m.renderOrder = 3; m.userData.noInk = m.userData.noAO = true;
-  return Object.assign(m, { at: (t: number, k = 1) => { m.visible = k > 0.02; (m.material as THREE.ShaderMaterial).uniforms.uT.value = t + 10 * (o.seed ?? 1); (m.material as THREE.ShaderMaterial).uniforms.uK.value = k; } });
+  shine(m, { color: "#ff9a3c", strength: Math.min(1.1, 0.28 + 0.8 * h), reach: Math.min(5.5, 0.9 + 4.2 * h), at: [0, 0.45 * h, 0], flame: true });
+  return Object.assign(m, { at: (t: number, k = 1) => { m.visible = k > 0.02; m.userData.lampK = Math.min(1.3, k); (m.material as THREE.ShaderMaterial).uniforms.uT.value = t + 10 * (o.seed ?? 1); (m.material as THREE.ShaderMaterial).uniforms.uK.value = k; } });
 };
 /** drawn fire on every candle of a model of Sculta (its parts painted "flame"): the modelled flames go, a living one stands on each wick */
 export const candles = <T extends THREE.Object3D>(o: T, k = 1.7) => {
@@ -322,6 +326,7 @@ export const flash = (o: { R?: number; color?: string } = {}): Fx => {
   (b.material as THREE.ShaderMaterial).uniforms.uRay.value = 0.6;
   g.add(a, b);
   const R = o.R ?? 1.4;
+  shine(g, { color: o.color ?? "#ffb347", strength: 1.5, reach: 3.2 * R });
   return fx(g, (t) => {
     g.visible = t >= 0 && t < 0.26;
     const k = clamp(1 - t / 0.26);
@@ -329,6 +334,7 @@ export const flash = (o: { R?: number; color?: string } = {}): Fx => {
     b.scale.setScalar(R * (0.7 + 0.4 * out(t / 0.1)));
     (a.material as THREE.ShaderMaterial).uniforms.uA.value = 1.3 * k;
     (b.material as THREE.ShaderMaterial).uniforms.uA.value = 1.8 * k * k;
+    g.userData.lampK = k;
   });
 };
 /** burning sparks: short bright streaks */
@@ -345,6 +351,7 @@ export const sparks = (o: { n?: number; v?: number; dir?: V3; seed?: number; lif
     g = new THREE.Group();
   im.frustumCulled = false;
   g.add(im);
+  shine(g, { color: o.color ?? "#ffc04a", strength: 0.7, reach: 2.4 });
   const S = Array.from({ length: n }, () => ({
       v: new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(o.v ?? 2.4).addScaledVector(d, (o.v ?? 2.4) * (0.4 + 0.7 * r())),
       L: life * (0.4 + 0.6 * r()),
@@ -355,6 +362,7 @@ export const sparks = (o: { n?: number; v?: number; dir?: V3; seed?: number; lif
   return fx(g, (t) => {
     g.visible = t >= 0 && (o.loop || t < life);
     if (!g.visible) return;
+    g.userData.lampK = o.loop ? 0.6 : clamp(1 - t / life);
     S.forEach((s, i) => {
       const a = o.loop ? (t + s.p * s.L) % s.L : t,
         vy = s.v.y - 6 * a;

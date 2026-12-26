@@ -26,3 +26,5 @@
    every head, never hides a head behind the captions, and goes through the bars in the middle between two of them. The last picture is the first. [checks.ts; `npm run holes`]
 9. The narration is never sped up or trimmed. No sentence on screen, only signs of the world. What a word names is seen on that word, within 0.1 s. [checks.ts]
 10. No thing appears in a hand or changes its shape between two frames: it is picked up from its place, comes from behind a back, or is the same pot before and after it fails. [checks.ts]
+11. Everything that glows gives light: the lanterns (with a flame in the glass), the candles, the chandeliers, the hearths, the kiln, the glowing cup, the sparks. It shows in gold and china and tints the faces near it. The shadows follow it: in the cell
+    and the cellar they fall away from the lantern, before the kiln from the fire, at the table from the candle. [checks.ts; `npm run test:hdri`]

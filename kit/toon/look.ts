@@ -29,6 +29,7 @@ export interface Look {
   cast: string;
   /** the photographed light of a real place (`hdri.ts`): its name in public/hdri; hdriK = how much of it (default 1) */ hdri?: string;
   hdriK?: number;
+  /** with an HDRI: how much of the shadow of `sun` shows (default 1). 0 = a place lit by its own fire, candle or lantern: the shadows fall away from that light instead, just as dark */ sunShadow?: number;
   /** extra tint of floors and tops: the colour the sky throws down on them (1 = none; may pass 1) */ up?: V3;
   sky: [number, string][]; // gradient stops: height (0 = horizon, 1 = straight up) and colour
   fog: string;
@@ -176,7 +177,7 @@ export const mixLook = (a: Look, b: Look, k: number): Look => {
     shade: c(a.shade, b.shade),
     cast: c(a.cast, b.cast),
     up: [0, 1, 2].map((i) => n((a.up ?? ONE)[i], (b.up ?? ONE)[i])) as V3,
-    /* one picture fades out before the other fades in */ hdri: k < 0.5 ? a.hdri : b.hdri, hdriK: a.hdri === b.hdri ? n(a.hdriK ?? 1, b.hdriK ?? 1) : k < 0.5 ? (a.hdriK ?? 1) * (1 - 2 * k) : (b.hdriK ?? 1) * (2 * k - 1),
+    /* one picture fades out before the other fades in */ hdri: k < 0.5 ? a.hdri : b.hdri, hdriK: a.hdri === b.hdri ? n(a.hdriK ?? 1, b.hdriK ?? 1) : k < 0.5 ? (a.hdriK ?? 1) * (1 - 2 * k) : (b.hdriK ?? 1) * (2 * k - 1), sunShadow: n(a.sunShadow ?? 1, b.sunShadow ?? 1),
     sky: hs.map((h) => [h, c(at(a, h), at(b, h))]),
     fog: c(a.fog, b.fog),
     fogD: [n(a.fogD[0], b.fogD[0]), n(a.fogD[1], b.fogD[1])],
@@ -199,8 +200,8 @@ export const mixLook = (a: Look, b: Look, k: number): Look => {
 };
 
 /** a warm lamp, fire or blast: it adds its colour to the painted colour around it (m) */
-export type Glow = { pos: V3; color: string; strength: number; reach: number };
-const NG = 4;
+export type Glow = { pos: V3; color: string; strength: number; reach: number; /** the first two may throw a shadow: 0-1 (lamps.ts sets it) */ shade?: number };
+export const NG = 6;
 /** uniforms shared (by reference) by every material of the look */
 export const U = {
   uSun: { value: new THREE.Vector3(...DAY.sun).normalize() },
@@ -227,6 +228,10 @@ export const U = {
   uAoK: { value: 0 }, // written by renderToon (ao.ts)
   uGlowP: { value: Array.from({ length: NG }, () => new THREE.Vector4(0, 0, 0, 1)) },
   uGlowC: { value: Array.from({ length: NG }, () => new THREE.Vector3()) },
+  uGlowS: { value: new THREE.Vector2() },
+  /** 1 with an HDRI: lamps throw shadows and shine in things, also while one place fades into the next */ uLamp: { value: 0 },
+  uSunS: { value: 1 },
+  /** 1 while the glow pass draws: light keeps its colour, all the rest is black (lamps.ts) */ uMask: { value: 0 },
   uEnv: { value: null as THREE.Texture | null },
   uEnvK: { value: 0 },
   uEnvR: { value: new THREE.Vector2(1, 0) }, // cosine and sine of its turn round the plumb line
@@ -263,9 +268,12 @@ export const setLook = (l: Look, o: { t?: number; glows?: Glow[] } = {}) => {
   const env = l.hdri ? ENVS.get(l.hdri) : undefined;
   U.uEnvK.value = env ? (l.hdriK ?? 1) : 0;
   if (env) { const a = envTurn(env.key, l.sun); U.uEnv.value = env.map; U.uEnvR.value.set(Math.cos(a), Math.sin(a)); env.sh.forEach((v, i) => U.uEnvSH.value[i].set(...v)); }
+  U.uLamp.value = env ? 1 : 0;
+  U.uSunS.value = env ? (l.sunShadow ?? 1) : 1;
+  U.uGlowS.value.set(o.glows?.[0]?.shade ?? 0, o.glows?.[1]?.shade ?? 0);
   if (o.t !== undefined) U.uTime.value = o.t;
   for (let i = 0; i < NG; i++) {
-    const g = o.glows?.[i];
+    const g = env || i < 4 ? o.glows?.[i] : undefined; // a film without the HDRI keeps its four
     U.uGlowP.value[i].set(...(g?.pos ?? [0, 0, 0]), g?.reach ?? 1);
     U.uGlowC.value[i].copy(g ? rgb(g.color).multiplyScalar(g.strength) : new THREE.Vector3());
   }
@@ -310,8 +318,13 @@ void main(){
 }`;
 export const LOOK_GLSL = /* glsl */ `uniform vec3 uSun, uLit, uShadeC, uCast, uFogC; uniform vec2 uFogD; uniform vec4 uGlowP[${NG}]; uniform vec3 uGlowC[${NG}];
 vec3 fogged(vec3 c, vec3 wp, float k){ float d = distance(cameraPosition, wp); return mix(c, uFogC, k * 0.92 * smoothstep(uFogD.x, uFogD.y, d)); }
-vec3 glows(vec3 base, vec3 wp, vec3 N){ vec3 o = vec3(0.0); for (int i = 0; i < ${NG}; i++) { vec3 d = uGlowP[i].xyz - wp; float r = length(d), a = 1.0 - smoothstep(0.0, uGlowP[i].w, r); o += (base * 0.75 + 0.12) * uGlowC[i] * a * a * smoothstep(-0.35, 0.6, dot(N, d / max(r, 1e-3))); } return o; }`;
-const FRAG = /* glsl */ `uniform vec3 uColor; uniform sampler2D uMap; uniform float uCoatK, uUseMap, uFlat, uMetal, uSpec, uFogK, uGlow, uOpacity; uniform vec3 uHi, uMidC, uLow, uTint, uDark, uUp; uniform vec2 uRep, uAoS; uniform float uUseDark, uAoK, uRelief; uniform sampler2D uAo, uNor, uEnv; uniform float uEnvK; uniform vec2 uEnvR; uniform vec3 uEnvSH[9];
+vec3 glows(vec3 base, vec3 wp, vec3 N, vec2 s){ vec3 o = vec3(0.0); for (int i = 0; i < ${NG}; i++) { vec3 d = uGlowP[i].xyz - wp; float r = length(d), a = 1.0 - smoothstep(0.0, uGlowP[i].w, r); o += (base * 0.75 + 0.12) * uGlowC[i] * (i == 0 ? s.x : i == 1 ? s.y : 1.0) * a * a * smoothstep(-0.35, 0.6, dot(N, d / max(r, 1e-3))); } return o; }
+vec3 glows(vec3 base, vec3 wp, vec3 N){ return glows(base, wp, N, vec2(1.0)); }`;
+export const ENV_GLSL = /* glsl */ `uniform sampler2D uEnv; uniform float uEnvK; uniform vec2 uEnvR; uniform vec3 uEnvSH[9];
+vec3 envTo(vec3 d){ return vec3(d.x * uEnvR.x - d.z * uEnvR.y, d.y, d.x * uEnvR.y + d.z * uEnvR.x); }   // from the world into the picture
+vec3 envSoft(vec3 n){ n = envTo(n); return uEnvSH[0] * 0.282095 + 0.488603 * (uEnvSH[1] * n.y + uEnvSH[2] * n.z + uEnvSH[3] * n.x) + 1.092548 * (uEnvSH[4] * n.x * n.y + uEnvSH[5] * n.y * n.z + uEnvSH[7] * n.x * n.z) + uEnvSH[6] * 0.315392 * (3.0 * n.z * n.z - 1.0) + uEnvSH[8] * 0.546274 * (n.x * n.x - n.y * n.y); }
+/* the picture is stored squeezed: back to real light, a lamp or a window up to 4 times the white of the paint */ vec3 envLight(vec3 d, float blur){ d = envTo(d); vec3 q = min(pow(textureLod(uEnv, vec2(atan(d.z, d.x) / 6.2831853 + 0.5, asin(clamp(d.y, -1.0, 1.0)) / 3.1415927 + 0.5), blur).rgb, vec3(2.2)) / 1.25, vec3(0.8)); return q / (1.0 - q); }`;
+const FRAG = /* glsl */ `uniform vec3 uColor; uniform sampler2D uMap; uniform float uCoatK, uUseMap, uFlat, uMetal, uSpec, uFogK, uGlow, uOpacity; uniform vec3 uHi, uMidC, uLow, uTint, uDark, uUp; uniform vec2 uRep, uAoS; uniform float uUseDark, uAoK, uRelief; uniform sampler2D uAo, uNor; uniform vec2 uGlowS; uniform float uMask, uLamp, uSunS;
 varying vec2 vUv; varying vec3 vWp; varying vec3 vWn; varying vec3 vCol;
 #if COAT > 0
   varying vec3 vCp, vCn, vEven;
@@ -322,9 +335,16 @@ varying vec2 vUv; varying vec3 vWp; varying vec3 vWn; varying vec3 vCol;
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
 ${LOOK_GLSL}
-vec3 envTo(vec3 d){ return vec3(d.x * uEnvR.x - d.z * uEnvR.y, d.y, d.x * uEnvR.y + d.z * uEnvR.x); }   // from the world into the picture
-vec3 envSoft(vec3 n){ n = envTo(n); return uEnvSH[0] * 0.282095 + 0.488603 * (uEnvSH[1] * n.y + uEnvSH[2] * n.z + uEnvSH[3] * n.x) + 1.092548 * (uEnvSH[4] * n.x * n.y + uEnvSH[5] * n.y * n.z + uEnvSH[7] * n.x * n.z) + uEnvSH[6] * 0.315392 * (3.0 * n.z * n.z - 1.0) + uEnvSH[8] * 0.546274 * (n.x * n.x - n.y * n.y); }
-vec3 envSharp(vec3 d, float blur){ d = envTo(d); return textureLod(uEnv, vec2(atan(d.z, d.x) / 6.2831853 + 0.5, asin(clamp(d.y, -1.0, 1.0)) / 3.1415927 + 0.5), blur).rgb; }
+${ENV_GLSL}
+#if defined(USE_SHADOWMAP) && NUM_SPOT_LIGHT_SHADOWS > 1
+  // lamps throw their own shadows: the sun is asked alone, each lamp only takes away its own light
+  float sunShade(){ return receiveShadow ? getShadow(directionalShadowMap[0], directionalLightShadows[0].shadowMapSize, directionalLightShadows[0].shadowIntensity, directionalLightShadows[0].shadowBias, directionalLightShadows[0].shadowRadius, vDirectionalShadowCoord[0]) : 1.0; }
+  #define LAMP(i) (receiveShadow && vSpotLightCoord[i].w > 0.0 ? getShadow(spotShadowMap[i], spotLightShadows[i].shadowMapSize, 1.0, spotLightShadows[i].shadowBias, spotLightShadows[i].shadowRadius, vSpotLightCoord[i]) : 1.0)
+  vec2 lampShade(){ return mix(vec2(1.0), vec2(uGlowS.x > 0.01 ? LAMP(0) : 1.0, uGlowS.y > 0.01 ? LAMP(1) : 1.0), uGlowS); }
+#else
+  float sunShade(){ return getShadowMask(); }
+  vec2 lampShade(){ return vec2(1.0); }
+#endif
 void main(){
   vec4 tx = vec4(1.0);
 #if COAT == 3   // a coat laid from three sides, the grain up
@@ -338,6 +358,7 @@ void main(){
 #endif
   if (tx.a < 0.5) discard;
   vec3 base = uColor * tx.rgb * vCol, N = normalize(vWn);
+  if (uMask > 0.5) { gl_FragColor = vec4(base * smoothstep(0.6, 0.95, uGlow), 1.0); return; }
 #ifndef USE_COLOR
   if (!gl_FrontFacing) N = -N;   // painted crowns (vertex colours) keep the normal of the whole crown on both sides of a leaf
 #endif
@@ -354,7 +375,11 @@ void main(){
       if (k > 0.0) N = normalize((T * n.x + B * n.y) * inversesqrt(k) + N * n.z);
 #endif
   }
-  float nl = dot(N, uSun), sh = getShadowMask();
+  float nl = dot(N, uSun), sh = sunShade(); vec2 ls = lampShade();
+  if (uSunS < 1.0) {   // a place lit by its own lamps: the dark side of the sun's shadow falls away from them instead, each as much as it lights this point
+    vec3 d0 = uGlowP[0].xyz - vWp, d1 = uGlowP[1].xyz - vWp; vec2 r = vec2(length(d0), length(d1)), w = uGlowS * vec2(dot(uGlowC[0], vec3(1.0)), dot(uGlowC[1], vec3(1.0))) / (0.6 + r * r); float all = w.x + w.y;
+    vec2 raw = mix(vec2(1.0), (ls - 1.0) / max(uGlowS, vec2(0.01)) + 1.0, step(0.01, uGlowS) * smoothstep(0.02, 0.35, vec2(dot(N, d0), dot(N, d1)) / max(r, vec2(1e-3)))); sh = mix(all > 1e-4 ? dot(raw, w) / all : 1.0, sh, uSunS);
+  }
   vec3 c;
   if (uMetal > 0.5) {
     // gun metal: a cream band on top, blue-grey in the middle, navy underneath, and a faint bounce at the very bottom
@@ -365,18 +390,24 @@ void main(){
     c *= tx.rgb * uTint * uLit; sh = mix(1.0, sh, 0.55);
   } else {
     float lit = mix(smoothstep(-0.75, 0.45, nl), smoothstep(-0.25, 0.3, nl) * 0.55 + 0.45 * smoothstep(-0.2, 0.9, nl), uFlat);
-    c = uUseDark > 0.5 ? mix(uDark * tx.rgb * vCol * mix(vec3(1.0), uLit, 0.85), base * uLit, lit) : base * mix(uShadeC, uLit, lit); sh = mix(1.0, sh, smoothstep(-0.05, 0.12, nl));
+    c = uUseDark > 0.5 ? mix(uDark * tx.rgb * vCol * mix(vec3(1.0), uLit, 0.85), base * uLit, lit) : base * mix(uShadeC, uLit, lit); sh = mix(1.0, sh, mix(1.0, smoothstep(-0.05, 0.12, nl), uSunS));
   }
   c *= mix(uCast, vec3(1.0), sh); if (uMetal < 0.5) c *= mix(vec3(1.0), uUp, smoothstep(0.5, 0.95, N.y));
   if (uAoK > 0.0) { float ao = texture2D(uAo, gl_FragCoord.xy * uAoS).x; c *= mix(vec3(0.42, 0.27, 0.32), vec3(1.0), mix(1.0, ao, uAoK)); }
   if (uSpec > 0.0) { float h = max(dot(N, normalize(normalize(uSun) + V)), 0.0); c += uSpec * (0.32 * smoothstep(0.86, 0.985, h) + 0.6 * smoothstep(0.985, 0.992, h)) * uLit; }
-  if (uEnvK > 0.0) {   // the photographed place: soft light, more of it where the sun does not reach; and what shines mirrors it
-    vec3 soft = clamp(envSoft(N), 0.35, 1.7); c *= mix(vec3(1.0), soft, uEnvK * (uMetal > 0.5 ? 0.3 : mix(0.6, 0.22, sh * smoothstep(-0.2, 0.5, nl))));
-    float edge = pow(1.0 - max(dot(N, V), 0.0), 3.0); vec3 R = reflect(-V, N);
-    if (uMetal > 0.5) { vec3 e = envSharp(R, 2.2); c = mix(c, c * 0.42 + e * mix(uHi, uMidC, 0.45) * uTint * tx.rgb * uLit * 0.95, 0.62 * uEnvK); }
-    else if (uSpec > 0.0) c += uEnvK * min(uSpec, 1.0) * (0.1 + 0.55 * edge) * smoothstep(0.35, 1.0, envSharp(R, 1.6)) * uLit;
+  float shiny = uMetal > 0.5 ? 0.8 : min(uSpec, 1.0); vec3 R = reflect(-V, N);
+  if (uEnvK > 0.0) {   // the photographed place: soft light, more of it where the sun does not reach; and what shines mirrors it, its lamps and windows as hot points
+    vec3 soft = envSoft(N); soft = clamp(mix(vec3(dot(soft, vec3(0.3333))), soft, 0.65), 0.25, 1.6); c *= mix(vec3(1.0), soft, uEnvK * (uMetal > 0.5 ? 0.3 : mix(0.85, 0.3, sh * smoothstep(-0.2, 0.5, nl))));
+    float edge = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+    if (uMetal > 0.5) { vec3 e = 0.3 + 0.85 * min(envLight(R, 1.6), 2.6), tone = mix(uHi, uMidC, 0.45) * uTint * tx.rgb; c = mix(c, c * 0.4 + e * tone * mix(vec3(1.0), uLit, 0.7) * 0.8, 0.74 * uEnvK) + 0.22 * uEnvK * uHi * smoothstep(1.6, 3.2, e); }
+    else if (uSpec > 0.0) { vec3 e = envLight(R, 1.2); c += uEnvK * shiny * ((0.05 + 0.5 * edge) * min(e, 1.4) + 0.4 * smoothstep(1.3, 3.4, e)) * mix(vec3(1.0), uLit, 0.7); }
   }
-  c += glows(base, vWp, N);
+  if (uLamp > 0.5) {   // every lamp and fire shows as a glint in what shines
+    if (shiny > 0.0) for (int i = 0; i < ${NG}; i++) { vec3 d = uGlowP[i].xyz - vWp; float r = length(d), a = 1.0 - smoothstep(0.0, uGlowP[i].w * 1.3, r), h = max(dot(R, d / max(r, 1e-3)), 0.0); c += shiny * uGlowC[i] * a * (0.75 * pow(h, 90.0) + 0.16 * pow(h, 9.0)) * (i == 0 ? ls.x : i == 1 ? ls.y : 1.0); }
+    // where a thing keeps a lamp's light away, its shadow
+    for (int i = 0; i < 2; i++) { vec3 d = uGlowP[i].xyz - vWp; float r = length(d), a = 1.0 - smoothstep(0.0, uGlowP[i].w * 1.15, r), k = (1.0 - (i == 0 ? ls.x : ls.y)) * a * min(1.0, dot(uGlowC[i], vec3(0.6))) * smoothstep(-0.1, 0.5, dot(N, d / max(r, 1e-3))) * mix(0.35, 1.0, uSunS); c *= mix(vec3(1.0), vec3(0.56, 0.46, 0.56), k); }
+  }
+  c += glows(base, vWp, N, ls) * (1.0 + 0.3 * uEnvK);
   c = mix(c, base, uGlow);
   gl_FragColor = vec4(fogged(c, vWp, uFogK), uOpacity);
 }`;
