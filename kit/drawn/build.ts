@@ -318,7 +318,7 @@ export const buildDrawn = (pose: Pose3, st: DrawnStyle, env: DrawnEnv): THREE.Gr
       an = jt[`ankle${sd}`],
       toe = jt[`toe${sd}`];
     // hips hide behind the bean, the rest keeps its real depth (a sitting thigh comes out in front)
-    const pts = bend(hip, knee, an).map((p, i, l) => lift(p, -(0.06 + Math.max(0, depth(hip))) * (1 - i / (l.length - 1)) ** 2 - 0.03 * k));
+    const pts = bend(hip, knee, an, 0.62 - 0.36 * (pose.sit ?? 0)).map((p, i, l) => lift(p, -(0.06 + Math.max(0, depth(hip))) * (1 - i / (l.length - 1)) ** 2 - 0.03 * k));
     const m = tube(pts, M.stroke, ink(k));
     m.userData.leg = sd;
     tube(

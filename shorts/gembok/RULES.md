@@ -18,3 +18,4 @@ Invented: the laugh and the words of the heir, the people who tried, the headsto
 5. The slides are eighteen, and so are the doors. A slide is right when its deep notch (brass lips) lies on the steel ring; at rest none is.
 6. In the room only the keyhole can be reached; the true key stays behind its seal until the lock is open.
 7. No sentence on screen. Signs of the world: the name of the shop, the picture sign with "200", the chalk marks of the days.
+8. The locksmith works sitting on his stool: thighs on the seat, knees past its edge, one foot on the rung. Nobody stands in front of a thing that looks like a seat. [checks.ts]

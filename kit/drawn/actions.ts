@@ -7,7 +7,7 @@
 import * as THREE from "three";
 import type { MouthShape, Pose3, V3 } from "../character/skeleton";
 import { clamp, mix, mix3, smooth } from "../character/motion";
-import { headAt, type DrawnStyle } from "./build";
+import { DRAWN_DIM, headAt, type DrawnStyle } from "./build";
 import { settle, swing, type Key, type Script } from "./perform";
 import type { P2 } from "./pen";
 import { LIPS } from "./speech";
@@ -358,16 +358,48 @@ export const drink = (o: { t: number; side: Side; gulps?: number; cup: { r: numb
   };
 };
 
-/** sitting on a seat of the height of `hip` in the keys: the feet stand in front of it */
-export const sit = (front = 0.55): Act => ({
-  keys: [],
-  end: 0,
-  over: (p) => {
-    const f = (q: Pose3["footR"]): Pose3["footR"] => ({
-      ...q,
-      toe: 0,
-      p: [q.p[0] + Math.sin(p.turn) * front, q.p[1], q.p[2] + Math.cos(p.turn) * front],
-    });
-    return { ...p, footR: f(p.footR), footL: f(p.footL) };
-  },
-});
+/** how somebody sits. All in D */
+export interface Sit {
+  /** 0..1, from standing to sitting */
+  k?: number;
+  /** the top of the seat under the middle of the body: the body is put there. Without it the body stays where the keys put it */
+  on?: V3;
+  /** how much lower the knee is than the hip */
+  drop?: number;
+  /** how far the knees point outwards (rad) */
+  spread?: number;
+  /** how far each foot is pulled back under the knee, right and left: 0 hangs straight down, 0.2 rests on the rung of a stool */
+  tuck?: [number, number];
+  /** height of the floor or of whatever the feet can stand on */
+  floor?: number;
+}
+/** how high the hem of the shirt is over the seat */
+const HEM = 0.05,
+  /** of the ankle over the sole, as in perform.ts */
+  ANKLE = 0.034;
+/** a pose, sitting: the thighs lie on the seat and point forwards, the knees are past its front edge, the shins go down from there. The front edge has to be less than 0.5 D from the middle of
+ * the body, or the shins run through the seat */
+export const seated = (p: Pose3, o: Sit = {}): Pose3 => {
+  const k = o.k ?? 1;
+  if (k <= 0) return p;
+  const D = DRAWN_DIM,
+    move = o.on ? ([0, 1, 2].map((i) => (o.on![i] + (i === 1 ? HEM : 0) - p.hips[i]) * k) as V3) : ([0, 0, 0] as V3),
+    by = (q: V3): V3 => [q[0] + move[0], q[1] + move[1], q[2] + move[2]],
+    hips = by(p.hips),
+    drop = o.drop ?? 0.06,
+    leg = (s: 1 | -1, f: Pose3["footR"]) => {
+      const a = p.turn - s * (o.spread ?? 0.3),
+        back = o.tuck?.[s === 1 ? 0 : 1] ?? 0,
+        out = Math.sqrt(D.thigh ** 2 - drop ** 2) - back,
+        low = (o.floor ?? 0) + ANKLE,
+        y = Math.max(low, hips[1] + D.hipS - drop - Math.sqrt(D.shin ** 2 - back ** 2)),
+        hang = clamp((y - low) / 0.1) * (back ? 0 : 1),
+        to: V3 = [hips[0] - Math.cos(p.turn) * s * D.hipX + Math.sin(a) * out, y, hips[2] + Math.sin(p.turn) * s * D.hipX + Math.cos(a) * out];
+      return { foot: { heading: mix(f.heading, a, k), toe: mix(f.toe ?? 0, 0.45 * hang, k), p: mix3(f.p, to, k) }, pole: [Math.sin(a), mix(0, 1.2, k), Math.cos(a)] as V3 };
+    },
+    R = leg(1, p.footR),
+    L = leg(-1, p.footL);
+  return { ...p, hips, handR: by(p.handR), handL: by(p.handL), footR: R.foot, footL: L.foot, kneePoleR: R.pole, kneePoleL: L.pole, sit: k };
+};
+/** an actor who sits all the time */
+export const sit = (o: Sit = {}): Act => ({ keys: [], end: 0, over: (p) => seated(p, o) });

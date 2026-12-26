@@ -96,7 +96,7 @@ const a1 = on(1), E1 = len(1), FA = a1(17.78), FB = a1(18.3), FC = a1(19.1);
 /** the picture freezes for half a second in the middle of the fright, then time catches up */
 const warp = (t: number) => (t < FA ? t : t < FB ? FA : t < FC ? FA + ((t - FB) * (FC - FA)) / (FC - FB) : t),
   frozen = (a: Actor): Actor => ({ ...a, fix: (_p, t, cam) => poseOf(a, warp(t), cam) });
-const sitter = (i: number, style: DrawnStyle, keys: Actor["script"]["keys"], more: Partial<Actor["script"]> = {}) => acted(style, { seed: 20 + i, ...more, keys: [{ t: 0, at: seat(i), turn: 0, hip: 0.84, feet: { width: 0.2, stagger: 0.05 }, handR: [0.3, 0.3, 0.62], handL: [-0.3, 0.3, 0.62], elbowR: [1, -0.6, 0], elbowL: [-1, -0.6, 0], ...keys[0] }, ...keys.slice(1)] }, sit(0.5));
+const sitter = (i: number, style: DrawnStyle, keys: Actor["script"]["keys"], more: Partial<Actor["script"]> = {}) => acted(style, { seed: 20 + i, ...more, keys: [{ t: 0, at: seat(i), turn: 0, hip: 0.84, feet: { width: 0.2, stagger: 0.05 }, handR: [0.3, 0.3, 0.62], handL: [-0.3, 0.3, 0.62], elbowR: [1, -0.6, 0], elbowL: [-1, -0.6, 0], ...keys[0] }, ...keys.slice(1)] }, sit());
 const mate = (i: number, s: number, at: number): Actor => frozen(sitter(i, MATES[s], [
   { t: 0, lean: [0, 0.22], face: { eyes: "lid", mouth: "line", look: [0, 0.9] } }, { t: 2 + s * 0.7, head: { tilt: 0.06 }, look: [0.3, 0.8] }, { t: 4.6 + s * 0.5, head: { tilt: -0.05 } },
   { t: a1(17.45) + 0.05 * s, k: 1.8, lean: [0, -0.05], head: { turn: at, tilt: 0 }, face: { eyes: "O", mouth: "o", look: [at * 1.2, 0], brows: { ang: 0.2, height: 0.06 } } },

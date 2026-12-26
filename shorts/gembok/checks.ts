@@ -6,7 +6,9 @@ import * as THREE from "three";
 import { camOf, FPS, poseOf } from "../../kit/toon/player";
 import { motionPx } from "../../kit/camera/moves";
 import { END, FRAMES, SHOTS, START, T } from "./film";
-import { POST } from "./sets";
+import { POST, STOOL } from "./sets";
+import { solvePose } from "../../kit/character/skeleton";
+import { DRAWN_DIM } from "../../kit/drawn/build";
 import { PEOPLE } from "./people";
 import { PEOPLE as SHIP } from "../kapal_raja/people";
 import { PEOPLE as SUN } from "../air_mancur/people";
@@ -54,4 +56,10 @@ const mine = Object.entries(PEOPLE).map(([n, p]) => [n, JSON.stringify(p)]); ok(
 ok(WORDS.length === 204, `${WORDS.length} words, as recorded`);
 // rule 5: eighteen slides, eighteen doors
 ok(/N = 18/.test(src.sets) && /i < 9; i\+\+\) \{ const z = Z0/.test(src.sets), "eighteen slides and two rows of nine doors");
+// rule 8: he sits on the stool as long as he is seen at work
+{ let off = [0, 0], low = [9, 0], knee = [9, 0]; const [sx, sy, sz] = STOOL;
+  for (const [i, a, b] of [[4, 26.2, 38.3], [8, 63.75, 71.4]]) for (let s = a; s < b; s += 1 / FPS) { const c = camOf(SHOTS, i, s - START[i]).pos, q = poseOf(SHOTS[i].actors[0], s - START[i], c), j = solvePose(q, new THREE.Vector3(0, 0, 1), DRAWN_DIM);
+    const d = Math.hypot(q.hips[0] / 2 - sx, q.hips[1] / 2 - sy, q.hips[2] / 2 - sz); if (d > off[0]) off = [d, s];
+    for (const [h, k] of [[j.hipR, j.kneeR], [j.hipL, j.kneeL]]) { low = Math.min(h.y, k.y) / 2 - sy < low[0] ? [Math.min(h.y, k.y) / 2 - sy, s] : low; const r = Math.hypot(k.x / 2 - sx, k.z / 2 - sz) - 0.185; if (r < knee[0]) knee = [r, s]; } }
+  ok(off[0] < 0.03 && low[0] > 0.015 && knee[0] > 0.05, `he sits: ${(100 * off[0]).toFixed(1)} cm from the seat, thighs ${(100 * low[0]).toFixed(1)} cm over it, knees ${(100 * knee[0]).toFixed(1)} cm past its edge`); }
 console.log(bad ? `RESULT: FAIL (${bad})` : "RESULT: PASS"); process.exit(bad ? 1 : 0);

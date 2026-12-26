@@ -129,6 +129,11 @@ before every wide mouth, one wide mouth per word. The head hardly moves: it dips
 3 frames after the lids close, calm 8 frames later (`perform` does it by itself).
 `spread("text", at, rate)` gives words without a voice. With a voice, pass its real word times.
 
+### Sitting (`seated` and `sit` in `kit/drawn/actions.ts`)
+Never seat somebody by lowering `hip`: the legs then go straight down through the seat and he reads as standing in front of it. `seated(pose, { on: [x, top of the seat, z] })` (all in D) puts the body
+on the seat, the thighs on top of it, the knees past its front edge (keep that edge less than 0.45 D from the middle of the body) and the shins down from there: hanging, on the floor, or on a rung
+(`tuck`). `k` goes from standing to sitting. `sit()` is the same as an act. And nobody stands right in front of a trestle or a crate that could be taken for his seat.
+
 ### Small acts (`kit/drawn/actions.ts`)
 Do not key these by hand. An act brings its key poses and the fine work on top, and tells the film where the thing is.
 ```ts

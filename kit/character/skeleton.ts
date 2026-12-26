@@ -52,6 +52,7 @@ export interface Pose3 {
   coat?: number;              // −1..1: sideways swing of the coat tail and fur collar (what the motion drags)
   hook?: number;              // rad: spin of the hook around the forearm (style with `hook`)
   /** RUBBER arm: that side's arm leaves the shoulder and passes through these points (D); the last one is the hand. When missing = normal IK arm. */
+  sit?: number;               // kit/drawn: 0..1, sits: the knees bend sharply over the edge of the seat (actions.ts, `seated`)
   fat?: number;               // kit/drawn: 0..1, a shirt stuffed full: the belly swells
   loot?: { n: number; color: string };   // kit/drawn: what was stuffed in pokes out of the collar, between the buttons and out of the pocket
   rubber?: { R?: V3[]; L?: V3[]; /** fist scale at the end of the rubber arm (1 if missing) */ fist?: number; /** rubber stroke thickness (× normal; 1.12 if missing) */ r?: number };

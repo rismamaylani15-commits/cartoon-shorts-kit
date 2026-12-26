@@ -10,6 +10,7 @@ import { loadReal, realAnimal } from "../../kit/toon/real_animals";
 import { flash, halo, sparks, splinters } from "../../kit/toon/fx";
 import { hold } from "../../kit/drawn/actions";
 import { headAt, type DrawnStyle } from "../../kit/drawn/build";
+import { seated } from "../../kit/drawn/actions";
 import type { Key, Script } from "../../kit/drawn/perform";
 import { settle, swing } from "../../kit/drawn/perform";
 import type { Face, Pose3 } from "../../kit/character/skeleton";
@@ -61,11 +62,13 @@ const aboard = (p: Pose3, r: Ride): Pose3 => {
   return { ...p, turn: p.turn + ry, hips: f(p.hips), handR: f(p.handR), handL: f(p.handL), footR: { ...p.footR, p: f(p.footR.p), heading: p.footR.heading + ry }, footL: { ...p.footL, p: f(p.footL.p), heading: p.footL.heading + ry }, elbowPoleR: dir(p.elbowPoleR), elbowPoleL: dir(p.elbowPoleL), kneePoleR: dir(p.kneePoleR), kneePoleL: dir(p.kneePoleL),
     lean: [(p.lean?.[0] ?? 0) - a * Math.cos(ry) + b * Math.sin(ry), (p.lean?.[1] ?? 0) + a * Math.sin(ry) + b * Math.cos(ry)] };
 };
-/** legs of somebody who sits: in front of the seat, on the floor (hang = 0) or dangling and kicking (hang = 1). k = how much he sits */
-const legs = (p: Pose3, t: number, hang = 0, k = 1, kick = 0.12): Pose3 => {
+/** the top of the lawn chair's seat (D) */
+const SEAT_D = 0.78;
+/** somebody who sits, with dangling legs that kick when hang = 1. k = how much he sits; seat = its top (D), without it he sits where his keys put him */
+const legs = (p: Pose3, t: number, hang = 0, k = 1, kick = 0.12, seat?: number): Pose3 => {
   if (k <= 0) return p;
-  const f = (s: 1 | -1, q: Pose3["footR"]): Pose3["footR"] => { const w = kick * Math.sin(t * 3.1 + s) * hang, front = 0.86 - 0.12 * hang + w; return { ...q, toe: mix(q.toe ?? 0, 0.5 * hang + w, k), p: mix3(q.p, [p.hips[0] + Math.sin(p.turn) * front - Math.cos(p.turn) * s * 0.17, 0.034 - 0.3 * hang + 0.3 * Math.abs(w), p.hips[2] + Math.cos(p.turn) * front + Math.sin(p.turn) * s * 0.17], k) }; };
-  return { ...p, footR: f(1, p.footR), footL: f(-1, p.footL) };
+  const q = seated(p, { k, floor: hang > 0 ? -9 : 0, on: seat === undefined ? undefined : [p.hips[0], seat, p.hips[2]] }), f = (s: 1 | -1, o: Pose3["footR"]): Pose3["footR"] => { const w = kick * Math.sin(t * 3.1 + s) * hang * k; return { ...o, toe: (o.toe ?? 0) - w, p: [o.p[0] + Math.sin(p.turn) * w, o.p[1] + 0.8 * w * w, o.p[2] + Math.cos(p.turn) * w] }; };
+  return { ...q, footR: f(1, q.footR), footL: f(-1, q.footL) };
 };
 /** a thing in a hand, seen from the side: its muzzle to the right of the picture before the roll */
 const sideways = (name: string, ry = PI / 2) => new THREE.Group().add(put(model(name, { px: 2.6, line: 1.2, angle: 40 }), [0, 0, 0], ry));
@@ -122,7 +125,7 @@ const yard: Shot = {
     st(16.0, [2.9, 3.3, -3.9], [0.7, 0.1, -6.3], 76), st(17.1, [2.35, 2.75, -4.7], [0.75, -0.6, -6.25], 76), st(18.6, [2.4, 1.6, -2.7], [0.95, 1.35, -5.9], 66), st(19.4, [1.15, 1.25, -4.1], [1.0, 1.2, -5.9], 52), st(20.1, [1.35, 1.6, -2.4], [1.15, 3.0, -5.9], 68),
   ],
   actors: [
-    { style: LARRY, script: yardLarry, fix: (p, t) => { const f = full1(t), u = t - T.snap, q = legs(p, t, ease(u / 0.4), seated1(t)); return { ...aboard(q, ride1(t)), fat: f }; } },
+    { style: LARRY, script: yardLarry, fix: (p, t) => { const f = full1(t), u = t - T.snap, q = legs(p, t, ease(u / 0.4), seated1(t), 0.12, SEAT_D); return { ...aboard(q, ride1(t)), fat: f }; } },
     { style: NEIGHBOUR, script: mate1, fix: (p, t) => by(p, [0, -rise1(t), 0]) },
   ],
   build: (g, set) => {
@@ -189,7 +192,7 @@ const why: Shot = {
     st(s2(32.45), [0.4, -3.2, 2.6], [GAUGE[0], GAUGE[1] + 0.12, 0], 50), st(s2(33.4), [0.2, -3.35, 1.9], GAUGE, 46),
   ],
   actors: [...HE.map((_, i) => helium(i)), ...FAT.map((_, i) => airman(i)),
-    { style: LARRY, script: { seed: 3, keys: keys(1, [{ t: 0, at: [0, 0], turn: 0, hip: 0.88, ...ARMS, face: F("O", "o", [0, -1], -0.2, 0.12) }, { t: 26.5, face: F("ring", "grin", [0, -0.9], -0.3, 0.13), lean: [0, -0.1] }, { t: 27.3, ...UP, face: F("arc", "laugh", [0, 0], 0, 0.1) }]) }, fix: (p, t) => ({ ...aboard(legs(p, t + START[1], 1), ride2(t + START[1])), fat: SHY }) }],
+    { style: LARRY, script: { seed: 3, keys: keys(1, [{ t: 0, at: [0, 0], turn: 0, hip: 0.88, ...ARMS, face: F("O", "o", [0, -1], -0.2, 0.12) }, { t: 26.5, face: F("ring", "grin", [0, -0.9], -0.3, 0.13), lean: [0, -0.1] }, { t: 27.3, ...UP, face: F("arc", "laugh", [0, 0], 0, 0.1) }]) }, fix: (p, t) => ({ ...aboard(legs(p, t + START[1], 1, 1, 0.12, SEAT_D), ride2(t + START[1])), fat: SHY }) }],
   build: (g, set) => {
     const ground = set.userData.ground as THREE.Group, big = glassBalloon(), gg = gauge(), a = cord("#f4ead6", 0.014), b = cord("#f4ead6", 0.014), below = rig(), seats = FAT.map((q) => { const f = footOf(q), c = new THREE.Group(); const m = toon({ color: "#ffffff", shade: "#b9b6e6" }); [[0, 0, 0.3], [0.26, 0.02, 0.2], [-0.27, 0.01, 0.22], [0.12, 0.03, 0.24], [-0.12, -0.02, 0.26]].forEach(([x, y, r], k) => { const s = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), m); s.scale.y = 0.62; s.position.set(x, y - 0.17, 0.05 * Math.sin(k * 2)); s.userData.noInk = true; c.add(s); }); return Object.assign(c, { f }); });
     g.add(big, gg, a, b, below, ...seats); g.userData.gate = gg.dial;
@@ -235,7 +238,7 @@ const high: Shot = {
     st(s3(40.15), [-1.3, 0.9, 5.0], [0, 3.2, 0], 74), st(s3(41.15), [0.6, 1.3, 2.5], [0, 1.25, 0], 56), st(s3(42.0), [-1.5, 0.75, 3.9], [0, 2.9, 0], 78), st(s3(43.1), [1.6, 1.1, 4.3], [-0.1, 2.9, 0], 76), st(s3(44.55), [1.9, 3.9, 5.2], [0, 1.6, 0], 72), st(s3(45.35), [-0.25, 2.7, 2.0], [0.0, 0.1, 0.6], 68),
   ],
   actors: [
-    { style: LARRY, script: skyLarry, fix: (p, t) => { const T0 = t + START[2]; return { ...aboard(legs(p, T0, 1), ride3(T0)), fat: SHY - 0.26 * ease((T0 - 36.7) / 0.2) - 0.24 * ease((T0 - 40.8) / 0.2) }; } },
+    { style: LARRY, script: skyLarry, fix: (p, t) => { const T0 = t + START[2]; return { ...aboard(legs(p, T0, 1, 1, 0.12, SEAT_D), ride3(T0)), fat: SHY - 0.26 * ease((T0 - 36.7) / 0.2) - 0.24 * ease((T0 - 40.8) / 0.2) }; } },
     { style: PILOT, script: flyer, fix: (p, t) => { const q = plane(t + START[2]); return by(legs(p, t, 0, 1), [q[0] + 0.22, q[1], q[2]]); } },
   ],
   build: (g, set) => {
@@ -297,7 +300,7 @@ const town: Shot = {
     st(s4(59.0), [3.7, 0.35, -0.9], [1.0, 0.05, 0.15], 54), st(s4(60.75), [2.75, 0.3, 0.1], [0.98, 0.2, 0.02], 48), st(s4(61.7), [4.1, 0.5, 0.3], [0.8, 1.1, 0.05], 62), { ...st(s4(62.45), [3.6, 2.2, -0.3], [0.4, 2.4, -0.1], 64), via: true }, st(s4(63.3), [END_RED[0] + 0.82, END_RED[1] - 0.02, END_RED[2]], END_RED, 60),
   ],
   actors: [
-    { style: LARRY, script: townLarry, fix: (p, t) => { const T0 = t + START[3], k = down(T0), q = legs(p, T0, 1, 1 - k, T0 < T.catch ? 0.3 : 0.12), r = ride4(T0), a = aboard(q, r); return k <= 0 ? a : by(k >= 1 ? aboard(q, { p: [0, 0, 0], ry: PI / 2 }) : aboard(q, { ...r, roll: (r.roll ?? 0) * (1 - k), pitch: (r.pitch ?? 0) * (1 - k) }), [0, hop(T0), 0]); } },
+    { style: LARRY, script: townLarry, fix: (p, t) => { const T0 = t + START[3], k = down(T0), q = legs(p, T0, 1, 1 - k, T0 < T.catch ? 0.3 : 0.12, SEAT_D), r = ride4(T0), a = aboard(q, r); return k <= 0 ? a : by(k >= 1 ? aboard(q, { p: [0, 0, 0], ry: PI / 2 }) : aboard(q, { ...r, roll: (r.roll ?? 0) * (1 - k), pitch: (r.pitch ?? 0) * (1 - k) }), [0, hop(T0), 0]); } },
     { style: CAST.guard, script: cop, fix: onStreet }, { style: REPORTER, script: reporter, fix: onStreet }, { style: CAST.photographer, script: snapper, fix: onStreet }, { style: CAST.boy, script: walker(0, -4.6, -2.9, -1.6, PI / 2), fix: onStreet }, { style: CAST.clerk, script: walker(1, -6.4, 3.3, -1.9, PI / 2), fix: onStreet },
   ],
   build: (g, set) => {

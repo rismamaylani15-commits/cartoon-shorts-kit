@@ -117,7 +117,7 @@ const shot: Shot<"cell"> = {
         ],
         words: LINE,
       },
-      sit(0.5),
+      sit(),
       NOODLES,
     ),
     acted(
