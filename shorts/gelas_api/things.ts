@@ -43,7 +43,7 @@ export const tetes = (moods: Mood[], towel = false) => {
 /** a ball of heat with a cheeky face */
 export const panas = () => { const g = new THREE.Group(), b = thing("panas", [0, 0, 0], 0, 1, 2.8, { heat: toon({ color: "#ff9a2e", shade: "#e2561c", glow: 0.45 }), heat_red: toon({ color: "#f2551d", glow: 0.5 }) }), f = muka(0.6, ["nakal"]); f.set("nakal"); f.position.set(0, -0.02, 0.44); g.add(b, f); return g; };
 /** a flame of the camp fire, big as a man: it licks the paper from below */
-export const api = () => { const g = new THREE.Group(), b = thing("lidah", [0, 0, 0], 0, 1, 3, { flame_orange: toon({ color: "#ff7a1c", shade: "#e0441a", glow: 0.6 }), flame_yellow: toon({ color: "#ffd84a", glow: 0.8 }) }), face = muka(0.95, ["nakal", "kerja", "cemberut"]); face.position.set(0, 0.72, 0.62); g.add(b, face); return Object.assign(g, { face }); };
+export const api = () => { const g = new THREE.Group(), b = thing("lidah", [0, 0, 0], 0, 1, 3, { flame_orange: toon({ color: "#ff7a1c", shade: "#e0441a", glow: 0.6 }), flame_mid: toon({ color: "#ffa526", glow: 0.7 }), flame_yellow: toon({ color: "#ffd84a", glow: 0.8 }) }), face = muka(0.95, ["nakal", "kerja", "cemberut"]); face.position.set(0, 0.72, 0.62); g.add(b, face); return Object.assign(g, { face }); };
 /** a cloud of steam with a glad face */
 export const uap = (seed: number) => { const g = new THREE.Group(), P = [[0, 0, 1.9], [-0.7, -0.15, 1.35], [0.72, -0.1, 1.4], [0.1, 0.5, 1.4]].map(([x, y, s], i) => { const m = puff({ seed: 1 + ((seed + i) % 4), top: "#ffffff", low: "#cfe0f2" }); m.position.set(x, y, -0.05 * i); m.scale.set(s, s, 1); g.add(m); return m; }), f = muka(0.85, ["senang"]); f.set("senang"); f.position.set(0, -0.02, 0.25); f.traverse((o) => (o.renderOrder = 6)); g.add(f); return Object.assign(g, { fade: (a: number) => P.forEach((m) => ((m.material as THREE.ShaderMaterial).uniforms.uA.value = a)) }); };
 
@@ -60,3 +60,5 @@ export const pancur = () => {
 /** a thing that turns from one colour to another: char(m, 0..1) */
 export const char = (m: THREE.Material, from: string, k: number, to = "#2c1a16") => (m as THREE.ShaderMaterial).uniforms.uColor.value.copy(rgb(from).lerp(rgb(to), clamp(k)));
 export { TAU };
+/** the flames go round the cup, not through it: r = the free radius above y (both in the space of the fire) */
+export const around = (fire: THREE.Object3D, r = 0.135, y = 0.3) => { const M = new THREE.Matrix4(); fire.traverse((o) => { const im = o as THREE.InstancedMesh; if (!im.isInstancedMesh) return; for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, M); const e = M.elements, d = Math.hypot(e[12], e[14]) || 1e-3, k = clamp((e[13] - y + 0.12) / 0.12), want = r * k; if (d < want) { const a = d < 0.004 ? i * 2.4 : Math.atan2(e[14], e[12]); e[12] = Math.cos(a) * want; e[14] = Math.sin(a) * want; im.setMatrixAt(i, M); } } im.instanceMatrix.needsUpdate = true; }); };

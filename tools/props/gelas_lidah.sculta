@@ -1,3 +1,4 @@
 # A flame with a belly, 2.6 m high, 1.7 m wide, its foot at z 0, the face goes to -Y
 body = revolve([(0, 0), (0.55, 0.12), (0.84, 0.55), (0.8, 1.0), (0.56, 1.5), (0.3, 1.95), (0.12, 2.35), (0, 2.6)], segs=40) | scale(1, 0.6, 1) | mat("flame_orange", color=(1, 0.5, 0.1))
+mid = revolve([(0, 0.02), (0.5, 0.13), (0.74, 0.53), (0.7, 0.95), (0.46, 1.42), (0.2, 1.85), (0, 2.12)], segs=36) | scale(1, 0.55, 1) | move(0, -0.13, 0) | mat("flame_mid", color=(1, 0.66, 0.16))
 belly = revolve([(0, 0.05), (0.42, 0.14), (0.62, 0.5), (0.56, 0.85), (0.3, 1.2), (0, 1.42)], segs=36) | scale(1, 0.5, 1) | move(0, -0.24, 0) | mat("flame_yellow", color=(1, 0.86, 0.32))
