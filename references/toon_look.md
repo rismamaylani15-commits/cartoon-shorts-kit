@@ -9,9 +9,13 @@ shirt, noodles, talking, a doughnut, coffee). Each is one flying take.
 
 ## 1. How the look works
 - **Paint is light.** Every colour is painted in a canvas texture. The light only multiplies it by three tints: `lit`, `shade` (side turned
-  away from the sun) and `cast` (cast shadow). No tone mapping, no HDRI, no PBR. What you paint is the pixel you get.
+  away from the sun) and `cast` (cast shadow). No tone mapping, no PBR; an HDRI only adds soft light and reflections (below). What you paint is the pixel you get.
 - **One `Look` per time of day** (`kit/toon/look.ts`): `DAY`, `DUSK`, `CABIN`, `EMBER`, `NIGHT`, `ROOM`, `SUNSET`. `mixLook(a, b, k)` moves from
   one to the other. `setLook(look, { t, glows })` once per frame changes every material, the sky, the sea and the characters.
+- **HDRI is a default of every new short** (`kit/toon/hdri.ts`): each look of `look.ts` names a photographed place of Poly Haven (CC0) and `toonFilm` loads them, nothing to call. `DAY` a clear sky, `DUSK` and `SUNSET` an evening sky, `CABIN` a cellar,
+  `EMBER` a hearth, `NIGHT` a moonlit night (`hdriK: 0.7`), `ROOM` a plain room (0.7). It gives soft light from every side on all toon materials and reflections on metal, glazed china and glass, and turns by itself until its brightest light stands over the look's `sun`. The visible sky stays painted.
+  A look made from another one takes over its place, so a set of its own names its own: `{ ...ROOM, hdri: "ballroom" }` for a palace, a cellar for a cave or a prison. `npm run hdri <name>` bakes any other 1k HDRI into `public/hdri`; `npm run test:hdri`. Shorts finished before
+  this default keep their pictures with `toonFilm(sets, SHOTS, { hdri: false })`: do not copy that option into a new short.
 - **Lamps, fire and blasts are glows** (at most 4 per frame): `{ pos, color, strength, reach }`. They add warm light to the paint around them.
 - **Depth comes from three things:** cast shadows, soft contact shade in every corner (`renderToon`, `kit/toon/ao.ts`) and painted seams that catch
   the light (`relief` in `toon()`). They make the world read as real 3D while the colours stay flat and clean.

@@ -204,5 +204,5 @@ const a12 = at(12);
 const awal = shot(12, "toko", SIANG, [-1, 1, 0], 7, [a12(84.5, [-0.875, 1.6, 3.82], FRAME0[1], 60), a12(END, ...FRAME0)], opener(12, END), (g, set) => openerPlay(g, set, END), { enter: 0.3 });
 
 export const SHOTS = [hook, coba, mati, datang, kerja, isi, lorong, jebak, ukur, juri, bayar, baru, awal];
-export const film = toonFilm<Place>({ toko, makam, kamar, dalam, pintu }, SHOTS), { draw, drawShot } = film, FRAMES = film.frames;
+export const film = toonFilm<Place>({ toko, makam, kamar, dalam, pintu }, SHOTS, { hdri: false }), { draw, drawShot } = film, FRAMES = film.frames;
 export const init = async (gl: THREE.WebGLRenderer, url: (p: string) => string) => { await film.init(gl, url); /* the paints first: the town wears them */ await loadCity(url, "oldtown"); bakeCrowd(gl, CROWD); };

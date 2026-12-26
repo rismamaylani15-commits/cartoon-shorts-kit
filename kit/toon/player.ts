@@ -10,6 +10,7 @@ import { inkHour } from "./ink";
 import { loadPaints, signFonts } from "./tex";
 import { loadModels } from "./models";
 import { loadPlants } from "./plants";
+import { loadHdri } from "./hdri";
 import type { Fx } from "./fx";
 import type { Caption } from "./ToonFilm";
 import { stageActors } from "../drawn/stage";
@@ -156,7 +157,8 @@ export interface Sound {
 }
 
 type World = { scene: THREE.Scene; set: THREE.Group; sun: ReturnType<typeof mountSun>; actors: ReturnType<typeof stageActors> };
-export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, shots: Shot<S>[]) => {
+/** hdri: false = only painted light, for the shorts that were finished before HDRI became the default */
+export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, shots: Shot<S>[], o: { hdri?: boolean } = {}) => {
   const starts = shots.map((_, i) => shots.slice(0, i).reduce((s, q) => s + q.len, 0)),
     frames = Math.round(shots.reduce((s, q) => s + q.len, 0) * FPS),
     worlds = new Map<S, World>(),
@@ -168,7 +170,7 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
     overScene = new THREE.Scene().add(over);
   over.frustumCulled = false;
   const init = async (_gl: THREE.WebGLRenderer, url: (p: string) => string) => {
-    await Promise.all([signFonts(url), loadPaints(url).then(() => Promise.all([loadModels(url), loadPlants(url)]))]);
+    await Promise.all([signFonts(url), loadPaints(url).then(() => Promise.all([loadModels(url), loadPlants(url)])), o.hdri === false ? null : loadHdri(url)]);
     cam = new THREE.PerspectiveCamera(50, 9 / 16, 0.06, 1400);
     worlds.clear();
     built.clear();
@@ -206,7 +208,7 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
     }
     for (const [q, x] of built) x.g.visible = q === s;
     const glows = b?.play(t, poses, eye) || [];
-    setLook(s.look(t), { t: T, glows });
+    setLook(o.hdri === false ? { ...s.look(t), hdri: undefined } : s.look(t), { t: T, glows });
     inkHour();
     const kicks = (s.hits ?? []).map((h) => ({ f: h.t * FPS, px: h.px })),
       c = view ? { ...view, roll: 0 } : kick(camOf(shots, shots.indexOf(s), t), f, kicks);

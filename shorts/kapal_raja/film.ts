@@ -233,5 +233,5 @@ const a12 = at(12);
 const awal = shot(12, "teluk", PAGI, [0, 1, 3], 60, [a12(77.5, [-1.22, 2.01, 10.1], FRAME0[1], 62), a12(END, ...FRAME0)], opener(12, END), (g, set) => openerPlay(g, set, END));
 
 export const SHOTS = [hook, meriam, uji, tunggu, jalan, boneka, banjir, tenggelam, marah, sidang, angkat, kini, awal];
-export const film = toonFilm<Place>({ teluk: () => teluk(), teluk61: () => teluk({ year: 1961 }), dek, geladak, galangan, tenda, balai, museum }, SHOTS), { draw, drawShot } = film, FRAMES = film.frames;
+export const film = toonFilm<Place>({ teluk: () => teluk(), teluk61: () => teluk({ year: 1961 }), dek, geladak, galangan, tenda, balai, museum }, SHOTS, { hdri: false }), { draw, drawShot } = film, FRAMES = film.frames;
 export const init = async (gl: THREE.WebGLRenderer, url: (p: string) => string) => { await loadVehicles(url, ["royal_warship", "royal_warship_old", "royal_warship_wreck", "royal_warship_cut", "sloop", "fishing_boat", "barge", "tugboat"]); await film.init(gl, url); /* the paints first: the town wears them */ await loadCity(url, "oldtown"); bakeCrowd(gl, CROWD); };

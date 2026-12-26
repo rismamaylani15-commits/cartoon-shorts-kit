@@ -1,6 +1,6 @@
 // KIT · TOON LOOK. The light and the materials of the painted cartoon look: every colour is painted, the light only tints it.
 // Measured on the reference (references/toon_look.md): one warm key, a cool violet shade on curved things, brown cast shadows, no tone
-// mapping, no HDRI. Colours are read and written in sRGB as they are: what you paint is the pixel you get.
+// mapping. Every look names an HDRI (hdri.ts): soft light and reflections of a real place. Colours are read and written in sRGB as they are: what you paint is the pixel you get.
 //   setLook(mixLook(DAY, DUSK, k));                     // every frame: shared by every toon material, sky, sea and rock
 //   const m = toon({ map: deckTex() }), g = metal("steel");
 import * as THREE from "three";
@@ -27,6 +27,8 @@ export interface Look {
   lit: string;
   shade: string;
   cast: string;
+  /** the photographed light of a real place (`hdri.ts`): its name in public/hdri; hdriK = how much of it (default 1) */ hdri?: string;
+  hdriK?: number;
   /** extra tint of floors and tops: the colour the sky throws down on them (1 = none; may pass 1) */ up?: V3;
   sky: [number, string][]; // gradient stops: height (0 = horizon, 1 = straight up) and colour
   fog: string;
@@ -37,6 +39,7 @@ export interface Look {
   character: { light: string; shade: string; rim?: string; ink: string }; // tint of the skin and clothes, their shaded side, and the glowing rim of a low sun
 }
 export const DAY: Look = {
+  hdri: "kloofendal_43d_clear_puresky",
   sun: [-0.45, 0.8, 0.42],
   lit: "#ffffff",
   shade: "#8c7f9c",
@@ -59,6 +62,7 @@ export const DAY: Look = {
   character: { light: "#ffffff", shade: "#ffffff", ink: "#2b1a20" },
 };
 export const DUSK: Look = {
+  hdri: "belfast_sunset_puresky",
   sun: [0.72, 0.42, 0.5],
   lit: "#dda6aa",
   shade: "#7a5884",
@@ -81,10 +85,11 @@ export const DUSK: Look = {
   character: { light: "#dd9888", shade: "#ae746d", rim: "#f58a1c", ink: "#2b1216" },
 };
 /** below deck: warm lamp light, no sky */
-export const CABIN: Look = { ...DAY, sun: [-0.35, 0.85, 0.5], lit: "#fff2e4", shade: "#a8806e", cast: "#b48a84", fog: "#7d4a28", fogD: [9, 30] };
+export const CABIN: Look = { ...DAY, hdri: "castle_zavelstein_cellar", sun: [-0.35, 0.85, 0.5], lit: "#fff2e4", shade: "#a8806e", cast: "#b48a84", fog: "#7d4a28", fogD: [9, 30] };
 /** in front of an open furnace: orange everywhere */
 export const EMBER: Look = {
   ...CABIN,
+  hdri: "fireplace",
   lit: "#ffc58a",
   shade: "#a8492c",
   cast: "#a84a28",
@@ -95,6 +100,8 @@ export const EMBER: Look = {
 /** blue night inside: warm lamp light comes from glows, light characters stay readable */
 export const NIGHT: Look = {
   ...CABIN,
+  hdri: "dikhololo_night",
+  hdriK: 0.7,
   sun: [0.4, 0.75, 0.55],
   lit: "#565c90",
   shade: "#17226e",
@@ -115,6 +122,8 @@ export const NIGHT: Look = {
 /** a pale room with hard sun through a window (light the patches with a sun that passes through real openings) */
 export const ROOM: Look = {
   ...DAY,
+  hdri: "small_empty_room_1",
+  hdriK: 0.7,
   sun: [0.62, 0.62, 0.48],
   lit: "#fff4dc",
   shade: "#8f93b4",
@@ -167,6 +176,7 @@ export const mixLook = (a: Look, b: Look, k: number): Look => {
     shade: c(a.shade, b.shade),
     cast: c(a.cast, b.cast),
     up: [0, 1, 2].map((i) => n((a.up ?? ONE)[i], (b.up ?? ONE)[i])) as V3,
+    /* one picture fades out before the other fades in */ hdri: k < 0.5 ? a.hdri : b.hdri, hdriK: a.hdri === b.hdri ? n(a.hdriK ?? 1, b.hdriK ?? 1) : k < 0.5 ? (a.hdriK ?? 1) * (1 - 2 * k) : (b.hdriK ?? 1) * (2 * k - 1),
     sky: hs.map((h) => [h, c(at(a, h), at(b, h))]),
     fog: c(a.fog, b.fog),
     fogD: [n(a.fogD[0], b.fogD[0]), n(a.fogD[1], b.fogD[1])],
@@ -217,7 +227,17 @@ export const U = {
   uAoK: { value: 0 }, // written by renderToon (ao.ts)
   uGlowP: { value: Array.from({ length: NG }, () => new THREE.Vector4(0, 0, 0, 1)) },
   uGlowC: { value: Array.from({ length: NG }, () => new THREE.Vector3()) },
+  uEnv: { value: null as THREE.Texture | null },
+  uEnvK: { value: 0 },
+  uEnvR: { value: new THREE.Vector2(1, 0) }, // cosine and sine of its turn round the plumb line
+  uEnvSH: { value: Array.from({ length: 9 }, () => new THREE.Vector3()) },
 };
+/** a baked HDRI: its picture, the soft light from every side (9 spherical harmonics, average 1), where its brightest light stands. hdri.ts hands them over */
+export type Env = { map: THREE.Texture; sh: V3[]; key: V3 };
+const ENVS = new Map<string, Env>();
+export const setEnv = (name: string, e: Env) => void ENVS.set(name, e);
+/** how far a picture must turn (radians) until its brightest light stands over the same point of the compass as the look's sun */
+export const envTurn = (key: V3, sun: V3) => Math.atan2(key[2], key[0]) - Math.atan2(sun[2], sun[0]);
 export let look: Look = DAY;
 export const setLook = (l: Look, o: { t?: number; glows?: Glow[] } = {}) => {
   look = l;
@@ -240,6 +260,9 @@ export const setLook = (l: Look, o: { t?: number; glows?: Glow[] } = {}) => {
   U.uSeaDark.value.copy(rgb(l.sea.dark));
   U.uCloudT.value.copy(rgb(l.cloud.top));
   U.uCloudL.value.copy(rgb(l.cloud.low));
+  const env = l.hdri ? ENVS.get(l.hdri) : undefined;
+  U.uEnvK.value = env ? (l.hdriK ?? 1) : 0;
+  if (env) { const a = envTurn(env.key, l.sun); U.uEnv.value = env.map; U.uEnvR.value.set(Math.cos(a), Math.sin(a)); env.sh.forEach((v, i) => U.uEnvSH.value[i].set(...v)); }
   if (o.t !== undefined) U.uTime.value = o.t;
   for (let i = 0; i < NG; i++) {
     const g = o.glows?.[i];
@@ -288,7 +311,7 @@ void main(){
 export const LOOK_GLSL = /* glsl */ `uniform vec3 uSun, uLit, uShadeC, uCast, uFogC; uniform vec2 uFogD; uniform vec4 uGlowP[${NG}]; uniform vec3 uGlowC[${NG}];
 vec3 fogged(vec3 c, vec3 wp, float k){ float d = distance(cameraPosition, wp); return mix(c, uFogC, k * 0.92 * smoothstep(uFogD.x, uFogD.y, d)); }
 vec3 glows(vec3 base, vec3 wp, vec3 N){ vec3 o = vec3(0.0); for (int i = 0; i < ${NG}; i++) { vec3 d = uGlowP[i].xyz - wp; float r = length(d), a = 1.0 - smoothstep(0.0, uGlowP[i].w, r); o += (base * 0.75 + 0.12) * uGlowC[i] * a * a * smoothstep(-0.35, 0.6, dot(N, d / max(r, 1e-3))); } return o; }`;
-const FRAG = /* glsl */ `uniform vec3 uColor; uniform sampler2D uMap; uniform float uCoatK, uUseMap, uFlat, uMetal, uSpec, uFogK, uGlow, uOpacity; uniform vec3 uHi, uMidC, uLow, uTint, uDark, uUp; uniform vec2 uRep, uAoS; uniform float uUseDark, uAoK, uRelief; uniform sampler2D uAo, uNor;
+const FRAG = /* glsl */ `uniform vec3 uColor; uniform sampler2D uMap; uniform float uCoatK, uUseMap, uFlat, uMetal, uSpec, uFogK, uGlow, uOpacity; uniform vec3 uHi, uMidC, uLow, uTint, uDark, uUp; uniform vec2 uRep, uAoS; uniform float uUseDark, uAoK, uRelief; uniform sampler2D uAo, uNor, uEnv; uniform float uEnvK; uniform vec2 uEnvR; uniform vec3 uEnvSH[9];
 varying vec2 vUv; varying vec3 vWp; varying vec3 vWn; varying vec3 vCol;
 #if COAT > 0
   varying vec3 vCp, vCn, vEven;
@@ -299,6 +322,9 @@ varying vec2 vUv; varying vec3 vWp; varying vec3 vWn; varying vec3 vCol;
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
 ${LOOK_GLSL}
+vec3 envTo(vec3 d){ return vec3(d.x * uEnvR.x - d.z * uEnvR.y, d.y, d.x * uEnvR.y + d.z * uEnvR.x); }   // from the world into the picture
+vec3 envSoft(vec3 n){ n = envTo(n); return uEnvSH[0] * 0.282095 + 0.488603 * (uEnvSH[1] * n.y + uEnvSH[2] * n.z + uEnvSH[3] * n.x) + 1.092548 * (uEnvSH[4] * n.x * n.y + uEnvSH[5] * n.y * n.z + uEnvSH[7] * n.x * n.z) + uEnvSH[6] * 0.315392 * (3.0 * n.z * n.z - 1.0) + uEnvSH[8] * 0.546274 * (n.x * n.x - n.y * n.y); }
+vec3 envSharp(vec3 d, float blur){ d = envTo(d); return textureLod(uEnv, vec2(atan(d.z, d.x) / 6.2831853 + 0.5, asin(clamp(d.y, -1.0, 1.0)) / 3.1415927 + 0.5), blur).rgb; }
 void main(){
   vec4 tx = vec4(1.0);
 #if COAT == 3   // a coat laid from three sides, the grain up
@@ -344,6 +370,12 @@ void main(){
   c *= mix(uCast, vec3(1.0), sh); if (uMetal < 0.5) c *= mix(vec3(1.0), uUp, smoothstep(0.5, 0.95, N.y));
   if (uAoK > 0.0) { float ao = texture2D(uAo, gl_FragCoord.xy * uAoS).x; c *= mix(vec3(0.42, 0.27, 0.32), vec3(1.0), mix(1.0, ao, uAoK)); }
   if (uSpec > 0.0) { float h = max(dot(N, normalize(normalize(uSun) + V)), 0.0); c += uSpec * (0.32 * smoothstep(0.86, 0.985, h) + 0.6 * smoothstep(0.985, 0.992, h)) * uLit; }
+  if (uEnvK > 0.0) {   // the photographed place: soft light, more of it where the sun does not reach; and what shines mirrors it
+    vec3 soft = clamp(envSoft(N), 0.35, 1.7); c *= mix(vec3(1.0), soft, uEnvK * (uMetal > 0.5 ? 0.3 : mix(0.6, 0.22, sh * smoothstep(-0.2, 0.5, nl))));
+    float edge = pow(1.0 - max(dot(N, V), 0.0), 3.0); vec3 R = reflect(-V, N);
+    if (uMetal > 0.5) { vec3 e = envSharp(R, 2.2); c = mix(c, c * 0.42 + e * mix(uHi, uMidC, 0.45) * uTint * tx.rgb * uLit * 0.95, 0.62 * uEnvK); }
+    else if (uSpec > 0.0) c += uEnvK * min(uSpec, 1.0) * (0.1 + 0.55 * edge) * smoothstep(0.35, 1.0, envSharp(R, 1.6)) * uLit;
+  }
   c += glows(base, vWp, N);
   c = mix(c, base, uGlow);
   gl_FragColor = vec4(fogged(c, vWp, uFogK), uOpacity);

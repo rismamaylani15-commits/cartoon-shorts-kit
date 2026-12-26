@@ -278,5 +278,5 @@ const tidur: Shot = {
 
 /** the photograph of the rescue: what the camera sees at the flash, without the flash (make it again when shot 3 changes: see RULES.md) */
 export const snap = (gl: THREE.WebGLRenderer) => drawShot(gl, SHOTS[2], len(2) - 1 / FPS);
-export const SHOTS = [badai, kulitS, selamat, labS, tidur] as Shot[], film = toonFilm({ kapal: () => (deck = kapal()), kulit, lab, kamar } as Record<string, () => THREE.Group>, SHOTS), { draw, drawShot } = film, FRAMES = film.frames;
+export const SHOTS = [badai, kulitS, selamat, labS, tidur] as Shot[], film = toonFilm({ kapal: () => (deck = kapal()), kulit, lab, kamar } as Record<string, () => THREE.Group>, SHOTS, { hdri: false }), { draw, drawShot } = film, FRAMES = film.frames;
 export const init: typeof film.init = async (gl, url) => { foto.map = await new THREE.TextureLoader().loadAsync(url("minyak/foto.jpg")); foto.map.anisotropy = 8; await film.init(gl, url); };

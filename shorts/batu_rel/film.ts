@@ -133,7 +133,7 @@ const shot: AnyShot<"line"> = {
   },
 };
 export const SHOTS = [shot],
-  film = toonFilm({ line }, SHOTS),
+  film = toonFilm({ line }, SHOTS, { hdri: false }),
   init = film.init,
   draw = (gl: THREE.WebGLRenderer, f: number) => { now = filmAt(f / FPS); film.draw(gl, now * FPS); },
   FRAMES = Math.round(voiceAt(LEN) * FPS);

@@ -290,5 +290,5 @@ const lagi = shot(6, "lapangan", SIANG, [0, 1, -6], 9, [
 const a7 = at(7);
 const awal = shot(7, "lapangan", SIANG, [0, 1, -1], 13, [a7(75.3, [-2.24, 1.97, 4.44], FRAME0[1], 64), a7(END, ...FRAME0)], opener(7, END), (g, set) => { const play = openerPlay(g, END); return (s, Q, c) => { set.userData.at(s - END, { cheer: 0.25 }); play(s, Q, c); }; });
 
-export const SHOTS = [hook, istana, tong, uji, kosong, udara, lagi, awal], film = toonFilm<Place>({ lapangan, aula, bengkel, dalam }, SHOTS), { draw, drawShot } = film, FRAMES = film.frames;
+export const SHOTS = [hook, istana, tong, uji, kosong, udara, lagi, awal], film = toonFilm<Place>({ lapangan, aula, bengkel, dalam }, SHOTS, { hdri: false }), { draw, drawShot } = film, FRAMES = film.frames;
 export const init = async (gl: THREE.WebGLRenderer, url: (p: string) => string) => { await loadReal(url, ["horse", "horse_far"]); await film.init(gl, url); /* the paints first: the town wears them */ await loadCity(url, "oldtown"); bakeCrowd(gl, CROWD); };

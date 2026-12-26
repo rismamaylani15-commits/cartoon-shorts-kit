@@ -215,5 +215,5 @@ const again: Shot<Place> = shot(7, "taman", SUNNY, from<V3>([[60, [26.5, 0.8, 26
   return (s, Q, c) => { set.userData.at(s, { main: [[199, 200]], rim: () => [[199, 200]], rows: () => [[199, 200]], small: (_i, x, z) => (x > 0 && z === 28 ? [[T.small, 199]] : [[199, 200]]), woods: () => [[199, 200]] }); plays.forEach((f) => f(s, Q, c)); };
 }, { enter: 0.4 });
 
-export const SHOTS = [hook, pipe, demo, tall, river, half, ditch, again], film = toonFilm<Place>({ taman, dalam, pipa, sungai, kanal }, SHOTS), { draw, drawShot } = film, FRAMES = film.frames; void AXLE;
+export const SHOTS = [hook, pipe, demo, tall, river, half, ditch, again], film = toonFilm<Place>({ taman, dalam, pipa, sungai, kanal }, SHOTS, { hdri: false }), { draw, drawShot } = film, FRAMES = film.frames; void AXLE;
 export const init = async (gl: THREE.WebGLRenderer, url: (p: string) => string) => { await film.init(gl, url); bakeCrowd(gl, [P.prajurit, { ...P.prajurit, body: { ...P.prajurit.body, base: "#dcd6cc" } }]); };
