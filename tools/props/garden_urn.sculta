@@ -1,0 +1,6 @@
+# A marble garden vase on a square foot, 2.5 m tall: a wide lip, golden handles, a golden garland
+foot = box(0.95, 0.95, 0.16, z0=0) | add(box(0.78, 0.78, 0.86, z0=0.14)) | add(box(0.96, 0.96, 0.14, z0=0.98)) | bevel(all, 0.02, 1) | mat("plaster_white", color=(0.95, 0.9, 0.84))
+vase = revolve([(0, 1.12), (0.3, 1.12), (0.3, 1.18), (0.13, 1.28), (0.13, 1.36), (0.36, 1.5), (0.44, 1.68), (0.34, 1.9), (0.32, 2.12), (0.42, 2.36), (0.6, 2.46), (0.6, 2.52), (0.5, 2.52), (0.32, 2.4), (0, 2.38)], segs=44) | mat("plaster_white", color=(1.0, 0.97, 0.92))
+gadroons = sphere(0.075, segs=14, rings=10) | scale(0.7, 1, 1.9) | move(0.4, 0, 1.6) | radial(18) | mat("plaster_white", color=(1.0, 0.97, 0.92))
+handles = arc_tube(center=(0.44, 0, 1.98), rx=0.2, rz=0.26, start=-110, end=100, r=0.045) | mirror(x) | mat("gold", color=(0.95, 0.72, 0.22), metallic=1)
+garland = sphere(0.07, segs=14, rings=10) | move(0.345, 0, 2.02) | radial(16) | mat("gold", color=(0.95, 0.72, 0.22), metallic=1)

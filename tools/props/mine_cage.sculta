@@ -1,0 +1,8 @@
+# The lift cage of a mine, 2.5 m high, open to -Y, on its cable; the floor at z = 0.1. The gate is a part of its own
+floor_ = box(2.5, 2.1, 0.12, at=(0, 0, 0.06)) | mat("deck", color=(0.98, 0.8, 0.6))
+posts = box(0.12, 0.12, 2.4, at=[(-1.2, -1.0, 1.25), (1.2, -1.0, 1.25), (-1.2, 1.0, 1.25), (1.2, 1.0, 1.25)]) | add(box(2.52, 0.12, 0.14, at=[(0, -1.0, 2.45), (0, 1.0, 2.45), (0, 1.0, 1.1)])) | add(box(0.12, 2.12, 0.14, at=[(-1.2, 0, 2.45), (1.2, 0, 2.45), (-1.2, 0, 1.1), (1.2, 0, 1.1)])) | mat("mine_red", color=(0.88, 0.26, 0.16))
+roof = extrude2d([(-1.4, 2.5), (1.4, 2.5), (0.3, 2.95), (-0.3, 2.95)], -1.15, 1.15) | rot(90, 0, 0) | mat("rig_yellow", color=(1.0, 0.74, 0.12))
+mesh_ = cyl(0.022, 2.35, segs=8, at=[(-1.0 + 0.25 * i, 1.0, 1.25) for i in range(9)] + [(-1.2, -0.75 + 0.25 * i, 1.25) for i in range(7)] + [(1.2, -0.75 + 0.25 * i, 1.25) for i in range(7)]) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+eye = torus(0.16, 0.05, segs=24, rings=10) | rot(90, 0, 0) | move(0, 0, 3.05) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+cable = cyl(0.035, 14, segs=10, at=(0, 0, 10.1)) | mat("tar", color=(0.17, 0.11, 0.12))
+lamp = sphere(0.12, segs=20, rings=12) | move(0, -0.6, 2.36) | mat("lamp_glass", color=(1.0, 0.92, 0.62))

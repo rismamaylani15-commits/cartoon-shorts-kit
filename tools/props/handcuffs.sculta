@@ -1,0 +1,4 @@
+# Handcuffs, two rings 0.17 m apart along X, their axis along Y, three links between them; the middle at the origin
+rings = torus(0.052, 0.011, segs=36, rings=12) | rot(90, 0, 0) | move(-0.105, 0, 0) | add(torus(0.052, 0.011, segs=36, rings=12) | rot(90, 0, 0) | move(0.105, 0, 0)) | mat("steel", color=(0.7, 0.74, 0.82), metallic=1)
+locks = box(0.03, 0.03, 0.045, at=[(-0.055, 0, 0), (0.055, 0, 0)]) | bevel(all, 0.006) | mat("steel", color=(0.7, 0.74, 0.82), metallic=1)
+links = torus(0.015, 0.005, segs=18, rings=8) | rot(90, 0, 0) | move(-0.022, 0, 0) | add(torus(0.015, 0.005, segs=18, rings=8)) | add(torus(0.015, 0.005, segs=18, rings=8) | rot(90, 0, 0) | move(0.022, 0, 0)) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)

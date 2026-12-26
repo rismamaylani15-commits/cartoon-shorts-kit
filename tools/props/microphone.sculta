@@ -1,0 +1,4 @@
+# A reporter's microphone, 0.28 m, the head up, a yellow box under it; the origin in the handle where the hand closes
+handle = cone(0.018, 0.024, 0.2, segs=24) | move(0, 0, -0.02) | mat("tar", color=(0.17, 0.11, 0.12))
+flag = box(0.075, 0.075, 0.06, at=(0, 0, 0.1)) | bevel(all, 0.006) | mat("flag_yellow", color=(1.0, 0.76, 0.12))
+head = sphere(0.042, segs=28) | scale(1, 1, 1.15) | move(0, 0, 0.172) | mat("steel", color=(0.5, 0.54, 0.64), metallic=1)

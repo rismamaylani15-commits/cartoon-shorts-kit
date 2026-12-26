@@ -1,0 +1,6 @@
+# A wall thermometer, 1.0 m, held at the origin, its face to -Y: a cream board, a glass tube with a bulb. "mercury" = the red column, 0.7 m, its foot at z = 0.12: scale it on z about that foot
+board = box(0.2, 0.03, 0.96, at=(0, 0.02, 0.44)) | bevel(vertical, 0.04) | mat("label_cream", color=(0.99, 0.95, 0.84))
+tube_ = cyl(0.036, 0.78, segs=28, at=(0, -0.02, 0.5)) | add(sphere(0.036, segs=24, rings=14) | move(0, -0.02, 0.89)) | mat("glass_blue", color=(0.8, 0.92, 0.96))
+bulb = sphere(0.075, segs=32, rings=20) | move(0, -0.03, 0.06) | mat("dial_red", color=(0.88, 0.2, 0.14), roughness=0.2)
+mercury = cyl(0.024, 0.7, segs=20, at=(0, -0.042, 0.47)) | mat("dial_red", color=(0.88, 0.2, 0.14))
+ticks = box(0.06, 0.008, 0.012, at=[(0.065, 0.002, 0.2), (0.065, 0.002, 0.3), (0.065, 0.002, 0.4), (0.065, 0.002, 0.5), (0.065, 0.002, 0.6), (0.065, 0.002, 0.7), (0.065, 0.002, 0.8)]) | mat("dial_black", color=(0.16, 0.12, 0.15))

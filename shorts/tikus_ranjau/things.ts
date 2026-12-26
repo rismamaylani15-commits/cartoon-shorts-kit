@@ -15,7 +15,7 @@ export const RAT = 2.5; // a giant pouched rat, a little bigger than life
 const HARNESS = /* glsl */ `vec4 paint(vec3 p){
   float b = step(0.026, p.y) * (step(abs(p.x - 0.012), 0.0075) + step(abs(p.x + 0.030), 0.0075)), s = step(abs(p.z), 0.007) * step(0.045, p.y) * step(-0.030, p.x) * step(p.x, 0.012);
   return vec4(0.86, 0.13, 0.10, min(1.0, b + s)); }`;
-export const rat = (o: { harness?: boolean; shells?: number } = {}) => realAnimal("rat", { size: RAT, shells: o.shells ?? 14, tint: [1.75, 1.4, 1.1], paint: o.harness === false ? undefined : HARNESS });
+export const rat = (o: { harness?: boolean; shells?: number } = {}) => realAnimal("rat_giant", { size: RAT, shells: o.shells ?? 14, tint: [1.75, 1.4, 1.1], paint: o.harness === false ? undefined : HARNESS });
 
 // ---------- faces painted on things ----------
 const dot = (x: Ctx, cx: number, cy: number, rx: number, ry = rx) => { x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, TAU); x.fill(); };

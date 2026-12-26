@@ -1,0 +1,4 @@
+# A post of a rope fence, 1.05 m tall: a pole striped red and white with a golden ball, an iron ring at 0.86 m
+post = cyl(0.045, 0.98, segs=18, z0=0) | mat("tent_white", color=(0.98, 0.94, 0.86))
+bands = cyl(0.048, 0.16, segs=18, at=[(0, 0, 0.16), (0, 0, 0.48), (0, 0, 0.8)]) | mat("tent_red", color=(0.8, 0.16, 0.16))
+ball = sphere(0.07, segs=18, rings=12, at=(0, 0, 1.02)) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)

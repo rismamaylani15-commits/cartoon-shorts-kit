@@ -1,0 +1,6 @@
+# The paper pattern of the barrel: ten strips of brown paper in the shape of its staves, sewn with twine, standing on two laths
+def pr(t) = 0.27 + 0.04 * t + 0.2 * pow(max(0.0001, sin(pi * t)), 0.9)
+_a = pi / 10 - 0.012
+paper = loft([(1.5 * k / 14, [((pr(k / 14) - d) * cos(q * _a), (pr(k / 14) - d) * sin(q * _a)) for (d, q) in [(0, -1), (0, -0.5), (0, 0), (0, 0.5), (0, 1), (0.006, 1), (0.006, 0.5), (0.006, 0), (0.006, -0.5), (0.006, -1)]]) for k in range(15)]) | radial(10) | mat("paper", color=(0.93, 0.8, 0.58))
+stitches = box(0.012, 0.07, 0.011, at=[(pr((j + 0.5) / 15) * cos(pi / 10) + 0.003, 0, 1.5 * (j + 0.5) / 15) for j in range(15)]) | rot(0, 0, 18) | radial(10) | mat("twine", color=(0.45, 0.24, 0.16))
+rings = pipe(0.31, 0.29, 0.02) | move(0, 0, 1.49) | add(pipe(0.27, 0.25, 0.02) | move(0, 0, 0.01)) | add(pipe(0.476, 0.462, 0.02) | move(0, 0, 0.75)) | mat("rail", color=(0.72, 0.47, 0.24))

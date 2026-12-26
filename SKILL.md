@@ -23,7 +23,7 @@ If something fails, show the failing line and the number; never invent a fix you
   continues a short made with it. Steps 3, 4 and 5 below describe this one. Do not mix the two in one short.
 
 **Defaults of the toon look, in every new short:** Material Maker covers only ground, sand, walls, concrete, asphalt, dirt roads, stone and wood; every animal is a realistic one from
-procedural-animals (real fur and eyes: `realAnimal`), every village, town and city, grass, vehicles and heavy machines from threejs-worldgen (vehicles: clean paint, no Material Maker coat), natural shape and movement come from FastNoiseLite (`references/toon_look.md`, "DEFAULTS").
+procedural-animals (real fur and eyes: `realAnimal`), every village, town and city, grass, vehicles, ships and heavy machines from threejs-worldgen (vehicles and ships: clean paint, no Material Maker coat), natural shape and movement come from FastNoiseLite (`references/toon_look.md`, "DEFAULTS").
 
 **The camera is ONE FLYING TAKE by default, in both looks**: no hard cut. The camera flies into an opening of a story object (a breach, a window, the mouth of a furnace, a hole in the
 floor) and the next place is already alive inside it. A cut is an exception that needs a reason from the story (step 6).
@@ -84,7 +84,7 @@ Between stops, decide with the references and keep going.
 | `kit/toon/real_animals.ts` | **default animals of the toon look**: procedural-animals with real fur, wet nose and real eyes (`loadReal`, `realAnimal`; `npm run animals:real`, `npm run test:animals:real`) |
 | `kit/toon/city.ts`, `tools/city/` | villages, towns and cities from threejs-worldgen (Apache-2.0; `npm run city` writes `public/city/*.glb`, `npm run test:city`): `loadCity`, `city(name)`, `t.street()` |
 | `kit/toon/grass.ts` | lawns, meadows and tufts of real blades in the wind: the grass of threejs-worldgen in the toon shader, with small flowers in groups as in the reference (`npm run test:grass`): `lawn`, `meadow`, `grass`, `blooms`, `flowers` |
-| `tools/vehicles/` | vehicles and heavy machines from threejs-worldgen (Apache-2.0; `npm run vehicles` writes `public/vehicles/*.glb`, `npm run test:vehicles`); `loadVehicles`, `drive` in `kit/toon/models.ts` |
+| `tools/vehicles/` | vehicles, ships and heavy machines from threejs-worldgen (Apache-2.0; `npm run vehicles` writes `public/vehicles/*.glb`, `npm run test:vehicles`); `loadVehicles`, `drive` in `kit/toon/models.ts` |
 | `kit/noise.ts` | FastNoiseLite helpers (`noise`, `tileable`, `wobble`, `roughen`, `paintPixels`): textures, terrain, living motion; deterministic (`npm run test:noise`) |
 | `tools/trees/` | trees and shrubs from ProcThreeTree (recipes by species) exported as GLB into `public/trees/` (`npm run trees`), loaded with `GLTFLoader` |
 | `tools/materials/` | the painted materials and the coats of the toon look (only ground, sand, walls, concrete, asphalt, dirt roads, stone and wood), made with **Material Maker** (`graphs.py` writes the node graphs, `npm run materials` exports them to `public/mat/`) |
@@ -194,6 +194,7 @@ Between stops, decide with the references and keep going.
 - `npx remotion render <entry> <Composition> out/<name>_en.mp4 --crf=16 --gl=angle --concurrency=2 --timeout=120000 > logs/render.log 2>&1`
   (`--gl=angle` renders on the graphics card; without it the browser draws in software and a 3D scene can time out. On a
   computer without a graphics card use `--gl=swangle` and `--concurrency=1`.) Rendering in batches: start each batch 5 frames early and drop them (the first frames of each browser tab may come out with a different light).
+- **Toon look without a graphics card: `JOBS=4 npm run render:parts -- <entry> <Composition> <out.mp4>`.** One browser draws on one core only, however high `--concurrency` is; this gives every worker a browser of its own (a film of 68 s on 4 cores: 33 minutes, where one browser was heading for about 110) and joins the parts. `JOBS=4 npm run holes` works the same way.
 - Keep one render without subtitles: another language is a new subtitle track over the same frames, never a new render.
 - Sound: cue times come from the animation code (frame / 30), never typed by hand. `audio/sound.py` mixes the voice untouched, effects on their frames, music about 20 LU under the voice. Effects come from the user's own CC0 library (`audio/sfxlib.py`); no effect that sounds like a voice.
 - One review pass: a contact sheet of the whole video, `flaw_scan.py`, the loop strip (last 12 frames + first 6), the loudness. Fix what is serious, once.

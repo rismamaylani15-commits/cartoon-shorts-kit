@@ -1,0 +1,4 @@
+# A lock picker's needle, 0.34 m, lying along Y, its fine point at the origin, its turned handle at +Y
+needle = revolve([(0, 0), (0.0022, 0.002), (0.0046, 0.07), (0.006, 0.24), (0, 0.24)], segs=20) | rot(-90, 0, 0) | mat("steel", color=(0.7, 0.74, 0.82), metallic=1)
+ferrule = cyl(0.0105, 0.02, segs=20, axis=y, at=(0, 0.232, 0)) | mat("brass", color=(0.8, 0.56, 0.24), metallic=1)
+handle = revolve([(0, 0), (0.011, 0), (0.016, 0.03), (0.0125, 0.055), (0.017, 0.085), (0.01, 0.1), (0, 0.102)], segs=24) | rot(-90, 0, 0) | move(0, 0.24, 0) | mat("handle_wood", color=(0.66, 0.26, 0.18))

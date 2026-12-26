@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import * as THREE from "three";
 import { createAnimal } from "procedural-animals";
+import toad from "./toad.mjs";
 
 /** One entry per clip. A `loop` clip stays on the spot and repeats without a seam: "walk" at the animal's own walking speed (`gear` picks another: trot, gallop) or
  *  "idle"; the film moves it with .speed metres a frame. The others travel: speed in m/s, frames of film, pace = seconds of its life in one second of film */
@@ -14,6 +15,8 @@ const RECIPES = {
   ular: { species: "snake", opts: { variant: "rattlesnake", seed: 3, quality: "low" }, speed: 1.35, frames: 84, pace: 2, raw: true }, // the desert snake of shorts/api_dinamit
   ...pair("dog", "dog"), ...pair("cat", "cat"), ...pair("horse", "horse"), ...pair("cow", "cow"), ...pair("goat", "goat"), ...pair("chicken", "chicken", { variant: "red", sex: "female", age: "adult" }), ...pair("rooster", "chicken", { variant: "red", sex: "male", age: "adult" }),
 };
+const TOAD = { quality: "crowd", variant: "bullfrog-pale", sex: "female", age: "adult", seed: 3, overrides: { plump: 1.32, headWidth: 1.16 } };
+Object.assign(RECIPES, { toad_hop: { species: toad, opts: TOAD, loop: "walk", gear: "hop" }, toad_idle: { species: toad, opts: TOAD, loop: "idle" } }); // light, for a swarm()
 const FPS = 30, DIR = "public/animals", index = fs.existsSync(`${DIR}/index.json`) ? JSON.parse(fs.readFileSync(`${DIR}/index.json`, "utf8")) : {};
 fs.mkdirSync(DIR, { recursive: true });
 const srgb = (x) => { const c = Math.min(1, Math.max(0, x)); return c < 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055; };

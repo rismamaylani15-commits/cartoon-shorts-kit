@@ -60,7 +60,7 @@ const masuk: Shot = {
 /** the places cut through the ground are built from its foot up; the film stands them so that the grass is at y = 0, where people walk */
 const sunk = (s: Shot): Shot => {
   const low = (v: V3): V3 => [v[0], v[1] - TOP, v[2]], build = s.build;
-  return { ...s, focus: low(s.focus!), gate: { ...s.gate!, at: low(s.gate!.at) }, cam: s.cam.map((c) => ({ ...c, pos: low(c.pos), target: low(c.target) })), build: (g, set) => { g.position.y = set.position.y = -TOP; const run = build(g, set); return (t, p, c) => { const l = run(t, p, c); return l && l.map((q) => ({ ...q, pos: low(q.pos) })); }; } };
+  return { ...s, focus: low(s.focus as V3), gate: { ...s.gate!, at: low(s.gate!.at) }, cam: s.cam.map((c) => ({ ...c, pos: low(c.pos), target: low(c.target) })), build: (g, set) => { g.position.y = set.position.y = -TOP; const run = build(g, set); return (t, p, c) => { const l = run(t, p, c); return l && l.map((q) => ({ ...q, pos: low(q.pos) })); }; } };
 };
 
 // ---------- 2 · under the grass ----------
@@ -165,4 +165,4 @@ const bersih: Shot = {
 
 
 export const SHOTS = [masuk, tanah, tali, sebab, bersih] as Shot[], film = toonFilm({ ladang, irisan, lanjut } as Record<string, () => THREE.Group>, SHOTS), { draw, drawShot } = film, FRAMES = film.frames;
-export const init: typeof film.init = async (gl, url) => { await loadReal(url, ["rat"]); await film.init(gl, url); };
+export const init: typeof film.init = async (gl, url) => { await loadReal(url, ["rat_giant"]); await film.init(gl, url); };

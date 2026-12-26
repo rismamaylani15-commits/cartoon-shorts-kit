@@ -1,0 +1,6 @@
+# A digger's wooden wheelbarrow, 1.6 m long, the wheel to +X, full of earth
+tray = box(0.86, 0.62, 0.05, z0=0.34) | add(box(0.86, 0.045, 0.28, z0=0.34, at=[(0, -0.31, 0), (0, 0.31, 0)])) | add(box(0.045, 0.62, 0.34, z0=0.34, at=(0.43, 0, 0))) | mat("plank_tray", color=(0.8, 0.52, 0.3))
+shafts = tube([(0.86, -0.14, 0.24), (-0.95, -0.34, 0.5)], r=0.035) | mirror(y) | add(box(0.06, 0.06, 0.36, z0=0, at=[(-0.36, -0.27, 0), (-0.36, 0.27, 0)])) | mat("beam_wood", color=(0.6, 0.38, 0.24))
+wheel = cyl(0.24, 0.07, segs=30, axis=y, at=(0.8, 0, 0.24)) | mat("wheel_wood", color=(0.7, 0.45, 0.27))
+tyre = pipe(0.255, 0.235, 0.08) | rot(90, 0, 0) | move(0.8, 0, 0.24) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+heap = sphere(0.42, segs=26, rings=16) | scale(0.98, 0.66, 0.5) | move(-0.02, 0, 0.55) | mat("earth_heap", color=(0.62, 0.4, 0.26))

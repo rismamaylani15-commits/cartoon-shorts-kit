@@ -1,0 +1,6 @@
+# One field of a palisade, 3 m along X, 3.1 m high: ten pointed logs, two cross poles tied on with rope; the field stands on z = 0, its front to -Y
+def h(i) = 2.75 + 0.22 * sin(i * 2.3)
+def lx(i) = -1.35 + 0.3 * i
+logs = [cone(0.155, 0.14, h(i), segs=14) | align_z0(-0.3) | move(lx(i), 0.02 * sin(i * 5), 0) | add(cone(0.14, 0.015, 0.36, segs=14) | align_z0(h(i) - 0.3) | move(lx(i), 0.02 * sin(i * 5), 0)) for i in range(10)] | mat("pole", color=(0.72, 0.5, 0.32))
+bars = cyl(0.075, 3.0, segs=14, axis=x, at=[(0, 0.2, 0.75), (0, 0.2, 1.95)]) | mat("pole", color=(0.6, 0.4, 0.26))
+ties = [torus(0.2, 0.03, segs=22, rings=8) | rot(90, 0, 0) | rot(0, 0, 90) | scale(1, 1.15, 1) | move(lx(i), 0.07, z) for (i, z) in [(0, 0.75), (3, 0.75), (6, 0.75), (9, 0.75), (0, 1.95), (3, 1.95), (6, 1.95), (9, 1.95)]] | mat("rope", color=(0.88, 0.72, 0.46))

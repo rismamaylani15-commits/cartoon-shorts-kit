@@ -1,0 +1,6 @@
+# The sluice of a reservoir, front to -Y: a stone frame 2.6 m wide, 3.4 m tall, an iron-bound gate (group "gate") that slides up in it by a toothed bar and a hand wheel (group "wheel", at (0, -0.45, 2.7))
+frame = box(0.5, 0.9, 3.0, z0=0, at=[(-1.05, 0, 0), (1.05, 0, 0)]) | add(box(2.9, 1.0, 0.45, z0=3.0)) | add(box(2.9, 1.1, 0.24, z0=-0.1)) | bevel(all, 0.03, 1) | mat("stone_frame", color=(0.92, 0.86, 0.78))
+gate = [box(0.31, 0.16, 1.7, z0=0.14, at=(-0.62 + 0.31 * i, 0, 0)) for i in range(5)] | add(box(1.58, 0.22, 0.14, at=[(0, 0, 0.45), (0, 0, 1.5)])) | mat("plank_gate", color=(0.6, 0.38, 0.24)) | group("gate", pivot=(0, 0, 0))
+rack = box(0.12, 0.12, 2.6, z0=1.6) | add(box(0.12, 0.09, 0.05, at=[(0, -0.09, 1.9 + 0.12 * i) for i in range(18)])) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1) | group("gate/rack", pivot=(0, 0, 0))
+wheel = torus(0.42, 0.045, segs=40, rings=12) | add(cyl(0.025, 0.82, segs=12, axis=x) | radial(3)) | add(cyl(0.08, 0.2, segs=20)) | rot(90, 0, 0) | move(0, -0.62, 2.7) | mat("wheel_red", color=(0.88, 0.17, 0.13)) | group("wheel", pivot=(0, -0.62, 2.7))
+box_ = box(0.4, 0.5, 0.5, at=(0, -0.28, 2.7)) | bevel(all, 0.04) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)

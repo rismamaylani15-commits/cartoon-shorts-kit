@@ -1,0 +1,4 @@
+# A lock picker's hook, 0.34 m, lying along Y, its small hook at the origin, its turned handle at +Y
+needle = tube([(0, 0.004, 0.017), (0, -0.004, 0.012), (0, -0.003, 0.003), (0, 0.012, 0), (0, 0.24, 0)], r=0.0042) | mat("steel", color=(0.7, 0.74, 0.82), metallic=1)
+ferrule = cyl(0.0105, 0.02, segs=20, axis=y, at=(0, 0.232, 0)) | mat("brass", color=(0.8, 0.56, 0.24), metallic=1)
+handle = revolve([(0, 0), (0.011, 0), (0.016, 0.03), (0.0125, 0.055), (0.017, 0.085), (0.01, 0.1), (0, 0.102)], segs=24) | rot(-90, 0, 0) | move(0, 0.24, 0) | mat("handle_wood", color=(0.24, 0.42, 0.36))

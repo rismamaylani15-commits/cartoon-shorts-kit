@@ -1,0 +1,4 @@
+# The lever of the air pump: turns about Y at its origin; the short arm to -X carries the rod, the long arm to +X ends in a grip
+beam = box(1.5, 0.05, 0.065, at=(0.35, 0, 0)) | bevel(all, 0.012) | mat("trestle_wood", color=(0.72, 0.47, 0.28))
+grip = cyl(0.028, 0.34, segs=18, axis=y, at=(1.06, 0, 0)) | mat("handle_wood", color=(0.5, 0.28, 0.16))
+pin = cyl(0.03, 0.14, segs=16, axis=y) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)

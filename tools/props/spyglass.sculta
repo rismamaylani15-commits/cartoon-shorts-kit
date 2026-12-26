@@ -1,0 +1,7 @@
+# A brass spyglass, 0.62 m long along Y, its eyepiece at the origin, the great lens at y = -0.62 (the front)
+_b = (0.95, 0.72, 0.22)
+tube1 = cyl(0.03, 0.2, segs=32, axis=y, at=(0, -0.1, 0)) | add(cyl(0.036, 0.02, segs=32, axis=y, at=(0, -0.01, 0))) | mat("brass", color=_b, metallic=1)
+tube2 = cyl(0.04, 0.2, segs=32, axis=y, at=(0, -0.27, 0)) | add(cyl(0.046, 0.018, segs=32, axis=y, at=(0, -0.18, 0))) | mat("brass", color=_b, metallic=1)
+tube3 = cyl(0.054, 0.26, segs=40, axis=y, at=(0, -0.48, 0)) | mat("leather", color=(0.5, 0.2, 0.16))
+rims = pipe(0.066, 0.052, 0.045, segs=44) | rot(90, 0, 0) | move(0, -0.6, 0) | add(cyl(0.06, 0.022, segs=40, axis=y, at=(0, -0.355, 0))) | mat("brass", color=_b, metallic=1)
+glass = cyl(0.053, 0.006, segs=40, axis=y, at=(0, -0.612, 0)) | mat("lens", color=(0.62, 0.86, 0.95), roughness=0.2)

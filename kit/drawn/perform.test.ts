@@ -3,7 +3,9 @@ import { perform, settle, type Script } from "./perform";
 import { DRAWN_DIM as M, headAt } from "./build";
 import type { Pose3, V3 } from "../character/skeleton";
 import { CAST } from "./cast";
-import { acted, drink, eat, stuff } from "./actions";
+import { acted, drink, eat, seated, stuff } from "./actions";
+import { solvePose } from "../character/skeleton";
+import * as THREE from "three";
 import { line, lips, lipsOf, spread, stress } from "./speech";
 
 let fails = 0;
@@ -200,5 +202,23 @@ const CAM: V3 = [0, 1.1, 3],
     v = Math.max(v, 60 * d3(at(t).handR, at(t - 1 / 60).handR), 60 * d3(at(t).handL, at(t - 1 / 60).handL));
   test("no jumps of the hands in an act", v < 24, `${v.toFixed(1)} D/s`);
   test("acts are pure", JSON.stringify(at(1)) === JSON.stringify((at(4), at(1))));
+}
+{
+  // sitting on seats of every usual height: the thigh stays over the seat, the knee is past its front edge (0.45 D), the shin goes down in front of it, no foot in the floor
+  const EDGE = 0.45,
+    bad: string[] = [];
+  for (const top of [0.5, 0.7, 0.78, 1.14])
+    for (const turn of [0, 0.6, -1.2]) {
+      const p = seated(perform({ seed: 3, keys: [{ t: 0, at: [0, 0], turn }] }, 1.3), { on: [0, top, 0] }),
+        j = solvePose(p, new THREE.Vector3(0, 0, 1), M),
+        front = (q: THREE.Vector3) => q.x * Math.sin(p.turn) + q.z * Math.cos(p.turn);
+      for (const s of ["R", "L"] as const) {
+        const hip = j[`hip${s}`], knee = j[`knee${s}`], ankle = j[`ankle${s}`], u = (EDGE - front(hip)) / (front(knee) - front(hip));
+        if (!(hip.y - M.stroke > top && hip.y + (knee.y - hip.y) * u - M.stroke > top)) bad.push(`thigh in the seat ${top} ${turn} ${s}`);
+        if (!(front(knee) > EDGE + 0.05 && front(ankle) > EDGE + 0.05)) bad.push(`shin in the seat ${top} ${turn} ${s} ${front(knee).toFixed(2)} ${front(ankle).toFixed(2)}`);
+        if (ankle.y < 0.03) bad.push(`foot in the floor ${top} ${turn} ${s} ${ankle.y.toFixed(3)}`);
+      }
+    }
+  test("whoever sits, sits: thighs on the seat, knees past its edge, feet over the floor", !bad.length, bad.slice(0, 3).join("; "));
 }
 process.exit(fails ? 1 : 0);

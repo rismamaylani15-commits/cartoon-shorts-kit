@@ -1,0 +1,4 @@
+# A round garden pond, 3 m radius over its moulded marble rim, 0.55 m high; the water lies at z = 0.36
+rim = revolve([(2.5, -0.3), (3.0, -0.3), (3.0, 0.08), (2.9, 0.12), (2.88, 0.36), (3.02, 0.44), (3.0, 0.55), (2.56, 0.55), (2.5, 0.46), (2.5, -0.3)], segs=72) | mat("plaster_white", color=(0.97, 0.91, 0.85))
+floor_ = cyl(2.55, 0.1, segs=48, z0=-0.3) | mat("basin_blue", color=(0.3, 0.55, 0.6))
+nozzle = revolve([(0.05, -0.2), (0.3, -0.2), (0.24, 0.3), (0.16, 0.62), (0.12, 0.74), (0.05, 0.74), (0.05, -0.2)], segs=26) | mat("gold", color=(0.95, 0.72, 0.22), metallic=1)

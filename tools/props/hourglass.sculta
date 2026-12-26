@@ -1,0 +1,5 @@
+# A sand glass, 0.44 m tall, its middle at z = 0.22: two turned wooden plates, four posts, a glass of two bulbs. The sand is not here: the film draws it, so that it runs
+plates = revolve([(0, 0), (0.15, 0), (0.155, 0.012), (0.145, 0.03), (0.12, 0.04), (0, 0.04)], segs=44) | add(revolve([(0, 0.44), (0.15, 0.44), (0.155, 0.428), (0.145, 0.41), (0.12, 0.4), (0, 0.4)], segs=44)) | mat("wood_plate", color=(0.55, 0.3, 0.17))
+_post = revolve([(0, 0.035), (0.013, 0.035), (0.011, 0.1), (0.017, 0.16), (0.011, 0.22), (0.017, 0.28), (0.011, 0.34), (0.013, 0.405), (0, 0.405)], segs=14)
+posts = [_post | move(0.122 * cos(a), 0.122 * sin(a), 0) for a in [pi / 4, 3 * pi / 4, 5 * pi / 4, 7 * pi / 4]] | mat("gold", color=(0.95, 0.72, 0.22), metallic=1)
+neck = torus(0.026, 0.008, segs=26, rings=10) | move(0, 0, 0.22) | mat("gold", color=(0.95, 0.72, 0.22), metallic=1)

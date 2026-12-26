@@ -1,0 +1,4 @@
+# The lid of the toad crate, 1.12 x 0.76 m: its hinge lies along X at the origin, it reaches to -Y
+slats = box(1.12, 0.1, 0.022, at=[(0, -0.055 - 0.128 * i, 0.033) for i in range(6)]) | mat("crate", color=(1, 0.95, 0.88))
+battens = box(0.08, 0.74, 0.022, at=[(-0.4, -0.375, 0.011), (0.4, -0.375, 0.011)]) | mat("crate", color=(0.88, 0.8, 0.72))
+hinges = cyl(0.014, 0.12, segs=14) | rot(0, 90, 0) | move(-0.4, 0, 0.012) | add(cyl(0.014, 0.12, segs=14) | rot(0, 90, 0) | move(0.4, 0, 0.012)) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)

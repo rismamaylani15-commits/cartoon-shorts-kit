@@ -1,0 +1,5 @@
+# The trestle that carries the ball: two crossed legs in front and behind, a hollow plank on top, 0.55 m high, 0.8 m wide; the middle of the ball is at 0.82
+legs = box(0.08, 0.08, 0.72) | rot(0, 45, 0) | add(box(0.08, 0.08, 0.72) | rot(0, -45, 0)) | align_z0(0) | move(0, -0.24, 0) | mirror(y) | mat("trestle_wood", color=(0.68, 0.44, 0.26))
+bars = box(0.07, 0.56, 0.07, at=[(-0.22, 0, 0.46), (0.22, 0, 0.46), (0, 0, 0.28)]) | mat("trestle_wood", color=(0.6, 0.38, 0.22))
+bed = box(0.7, 0.5, 0.12, at=(0, 0, 0.49)) | cut(cyl(0.36, 1, segs=40, axis=x, at=(0, 0, 0.82))) | mat("trestle_wood", color=(0.78, 0.52, 0.31))
+bolts = cyl(0.03, 0.62, segs=12, axis=y, at=(0, 0, 0.27)) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)

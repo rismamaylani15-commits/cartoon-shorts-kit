@@ -20,6 +20,8 @@ const PLANTS = [
   { name: "apple", species: "European Crab Apple", seed: 4, height: 4, lod: 0.1, far: 0.008, grow: [1.1, 2.4] },
   { name: "spruce", species: "Blue Spruce", seed: 5, height: 12, lod: 0.05, far: 0.01, grow: [1.2, 1.5] },
   { name: "hazel", species: "Common Hazel", seed: 8, height: 2.6, lod: 0.1, far: 0.012, grow: [1, 1.3] },
+  { name: "sugarcane", species: "Sugarcane", seed: 3, height: 3.1, lod: 0.5, far: 0.02 },
+  { name: "gum", species: "River Red Gum", seed: 4, height: 9, lod: 0.06, far: 0.004, grow: [1.5, 2.8] },
 ].flatMap(({ far, grow = [1, 1], ...p }) => [{ ...p, grow: grow[0] }, ...(far ? [{ ...p, name: p.name + "_far", lod: far, grow: grow[1] }] : [])]);
 const want = process.argv.slice(2), list = PLANTS.filter((p) => !want.length || want.includes(p.name.replace("_far", ""))), OUT = new URL("../../public/plants/", import.meta.url);
 fs.mkdirSync(OUT, { recursive: true });

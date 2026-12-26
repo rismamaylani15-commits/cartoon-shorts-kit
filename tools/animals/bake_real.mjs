@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import { createAnimal, writeBake } from "procedural-animals";
 import "../../kit/toon/pigeon.mjs";
+import toad from "./toad.mjs";
 
 const LION = { variant: "tawny", sex: "male", age: "adult", seed: 3 };
 /** clip: idle, a gear, stalk, or something it does on the spot (STILL) */
@@ -14,11 +15,12 @@ const RECIPES = {
   dog: { species: "dog", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "canter" } },
   cat: { species: "cat", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "bound" } },
   horse: { species: "horse", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "canter" } },
+  horse_far: { species: "horse", opts: { seed: 3, quality: "crowd" }, clips: { idle: "idle", walk: "walk", run: "canter" } }, // light, for long teams
   goat: { species: "goat", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk" } },
   chicken: { species: "chicken", opts: { variant: "red", sex: "female", age: "adult", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk" } },
   rooster: { species: "chicken", opts: { variant: "red", sex: "male", age: "adult", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk" } },
   // slow: a rat shown far bigger than life moves as a bigger animal does, and its steps last long enough for 30 pictures a second
-  rat: { species: "rat", slow: 0.5, opts: { variant: "agouti", sex: "male", age: "adult", seed: 5, quality: "high" }, clips: { idle: "idle", walk: "walk", run: "trot", rear: "rear", eat: "eat", sleep: "sleep" } },
+  rat_giant: { species: "rat", slow: 0.5, opts: { variant: "agouti", sex: "male", age: "adult", seed: 5, quality: "high" }, clips: { idle: "idle", walk: "walk", run: "trot", rear: "rear", eat: "eat", sleep: "sleep" } },
   // watch, left, right, down: it keeps its eyes on a point [ahead, up, to its right] m; peck: one strike of the bill straight ahead, out of watch and back into it
   pigeon: { species: "pigeon", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", eat: "eat", watch: { how: "idle", look: [1, 0.3, 0] }, left: { how: "idle", look: [0.25, 0.3, -1] }, right: { how: "idle", look: [0.25, 0.3, 1] }, peck: { how: "attack", look: [1, 0.3, 0], once: 28 }, flap: { how: "flap", look: [1, 0.3, 0] } } },
   // it swims in the water of the bake; its middle stays at the origin. A sprint out of the water looks like a fish that flaps on a deck
@@ -26,6 +28,8 @@ const RECIPES = {
   // eat: it roots in the ground; watch: it keeps its snout to the lens [ahead, up, to its right] m
   pig: { species: "pig", opts: { variant: "landrace", sex: "female", age: "adult", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "trot", eat: "eat", watch: { how: "idle", look: [1.6, 0.75, 0] }, left: { how: "idle", look: [0.5, 0.75, -1.4] }, right: { how: "idle", look: [0.5, 0.75, 1.4] } } },
   pig_far: { species: "pig", opts: { variant: "landrace", sex: "female", age: "adult", seed: 3, quality: "crowd" }, clips: { idle: "idle", walk: "walk", run: "trot" } }, // light, for the drove
+  toad: { species: "frog", from: toad, opts: { variant: "bullfrog-pale", sex: "female", age: "adult", seed: 3, quality: "medium", overrides: { plump: 1.32, headWidth: 1.16 } }, clips: { idle: "idle", hop: "hop" } },
+  rat: { species: "rat", opts: { variant: "wild", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "gallop" } },
   lion: { species: "lion", opts: { ...LION, quality: "high" }, clips: { idle: "idle", walk: "walk", run: "gallop", stalk: "stalk" } },
 };
 const DIR = "public/animals/real", FPS = 30, K = 20, W = 20; // W floats a bone
@@ -39,7 +43,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
   for (const [clip, c] of Object.entries(r.clips)) {
     const { how, look, once } = typeof c === "string" ? { how: c } : c;
     let s = 7; Math.random = () => ((s = (s * 16807) % 2147483647) / 2147483647); // the same life every time
-    const a = await createAnimal(r.species, { ...r.opts, worker: false, heading: Math.PI / 2, ...(r.swims && { water: () => 2 * r.swims, ground: () => -9, position: { x: 0, y: r.swims, z: 0 } }) }), D = a.render.dqs.data, n = D.length, take = 90 + K;
+    const a = await createAnimal(r.from ?? r.species, { ...r.opts, worker: false, heading: Math.PI / 2, ...(r.swims && { water: () => 2 * r.swims, ground: () => -9, position: { x: 0, y: r.swims, z: 0 } }) }), D = a.render.dqs.data, n = D.length, take = 90 + K;
     if (!Object.keys(clips).length) fs.writeFileSync(`${DIR}/${name}.animal`, Buffer.from(writeBake(a.data)));
     if (look) { a.lookAt({ x: a.position.x + look[0], y: look[1], z: a.position.z + look[2] }); find(a).idleList = [["tailFlick", 1, 0.4]]; } // no preening while it looks
     if (STILL.includes(how)) once || a.play(how, how === "flap" ? { duration: 1e6 } : { loop: true }); // a looped flap ends in Infinity - Infinity on the ground

@@ -1,0 +1,7 @@
+# One arch of a great stone aqueduct, 16 m from pier to pier (X), 28 m tall, 5 m deep; bays stand side by side, half a pier on each side
+_h = 21
+_open = box(10.4, 12, _h - 5.2, z0=-1) | move(0, 0, 0) | add(cyl(5.2, 12, segs=48, axis=y, at=(0, 0, _h - 5.2)))
+body = box(16, 5, 26, z0=0) | cut(_open) | mat("aqueduct_stone", color=(0.92, 0.78, 0.6))
+ring = pipe(5.95, 5.2, 5.4) | cut(box(20, 20, 20, at=(0, -10, 0))) | rot(90, 0, 0) | move(0, 0, _h - 5.2) | mat("aqueduct_stone", color=(0.98, 0.87, 0.7))
+bands = box(16, 5.9, 0.7, z0=21.8) | add(box(16, 6.0, 0.8, z0=25.8)) | add(box(3.4, 5.9, 0.8, z0=0, at=[(-6.8, 0, 0), (6.8, 0, 0)])) | add(box(3.1, 5.6, 0.5, z0=14.6, at=[(-6.8, 0, 0), (6.8, 0, 0)])) | mat("aqueduct_stone", color=(0.98, 0.87, 0.7))
+walls_ = box(16, 0.7, 1.6, z0=26.4, at=[(0, -2.4, 0), (0, 2.4, 0)]) | mat("aqueduct_stone", color=(0.92, 0.78, 0.6))

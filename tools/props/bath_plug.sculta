@@ -1,0 +1,4 @@
+# The plug of a bath, 0.3 m wide, on its chain; it hangs down from the ring at the origin
+def link(i) = torus(0.03, 0.009, segs=20, rings=8) | scale(1, 0.7, 1) | rot(90, 0, 90 * i) | move(0, 0, -0.03 - 0.042 * i)
+chain = link(0) | add(link(1)) | add(link(2)) | add(link(3)) | add(link(4)) | add(link(5)) | add(link(6)) | mat("steel", color=(0.6, 0.64, 0.72), metallic=1)
+plug = revolve([(0, -0.46), (0.105, -0.46), (0.125, -0.36), (0.15, -0.355), (0.15, -0.33), (0.04, -0.32), (0.03, -0.3), (0, -0.3)], segs=48) | mat("plug_black", color=(0.2, 0.19, 0.25), roughness=0.4)

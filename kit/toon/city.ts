@@ -1,6 +1,6 @@
 // KIT · TOON CITY. Villages, towns and cities from threejs-worldgen (tools/city/build.mjs → public/city/<name>.glb), painted with the kit's paints: Material Maker on the
 // walls, asphalt, dirt roads, paving, stone and wood; roofs, windows, doors, frames and awnings in plain colour.
-//   await loadCity(url, "town");  const t = city("town");  g.add(t);      "village" (27 houses), "town" (shops and houses), "city" (towers)
+//   await loadCity(url, "town");  const t = city("town");  g.add(t);      "village" (27 houses), "town" (shops and houses), "city" (towers), "oldtown" (a European town of 1650, a backdrop)
 //   t.street(12, 3)  → { p: [x, y, z], turn }: 12 m along the main street from the origin, 3 m to its right; turn = rotation.y of a vehicle that drives there (+Z = front)
 // The main street runs through the origin along X, its surface is y = 0; the sidewalks lie t.walk higher, the yards at t.ground. Every detail stands within t.near metres of the origin: act there.
 import * as THREE from "three";

@@ -1,0 +1,6 @@
+# A glass soda bottle, 0.27 m, with a crown cap ("cap"), pink soda inside ("soda"); the origin under it
+glass = revolve([(0, 0), (0.034, 0), (0.038, 0.008), (0.038, 0.12), (0.034, 0.15), (0.017, 0.195), (0.0135, 0.215), (0.0135, 0.238), (0.0165, 0.241), (0.0165, 0.252), (0, 0.252)], segs=40) | mat("soda_red", color=(0.93, 0.32, 0.3), roughness=0.2)
+label = pipe(0.0392, 0.0375, 0.062, segs=40) | move(0, 0, 0.075) | mat("label_cream", color=(0.99, 0.95, 0.84))
+band = pipe(0.0396, 0.0378, 0.012, segs=40) | move(0, 0, 0.112) | add(pipe(0.0396, 0.0378, 0.012, segs=40) | move(0, 0, 0.038)) | mat("label_blue", color=(0.16, 0.42, 0.76))
+star = cyl(0.016, 0.006, segs=5, axis=y, at=(0, -0.0388, 0.075)) | mat("label_red", color=(0.86, 0.2, 0.16))
+cap = cyl(0.0205, 0.014, segs=21, at=(0, 0, 0.252)) | mat("cap_yellow", color=(1.0, 0.76, 0.2))

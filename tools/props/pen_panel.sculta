@@ -1,0 +1,7 @@
+# One field of the toad pen, 2 m along X, 0.95 m high: a board at the foot so nobody digs out, wire netting in a frame above it, a post at its -X end. The outer side = -Y
+foot = box(2.0, 0.035, 0.3, at=(0, 0, 0.15)) | bevel(all, 0.006) | mat("pen_wood", color=(0.8, 0.62, 0.44))
+post = box(0.1, 0.1, 1.08, at=(-1.0, 0, 0.54)) | bevel(all, 0.012) | mat("pen_wood", color=(0.72, 0.54, 0.38))
+rail = box(2.0, 0.07, 0.06, at=(0, 0, 0.94)) | bevel(all, 0.008) | mat("pen_wood", color=(0.8, 0.62, 0.44))
+_up = [tube([(-0.95 + 0.1 * i, 0, 0.3), (-0.95 + 0.1 * i, 0, 0.92)], r=0.0045, segs=6) for i in range(20)]
+_side = [tube([(-0.95, 0, 0.36 + 0.1 * i), (0.95, 0, 0.36 + 0.1 * i)], r=0.0045, segs=6) for i in range(6)]
+wire = union(_up + _side) | mat("wire_steel", color=(0.75, 0.78, 0.82))

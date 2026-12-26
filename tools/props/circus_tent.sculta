@@ -1,0 +1,19 @@
+# A round circus tent, 18 m across and 9.6 m high: striped roof with a hanging rim, striped wall, an open door to -Y, a flag on top
+_a = pi / 12
+def wedge(i, r) = [(0.05 * cos((i + 0.5) * _a), 0.05 * sin((i + 0.5) * _a)), (r * cos(i * _a), r * sin(i * _a)), (r * cos((i + 1) * _a), r * sin((i + 1) * _a))]
+def roof(i) = loft([(2.7, wedge(i, 9.0)), (3.7, wedge(i, 6.5)), (5.2, wedge(i, 3.6)), (6.9, wedge(i, 1.5)), (8.3, wedge(i, 0.34))])
+def side(i) = loft([(0, wedge(i, 8.3)), (2.75, wedge(i, 8.5))])
+def tab(i) = cyl(1.13, 0.1, segs=24, axis=y) | cut(box(4, 1, 2, at=(0, 0, 1.0))) | scale(1, 1, 0.55) | move(0, -8.93, 2.78) | rot(0, 0, 97.5 + 15 * i)
+_door = box(3.0, 2.6, 2.3, at=(0, -7.6, 1.15))
+roof_red = [roof(2 * i) for i in range(12)] | mat("tent_red", color=(0.88, 0.22, 0.16))
+roof_white = [roof(2 * i + 1) for i in range(12)] | mat("tent_white", color=(0.99, 0.95, 0.86))
+side_red = [side(2 * i) for i in range(12)] | cut(_door) | mat("tent_red", color=(0.88, 0.22, 0.16))
+side_white = [side(2 * i + 1) for i in range(12)] | cut(_door) | mat("tent_white", color=(0.99, 0.95, 0.86))
+tabs_red = [tab(2 * i) for i in range(12)] | mat("tent_red2", color=(0.78, 0.17, 0.13))
+tabs_white = [tab(2 * i + 1) for i in range(12)] | mat("tent_yellow", color=(1.0, 0.76, 0.2))
+hole = box(3.0, 0.1, 2.3, at=(0, -6.35, 1.15)) | mat("tent_dark", color=(0.28, 0.12, 0.14))
+drapes = [cyl(0.24, 2.4, segs=20, at=(-1.5, -8.2, 1.2)), cyl(0.24, 2.4, segs=20, at=(1.5, -8.2, 1.2))] | mat("tent_yellow", color=(1.0, 0.76, 0.2))
+pole = cyl(0.09, 1.7, segs=16, at=(0, 0, 8.9)) | add(sphere(0.17, segs=20, rings=12) | move(0, 0, 9.8)) | mat("pole_wood", color=(0.72, 0.46, 0.28))
+flag = loft([(9.0, [(0.06, -0.02), (1.5, -0.02), (1.5, 0.02), (0.06, 0.02)]), (9.65, [(0.06, -0.02), (1.1, -0.02), (1.1, 0.02), (0.06, 0.02)])]) | mat("tent_blue", color=(0.16, 0.42, 0.76))
+ropes = [tube([(9.0 * cos(k * pi / 6), 9.0 * sin(k * pi / 6), 2.7), (11.0 * cos(k * pi / 6), 11.0 * sin(k * pi / 6), 0.05)], r=0.025) for k in range(12)] | mat("rope", color=(0.86, 0.72, 0.5))
+pegs = [cyl(0.06, 0.4, segs=12, at=(11.0 * cos(k * pi / 6), 11.0 * sin(k * pi / 6), 0.15)) for k in range(12)] | mat("peg_wood", color=(0.6, 0.38, 0.24))

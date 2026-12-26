@@ -1,0 +1,8 @@
+# One half of the hollow ball with its front taken away (all that lies in front of y = -0.05): one looks into it. The open side on X = 0, the dome to +X
+_a = [k * pi / 32 for k in range(0, 17)]
+_b = [k * pi / 32 for k in range(2, 17)]
+bowl = revolve([(0, 0.272)] + [(0.272 * sin(a), 0.272 * cos(a)) for a in _a] + [(0.35, 0), (0.35, 0.036), (0.3, 0.05)] + [(0.3 * cos(a), 0.3 * sin(a)) for a in _b], segs=56) | rot(0, 90, 0) | cut(box(3, 3, 3, at=(0, -1.55, 0))) | mat("copper", color=(0.9, 0.52, 0.32), metallic=1)
+rim = revolve([(0.325, 0.0), (0.366, 0.0), (0.366, 0.03), (0.325, 0.03), (0.325, 0.0)], segs=56) | rot(0, 90, 0) | cut(box(3, 3, 3, at=(0, -1.55, 0))) | mat("copper_rim", color=(0.72, 0.36, 0.2), metallic=1)
+straps = tube([(0.306 * sin(a), 0.306 * cos(a), 0) for a in [0.12 + k * 1.42 / 10 for k in range(0, 11)]], r=0.015, segs=10) | radial(6, axis=x) | cut(box(3, 3, 3, at=(0, -1.55, 0))) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+boss = cyl(0.075, 0.05, segs=28, axis=x, at=(0.31, 0, 0)) | add(cyl(0.032, 0.09, segs=18, axis=x, at=(0.37, 0, 0))) | cut(box(3, 3, 3, at=(0, -1.55, 0))) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+ring = torus(0.085, 0.02, segs=36, rings=12) | rot(90, 0, 0) | move(0.48, 0, 0) | cut(box(3, 3, 3, at=(0, -1.55, 0))) | mat("iron", color=(0.3, 0.32, 0.4), metallic=1)

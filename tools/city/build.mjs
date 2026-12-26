@@ -13,7 +13,7 @@ import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 
 /** old: a town of 300 years ago: flat stone streets without a kerb, houses of plaster, brick and stone, no shop fronts, markings, lamps or air conditioners.
- * near: metres around the origin with every detail; far: from there on plain buildings with plain windows (the skyline), nothing beyond */
+ * near: metres around the origin with every detail; far: from there on plain buildings with plain windows (the skyline), nothing beyond. roofs: true = the plain buildings keep their real roofs (otherwise flat caps) */
 const TOWNS = {
   village: { size: "village", seed: 2, near: 90, far: 260 },
   town: { size: "town", seed: 1, near: 90, far: 330 },
@@ -21,6 +21,11 @@ const TOWNS = {
   old_town: { size: "town", seed: 1, near: 60, far: 170, old: true },
   /** a mountain town on the floor of a valley: timber houses under steep roofs, only `band` metres to each side of the main street, nothing within `square` metres of the origin */
   alpine: { size: "city", seed: 1, near: 60, far: 170, alpine: true, band: 33, square: 14.5 },
+  // an old European town (1650): narrow plastered houses wall to wall, steep tiled roofs, no shops, towers or parks. A backdrop: plain windows everywhere
+  oldtown: { size: "town", seed: 3, near: 1, far: 135, roofs: true, options: {
+    sizes: { town: { maxFloors: 3, mainStreet: 0, districts: { downtown: 0, farmland: 1, industrial: 0, park: 0 }, landmarks: { church: 2, townHall: 0, waterTower: 0 } } }, buildings: { houseFloors: 3, sideGap: 0, floorHeight: { house: 2.7 }, houseWidth: [7.5, 10], houseDepth: [9, 13], chimneys: 0.9 }, districts: { styles: { residential: { blockSize: 62, lotArea: 190, lotWidth: 8.5, setback: 0.4, coverage: 0.97, floors: [2, 3] } } },
+    architectures: { temperate: { houseMaterials: { plaster: 9, stone: 1, brick: 0, wood: 0 }, houseRoofs: { gable: 8, hip: 2, skillion: 0 }, roofMaterials: { tile: 7, slate: 1, shingle: 1 }, pitch: [1.5, 2.0], wings: 0.15, balconies: 0, airConditioners: 0 } },
+  } },
 };
 const COMMIT = "625146f", ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../.."), SRC = path.join(ROOT, "out/worldgen_city"), OUT = path.join(ROOT, "public/city");
 const git = (...a) => execFileSync("git", ["-C", SRC, ...a], { stdio: ["ignore", "pipe", "inherit"] }), src = (p) => path.join(SRC, "packages", p, "src");
@@ -59,7 +64,7 @@ const rand = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5
 for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(TOWNS)) {
   const T = TOWNS[name];
   if (!T) throw new Error(`no town "${name}", there are: ${Object.keys(TOWNS).join(", ")}`);
-  const o = C.resolveCityOptions({ size: T.size, seed: T.seed, architecture: "temperate" });
+  const o = C.resolveCityOptions({ size: T.size, seed: T.seed, architecture: "temperate", ...T.options });
   if (T.old) o.roadLook.kerbHeight = 0; // people walk all over the street
   if (T.old) o.architectures.temperate = { ...o.architectures.temperate, houseMaterials: { plaster: 6, brick: 2, stone: 2 }, blockMaterials: { plaster: 6, brick: 1 }, houseRoofs: { gable: 1 }, roofMaterials: { tile: 5, slate: 2 }, pitch: [0.85, 1.2], balconies: 0, airConditioners: 0 };
   if (T.alpine) o.architectures.temperate = { ...o.architectures.temperate, houseMaterials: { wood: 6, plaster: 4 }, blockMaterials: { wood: 3, plaster: 3 }, houseRoofs: { gable: 1 }, roofMaterials: { slate: 4, tile: 3 }, pitch: [0.9, 1.25], balconies: 0, airConditioners: 0 };
@@ -100,9 +105,10 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
     const far = d > T.near, r = b.seed, [mat, tones] = WALLS[b.material], wall = hex(pick(tones, rand(r, 1))), flat = b.parts[0].roof === "flat", roof = hex(pick(ROOFS[b.parts[0].roof === "sawtooth" ? "metal" : flat ? "concrete" : b.roofMaterial], rand(r, 2)));
     const m = C.buildingGeometry(b, [0, 0], { wall: WHITE, roof: WHITE, overhang: o.architectures[plan.architecture].overhang, parapet: b.style === "house" ? 0 : 0.9 });
     const E = b.entrance, [ex, ez] = at(E.x, E.z), [nx, nz] = turn(E.nx, E.nz), door = b.style === "tower" || b.shops ? 1.9 : 1.05, trim = hex(b.material === "glass" ? "#44586c" : pick(["#fbf4e4", "#fbf4e4", "#5a4032", "#e8dcc4"], rand(r, 3))), glass = hex(pick(["#41607a", "#4b6d84", "#38536e"], rand(r, 4)));
-    each(far ? m.simpleWalls : m.walls, 0, 0, (P, uv) => face(mat, far, P, wall, uv));
+    const flatCap = far && !T.roofs;
+    each(flatCap ? m.simpleWalls : m.walls, 0, 0, (P, uv) => face(mat, far, P, wall, uv));
     // the windows of every upright wall: its quads come as four corners with metres along and up the wall in their uv
-    const W = far ? m.simpleWalls : m.walls, A = W.attributes, [bay, w0, h0, sill0] = BAY[b.style], fh = b.floorHeight;
+    const W = flatCap ? m.simpleWalls : m.walls, A = W.attributes, [bay, w0, h0, sill0] = BAY[b.style], fh = b.floorHeight;
     for (let v = 0; v + 3 < W.count; v += 4) {
       const len = A.facade[4 * v + 2], u = [0, 1, 2, 3].map((i) => [A.uv[2 * (v + i)], A.uv[2 * (v + i) + 1]]);
       if (len < bay * 0.9 || u[0][0] || u[1][0] || Math.abs(u[2][0] - len) > 0.01 || Math.abs(u[3][0] - len) > 0.01) continue; // blank, or a gable
@@ -136,7 +142,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
       }
       if (b.style === "tower" && !far) for (let i = 0, y = Math.max(low, b.shops ? fh : 0) + 0.1; i <= bays; i++) if (top - y > 1) pane("trim", side + i * bay, y, 0.16, top - y - 0.05, 0.14, trim);
     }
-    each(far ? m.simpleRoofs : m.roofs, 0, 0, (P, uv, i, A2) => { const p = Math.round(A2.facade[4 * i]); if (!p) face("roof", far, P, roof); else face(PART[p][0], far, P, hex(PART[p][1]), uv); });
+    each(flatCap ? m.simpleRoofs : m.roofs, 0, 0, (P, uv, i, A2) => { const p = Math.round(A2.facade[4 * i]); if (!p) face("roof", far, P, roof); else face(PART[p][0], far, P, hex(PART[p][1]), uv); });
     if (far) continue;
     const u = [-nz, nx], y = b.base - RISE + 0.02, H = Math.min(2.15, b.floorHeight - 0.4), foot = (a, h, out) => [ex + u[0] * a + nx * out, y + h, ez + u[1] * a + nz * out], dc = hex(pick(DOORS, rand(r, 6)));
     block("trim", far, foot(0, 0, 0), u, [nx, nz], door + 0.26, H + 0.13, 0.08, trim);

@@ -1,0 +1,8 @@
+# A valve pit in the ground, 1.5 m wide: a stone curb 0.14 m high round a shaft 1.3 m deep; across its floor runs a lead pipe with a brass cock, whose square head stands at (0, 0, -0.16); the iron lid lies open behind (group "lid", hinge at y = 0.55)
+curb = box(1.7, 1.4, 0.24, z0=-0.1) | cut(box(1.2, 0.9, 2, at=(0, 0, 0))) | bevel(all, 0.02, 1) | mat("stone_curb", color=(0.86, 0.8, 0.74))
+shaft = box(1.36, 1.06, 1.3, z0=-1.3) | cut(box(1.2, 0.9, 3, z0=-1.2)) | mat("stone_shaft", color=(0.62, 0.52, 0.48))
+pipe_ = cyl(0.19, 1.3, segs=30, axis=x, at=(0, 0, -0.78)) | mat("lead_pipe", color=(0.45, 0.5, 0.6), metallic=1)
+flanges = cyl(0.27, 0.07, segs=30, axis=x, at=[(-0.36, 0, -0.78), (0.36, 0, -0.78)]) | mat("iron", color=(0.3, 0.32, 0.4), metallic=1)
+cock = cyl(0.17, 0.5, segs=28, z0=-0.98) | add(cyl(0.11, 0.2, segs=24, z0=-0.5)) | add(cyl(0.2, 0.05, segs=28, z0=-0.52)) | mat("brass", color=(0.86, 0.65, 0.18), metallic=1)
+head_ = box(0.075, 0.075, 0.17, z0=-0.32) | mat("brass", color=(0.95, 0.75, 0.28), metallic=1)
+lid = box(1.24, 0.045, 0.94, z0=0.02) | bevel(all, 0.012) | add(box(1.24, 0.06, 0.07, at=[(0, -0.02, 0.2), (0, -0.02, 0.78)])) | add(arc_tube(center=(0, 0, 0.0), rx=0.09, rz=0.09, start=-90, end=90, r=0.016) | rot(0, 0, 90) | move(0, -0.03, 0.5)) | rot(-14, 0, 0) | move(0, 0.57, 0.12) | mat("iron", color=(0.32, 0.34, 0.42), metallic=1) | group("lid", pivot=(0, 0.55, 0.12))

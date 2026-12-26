@@ -1,0 +1,13 @@
+# An ant, 1 m long here (a set scales it), head to -Y: three round parts, six legs, bent feelers, two jaws
+gaster = sphere(0.21, segs=28, rings=18) | scale(0.85, 1.12, 0.85) | move(0, 0.34, 0.27) | mat("ant_dark", color=(0.2, 0.12, 0.13), roughness=0.3)
+waist = sphere(0.055, segs=16, rings=12, at=(0, 0.13, 0.23)) | mat("ant_red", color=(0.66, 0.24, 0.14), roughness=0.3)
+thorax = sphere(0.12, segs=24, rings=16) | scale(0.8, 1.35, 0.85) | move(0, -0.04, 0.26) | mat("ant_red", color=(0.66, 0.24, 0.14), roughness=0.3)
+head = sphere(0.145, segs=26, rings=18) | scale(1.05, 1.0, 0.8) | move(0, -0.3, 0.29) | mat("ant_red", color=(0.72, 0.27, 0.15), roughness=0.3)
+eyes = sphere(0.035, segs=16, rings=12, at=[(-0.12, -0.34, 0.34), (0.12, -0.34, 0.34)]) | mat("dark", color=(0.1, 0.08, 0.08), roughness=0.2)
+_leg = tube([(0.05, 0, 0.22), (0.25, 0, 0.42), (0.42, 0, 0.0)], r=0.018) | add(sphere(0.022, segs=12, rings=8, at=(0.25, 0, 0.42)))
+_three = _leg | rot(0, 0, -34) | move(0, -0.12, 0) | add(_leg | move(0, -0.04, 0)) | add(_leg | rot(0, 0, 36) | move(0, 0.04, 0))
+legs = _three | mirror(x) | smooth(60) | mat("ant_dark", color=(0.3, 0.13, 0.11))
+_feel = tube([(0.06, -0.41, 0.33), (0.16, -0.5, 0.46), (0.13, -0.66, 0.4)], r=0.012)
+feelers = _feel | mirror(x) | smooth(60) | mat("ant_dark", color=(0.3, 0.13, 0.11))
+_jaw = tube([(0.07, -0.42, 0.26), (0.085, -0.5, 0.25), (0.015, -0.545, 0.25)], r=0.02)
+jaws = _jaw | mirror(x) | smooth(60) | mat("ant_dark", color=(0.3, 0.13, 0.11))

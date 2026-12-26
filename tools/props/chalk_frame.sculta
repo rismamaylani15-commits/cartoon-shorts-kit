@@ -1,0 +1,4 @@
+# The stand of a school board that turns over: two posts on feet, 2.5 m apart, a bar below, brass knobs at 1.45 m where the board turns
+posts = box(0.09, 0.09, 1.72, at=[(-1.14, 0, 0.9), (1.14, 0, 0.9)]) | mat("desk_wood", color=(0.66, 0.42, 0.24))
+feet = box(0.1, 0.74, 0.09, at=[(-1.14, 0, 0.045), (1.14, 0, 0.045)]) | add(box(2.2, 0.06, 0.1, at=(0, 0, 0.3))) | mat("desk_wood", color=(0.66, 0.42, 0.24))
+knobs = cyl(0.05, 0.05, segs=24, axis=x, at=[(-1.2, 0, 1.45), (1.2, 0, 1.45)]) | add(cyl(0.02, 0.2, segs=14, axis=x, at=[(-1.09, 0, 1.45), (1.09, 0, 1.45)])) | add(sphere(0.055, at=[(-1.14, 0, 1.79), (1.14, 0, 1.79)])) | mat("brass", color=(0.85, 0.62, 0.25), metallic=1)

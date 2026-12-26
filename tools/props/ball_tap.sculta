@@ -1,0 +1,4 @@
+# The tap of the hollow ball: stands on z = 0 (the skin of the ball), 0.19 m tall, an open mouth on top. Its key is ball_key
+foot = cyl(0.055, 0.02, segs=26, z0=0) | add(cyl(0.028, 0.15, segs=22, z0=0.01)) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+barrel = cyl(0.044, 0.1, segs=26, axis=y, at=(0, 0, 0.085)) | mat("gold", color=(0.86, 0.62, 0.16), metallic=1)
+mouth = pipe(0.045, 0.024, 0.04) | move(0, 0, 0.17) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)

@@ -31,14 +31,16 @@ export interface Shot<S extends string = string> {
   look: (t: number) => Look;
   cam: Station[];
   /** how the camera goes between its stations: it leaps off and runs out long, as in the pirate reference; false = dash and drift */ swoop?: boolean;
+  /** the camera rides along with something that moves: how far (m) that has gone at this second is added to every station */
+  carry?: (t: number) => V3;
   /** camera kicks: second and size in pixels */
   hits?: { t: number; px: number }[];
   actors: Actor[];
   /** things and effects of this shot; returns what moves them, and the lamps that burn on that second */
   build?: (g: THREE.Group, set: THREE.Group) => (t: number, actors: Pose3[], cam: V3) => Glow[] | void;
-  /** the middle of the action and how far around it things cast shadows (m) */
-  focus: V3;
-  r?: number;
+  /** the middle of the action and how far around it things cast shadows (m); a shot that travels gives them by its second */
+  focus: V3 | ((t: number) => V3);
+  r?: number | ((t: number) => number);
   /** the opening this shot leaves through: its middle, the way it faces (default +Z), how near the camera goes (0.3 m), seconds of flight (1.2).
    *  build() names the mesh that opens: g.userData.gate = mesh */
   gate?: Gate;
@@ -82,6 +84,10 @@ export const camOf = (shots: Shot[], i: number, t: number): Cam => {
     into = flight(shots[i - 1]),
     out = i < shots.length - 1 ? flight(s) : 0;
   let c = pathAt(s.cam, (s.swoop === false ? dash : swoop)(s.cam, t * FPS));
+  if (s.carry) {
+    const d = s.carry(t);
+    c = { ...c, pos: c.pos.map((v, j) => v + d[j]) as V3, target: c.target.map((v, j) => v + d[j]) as V3 };
+  }
   if (into && t < SETTLE && !shots[i - 1].match) c = flyOut(c, (t + into) / (into + SETTLE), s.enter);
   if (out && !s.match && t > s.len - out) {
     const u = (t - s.len + out) / out,
@@ -212,7 +218,7 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
     cam.rotateZ((-(c.roll ?? 0) * Math.PI) / 180);
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
-    w.sun.fit(new THREE.Vector3(...s.focus), s.r ?? 6);
+    w.sun.fit(new THREE.Vector3(...(typeof s.focus === "function" ? s.focus(t) : s.focus)), (typeof s.r === "function" ? s.r(t) : s.r) ?? 6);
     w.actors.show(
       cam,
       gl.domElement.height,

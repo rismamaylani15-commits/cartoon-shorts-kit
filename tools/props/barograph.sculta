@@ -1,0 +1,8 @@
+# A barograph, 0.72 m wide, 0.46 m high, front to -Y: a mahogany box, a drum with its paper (radius 0.13, middle (0.17, 0, 0.27), 0.28 tall; the paper is painted by the set), a stack of brass air cells, the group "arm" turns about (-0.26, -0.15, 0.27) on Y and ends in a red pen on the paper, brass corner posts and a lid frame
+box_ = box(0.72, 0.42, 0.09, z0=0) | bevel(all, 0.012, 2) | add(box(0.66, 0.36, 0.03, z0=0.09)) | mat("mahogany", color=(0.56, 0.27, 0.17))
+drum = cyl(0.13, 0.28, segs=48, at=(0.17, 0, 0.27)) | mat("drum_white", color=(0.99, 0.96, 0.86))
+caps = cyl(0.138, 0.016, segs=48, at=[(0.17, 0, 0.128), (0.17, 0, 0.412)]) | add(cyl(0.02, 0.05, segs=18, at=(0.17, 0, 0.43))) | mat("brass", color=(0.85, 0.65, 0.2), metallic=1)
+cells = cyl(0.085, 0.018, segs=36, at=[(-0.2, 0.04, 0.14 + 0.026 * i) for i in range(6)]) | add(cyl(0.03, 0.2, segs=18, at=(-0.2, 0.04, 0.2))) | mat("brass", color=(0.92, 0.72, 0.28), metallic=1)
+link = box(0.02, 0.2, 0.02, at=(-0.2, -0.05, 0.31)) | add(box(0.02, 0.02, 0.22, z0=0.1, at=(-0.26, -0.15, 0))) | add(cyl(0.022, 0.05, segs=18, axis=y, at=(-0.26, -0.15, 0.27))) | mat("steel", color=(0.7, 0.74, 0.8), metallic=1)
+arm = box(0.44, 0.012, 0.016, at=(-0.045, -0.165, 0.27)) | add(cone(0.02, 0.004, 0.05, segs=12) | rot(90, 0, 0) | move(0.17, -0.155, 0.27)) | mat("pen_red", color=(0.88, 0.2, 0.14))
+posts = box(0.016, 0.016, 0.34, z0=0.1, at=[(-0.335, -0.185, 0), (0.335, -0.185, 0), (-0.335, 0.185, 0), (0.335, 0.185, 0)]) | add(box(0.69, 0.018, 0.018, at=[(0, -0.185, 0.445), (0, 0.185, 0.445)])) | add(box(0.018, 0.39, 0.018, at=[(-0.335, 0, 0.445), (0.335, 0, 0.445)])) | mat("brass", color=(0.85, 0.65, 0.2), metallic=1)

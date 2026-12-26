@@ -1,0 +1,6 @@
+# A soldier's ridge tent, 2.8 m wide, 3.4 m long, 2.2 m high, open to -Y: cream canvas with a blue stripe, two poles, ropes
+cloth_ = extrude2d([(-1.4, 0), (-1.34, 0), (0, 2.14), (1.34, 0), (1.4, 0), (0, 2.22)], -1.7, 1.7) | rot(90, 0, 0) | mat("canvas", color=(0.97, 0.9, 0.74), double_sided=true)
+back_ = extrude2d([(-1.36, 0), (1.36, 0), (0, 2.16)], -0.02, 0.02) | rot(90, 0, 0) | move(0, 1.62, 0) | mat("canvas", color=(0.86, 0.76, 0.6), double_sided=true)
+flaps = sheet([[(-1.36, -1.7, 0), (-1.0, -2.1, 0)], [(-0.02, -1.7, 2.16), (-0.05, -1.72, 2.12)]], t=0.03) | mirror(x) | mat("canvas", color=(0.93, 0.85, 0.68), double_sided=true)
+stripe = extrude2d([(-1.0, 0.68), (-0.96, 0.7), (-0.72, 1.1), (-0.76, 1.12)], -1.71, 1.71) | rot(90, 0, 0) | mirror(x) | mat("tent_blue", color=(0.2, 0.36, 0.66))
+poles = cyl(0.05, 2.5, segs=12, z0=0, at=[(0, -1.68, 0), (0, 1.68, 0)]) | add(sphere(0.08, segs=14, rings=10, at=[(0, -1.68, 2.5), (0, 1.68, 2.5)])) | mat("pole_wood", color=(0.66, 0.42, 0.26))

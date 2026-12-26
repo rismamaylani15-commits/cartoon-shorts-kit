@@ -1,0 +1,6 @@
+# A high work stool, seat at 0.57 m, rungs for the feet at 0.32 m
+seat = cylinder(0.185, 0.045, at=(0, 0, 0.5475)) | mat("desk_wood", color=(0.86, 0.6, 0.34))
+_l = cylinder(0.02, 0.552, at=(0, 0, -0.276)) | rot(14, 0, 0) | move(0, -0.11, 0.535)
+legs = _l | rot(0, 0, 45) | add(_l | rot(0, 0, 135)) | add(_l | rot(0, 0, 225)) | add(_l | rot(0, 0, 315)) | mat("desk_wood", color=(0.66, 0.42, 0.24))
+_b = box(0.235, 0.026, 0.026, at=(0, -0.116, 0.322))
+rungs = _b | add(_b | rot(0, 0, 90)) | add(_b | rot(0, 0, 180)) | add(_b | rot(0, 0, 270)) | mat("desk_wood", color=(0.66, 0.42, 0.24))

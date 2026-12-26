@@ -1,0 +1,4 @@
+# A torn-off boiler bolt, 0.3 m, lying along Z: hexagon head on top, thread below, the origin at its tip
+head = cyl(0.075, 0.06, segs=6, at=(0, 0, 0.27)) | bevel(top_rim, 0.012) | mat("steel", color=(0.45, 0.48, 0.57), metallic=1)
+shank = cyl(0.036, 0.24, segs=28, at=(0, 0, 0.12)) | mat("steel", color=(0.45, 0.48, 0.57), metallic=1)
+thread_ = [torus(0.036, 0.006, segs=28, rings=8) | move(0, 0, 0.015 + 0.016 * i) for i in range(9)] | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)

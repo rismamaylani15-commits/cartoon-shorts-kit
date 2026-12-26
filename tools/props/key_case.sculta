@@ -1,0 +1,6 @@
+# The sealed key: a small wooden case with a glass front, 0.3 m wide, 0.4 m tall, a cross of red ribbon with a great seal; "glass" is the pane. The key hangs inside at y = 0
+back = box(0.3, 0.02, 0.4, z0=0, at=(0, 0.06, 0)) | mat("case_blue", color=(0.2, 0.32, 0.56))
+frame = box(0.34, 0.15, 0.44, z0=-0.02) | cut(box(0.27, 1, 0.37, z0=0.015)) | mat("oak_board", color=(0.62, 0.36, 0.2))
+glass = box(0.27, 0.008, 0.37, z0=0.015, at=(0, -0.055, 0)) | mat("window_glass", color=(0.7, 0.88, 0.92), roughness=0.1)
+ribbon = box(0.03, 0.006, 0.45, z0=-0.025, at=(0, -0.08, 0)) | add(box(0.35, 0.006, 0.03, at=(0, -0.08, 0.1))) | mat("ribbon_red", color=(0.82, 0.18, 0.2))
+seal = cyl(0.042, 0.016, segs=16, axis=y, at=(0, -0.088, 0.1)) | add(torus(0.028, 0.006, segs=24, rings=8) | rot(90, 0, 0) | move(0, -0.097, 0.1)) | mat("wax_red", color=(0.72, 0.1, 0.12), roughness=0.3)
