@@ -1,0 +1,92 @@
+// Keris · SOUND: every effect on the second of its movement (film.ts), and a bed for every place. Makes the effects with earshot, writes cues.json, mixes with the voice (audio/sound.py).
+//   npx esbuild shorts/keris/sound.ts --bundle --platform=node --format=esm --outfile=out/keris/sound.mjs && node out/keris/sound.mjs
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { END, START, T } from "./film";
+
+type Cue = { t: number; s: string; db: number; pan?: number; rate?: number; max?: number };
+/** a sound that lasts: from a to b, looped, with soft ends */
+type Bed = { a: number; b: number; s: string; db: number; rate?: number; up?: number; down?: number };
+const every = (a: number, b: number, d: number, f: (t: number, i: number) => Cue) => Array.from({ length: Math.floor((b - a) / d + 1e-6) + 1 }, (_, i) => f(a + i * d, i));
+const steps = (a: number, b: number, d: number, s = "step/grass", db = -16, p0 = 0, p1 = 0) => every(a, b, d, (t, i) => ({ t, s, db, max: 0.35, pan: p0 + ((p1 - p0) * (t - a)) / Math.max(0.1, b - a), rate: 0.94 + 0.05 * (i % 3) }));
+const fly = (t: number, db = -14, s = "whoosh/soft"): Cue => ({ t, s, db }), long = (t: number, db = -12) => fly(t, db, "whoosh/long"),
+  /** into an opening */ into = (t: number, db = -10): Cue => ({ t, s: "whoosh/deep", db }),
+  laugh = (t: number, db = -17, max = 1.0, pan = 0, rate = 1): Cue => ({ t, s: "laugh/person", db, max, pan, rate }), gasp = (t: number, db = -13, max = 0.5, pan = 0): Cue => ({ t, s: "gasp/breath", db, max, pan }),
+  /** the hammer on hot iron, on the anvil */ blow = (t: number, db = -8, rate = 1): Cue[] => [{ t, s: "anvil/strike", db, rate, max: 1.1 }, { t, s: "impact/metal", db: db - 9, max: 0.4 }, { t: t + 0.02, s: "sparkle/burst", db: db - 12, max: 0.4 }],
+  /** it rings: the stone from the sky */ ring = (t: number, db = -5): Cue[] => [{ t, s: "note/metal_ping", db }, { t, s: "tap/glass", db: db - 5 }, { t: t + 0.01, s: "note/singing_bowl", db: db - 9, rate: 1.6, max: 1.8 }];
+const [, S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14] = START, DAYS = [42.52, 42.74, 42.96, 43.16, 43.34], AGAIN = [T.again, 57.82, 58.1];
+const NIGHT = (a: number, b: number): Bed[] => [{ a, b, s: "night/crickets", db: -27, up: a ? 0.4 : 0.05, down: b === END ? 0.05 : 0.4 }, { a, b, s: "wind/trees", db: -34, up: a ? 0.4 : 0.05, down: b === END ? 0.05 : 0.4 }],
+  FORGE = (a: number, b: number, db = -25): Bed[] => [{ a, b, s: "fire/large", db }, { a, b, s: "room_tone/quiet", db: -30 }], HALL = (a: number, b: number): Bed[] => [{ a, b, s: "room_tone/quiet", db: -26 }, { a, b, s: "forest/morning", db: -39 }];
+const BEDS: Bed[] = [
+  // the ruins at night, a fire in the sky (the first and the last picture have the same air); the ships
+  ...NIGHT(0, S1 - 0.2), { a: 0, b: S1 - 0.1, s: "fire/large", db: -27, up: 0.05, down: 0.3 }, { a: S1 - 0.4, b: S2 - 0.2, s: "waves/sand", db: -27 }, { a: S1 - 0.4, b: S2 - 0.2, s: "wind/open", db: -36 },
+  ...NIGHT(S2 - 0.4, S3 - 0.2), { a: T.whoosh, b: T.hit + 0.1, s: "fire/large", db: -15, up: 0.8, down: 0.1 }, { a: T.hit + 0.2, b: 24.8, s: "fire/small", db: -27, up: 0.5 },
+  // the hall, the yard with the cart, the hall
+  ...HALL(S3 - 0.4, S4 - 0.2), { a: S4 - 0.4, b: S5 - 0.2, s: "forest/morning", db: -28 }, { a: S4 - 0.1, b: 30.2, s: "swing/creak", db: -25, rate: 0.8, up: 0.2, down: 0.3 }, ...HALL(S5 - 0.4, S6 - 0.2), { a: T.title + 0.3, b: S6 - 0.1, s: "crowd/cheer", db: -29, up: 0.3, down: 0.4 },
+  // the forge; the hall; inside the iron; the forge and the table
+  ...FORGE(S6 - 0.4, S7 - 0.2), { a: 38.7, b: 40.1, s: "fire/large", db: -16, up: 0.3, down: 0.4 }, ...HALL(S7 - 0.4, S8 - 0.2), { a: S8 - 0.4, b: S9 - 0.2, s: "wind/open", db: -31 }, { a: S8 - 0.4, b: S9 - 0.2, s: "drone/dark", db: -35 }, ...FORGE(S9 - 0.4, S10 - 0.2, -27), { a: 60.6, b: S10 - 0.2, s: "forest/morning", db: -34 }, { a: T.arsenic + 0.2, b: S10, s: "pan/sizzle", db: -24, up: 0.1, down: 0.2 },
+  // the night in the blade; the hall; the forge; the yard of today; the ruins
+  { a: S10 - 0.4, b: S11 - 0.2, s: "wind/mountain", db: -30 }, { a: S10 - 0.4, b: S11 - 0.2, s: "drone/dark", db: -36 }, ...HALL(S11 - 0.4, S12 - 0.2), ...FORGE(S12 - 0.4, S13 - 0.2, -28), { a: S13 - 0.4, b: S14 - 0.2, s: "forest/morning", db: -28 }, { a: S13 - 0.4, b: S14 - 0.2, s: "wind/trees", db: -36 }, ...NIGHT(S14 - 0.4, END), { a: T.drops - 0.3, b: END, s: "fire/large", db: -27, up: 1.2, down: 0.05 },
+];
+const CUES: Cue[] = [
+  // the smith, his keris, the king; the ball of fire above them
+  { t: 0.04, s: "shine/blade", db: -13 }, { t: 0.24, s: "note/pizzicato", db: -16 }, { t: 0.74, s: "swish/blade", db: -14, pan: 0.2 }, ...steps(0.72, 1.1, 0.2, "step/grass", -15, 0.6, 0.4), { t: T.stone, s: "note/felt_piano", db: -16 }, { t: T.falls, s: "whoosh_big/deep", db: -13 }, gasp(T.falls + 0.06, -14, 0.4, 0.2), { t: 2.95, s: "rumble/quake", db: -16, max: 1.0 }, { t: 3.42, s: "fire/whoosh", db: -9 }, into(3.3),
+  // hardly any iron; it comes by ship
+  long(3.95, -14), { t: T.mine, s: "note/pizzicato", db: -17 }, { t: T.iron, s: "tick/metal", db: -14, pan: -0.2 }, { t: T.none, s: "error/double", db: -16 }, { t: T.none + 0.5, s: "splash/small", db: -17, pan: -0.5, rate: 1.4 }, ...steps(6.74, 7.2, 0.18, "step/gravel", -15, 0.6, 0.3), laugh(6.9, -17, 0.9, 0.4, 0.85), { t: 7.68, s: "coins/handful", db: -14, pan: -0.2 }, { t: 8.0, s: "metal/drop", db: -15, max: 0.4 }, ...every(8.02, 8.16, 0.035, (t, i): Cue => ({ t, s: "coin/bright", db: -15, rate: 0.95 + 0.04 * i, max: 0.35, pan: 0.2 })), { t: 8.4, s: "coins/handful", db: -17, pan: 0.4 }, { t: 8.6, s: "swish/flick", db: -15, pan: 0.3 }, { t: 8.86, s: "leather/grab", db: -19 }, { t: 8.72, s: "ship_horn/blast", db: -31, max: 0.9 }, into(9.0, -12),
+  // WHOOSH: it falls behind Prambanan
+  { t: T.whoosh - 0.25, s: "rise/tension", db: -17, max: 1.6 }, { t: T.whoosh, s: "whoosh_big/swell", db: -7 }, gasp(T.whoosh + 0.05, -14, 0.4, -0.3), gasp(T.whoosh + 0.12, -15, 0.4, 0.3), { t: 11.3, s: "whoosh_big/deep", db: -7 }, { t: T.hit, s: "explosion/huge", db: -4, max: 2.4 }, { t: T.hit + 0.02, s: "boom/deep", db: -7 }, { t: T.hit + 0.05, s: "break/rock", db: -11 }, { t: T.hit + 0.2, s: "rumble/quake", db: -13, max: 1.8 }, ...Array.from({ length: 9 }, (_, i): Cue => ({ t: T.hit + 0.75 + 0.13 * i, s: "land/dirt", db: -15 - (i % 3), rate: 0.9 + 0.07 * (i % 4), pan: 0.7 * Math.sin(2.1 * i) })),
+  // everybody runs, he walks
+  { t: 13.95, s: "scream/person", db: -21, max: 0.7, pan: -0.3 }, ...steps(14.02, 14.95, 0.115, "step/grass", -10, -0.3, -0.8), ...steps(14.06, 15.0, 0.115, "step/grass", -10, 0.3, 0.8), ...steps(14.0, 15.1, 0.105, "step/grass", -13, 0.1, 0.5), { t: 14.75, s: "whoosh/pass", db: -12, pan: -0.5 }, { t: 14.92, s: "whoosh/pass", db: -13, pan: 0.5 }, ...steps(13.9, 15.2, 0.3, "step/grass", -15, -0.6, -0.1), { t: T.smith, s: "note/pizzicato", db: -15, rate: 0.9 }, ...steps(16.62, 17.9, 0.16, "step/grass", -13, 0, 0.3), long(16.7, -14),
+  // in the pit lies a black stone; he knocks: ting!
+  { t: 18.2, s: "water/sizzle", db: -19, max: 0.9 }, { t: 18.94, s: "note/felt_piano", db: -16, rate: 0.8 }, { t: 19.9, s: "swish/soft", db: -18 }, { t: T.knock + 0.03, s: "knock/hollow", db: -9 }, { t: T.knock + 0.03, s: "tick/metal", db: -9 }, { t: 21.6, s: "swish/stick", db: -17 }, ...ring(T.ting, -2), gasp(T.ting + 0.12, -16, 0.35),
+  // he rocks it like a child; the neighbour laughs
+  { t: 21.95, s: "land/dirt", db: -15 }, { t: 22.05, s: "cloth/rustle", db: -14, max: 0.4 }, ...every(22.5, 24.3, 0.6, (t, i): Cue => ({ t, s: "swing/creak", db: -22, rate: 1.2 + 0.1 * (i % 2), max: 0.4 })), { t: 22.5, s: "note/music_box", db: -18 }, { t: 23.1, s: "note/music_box", db: -18, rate: 1.19 }, laugh(23.55, -11, 1.2, 0.3, 0.95), into(24.2, -12),
+  // but the king hears of it: the coconut comes to the palace
+  { t: S3 + 0.2, s: "note/kalimba", db: -16 }, { t: T.hears, s: "note/kalimba", db: -14, rate: 1.25 }, ...steps(25.78, 26.5, 0.16, "step/tile", -14, -0.5, -0.1), ...steps(25.86, 26.5, 0.16, "step/tile", -15, 0.5, 0.1), { t: 26.6, s: "drop/sack", db: -12, rate: 1.1 }, { t: T.coconut, s: "knock/hollow", db: -10, rate: 1.2 }, { t: 27.62, s: "note/pizzicato", db: -16 }, into(28.1, -13),
+  // the big one: a metre, thirteen years later
+  ...every(29.0, 30.2, 0.24, (t, i): Cue => ({ t, s: "horse/trot", db: -17, max: 0.24, rate: 0.8, pan: 0.3 - 0.05 * i })), { t: 29.15, s: "cow/moo", db: -14, max: 1.2, pan: 0.3 }, { t: T.big, s: "impact/deep", db: -12 }, { t: T.big + 0.04, s: "timpani/hit", db: -12 }, gasp(T.big + 0.08, -15, 0.4, -0.3), ...steps(29.8, 30.3, 0.13, "step/gravel", -14, -0.3, 0), { t: T.metre, s: "slide/sweep", db: -14 }, { t: T.metre + 0.12, s: "success/fifth", db: -17 }, { t: 30.9, s: "cow/moo", db: -21, rate: 0.9, max: 1.0, pan: 0.5 }, long(31.3, -16),
+  { t: T.thirteen - 0.2, s: "swish/stick", db: -13, pan: -0.3 }, ...Array.from({ length: 13 }, (_, i): Cue => ({ t: T.thirteen + 0.045 * i, s: "tick/wood", db: -13, rate: 0.9 + 0.035 * i, pan: -0.2 })), { t: 32.94, s: "error/fall", db: -17 }, into(33.05, -12),
+  // it gets a title, like a nobleman
+  ...steps(33.72, 34.5, 0.19, "step/tile", -15, -0.4, -0.1), { t: T.title, s: "land/soft", db: -13 }, { t: T.title + 0.04, s: "success/triad", db: -14 }, { t: T.title + 0.05, s: "shine/glint", db: -14 }, { t: T.title + 0.3, s: "applause/audience", db: -22, max: 1.4 }, { t: 35.62, s: "cloth/rustle", db: -16, max: 0.4 }, { t: 36.2, s: "gong/hit", db: -6 }, into(36.35, -14),
+  // he cuts off a crumb, heats it till it glows
+  { t: T.cut, s: "hammer/nail", db: -7, max: 0.4 }, { t: 37.84, s: "hammer/nail", db: -7, max: 0.4, rate: 1.06 }, { t: T.bit - 0.02, s: "hammer/nail", db: -5, max: 0.4, rate: 0.95 }, { t: T.bit + 0.05, s: "metal/drop", db: -14, max: 0.4 }, { t: 38.24, s: "tick/metal", db: -13 }, ...steps(38.42, 38.75, 0.13, "step/stone", -15, 0, 0.3), { t: 38.78, s: "fire/whoosh", db: -9, pan: 0.3 }, ...every(38.9, 40.0, 0.55, (t): Cue => ({ t, s: "blow/puff", db: -16, rate: 0.8, pan: 0.4 })), { t: T.glow, s: "shine/sweep", db: -14 }, ...steps(39.88, 40.2, 0.13, "step/stone", -15, 0.3, 0),
+  // TENG, TENG, TENG; day after day
+  { t: 40.36, s: "metal/drop", db: -13, max: 0.4 }, ...blow(T.teng[0], -3), ...blow(T.teng[1], -3, 1.05), ...blow(T.teng[2], -2, 0.97), ...DAYS.flatMap((t, i) => blow(t, -8, 1 + 0.03 * i)), { t: 42.5, s: "clock/tick", db: -16, max: 1 }, { t: 42.6, s: "rise/air", db: -18, max: 0.9 },
+  { t: 43.46, s: "metal/drop", db: -16, max: 0.4 }, { t: 43.48, s: "shine/blade", db: -14 }, ...steps(43.5, 43.75, 0.12, "step/stone", -15), { t: 43.76, s: "water/sizzle", db: -4, max: 1.1 }, { t: 43.77, s: "splash/small", db: -10 }, { t: 44.2, s: "water/plop", db: -14 }, { t: 44.4, s: "sword/draw", db: -12, max: 0.6 }, { t: 44.5, s: "success/fifth", db: -17 }, { t: 45.08, s: "splash/plunge", db: -13 }, into(44.75, -12),
+  // grey and plain; the king looks at the keris, then at him
+  { t: T.grey, s: "error/fall", db: -16 }, long(47.0, -16), { t: T.looks, s: "note/upright_bass", db: -13 }, { t: 48.5, s: "tap/fingertip", db: -20 }, { t: 48.95, s: "whoosh_fast/tight", db: -14 }, { t: T.looks2, s: "note/upright_bass", db: -12, rate: 0.84 }, { t: 49.7, s: "drink/pour", db: -26, max: 0.3 }, { t: 49.8, s: "teeth/chatter", db: -20, max: 0.4, pan: 0.2 }, { t: 50.05, s: "whoosh_fast/tight", db: -15 }, { t: T.where + 0.02, s: "tap/glass", db: -14 }, into(50.95, -12),
+  // the stone is iron mixed with nickel
+  { t: S8 + 0.1, s: "drone/dark", db: -24, max: 1.6 }, { t: T.stoneIs, s: "land/dirt", db: -16 }, { t: T.ironIs, s: "pop/bubble", db: -8, rate: 0.7 }, { t: T.ironIs + 0.02, s: "impact/metal", db: -14, pan: -0.4 }, { t: T.nickel, s: "pop/bubble", db: -7, rate: 1.1 }, { t: T.nickel + 0.02, s: "shine/glint", db: -9, pan: 0.3 }, { t: T.nickel + 0.04, s: "note/glass_pluck", db: -11, pan: 0.3 }, into(53.8, -13),
+  // a leaf of it between common iron, folded, beaten, till it has as many leaves as a layer cake
+  { t: T.clamps, s: "metal/drop", db: -11, max: 0.4 }, { t: T.plain, s: "metal/drop", db: -10, max: 0.4, rate: 0.9 }, { t: T.folds, s: "swing/creak", db: -12, rate: 0.7, max: 0.6 }, { t: 57.26, s: "impact/metal", db: -9, max: 0.4 }, ...AGAIN.flatMap((t, i) => blow(t, -4, 1 + 0.05 * i)), { t: 58.3, s: "metal/drop", db: -16, max: 0.4 }, { t: 58.36, s: "tick/metal", db: -15 }, { t: 58.5, s: "leather/grab", db: -14 }, ...steps(58.64, 59.7, 0.105, "step/stone", -13, 0, -0.4), { t: 58.6, s: "note/xylophone", db: -17 }, { t: T.cake + 0.08, s: "drop/sack", db: -15, rate: 1.4 }, { t: T.cake + 0.1, s: "metal/drop", db: -13, max: 0.3 }, { t: T.cake + 0.24, s: "success/triad", db: -16 },
+  // lime juice and arsenic
+  ...steps(60.42, 60.9, 0.13, "step/stone", -17), { t: 61.0, s: "leather/grab", db: -19 }, ...Array.from({ length: 9 }, (_, i): Cue => ({ t: T.lime - 0.5 + 0.125 * i, s: i % 3 ? "drip/drop" : "drip/plink", db: -12, rate: 0.95 + 0.05 * (i % 4) })), { t: 61.5, s: "drain/gurgle", db: -20, rate: 1.5, max: 0.4 }, { t: 62.56, s: "bottle/clink", db: -13 }, ...every(T.arsenic + 0.05, 63.35, 0.05, (t, i): Cue => ({ t, s: "step/powder", db: -18, max: 0.12, rate: 1.4 + 0.1 * (i % 3) })), { t: T.arsenic + 0.24, s: "water/sizzle", db: -9, max: 0.9 }, { t: T.arsenic + 0.1, s: "sting/soft", db: -16 }, into(63.05, -11),
+  // the common iron turns black, the nickel does not
+  { t: T.black - 0.1, s: "downlifter/sub_sink", db: -13, max: 1.2 }, gasp(T.black + 0.06, -17, 0.4), { t: T.stays, s: "shine/sweep", db: -13 }, { t: T.stays + 0.02, s: "note/glass_pluck", db: -13 }, ...every(T.not, T.not + 0.54, 0.18, (t, i): Cue => ({ t, s: "swish/stick", db: -16, pan: i % 2 ? 0.2 : -0.2 })), { t: T.not, s: "warning/knock", db: -17, max: 0.4 }, long(67.3, -16),
+  // slowly silver lines come out of the black, like lightning
+  ...Array.from({ length: 8 }, (_, i): Cue => ({ t: 67.95 + 0.17 * i, s: "note/crotales", db: -17, rate: 0.8 + 0.07 * i, pan: 0.6 * Math.sin(1.9 * i) })), { t: 67.9, s: "sparkle/magic", db: -15, max: 1.5 }, { t: 68.24, s: "ice/crack", db: -14, max: 0.5, pan: -0.3 }, { t: T.out, s: "ice/crack", db: -13, max: 0.5, pan: 0.3 }, { t: T.lightning, s: "thunder/crack", db: -3, max: 1.8 }, { t: 70.92, s: "thunder/clap", db: -6, max: 1.8, pan: 0.3 }, { t: 71.0, s: "thunder/roll", db: -13, max: 2.0 }, into(71.2, -12),
+  // the king forgets to blink
+  { t: 72.1, s: "note/harp", db: -16, max: 1.2 }, { t: T.forgets, s: "stop/tape", db: -18, max: 0.5 }, ...every(72.42, 73.4, 0.185, (t): Cue => ({ t, s: "swish/soft", db: -20, max: 0.2, pan: 0.3 })), { t: 73.18, s: "note/wood_block", db: -14 }, into(73.15, -12),
+  // factory nickel comes, much cheaper; the stone may rest
+  ...steps(73.72, 74.4, 0.17, "step/stone", -14, 0.5, 0.3), { t: 74.5, s: "drop/sack", db: -8 }, { t: 74.52, s: "metal/drop", db: -11 }, { t: T.factory + 0.14, s: "tick/metal", db: -13, pan: 0.3 }, laugh(75.3, -19, 0.8, 0.3, 0.9), { t: 75.98, s: "swish/flick", db: -14, pan: 0.3 }, { t: T.cheap + 0.3, s: "leather/grab", db: -13, pan: 0.3 }, { t: T.cheap, s: "coin/bright", db: -15, pan: 0.3 }, { t: 76.88, s: "cloth/rustle", db: -12, max: 0.4 }, { t: 77.2, s: "whoosh/cloth", db: -11 }, { t: 77.54, s: "land/soft", db: -13 }, ...every(77.72, 77.96, 0.12, (t): Cue => ({ t, s: "tap/soft", db: -13 })), { t: 77.96, s: "note/music_box", db: -16 }, { t: 78.14, s: "sigh/person", db: -21, max: 0.8 }, into(78.15, -13),
+  // the palace builds a house for it; it is still there
+  { t: 79.36, s: "blow/puff", db: -9 }, ...every(79.4, 79.66, 0.065, (t, i): Cue => ({ t, s: "hammer/nail", db: -14, max: 0.12, rate: 1 + 0.08 * i, pan: i % 2 ? 0.3 : -0.3 })), { t: T.house, s: "land/wood", db: -8 }, { t: T.house + 0.03, s: "pop/bubble", db: -11, rate: 0.7 }, { t: T.house + 0.1, s: "success/triad", db: -14 }, long(80.3, -16), { t: 81.68, s: "cloth/rustle", db: -19, max: 0.3, pan: -0.3 }, { t: T.now - 0.04, s: "camera/shutter", db: -5, pan: -0.2 }, { t: T.now, s: "shine/glint", db: -13 }, into(82.35, -13),
+  // the sky drops another stone: all run, but the smith
+  { t: T.drops - 0.1, s: "whoosh_big/swell", db: -10 }, { t: T.drops + 0.02, s: "fire/whoosh", db: -13, pan: 0.4 }, gasp(T.drops + 0.08, -14, 0.4, -0.3), gasp(T.drops + 0.14, -15, 0.4, 0.3), { t: 84.72, s: "scream/person", db: -22, max: 0.6, pan: 0.3 }, ...steps(85.0, 85.95, 0.115, "step/grass", -10, -0.3, -0.8), ...steps(85.05, 86.0, 0.115, "step/grass", -10, 0.3, 0.8), ...steps(85.1, 86.1, 0.105, "step/grass", -13, 0.2, 0.7), { t: 85.72, s: "whoosh/pass", db: -12, pan: -0.5 }, { t: 85.86, s: "whoosh/pass", db: -13, pan: 0.5 },
+  { t: T.but + 0.02, s: "note/pizzicato", db: -15 }, laugh(T.but + 0.1, -19, 0.7, 0), { t: 87.2, s: "sword/draw", db: -10, max: 0.6 }, { t: 87.42, s: "shine/blade", db: -9 }, { t: 87.44, s: "note/metal_ping", db: -13 },
+];
+const out = process.cwd() + "/out/keris", lib = out + "/sfx", file = (s: string) => `${lib}/${s.replace("/", "_")}.wav`, ear = process.env.EARSHOT || "earshot";
+mkdirSync(lib, { recursive: true });
+const failed = new Set<string>();
+for (const s of new Set([...CUES, ...BEDS].map((c) => c.s))) if (!existsSync(file(s))) try { execFileSync(ear, ["make", "--sound", s, "--lufs", "-18", "-o", file(s)], { stdio: "pipe" }); } catch { failed.add(s); }
+if (failed.size) { console.error("no such sound:", [...failed].join(", ")); process.exit(1); }
+const beds = BEDS.map((b, i) => {
+  const f = `${lib}/bed_${i}.wav`, d = b.b - b.a, up = b.up ?? 0.5, down = b.down ?? 0.5;
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-stream_loop", "-1", "-i", file(b.s), "-af", `asetrate=${Math.round(48000 * (b.rate ?? 1))},aresample=48000,atrim=0:${d},afade=t=in:d=${up},afade=t=out:st=${d - down}:d=${down}`, "-t", String(d), "-ar", "48000", f]);
+  return { t: b.a, db: b.db, file: f };
+});
+if (START.length !== 15) throw new Error("the places have changed: look at the beds again");
+writeFileSync(out + "/cues.json", JSON.stringify([...beds, ...CUES.map(({ s, ...c }) => ({ ...c, file: file(s) }))], null, 1));
+// the voice as it is, with silence after its last word up to the end of the film
+execFileSync("ffmpeg", ["-v", "error", "-y", "-i", "shorts/keris/voice/voice.wav", "-af", "apad", "-t", String(END), "-c:a", "pcm_s24le", out + "/voice.wav"]);
+console.log(execFileSync("python3", ["audio/sound.py", "--voice", out + "/voice.wav", "--cues", out + "/cues.json", "--out", out + "/mix.wav"], { encoding: "utf8" }));
