@@ -1,0 +1,3 @@
+# The new leg of the chair, 0.35 m, from z 0
+leg = box(0.056, 0.056, 0.35, z0=0) | mat("wood_new", color=(1, 0.86, 0.6))
+nails = sphere(0.011, segs=10, rings=6, at=[(0, -0.03, 0.3), (0, -0.03, 0.25)]) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)

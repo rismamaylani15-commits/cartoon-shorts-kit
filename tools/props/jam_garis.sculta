@@ -1,0 +1,2 @@
+# Four circles through the pole: they cut the earth in eight
+lines = union([(torus(2.04, 0.022, segs=80, rings=6) | rot(0, 90, 0) | rot(0, 0, 0)), (torus(2.04, 0.022, segs=80, rings=6) | rot(0, 90, 0) | rot(0, 45, 0)), (torus(2.04, 0.022, segs=80, rings=6) | rot(0, 90, 0) | rot(0, 90, 0)), (torus(2.04, 0.022, segs=80, rings=6) | rot(0, 90, 0) | rot(0, 135, 0))]) | mat("line_white", color=(1, 1, 1))

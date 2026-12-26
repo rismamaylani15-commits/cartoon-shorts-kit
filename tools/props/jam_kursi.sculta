@@ -1,0 +1,4 @@
+# The mended chair: the same with four legs, the new one pale with two brass nails; from z 0, front to -Y
+seat = box(0.46, 0.44, 0.05, z0=0.34) | bevel(all, 0.012, 1) | mat("wood_light", color=(0.86, 0.64, 0.4))
+back = box(0.05, 0.05, 0.62, z0=0.36, at=[(-0.2, 0.2, 0), (0.2, 0.2, 0)]) | add(box(0.46, 0.045, 0.1, at=(0, 0.2, 0.93))) | add(box(0.4, 0.03, 0.06, at=(0, 0.2, 0.62))) | add(box(0.04, 0.025, 0.3, at=[(-0.1, 0.2, 0.76), (0, 0.2, 0.76), (0.1, 0.2, 0.76)])) | mat("wood_post", color=(0.62, 0.42, 0.26))
+legs = box(0.05, 0.05, 0.35, z0=0, at=[(-0.2, 0.19, 0), (0.2, 0.19, 0), (-0.2, -0.19, 0)]) | mat("wood_post", color=(0.62, 0.42, 0.26))

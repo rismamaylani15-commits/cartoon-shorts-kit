@@ -1,0 +1,4 @@
+# A magnifier: the ring on the origin, 0.26 m wide, front to -Y, the handle down
+ring = torus(0.115, 0.014, segs=36, rings=10) | rot(90, 0, 0) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)
+glass = cyl(0.108, 0.008, segs=36, axis=y) | mat("lens_blue", color=(0.78, 0.93, 1), alpha=0.3)
+handle = cyl(0.02, 0.2, segs=16, at=(0, 0, -0.23)) | mat("wood_dark", color=(0.36, 0.23, 0.16))

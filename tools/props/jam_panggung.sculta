@@ -1,0 +1,5 @@
+# A brass wheel that lies flat, 5 m wide: the ground for the people inside the watch, its top at z 0
+wheel = gear(28, module=0.17, h=0.24) | cut(cyl(0.42, 1, segs=30, at=[(1.3874, 0.5703, 0.0000), (0.5778, 1.3843, 0.0000), (-0.5703, 1.3874, 0.0000), (-1.3843, 0.5778, 0.0000)])) | move(0, 0, -0.12) | mat("cog", color=(0.85, 0.6, 0.26), roughness=0.4)
+rim = torus(1.98, 0.035, segs=60, rings=8) | mat("gold", color=(0.95, 0.72, 0.22), metallic=1)
+hub = cyl(0.3, 0.05, segs=30, z0=-0.02) | mat("gold", color=(0.95, 0.72, 0.22), metallic=1)
+axle = cyl(0.4, 6, segs=30, z0=-6.1) | mat("cog_hub", color=(0.36, 0.39, 0.45), roughness=0.4)

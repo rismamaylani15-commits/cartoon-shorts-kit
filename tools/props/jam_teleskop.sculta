@@ -1,0 +1,5 @@
+# A brass telescope on a wooden tripod: the tube looks to +Y and up, its axle at 1.15 m; its eye end at about (0, -0.52, 0.9)
+tube_ = cyl(0.075, 0.75, segs=24, axis=y, at=(0, 0.2, 0)) | add(cyl(0.055, 0.45, segs=24, axis=y, at=(0, -0.35, 0))) | add(cyl(0.09, 0.07, segs=24, axis=y, at=[(0, 0.57, 0), (0, -0.14, 0)])) | add(cyl(0.042, 0.08, segs=20, axis=y, at=(0, -0.6, 0))) | rot(24, 0, 0) | move(0, 0, 1.15) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)
+lens = cyl(0.07, 0.02, segs=24, axis=y, at=(0, 0.605, 0)) | rot(24, 0, 0) | move(0, 0, 1.15) | mat("lens_blue", color=(0.55, 0.8, 0.95))
+head = sphere(0.085, segs=18, rings=12, at=(0, 0, 1.06)) | mat("wood_dark", color=(0.36, 0.23, 0.16))
+legs = tube([(0, 0, 1.05), (0.42, -0.3, 0.0)], r=0.028) | add(tube([(0, 0, 1.05), (-0.42, -0.3, 0.0)], r=0.028)) | add(tube([(0, 0, 1.05), (0, 0.46, 0.0)], r=0.028)) | mat("wood_post", color=(0.62, 0.42, 0.26))

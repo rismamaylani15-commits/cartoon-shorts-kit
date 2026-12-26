@@ -1,0 +1,36 @@
+// Jam laut · SOUND: every effect on the second of its movement (film.ts). Makes the effects with earshot, writes cues.json, mixes with the voice (audio/sound.py).
+//   npx esbuild shorts/jam_laut/sound.ts --bundle --platform=node --format=esm --outfile=out/jam_laut/sound.mjs && node out/jam_laut/sound.mjs
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { END, T } from "./film";
+
+type Cue = { t: number; s: string; db: number; pan?: number; rate?: number; max?: number };
+const every = (a: number, b: number, d: number, f: (t: number, i: number) => Cue) => Array.from({ length: Math.floor((b - a) / d) + 1 }, (_, i) => f(a + i * d, i));
+const steps = (a: number, b: number, d: number, s = "step/grass", db = -15, p0 = 0, p1 = 0) => every(a, b, d, (t, i) => ({ t, s, db, pan: p0 + ((p1 - p0) * (t - a)) / Math.max(0.1, b - a), rate: 0.94 + 0.05 * (i % 3) }));
+const CUES: Cue[] = [
+  // the storm, the lost ship, the rocks
+  { t: 0.0, s: "tick/wood", db: -4 }, { t: 0.05, s: "rain/water", db: -14, max: 8.6 }, { t: 0.15, s: "whoosh/long", db: -13 }, { t: 0.35, s: "thunder/distant", db: -11, max: 3 }, { t: 1.0, s: "tick/wood", db: -7 }, { t: T.wave + 0.35, s: "splash/big", db: -5 }, { t: 3.55, s: "whoosh/long", db: -10 }, { t: T.chart, s: "paper/page", db: -6 }, { t: 6.6, s: "whoosh/deep", db: -12 }, { t: T.krak - 0.03, s: "crash/dark", db: -1, max: 1.6 }, { t: T.krak, s: "crash/bright", db: -8, max: 0.8 }, { t: T.krak + 0.08, s: "splash/big", db: -9 }, { t: 7.95, s: "whoosh/deep", db: -7 },
+  // the prize, the telescope, the carpenter
+  { t: 9.2, s: "sparkle/burst", db: -9 }, { t: 9.7, s: "coin/bright", db: -11 }, { t: 10.5, s: "whoosh/soft", db: -12 }, ...steps(T.scope, 11.8, 0.2, "step/wood", -13, 0, -0.4), { t: 12.1, s: "swipe/cloth", db: -9, pan: -0.3 }, { t: 12.6, s: "swipe/cloth", db: -9, pan: -0.3 }, { t: 12.9, s: "whoosh/soft", db: -12 }, { t: T.door, s: "door/creak", db: -8, max: 0.7, pan: 0.4 }, { t: T.door + 0.25, s: "door/open", db: -7, pan: 0.4 }, ...steps(13.5, 15.1, 0.21, "step/wood", -11, 0.5, 0.2), { t: 14.85, s: "whoosh/soft", db: -13 }, { t: 15.7, s: "sting/reveal", db: -14 }, ...every(15.7, 16.7, 0.5, (t) => ({ t, s: "tick/wood", db: -11 })),
+  { t: 15.95, s: "whoosh/soft", db: -13 }, ...every(T.laugh + 0.1, 17.8, 0.3, (t, i) => ({ t, s: "knock/table", db: -12, rate: 0.95 + 0.06 * (i % 2) })), { t: T.chair, s: "door/slide", db: -11, max: 0.5 }, { t: T.chair + 0.35, s: "swipe/hand", db: -10 }, { t: T.take + 0.1, s: "knock/wood", db: -11 }, { t: 19.4, s: "whoosh/soft", db: -13 }, { t: 20.25, s: "whoosh/deep", db: -8 },
+  // sailing: the box, the wave, heat, snow, tick tick tick
+  { t: 21.45, s: "waves/rocks", db: -14, max: 3 }, { t: T.box + 0.4, s: "cup/set", db: -8 }, { t: 22.95, s: "thunder/roll", db: -8, max: 2.2 }, { t: 23.0, s: "rain/water", db: -14, max: 1.5 }, { t: T.crash + 0.25, s: "splash/big", db: -4 }, { t: 24.1, s: "whoosh/soft", db: -13 }, { t: T.hot, s: "pan/sizzle", db: -13, max: 0.8 }, { t: T.cold - 0.1, s: "wind/window", db: -11, max: 2.0 }, { t: T.cold + 0.1, s: "teeth/chatter", db: -11, max: 0.9 }, { t: 25.6, s: "whoosh/soft", db: -13 }, ...T.tik.map((t) => ({ t: t - 0.02, s: "tick/wood", db: -3 })), { t: 27.85, s: "whoosh/long", db: -13 }, { t: 28.4, s: "waves/rocks", db: -17, max: 5 }, { t: T.shout, s: "swipe/hand", db: -9 }, { t: 30.7, s: "whoosh/soft", db: -14 }, { t: 31.9, s: "wind/window", db: -17, max: 1.2 }, { t: 31.7, s: "whoosh/soft", db: -14 },
+  { t: 32.8, s: "rise/air", db: -11, max: 1.0 }, { t: T.land, s: "sting/reveal", db: -8 }, { t: T.land + 0.15, s: "sparkle/burst", db: -11 }, { t: 35.05, s: "whoosh/deep", db: -8 },
+  // inside the watch
+  { t: 36.5, s: "clock/mechanical", db: -21, max: 16 }, { t: 37.05, s: "whoosh/long", db: -13 }, { t: 38.7, s: "notify/single", db: -13 }, { t: 39.4, s: "whoosh/soft", db: -13 }, { t: T.noon[0], s: "tick/key", db: -9 }, { t: T.noon[1], s: "sparkle/burst", db: -11 }, { t: 41.4, s: "whoosh/soft", db: -13 }, { t: 42.3, s: "notify/single", db: -12 }, { t: 43.15, s: "whoosh/soft", db: -13 }, { t: 44.4, s: "tick/wood", db: -7 }, { t: 45.4, s: "notify/single", db: -13, rate: 1.1 }, { t: 45.9, s: "whoosh/long", db: -13 }, { t: T.day[0], s: "whoosh/deep", db: -9 }, ...every(T.day[0] + 0.3, T.day[1] - 0.3, 0.16, (t, i) => ({ t, s: "tick/key", db: -13, rate: 0.95 + 0.04 * (i % 4) })), { t: T.slice, s: "slide/sweep", db: -9 }, { t: T.slice + 0.12, s: "sparkle/burst", db: -10 }, { t: T.lines, s: "swish/flick", db: -10 }, { t: 51.8, s: "sting/soft", db: -12 }, { t: 52.35, s: "whoosh/deep", db: -8 },
+  // five seconds; only luck
+  { t: 53.7, s: "tick/wood", db: -7 }, { t: 54.0, s: "whoosh/soft", db: -13 }, { t: 54.9, s: "notify/single", db: -10 }, { t: 55.0, s: "sting/soft", db: -13 }, { t: T.sour, s: "swipe/cloth", db: -9 }, { t: T.sour + 0.1, s: "cup/set", db: -12 }, { t: T.luck, s: "swipe/hand", db: -9 }, { t: T.open, s: "door/open", db: -6, pan: 0.3 }, { t: 58.15, s: "whoosh/deep", db: -9 }, ...steps(58.4, 59.1, 0.16, "step/wood", -12, 0.2, 0.3),
+  // the king
+  ...steps(59.45, 59.95, 0.2, "step/stone", -11, -0.3, -0.2), { t: 59.6, s: "whoosh/soft", db: -13 }, { t: 60.2, s: "swipe/hand", db: -11 }, { t: 60.4, s: "whoosh/soft", db: -13 }, ...every(60.95, 61.95, 0.5, (t) => ({ t, s: "tick/wood", db: -6, pan: 0.2 })), { t: T.grin + 0.05, s: "sting/reveal", db: -9 }, { t: T.pay, s: "door/slide", db: -8, max: 0.75, pan: 0.4 }, { t: T.lid, s: "chest/open", db: -5 }, { t: T.lid + 0.15, s: "coin/bright", db: -6 }, { t: T.lid + 0.2, s: "sparkle/burst", db: -9 }, { t: 63.5, s: "whoosh/deep", db: -8 },
+  // one chair
+  { t: 64.85, s: "whoosh/soft", db: -12 }, ...steps(64.85, 65.45, 0.19, "step/wood", -11, 0.4, 0.2), ...T.nail.map((t, i) => ({ t: t - 0.01, s: "hammer/nail", db: -5 + i })), { t: 67.4, s: "whoosh/soft", db: -13 }, { t: 67.5, s: "hammer/drop", db: -13 }, { t: T.sit + 0.25, s: "door/creak", db: -9 }, ...[0, 0.42, 0.72].map((d, i) => ({ t: T.count + d, s: "coin/chip", db: -7 + i, rate: 1 + 0.06 * i, pan: 0.3 })), { t: T.lift, s: "swipe/hand", db: -10 }, { t: 69.65, s: "whoosh/long", db: -10 }, ...[69.6, 70.1].map((t) => ({ t, s: "tick/wood", db: -5 })),
+];
+const out = process.cwd() + "/out/jam_laut", lib = out + "/sfx", file = (s: string) => `${lib}/${s.replace("/", "_")}.wav`, ear = process.env.EARSHOT || "earshot", bed = "waves/rocks";
+mkdirSync(lib, { recursive: true });
+const failed = new Set<string>();
+for (const s of new Set([...CUES.map((c) => c.s), bed])) if (!existsSync(file(s))) try { execFileSync(ear, ["make", "--sound", s, "--lufs", "-18", "-o", file(s)], { stdio: "pipe" }); } catch { failed.add(s); }
+if (failed.size) { console.error("no such sound:", [...failed].join(", ")); process.exit(1); }
+writeFileSync(out + "/cues.json", JSON.stringify(CUES.map(({ s, ...c }) => ({ ...c, file: file(s) })), null, 1));
+// silence behind the last word up to the end of the film
+execFileSync("ffmpeg", ["-v", "error", "-y", "-i", "shorts/jam_laut/voice/voice_id.mp3", "-af", `apad=whole_dur=${END}`, "-c:a", "pcm_s24le", out + "/voice.wav"]);
+console.log(execFileSync("python3", ["audio/sound.py", "--voice", out + "/voice.wav", "--cues", out + "/cues.json", "--ambience", file(bed), "--out", out + "/mix.wav"], { encoding: "utf8" }));

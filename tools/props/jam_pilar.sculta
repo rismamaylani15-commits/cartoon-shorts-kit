@@ -1,0 +1,3 @@
+# A white column with a gold foot and head, 5 m high
+shaft_ = cyl(0.24, 4.4, segs=28, z0=0.3) | mat("marble_white", color=(0.96, 0.94, 0.93))
+gilt = cyl(0.34, 0.14, segs=28, z0=0) | add(torus(0.27, 0.07, segs=28, rings=10, at=(0, 0, 0.22))) | add(torus(0.27, 0.06, segs=28, rings=10, at=(0, 0, 4.62))) | add(box(0.72, 0.72, 0.2, z0=4.7)) | mat("gold", color=(0.95, 0.72, 0.22), metallic=1)
