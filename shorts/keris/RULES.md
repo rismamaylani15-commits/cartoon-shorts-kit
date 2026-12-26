@@ -20,3 +20,10 @@
 8. The ship comes from threejs-worldgen, the cattle from threejs-procedural-animals, trees from ProcThreeTree, every other thing from Sculta. Material Maker only on ground, walls, stone and wood. An old story: nothing modern.
 9. One flying take, swoop camera, no hard cut. No hole in the world. Nobody pops in or out on screen. The head bounces on every blink.
 10. The narration is never sped up or trimmed. No sentence on screen, only signs of the world.
+11. What the voice names is seen on its word, within a tenth of a second. [checks.ts]
+12. A thing in a hand was fetched: the hand reaches it where it lies, takes it, uses it and puts it back. The hammer leans on the stump, the tongs lie on the anvil, the lime and the bottle stand on the table. Tongs are held
+    like tongs: jaws on the iron, handle in the fist, never through his face.
+13. Iron glows only while it is hot: it leaves the fire bright, loses its colour under the hammer and is grey after the water.
+14. The stone is one and the same in every place: black and cold once it has left the crater.
+15. Lightning is a jagged bolt in the sky that lights the whole land for a moment. The little house of the stone shoots up behind its own dust, and its roof never passes through the stone in sight.
+16. The camera keeps 0.42 m from every head, except where it flies into the king's eye on purpose. No head under the captions for longer than a quarter of a second. [checks.ts]
