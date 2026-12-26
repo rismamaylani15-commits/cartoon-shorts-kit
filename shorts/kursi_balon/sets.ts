@@ -199,7 +199,7 @@ export const atas = () => {
 /** the wire that crosses the street, W over it; the chair ends FLOOR over the street */
 export const FLOOR = 1.1, W = FLOOR + 2.55;
 export const kota = () => {
-  const g = new THREE.Group(), ground = new THREE.Group(), town = city("town", { clear: [[0, -5, 5], [0, 5, 5], [6, 5, 4], [6, -5, 4]] }), h = ((W + 0.32) / 6.81) * 7, car = put(model("car", { px: 2.6, line: 1.4 }), [-30, 0, -1.6], PI / 2), bar = put(model("siren_bar", { px: 2.4, line: 1.2, angle: 40 }), [0, 1.52, -0.1]);
+  const g = new THREE.Group(), ground = new THREE.Group(), town = city("town", { hills: 38, clear: [[0, -5, 5], [0, 5, 5], [6, 5, 4], [6, -5, 4]] }), h = ((W + 0.32) / 6.81) * 7, car = put(model("car", { px: 2.6, line: 1.4 }), [-30, 0, -1.6], PI / 2), bar = put(model("siren_bar", { px: 2.4, line: 1.2, angle: 40 }), [0, 1.52, -0.1]);
   car.scale.setScalar(0.55);
   car.add(bar);
   // the red of the family car becomes the white of a patrol car
