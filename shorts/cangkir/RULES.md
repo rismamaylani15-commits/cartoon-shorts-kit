@@ -18,7 +18,9 @@
 3. Fire has the shape of fire: licking tongues in layers from red to a pale heart, torn at the top (`fire` and `candles` in `kit/toon/fx.ts`). Never cones or balls. [checks.ts]
 4. Light and shadow agree. The key light of every place comes from the upper left, as the crescent on the heads is painted, and from a source one can see: the lantern, the tall windows, the sun, the moon, the candle.
    Shadows, sunbeams and patches of sun on the floor all follow it. Before the open kiln the fire is the light: the shadows fall towards the lens. [checks.ts]
-5. Nobody looks like a person of an earlier short, the king neither. [checks.ts]
-6. Whoever sits really sits. [checks.ts]
-7. One flying take, swoop camera, no hard cut. No hole in the world. Nobody pops in or out on screen. The head bounces on every blink.
-8. The narration is never sped up or trimmed. No sentence on screen, only signs of the world.
+5. Every place has the light of a real one: an HDRI of Poly Haven (a ballroom, the cellar of castle Zavelstein, a hearth, a clear sky, a night) gives the soft light from every side and is mirrored in gold, glazed china and
+   glass; it turns until its brightest light stands where the light of the picture comes from. The sky one sees stays painted. [checks.ts]
+6. Nobody looks like a person of an earlier short, the king neither. [checks.ts]
+7. Whoever sits really sits. [checks.ts]
+8. One flying take, swoop camera, no hard cut. No hole in the world. Nobody pops in or out on screen. The head bounces on every blink.
+9. The narration is never sped up or trimmed. No sentence on screen, only signs of the world.

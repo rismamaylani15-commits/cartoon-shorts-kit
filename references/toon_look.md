@@ -9,9 +9,12 @@ shirt, noodles, talking, a doughnut, coffee). Each is one flying take.
 
 ## 1. How the look works
 - **Paint is light.** Every colour is painted in a canvas texture. The light only multiplies it by three tints: `lit`, `shade` (side turned
-  away from the sun) and `cast` (cast shadow). No tone mapping, no HDRI, no PBR. What you paint is the pixel you get.
+  away from the sun) and `cast` (cast shadow). No tone mapping, no PBR; an HDRI only adds soft light and reflections (below). What you paint is the pixel you get.
 - **One `Look` per time of day** (`kit/toon/look.ts`): `DAY`, `DUSK`, `CABIN`, `EMBER`, `NIGHT`, `ROOM`, `SUNSET`. `mixLook(a, b, k)` moves from
   one to the other. `setLook(look, { t, glows })` once per frame changes every material, the sky, the sea and the characters.
+- **HDRI**: every look of a new short names one (`hdri: "ballroom"`, strength `hdriK`), loaded after `film.init` with `loadHdri(url, names)` (`kit/toon/hdri.ts`). `npm run hdri <name>` bakes any 1k HDRI of Poly Haven (CC0) into `public/hdri`:
+  soft light from every side on all toon materials, reflections on metal, glazed china and glass. It turns by itself until its brightest light stands over the look's `sun`. Pick a place like the set (a cellar for a cellar, a ballroom for a palace); the visible sky stays painted.
+- Light and shadow agree: the crescent on the heads lies low on the right, so the key (`sun` of the look) comes from the upper left, and from a source one can see (a lantern, a window, the moon). Sunbeams and patches of light on the floor go along `-sun`. Example: `sunIn` and `LENTERA` in `shorts/cangkir/sets.ts`.
 - **Lamps, fire and blasts are glows** (at most 4 per frame): `{ pos, color, strength, reach }`. They add warm light to the paint around them.
 - **Depth comes from three things:** cast shadows, soft contact shade in every corner (`renderToon`, `kit/toon/ao.ts`) and painted seams that catch
   the light (`relief` in `toon()`). They make the world read as real 3D while the colours stay flat and clean.
@@ -150,7 +153,6 @@ actors: [acted(CAST.guard, { seed: 3, keys: [...] }, BITE, SIP)]                
 
 - Things for the hand: `cash`, `noodleCup`, `chopsticks`, `donut(0 | 1 | 2)`, `mug` in `props.ts`. `hold(thing, hand, cam, offset, roll)` puts one in a hand, `onHead()` on the head, `steam()` (`fx.ts`) over a cup.
 - Fire has the shape of fire, never cones or balls: `fire(w, h, { n })` (`fx.ts`) draws licking tongues in layers with a pale heart, `candles(model)` puts a living flame on every wick of a Sculta candelabrum or chandelier; call `.at(t, k)` / `.burn(t)` every frame.
-- Light and shadow agree: the crescent on the heads lies low on the right, so the key (`sun` of the look) comes from the upper left, and from a source one can see (a lantern, a window, the moon). Sunbeams and patches of light on the floor go along `-sun`. Example: `sunIn` and `LENTERA` in `shorts/cangkir/sets.ts`.
 - The thing changes on the frame the act says: `LOOT.thing(pose, t)`, `BITE.eaten(t)`, `SIP.roll(t)`. The sound does too: `LOOT.beats`, `BITE.beats`, `SIP.beats`.
 - No reference shows a whole bite or a whole sip; those two are staged in the reference's tempo.
 

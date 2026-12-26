@@ -29,6 +29,11 @@ The script downloads them from Poly Haven's own file server, `https://dl.polyhav
 | Kloppenheim 06 (Pure Sky) (HDRI, 2k) | https://polyhaven.com/a/kloppenheim_06_puresky | `public/sky/kloppenheim_06_puresky_2k.hdr` |
 | Rogland Moonlit Night (HDRI, 2k) | https://polyhaven.com/a/rogland_moonlit_night | `public/sky/rogland_moonlit_night_2k.hdr` |
 | Spruit Sunrise (HDRI, 2k) | https://polyhaven.com/a/spruit_sunrise | `public/sky/spruit_sunrise_2k.hdr` |
+| Ballroom (HDRI, 1k; reduced by `tools/hdri/build.py` and included) | https://polyhaven.com/a/ballroom | `public/hdri/ballroom.jpg`, `public/hdri/index.json` |
+| Castle Zavelstein Cellar (HDRI, 1k; reduced by `tools/hdri/build.py` and included) | https://polyhaven.com/a/castle_zavelstein_cellar | `public/hdri/castle_zavelstein_cellar.jpg`, `public/hdri/index.json` |
+| Fireplace (HDRI, 1k; reduced by `tools/hdri/build.py` and included) | https://polyhaven.com/a/fireplace | `public/hdri/fireplace.jpg`, `public/hdri/index.json` |
+| Kloofendal 43d Clear (Pure Sky) (HDRI, 1k; reduced by `tools/hdri/build.py` and included) | https://polyhaven.com/a/kloofendal_43d_clear_puresky | `public/hdri/kloofendal_43d_clear_puresky.jpg`, `public/hdri/index.json` |
+| Dikhololo Night (HDRI, 1k; reduced by `tools/hdri/build.py` and included) | https://polyhaven.com/a/dikhololo_night | `public/hdri/dikhololo_night.jpg`, `public/hdri/index.json` |
 
 ## Assets made for this kit (included, MIT like the code)
 - `public/mat/`: painted materials exported from our own node graphs (`tools/materials/`) with **Material Maker** (MIT, Rodolphe Suescun and contributors, https://github.com/RodZill4/material-maker).

@@ -14,7 +14,8 @@ import { M_PER_D, toD } from "../../kit/drawn/stage";
 import type { Key } from "../../kit/drawn/perform";
 import type { Face, Pose3 } from "../../kit/character/skeleton";
 import { CROWD, PEOPLE as P } from "./people";
-import { APITUNGKU, AULA, BAK, BAR, BARA, JAGA, KABUR, KAKI, KILN, KOTA, LEMPUNG, LILIN, LILINAN, MALAM, MUKA, PABRIK, PAMER, SEL, SOFA, UJI, kastel, kota, lempung, porselen, sel, tungku } from "./sets";
+import { loadHdri } from "../../kit/toon/hdri";
+import { APITUNGKU, AULA, BAK, BAR, BARA, HDRIS, JAGA, KABUR, KAKI, KILN, KOTA, LEMPUNG, LILIN, LILINAN, MALAM, MUKA, PABRIK, PAMER, SEL, SOFA, UJI, kastel, kota, lempung, porselen, sel, tungku } from "./sets";
 import { brittle, coin, glowCup, ware } from "./things";
 
 export { CAPTIONS } from "./words";
@@ -163,5 +164,5 @@ const bebas = shot("sel", SEL, [0, 1, 1.5], 5, [0.1, 1.5, 5.2], [0.1, 1.22, 0.8]
 
 export const SHOTS: Shot<Place>[] = [hook, pamer, sulap, rebut, perintah, campur, ejek, kabur, duduk, gila, tukar, bingung, putih, bawah, tanah, gagal, teko, tepung, bakar, cahaya, tanya, tahan, leleh, kacang, ting, pabrik, emas, bebas];
 export const film = toonFilm<Place>({ sel, kota, porselen, tungku, lempung, kastel }, SHOTS), { draw, drawShot } = film, FRAMES = film.frames;
-export const init = async (gl: THREE.WebGLRenderer, url: (p: string) => string) => { await film.init(gl, url); /* the paints first: the towns wear them */ await loadCity(url, "royaltown"); bakeCrowd(gl, CROWD); };
+export const init = async (gl: THREE.WebGLRenderer, url: (p: string) => string) => { await film.init(gl, url); /* the paints first: the towns wear them */ await loadCity(url, "royaltown"); await loadHdri(url, HDRIS); bakeCrowd(gl, CROWD); };
 void [BAK, BAR, MUKA];

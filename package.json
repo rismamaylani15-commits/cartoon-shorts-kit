@@ -26,6 +26,7 @@
     "props": "node tools/props/build.mjs",
     "vehicles": "node tools/vehicles/build.mjs",
     "city": "node tools/city/build.mjs",
+    "hdri": "python3 tools/hdri/build.py",
     "animals:real": "node tools/animals/bake_real.mjs",
     "animals": "node tools/animals/bake_toon.mjs",
     "plants": "node tools/plants/build.mjs",

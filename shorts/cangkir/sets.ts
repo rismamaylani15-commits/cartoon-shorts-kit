@@ -24,18 +24,20 @@ const PI = Math.PI, M = { px: 2.2, line: 1.1, angle: 36 }, mix = (a: number, b: 
 // ---------- the light ----------
 // The painter's crescent on every head lies low on the right, so the key light of every place comes from the upper LEFT, and from something one can see: a lantern (sel, tungku), the tall windows in the left wall (porselen),
 // the sun or the moon outside. Shadows, sunbeams and patches of light on the floor all follow the `sun` of the look. Only APITUNGKU is lit from behind, by the fire itself.
-export const SEL: Look = { ...ROOM, sun: [-0.52, 0.76, 0.4], lit: "#ffe9cf", shade: "#7d6f94", cast: "#7f7096", fog: "#5b4a66", fogD: [9, 34], sky: DAY.sky };
-export const KOTA: Look = { ...DAY, sun: [-0.5, 0.62, 0.6], lit: "#fff3da", fogD: [50, 420], fog: "#d9e0da" };
-export const AULA: Look = { ...ROOM, sun: [-0.62, 0.62, 0.42], lit: "#fff5e2", shade: "#a09cc0", cast: "#a39ec0", fog: "#dfe2ea", fogD: [30, 260], sky: DAY.sky };
-export const BARA: Look = { ...ROOM, sun: [-0.52, 0.76, 0.4], lit: "#ffd9ac", shade: "#80587a", cast: "#83597a", fog: "#4c2c40", fogD: [9, 32], sky: DAY.sky };
+export const SEL: Look = { ...ROOM, hdri: "castle_zavelstein_cellar", sun: [-0.52, 0.76, 0.4], lit: "#ffe9cf", shade: "#7d6f94", cast: "#7f7096", fog: "#5b4a66", fogD: [9, 34], sky: DAY.sky };
+export const KOTA: Look = { ...DAY, hdri: "kloofendal_43d_clear_puresky", sun: [-0.5, 0.62, 0.6], lit: "#fff3da", fogD: [50, 420], fog: "#d9e0da" };
+export const AULA: Look = { ...ROOM, hdri: "ballroom", sun: [-0.62, 0.62, 0.42], lit: "#fff5e2", shade: "#a09cc0", cast: "#a39ec0", fog: "#dfe2ea", fogD: [30, 260], sky: DAY.sky };
+export const BARA: Look = { ...ROOM, hdri: "castle_zavelstein_cellar", sun: [-0.52, 0.76, 0.4], lit: "#ffd9ac", shade: "#80587a", cast: "#83597a", fog: "#4c2c40", fogD: [9, 32], sky: DAY.sky };
 /** before the open kiln: the fire behind them is the light, their shadows fall towards the lens */
-export const APITUNGKU: Look = { ...BARA, sun: [-0.12, 0.42, -0.9], lit: "#ffd2a0", shade: "#9a6a7c", cast: "#7a4c6a" };
+export const APITUNGKU: Look = { ...BARA, hdri: "fireplace", sun: [-0.12, 0.42, -0.9], lit: "#ffd2a0", shade: "#9a6a7c", cast: "#7a4c6a" };
 /** the cellar at night: one candle, on the left of who looks at it, as high as his chest */
-export const LILINAN: Look = { ...BARA, sun: [-0.8, 0.5, 0.32], lit: "#b88a80", shade: "#46305a", cast: "#4a335c", fog: "#2c1a30" };
-export const LEMPUNG: Look = { ...DAY, sun: [-0.4, 0.66, 0.64], lit: "#fff0d8", shade: "#9a7ea6", cast: "#9a7ea6", fog: "#e39a63", fogD: [9, 36], sky: [[0, "#e39a63"], [1, "#e39a63"]] };
-export const PABRIK: Look = { ...DAY, sun: [-0.52, 0.6, 0.6], lit: "#fff3da", fogD: [70, 560], fog: "#d3e0e4" };
-export const MALAM: Look = { ...NIGHT, sun: [-0.44, 0.62, 0.6], lit: "#8f9bd0", shade: "#27347e", cast: "#3b4690", fogD: [50, 520], fog: "#2c3682" };
+export const LILINAN: Look = { ...BARA, hdri: "fireplace", sun: [-0.8, 0.5, 0.32], lit: "#b88a80", shade: "#46305a", cast: "#4a335c", fog: "#2c1a30" };
+export const LEMPUNG: Look = { ...DAY, hdri: "ballroom", sun: [-0.4, 0.66, 0.64], lit: "#fff0d8", shade: "#9a7ea6", cast: "#9a7ea6", fog: "#e39a63", fogD: [9, 36], sky: [[0, "#e39a63"], [1, "#e39a63"]] };
+export const PABRIK: Look = { ...DAY, hdri: "kloofendal_43d_clear_puresky", sun: [-0.52, 0.6, 0.6], lit: "#fff3da", fogD: [70, 560], fog: "#d3e0e4" };
+export const MALAM: Look = { ...NIGHT, hdri: "dikhololo_night", hdriK: 0.7, sun: [-0.44, 0.62, 0.6], lit: "#8f9bd0", shade: "#27347e", cast: "#3b4690", fogD: [50, 520], fog: "#2c3682" };
 
+/** the HDRIs of the looks (Poly Haven, CC0) */
+export const HDRIS = [...new Set([SEL, KOTA, AULA, BARA, APITUNGKU, LILINAN, LEMPUNG, PABRIK, MALAM].map((l) => l.hdri!))];
 /** the lanterns that light the two vaults: up on the left */
 export const LENTERA: Record<"sel" | "tungku", V3> = { sel: [-0.95, 2.98, 1.8], tungku: [-1.0, 3.05, 0.8] };
 
@@ -159,7 +161,7 @@ export const porselen = () => {
   const g = new THREE.Group(), silk = damask(), cloth = toon({ map: silk.map, flat: true }), trim = toon({ color: "#fff3d8", flat: true }), gold = toon({ color: "#e8b43c", spec: 0.8 }), panel = toon({ color: "#f6e8cc", flat: true }), room = new THREE.Group(), VELVET = "#a3142c";
   const fl = paintTex("cangkir_parket", 1024, 1024, [1.6, 1.6], (x, r) => { const C = ["#b9743f", "#a9652f", "#c98a50"], n = 8, q = 512 / n; for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) for (let b = 0; b < n; b++) { x.fillStyle = tone(C[Math.floor(3 * r())], 0.08 * (r() - 0.5)); const [X, Y] = [i * 512, j * 512]; if ((i + j) % 2) x.fillRect(X, Y + b * q, 512, q); else x.fillRect(X + b * q, Y, q, 512); x.strokeStyle = "#7c4524"; x.lineWidth = 3; if ((i + j) % 2) x.strokeRect(X, Y + b * q, 512, q); else x.strokeRect(X + b * q, Y, q, 512); } x.fillStyle = "#5a3020"; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { x.save(); x.translate(i * 512, j * 512); x.rotate(PI / 4); x.fillRect(-46, -46, 92, 92); x.fillStyle = "#e0b04a"; x.fillRect(-20, -20, 40, 40); x.fillStyle = "#5a3020"; x.restore(); } }, 5);
   // parquet, silk on the walls, a dado of cream and gold, golden pilasters, a cornice, a painted ceiling
-  room.add(board(2 * HX + 0.4, 0.1, 2 * HZ + 1.2, toon({ map: fl.map, flat: true }), { ...fl, level: true }, [0, -0.05, -0.2]), board(2 * HX + 0.6, 0.2, 2 * HZ + 0.6, trim, null, [0, HH + 0.12, 0]), mesh(new THREE.PlaneGeometry(2 * HX, 2 * HZ).rotateX(PI / 2), toon({ map: heaven().map, flat: true }), [0, HH, 0]));
+  room.add(board(2 * HX + 0.4, 0.1, 2 * HZ + 1.2, toon({ map: fl.map, flat: true }), { ...fl, level: true }, [0, -0.05, -0.2]), board(2 * HX + 0.6, 0.2, 2 * HZ + 0.6, trim, null, [0, HH + 0.12, 0]), mesh(new THREE.PlaneGeometry(2 * HX, 2 * HZ).rotateX(PI / 2), toon({ map: heaven().map, flat: true, glow: 0.45 }), [0, HH, 0]));
   const side = (L: number, bays: number) => { const w = new THREE.Group(); w.add(board(L, HH, 0.3, cloth, silk, [0, HH / 2, -0.15]), board(L, 0.95, 0.06, panel, null, [0, 0.475, 0.03]), board(L, 0.2, 0.1, trim, null, [0, 0.1, 0.05]), board(L, 0.07, 0.13, gold, null, [0, 0.96, 0.06]), board(L, 0.4, 0.3, trim, null, [0, HH - 0.2, 0.12]), board(L, 0.09, 0.4, gold, null, [0, HH - 0.42, 0.14]), board(L, 0.06, 0.12, gold, null, [0, HH - 0.72, 0.05])); const d = L / bays; for (let i = 0; i <= bays; i++) { const x = -L / 2 + d * i; w.add(board(0.34, HH - 0.5, 0.1, panel, null, [x, HH / 2 - 0.2, 0.05]), board(0.2, HH - 1.7, 0.13, gold, null, [x, HH / 2 + 0.2, 0.06]), board(0.12, HH - 1.8, 0.15, panel, null, [x, HH / 2 + 0.2, 0.06]), board(0.46, 0.34, 0.2, gold, null, [x, HH - 0.86, 0.08])); if (i < bays) w.add(board(d - 0.7, 0.5, 0.075, gold, null, [x + d / 2, 0.54, 0.03]), board(d - 0.78, 0.42, 0.09, toon({ color: "#8fc0b4", flat: true }), null, [x + d / 2, 0.54, 0.03])); } return w; };
   for (const s of [-1, 1]) room.add(put(side(2 * HZ, 4), [s * HX, 0, 0], (-s * PI) / 2)); room.add(put(side(2 * HX, 3), [0, 0, HZ], PI));
   // the end wall: one tall arch towards the parade ground

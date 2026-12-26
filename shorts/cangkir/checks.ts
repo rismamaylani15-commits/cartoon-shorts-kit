@@ -1,9 +1,9 @@
 // Cangkir · CHECKS of the sets: the rules of RULES.md that can be measured. (The checks of the take come with the film.)
 //   npx esbuild shorts/cangkir/checks.ts --bundle --platform=node --outfile=out/cangkir/checks.cjs --log-level=error && node out/cangkir/checks.cjs
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import * as THREE from "three";
 import { camOf, poseOf } from "../../kit/toon/player";
-import type { Look, V3 } from "../../kit/toon/look";
+import { envTurn, type Look, type V3 } from "../../kit/toon/look";
 import { SHOTS } from "./film";
 import { API, APITUNGKU, AULA, BARA, HX, HZ, JAGA, KILN, KOTA, LEMPUNG, LENTERA, LILINAN, MALAM, PABRIK, SEL, SOFA, WIN } from "./sets";
 import { PEOPLE } from "./people";
@@ -34,6 +34,14 @@ ok(APITUNGKU.sun[2] < -0.5 && KILN[2] < -1, "before the open kiln the light come
 ok(!SHOTS.some((s) => s.set === "tungku" && ![BARA, APITUNGKU, LILINAN].includes(typeof s.look === "function" ? s.look(0) : s.look)), "every picture in the cellar has the light of one of its own sources");
 // the sun through the windows of the king's room reaches the floor inside the room
 for (const z of WIN) { const k = 4.9 / AULA.sun[1], x = -HX - k * AULA.sun[0], zz = z - k * AULA.sun[2]; ok(x > -HX + 1 && x < HX && zz > -HZ, `the sun of the window at ${z} m paints the floor up to x ${x.toFixed(1)}, z ${zz.toFixed(1)}`); }
+
+// the HDRI of every look is there, gives the average light 1, and turns until its brightest light stands where the sun of the look is
+const baked = JSON.parse(readFileSync("public/hdri/index.json", "utf8")) as Record<string, { sh: V3[]; key: V3 }>;
+for (const [n, l] of Object.entries({ ...looks, APITUNGKU })) {
+  const e = baked[l.hdri ?? ""]; if (!e || !existsSync(`public/hdri/${l.hdri}.jpg`)) { ok(false, `${n}: no HDRI`); continue; }
+  const a = envTurn(e.key, l.sun), [x, , z] = l.sun, p = [x * Math.cos(a) - z * Math.sin(a), x * Math.sin(a) + z * Math.cos(a)], off = Math.abs(Math.atan2(p[0] * e.key[2] - p[1] * e.key[0], p[0] * e.key[0] + p[1] * e.key[2])), mean = e.sh[0][0] * 0.282095 * 0.2126 + e.sh[0][1] * 0.282095 * 0.7152 + e.sh[0][2] * 0.282095 * 0.0722;
+  ok(off < 0.01 && Math.abs(mean - 1) < 0.08, `${n}: the light of ${l.hdri} stands where the sun is (average ${mean.toFixed(2)})`);
+}
 
 // the king's room: a guard on either side of him, two fireplaces, no throne
 const room = SHOTS.filter((s) => s.set === "porselen" && s.actors.length > 1);
