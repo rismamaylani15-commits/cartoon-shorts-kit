@@ -7,7 +7,7 @@ import { drive } from "./models";
 type Node = { name?: string; mesh?: number; children?: number[]; matrix?: number[]; extras?: { spin?: { rate: number; by: string }; steer?: number } };
 const index = JSON.parse(fs.readFileSync("public/vehicles/index.json", "utf8")) as string[];
 assert(index.length, "no vehicle is baked");
-const SHIPS = new Set(["fishing_boat", "tugboat", "speedboat", "barge", "steamer", "gunboat", "mail_ship", "perahu", "sloop"]);
+const SHIPS = new Set(["fishing_boat", "tugboat", "speedboat", "barge", "steamer", "gunboat", "mail_ship", "perahu", "sloop", "royal_warship", "royal_warship_old", "royal_warship_wreck", "royal_warship_cut"]);
 for (const name of index) {
   const b = fs.readFileSync(`public/vehicles/${name}.glb`), g = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()), nodes = g.nodes as Node[];
   if (SHIPS.has(name)) { // floats: part of the hull under the water line, most of it over it
