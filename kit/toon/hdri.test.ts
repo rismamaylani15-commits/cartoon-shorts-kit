@@ -35,4 +35,6 @@ ok(lampsOf(stage(put(fire(0.6, 0.8), 0.3)), [{ pos: [0, 1, 0], color: "#ff9a3c",
 }
 LOOKS.setLook({ ...LOOKS.EMBER, sun: [-0.5, 0.7, 0.4], lit: "#b88a80" });
 ok(lightAt([0, 1, 0], [])[0] < 0 && lightAt([0, 1, 0], [{ pos: [1.2, 1, 0.4], color: "#ff9a3c", strength: 1, reach: 5 }])[0] > 0.3, "the crescent on a head turns away from the sun, and from a fire that is nearer");
+{ const src = (f: string) => readFileSync(f, "utf8");
+  ok(src("kit/drawn/build.ts").includes("vec4(vec3(-1.0), t.a)") && src("kit/toon/lamps.ts").includes("smoothstep(0.0, 0.9, -m.r)") && src("kit/toon/lamps.ts").includes("uD).rgb, 0.0)"), "a person before a lit window marks the glare pass (−1), so the glare does not grey his black ink"); }
 console.log(bad ? `RESULT: FAIL (${bad})` : "RESULT: PASS"); process.exit(bad ? 1 : 0);

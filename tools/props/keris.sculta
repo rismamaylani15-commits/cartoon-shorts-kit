@@ -1,0 +1,15 @@
+# A Javanese keris with nine waves, 0.74 m long, the middle of the grip at the origin, the point up (+Z), flat to -Y: a diamond blade, the wide ganja with its curl and its thorns, a gold ring, a carved wooden grip. pamor = the nickel lines on both faces
+def cx(u) = 0.017 * sin(33 * u) * (1 - 0.75 * u)
+def hw(u) = (0.031 * pow(1 - u, 0.62) + 0.0016)
+def sec(u) = [(cx(u) - hw(u), 0), (cx(u), 0 - 0.0085 * (1 - 0.6 * u)), (cx(u) + hw(u), 0), (cx(u), 0.0085 * (1 - 0.6 * u))]
+blade = loft([(0.1 + 0.55 * i / 90, sec(i / 90)) for i in range(90)]) | mat("blade_grey", color=(0.62, 0.62, 0.66))
+def pt(u, k, a, b) = (0.017 * sin(33 * u) * (1 - 0.75 * u) + (0.031 * pow(1 - u, 0.62) + 0.0016) * (k + 0.1 * sin(41 * u * a + b) + 0.07 * sin(94 * u * a + b * 2)), 0 - 0.0085 * (1 - 0.6 * u) * (1 - abs((k + 0.1 * sin(41 * u * a + b) + 0.07 * sin(94 * u * a + b * 2)))) - 0.0004, 0.1 + 0.55 * u)
+def vein(k, a, b, e, r) = tube([pt(0.01 + e * i / 56, k, a, b) for i in range(57)], r=r, segs=8)
+_v = [vein(-0.72, 0.9, 0, 0.86, 0.0011), vein(-0.46, 0.7, 1.4, 0.95, 0.0015), vein(-0.2, 1.1, 2.5, 0.97, 0.0012), vein(0.08, 0.8, 0.6, 0.97, 0.0016), vein(0.34, 1.0, 3.3, 0.94, 0.0012), vein(0.58, 0.75, 4.4, 0.9, 0.0014), vein(0.78, 0.95, 5.2, 0.74, 0.001)]
+pamor = _v | mat("pamor", color=(0.95, 0.97, 1.0), roughness=0.15)
+pamor_back = [vein(-0.72, 0.9, 0, 0.86, 0.0011), vein(-0.46, 0.7, 1.4, 0.95, 0.0015), vein(-0.2, 1.1, 2.5, 0.97, 0.0012), vein(0.08, 0.8, 0.6, 0.97, 0.0016), vein(0.34, 1.0, 3.3, 0.94, 0.0012), vein(0.58, 0.75, 4.4, 0.9, 0.0014), vein(0.78, 0.95, 5.2, 0.74, 0.001)] | mirror(y) | mat("pamor", color=(0.95, 0.97, 1.0), roughness=0.15)
+ganja = extrude2d([(-0.062, 0.088), (-0.03, 0.078), (0.03, 0.078), (0.05, 0.082), (0.058, 0.092), (0.05, 0.1), (0.046, 0.112), (0.036, 0.104), (0.0, 0.103), (-0.034, 0.103), (-0.05, 0.1), (-0.066, 0.104), (-0.074, 0.12), (-0.07, 0.1)], -0.0095, 0.0095) | rot(90, 0, 0) | mat("blade_grey", color=(0.54, 0.54, 0.59))
+curl_ = tube([(-0.034, 0, 0.108), (-0.046, 0, 0.118), (-0.05, 0, 0.134), (-0.041, 0, 0.141), (-0.036, 0, 0.133)], r=0.0036, segs=10) | mat("blade_grey", color=(0.54, 0.54, 0.59))
+ring = torus(0.016, 0.0062, segs=28, rings=12, at=(0, 0, 0.066)) | add(sphere(0.0058, segs=10, rings=8, at=[(0.021 * cos(k * pi / 6), 0.021 * sin(k * pi / 6), 0.072) for k in range(12)])) | add(cyl(0.012, 0.03, segs=18, at=(0, 0, 0.066))) | mat("gold", color=(0.96, 0.74, 0.22), metallic=1)
+def gp(i) = (0.0 - 0.034 * pow(i / 10, 2.2), 0, 0.058 - 0.135 * i / 10)
+grip = [sphere(0.0165 + 0.0045 * sin(i * 0.52) + 0.0016 * (i % 2), segs=18, rings=12, at=gp(i)) for i in range(11)] | add(sphere(0.024, segs=20, rings=14, at=(-0.042, 0, -0.084))) | mat("grip_carved", color=(0.45, 0.24, 0.14))

@@ -1,0 +1,4 @@
+# The bath of a keris (blandongan), a long wooden trough 1.1 m wide, 0.3 m deep, 0.17 m tall, front to -Y, with a grey-green liquid, two feet
+trough = box(1.1, 0.3, 0.17, z0=0.03) | bevel(vertical, 0.05, 3) | cut(box(0.98, 0.2, 0.2, z0=0.09)) | mat("trough_wood", color=(0.64, 0.4, 0.23))
+feet = box(0.1, 0.34, 0.05, z0=0, at=[(-0.38, 0, 0), (0.38, 0, 0)]) | mat("trough_wood", color=(0.48, 0.28, 0.17))
+liquid = box(0.99, 0.21, 0.02, z0=0.135) | mat("bath", color=(0.7, 0.72, 0.42), roughness=0.1)

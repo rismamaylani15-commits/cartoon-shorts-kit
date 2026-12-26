@@ -1,0 +1,10 @@
+# The ox cart (pedati) that carries the great stone, 3.4 m long along Y, 1.9 m wide, the bed at 0.78, the pole and the yoke to -Y: two wheels of thick planks, 1.35 m, a strong bed, a yoke for two
+_w = (0.66, 0.42, 0.25)
+_d = (0.46, 0.27, 0.17)
+bed = [box(0.27, 2.3, 0.09, z0=0.7, at=(-0.56 + 0.28 * k, 0.4, 0)) for k in range(5)] | add(box(1.44, 0.14, 0.12, z0=0.58, at=[(0, -0.55, 0), (0, 0.4, 0), (0, 1.35, 0)])) | mat("cart_wood", color=_w)
+sides = box(0.09, 2.3, 0.1, at=[(-0.72, 0.4, 1.02), (0.72, 0.4, 1.02)]) | add(box(0.07, 0.07, 0.34, z0=0.72, at=[(x, y, 0) for (x, y) in [(-0.72, -0.65), (-0.72, 0.05), (-0.72, 0.75), (-0.72, 1.45), (0.72, -0.65), (0.72, 0.05), (0.72, 0.75), (0.72, 1.45)]])) | mat("cart_wood", color=_d)
+def wheel(px) = cyl(0.67, 0.14, segs=44, axis="x", at=(px, 0.42, 0.67)) | cut(box(1, 0.02, 1.6, at=[(px + 0.55, 0.16, 0.67), (px + 0.55, 0.68, 0.67), (px - 0.55, 0.16, 0.67), (px - 0.55, 0.68, 0.67)]))
+wheels = wheel(-0.92) | add(wheel(0.92)) | mat("wheel_wood", color=_w)
+tyres = torus(0.665, 0.035, segs=52, rings=8) | rot(0, 90, 0) | move(-0.92, 0.42, 0.67) | add(torus(0.665, 0.035, segs=52, rings=8) | rot(0, 90, 0) | move(0.92, 0.42, 0.67)) | add(cyl(0.13, 0.24, segs=24, axis="x", at=[(-0.94, 0.42, 0.67), (0.94, 0.42, 0.67)])) | mat("iron", color=(0.3, 0.31, 0.38), metallic=1)
+axle = cyl(0.06, 1.9, segs=16, axis="x", at=(0, 0.42, 0.67)) | mat("cart_wood", color=_d)
+pole = tube([(0, 0.2, 0.62), (0, -1.0, 0.7), (0, -2.4, 0.98)], r=0.06, segs=12) | add(tube([(-1.0, -2.3, 1.06), (-0.5, -2.32, 1.16), (0, -2.34, 1.06), (0.5, -2.32, 1.16), (1.0, -2.3, 1.06)], r=0.055, segs=12)) | mat("cart_wood", color=_d)

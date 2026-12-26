@@ -31,7 +31,9 @@ export type Layer =
   | { t: "suspenders"; color: string }
   | { t: "overalls"; color: string }
   | { t: "badge"; side?: 1 | -1 }
-  | { t: "chain"; color?: string };
+  | { t: "chain"; color?: string }
+  /** a wrapped batik cloth from s0 to s1: diagonal knives (parang) or rows of four petals (kawung) */ | { t: "batik"; base: string; color: string; motif?: "parang" | "kawung"; s0?: number; s1?: number }
+  /** lurik: narrow upright stripes of a woven jacket */ | { t: "lurik"; color: string; n?: number; s0?: number };
 
 export interface BodyPlan {
   shape: Shape;
@@ -173,6 +175,15 @@ export const drawBody = (x: Ctx, plan: BodyPlan, spine: Spine, side: number, top
         across(l.s0, l.s1);
         x.fill();
         break;
+      case "batik": {
+        const a = l.s0 ?? -0.1, b = l.s1 ?? 0.24, up = b - a;
+        x.save(); across(a, b); x.clip(); x.fillStyle = l.base; x.fillRect(-3, -3, 6, 6);
+        if (l.motif === "kawung") { x.fillStyle = l.color; for (let j = 0; j * 0.085 < up; j++) for (let i = -6; i <= 6; i++) { const c = q(i * 0.2 + (j % 2) * 0.1, a + 0.045 + j * 0.085); for (let k = 0; k < 4; k++) { x.save(); x.translate(...c); x.rotate(Math.PI / 4 + (k * Math.PI) / 2); x.beginPath(); x.ellipse(0.022, 0, 0.019, 0.01, 0, 0, 2 * Math.PI); x.fill(); x.restore(); } } }
+        else for (let i = -9; i <= 9; i++) { line([[i * 0.24 - 0.3, a], [i * 0.24, a + up / 2], [i * 0.24 + 0.3, b]], 0.034, l.color); for (let j = 0; j < 5; j++) { const c = q(i * 0.24 - 0.18 + 0.12 * j, a + (up * (j + 0.5)) / 5); x.fillStyle = l.color; x.beginPath(); disc(x, c[0] + 0.024, c[1], 0.015); x.fill(); } }
+        x.restore(); line([[-1, b], [0, b], [1, b]], 0.013);
+        break;
+      }
+      case "lurik": { const n = l.n ?? 9; for (let i = 0; i <= n; i++) { const u = -1 + (2 * i) / n; line([[u, l.s0 ?? 0], [u, 0.35], [u, 0.7], [u, top]], i % 2 ? 0.012 : 0.026, l.color); } break; }
       case "belt": {
         const s = l.s ?? 0.2,
           h = 0.075;

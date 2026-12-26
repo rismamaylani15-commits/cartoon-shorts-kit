@@ -24,7 +24,7 @@ const LOOKS: Record<string, ToonOpts> = {
   crop: { coat: "earth", coatK: 0.8, relief: 0.6 }, glass: { spec: 0.8 }, marking: { relief: 0 }, roof: {}, panel: {}, trim: {}, cloth: { side: THREE.DoubleSide }, door: {}, leaf: { shade: "#3f7d4e" }, lamp: { glow: 0.7 },
 };
 /** straw and roof tiles, drawn (no paint of Material Maker): u along the eaves, v up the slope, metres */
-const COVERS: Record<string, () => ReturnType<typeof paintTex>> = {
+export const COVERS: Record<string, () => ReturnType<typeof paintTex>> = {
   thatch: () => paintTex("city_thatch", 768, 768, [2.6, 2.6], (x, r) => {
     x.fillStyle = "#f1e4c4"; x.fillRect(0, 0, 768, 768); x.lineCap = "round";
     for (let j = 0; j < 4; j++) { for (let i = 0; i < 900; i++) { const X = 768 * r(), Y = 192 * j + 192 * r(), l = 40 + 70 * r(); x.strokeStyle = tone(["#e2cb98", "#fbf3dc", "#c9ae78", "#efdcae"][Math.floor(4 * r())], 0.05 * (r() - 0.5)); x.lineWidth = 2 + 3 * r(); x.beginPath(); x.moveTo(X, Y); x.lineTo(X + 10 * (r() - 0.5), Y + l); x.stroke(); }

@@ -47,10 +47,10 @@ const CARD_V = /* glsl */ `varying vec2 vUv; varying vec3 vWp; void main(){ vUv 
 const CARD_F = /* glsl */ `uniform sampler2D uMap; uniform vec3 uL, uS, uR, uU, uF; uniform vec2 uAway; uniform float uMask, uLamp; varying vec2 vUv; varying vec3 vWp;
 ${LOOK_GLSL}
 ${ENV_GLSL}
-void main(){ vec4 t = texture2D(uMap, vUv); if (t.a < 0.04) discard; if (uMask > 0.5) { gl_FragColor = vec4(vec3(0.0), t.a); return; } vec2 p = vUv * 2.0 - 1.0; vec3 c = t.rgb * mix(uL, uS, smoothstep(-0.1, 0.75, dot(p, uAway)));
+void main(){ vec4 t = texture2D(uMap, vUv); if (t.a < 0.04) discard; if (uMask > 0.5) { gl_FragColor = vec4(vec3(-1.0), t.a); return; } vec2 p = vUv * 2.0 - 1.0; vec3 c = t.rgb * mix(uL, uS, smoothstep(-0.1, 0.75, dot(p, uAway)));
   if (uEnvK > 0.0) { vec3 e = max(envSoft(normalize(uF)), vec3(0.05)); c *= mix(vec3(1.0), e / max(e.r, max(e.g, e.b)), 0.25 * uEnvK); }   // only the tint of the place on that side: a drawing stays flat and bright
   vec3 N = normalize(uR * p.x * 1.5 + uU * p.y * 1.5 + uF); vec3 g = glows(t.rgb, vWp, N) * 0.8;
-  if (uLamp > 0.5) { float m = max(max(g.r, g.g), max(g.b, 1e-3)), ink = smoothstep(0.1, 0.45, dot(t.rgb, vec3(0.3, 0.59, 0.11))); c *= mix(vec3(1.0), g / m, 0.42 * min(1.0, m / 0.45)); c += 1.6 * ink * g * (1.0 - min(c, 1.0)); }   // a white face takes the colour of the fire and keeps its crescent; the ink stays ink
+  if (uLamp > 0.5) { float m = max(max(g.r, g.g), max(g.b, 1e-3)); g *= min(1.0, 0.8 / m); m = min(m, 0.8); float ink = smoothstep(0.1, 0.45, dot(t.rgb, vec3(0.3, 0.59, 0.11))); c *= mix(vec3(1.0), g / m, 0.42 * min(1.0, m / 0.45)); c += 1.6 * ink * g * (1.0 - min(c, 1.0)); }   // a white face takes the colour of the fire and keeps its crescent; the ink stays ink, also a hand's breadth from the lamp (0.8)
   else c += g;
   gl_FragColor = vec4(fogged(c, vWp, 1.0), t.a); }`;
 const ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); // seen by the sun only: the head and the body throw their shadow

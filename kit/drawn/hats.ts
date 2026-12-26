@@ -27,7 +27,11 @@ export type Hat =
   | { t: "turban"; color: string; hair: string; feather?: string }
   | { t: "visor"; color: string }
   | { t: "hair"; style: "tuft" | "crop" | "bald" | "bob" | "side" | "wig" | /** powdered hair of about 1780: combed back, two rolls over each ear, a black bow behind */ "roll"; color: string }
-  | { t: "lamp" };
+  | { t: "lamp" }
+  /** Java: a man's batik head cloth with its pleats over the brow and its knot behind */ | { t: "blangkon"; color: string; motif?: string }
+  /** Java: the king's tall stiff cap with golden ribs, a jewel in front */ | { t: "kuluk"; color: string; trim?: string; jewel?: string }
+  /** Java: a farmer's pointed hat of bamboo */ | { t: "caping"; color?: string }
+  /** a woman's hair drawn back into a bun (Java: sanggul), with flowers in it */ | { t: "bun"; color: string; flower?: string };
 
 /** black straw hat of the navy sailor, boater, bowler and farmer hat: the same drawing with other numbers */
 export const HATS = {
@@ -97,6 +101,12 @@ export const hatBack = (x: Ctx, o: Hat, s: number) => {
     const X = b * (0.3 + 0.22 * Math.abs(s));
     patch(x, () => { x.moveTo(X - 0.09, 0.2); x.quadraticCurveTo(X + b * 0.1, 0.5, X + b * 0.02, 0.8); x.quadraticCurveTo(X - b * 0.1, 0.6, X + 0.09, 0.2); x.closePath(); }, o.color, 0.024);
     for (const q of [-1, 1]) patch(x, () => { x.moveTo(X, 0.27); x.quadraticCurveTo(X + q * 0.12, 0.1, X + q * 0.19, 0.2); x.quadraticCurveTo(X + q * 0.17, 0.36, X, 0.29); x.closePath(); }, "#2c2630", 0.02);
+  }
+  if (o.t === "blangkon") { const X = b * (0.3 + 0.17 * Math.abs(s)); patch(x, () => disc(x, X, -0.12, 0.13, 0.11), mixHex(o.color, "#1a1016", 0.18), 0.024); }
+  if (o.t === "bun") {
+    const X = b * (0.3 + 0.22 * Math.abs(s));
+    patch(x, () => disc(x, X, -0.2, 0.235, 0.2), o.color, 0.028, () => { glint(x, X, -0.2, 0.15, 0.12, PI * 1.1, PI * 1.7, 0.02, "rgba(255,255,255,0.32)"); glint(x, X, -0.2, 0.09, 0.07, 0, PI * 1.6, 0.012, "rgba(0,0,0,0.4)"); });
+    if (o.flower) for (let i = 0; i < 6; i++) { const a = -2.7 + 0.5 * i; patch(x, () => disc(x, X + 0.225 * Math.cos(a), -0.2 + 0.19 * Math.sin(a), 0.036), o.flower!, 0.01); }
   }
   if (o.t === "turban" || (o.t === "hair" && o.style === "bob")) {
     const c = o.t === "turban" ? o.hair : o.color;
@@ -661,6 +671,42 @@ export const drawHat = (x: Ctx, o: Hat, s: number) => {
       );
       break;
     }
+    case "blangkon": {
+      const m = o.motif ?? "#f0d9a4", X = f * 0.16 * side; // the pleats lie over the middle of the brow
+      patch(x, () => { x.moveTo(-0.5, -0.13); x.bezierCurveTo(-0.545, -0.38, -0.34, -0.55, 0, -0.55); x.bezierCurveTo(0.34, -0.55, 0.545, -0.38, 0.5, -0.13); x.quadraticCurveTo(0.3, -0.15, X, -0.31); x.quadraticCurveTo(-0.3, -0.15, -0.5, -0.13); x.closePath(); }, o.color, 0.028, () => {
+        x.strokeStyle = m; x.fillStyle = m; x.lineWidth = 0.011; // kawung: rows of four petals
+        for (let j = 0; j < 4; j++) for (let i = -5; i <= 5; i++) { const a = i * 0.105 + (j % 2) * 0.052, c = -0.19 - 0.1 * j; if (Math.abs(a - X) < 0.075) continue; for (let q = 0; q < 4; q++) { x.save(); x.translate(a, c); x.rotate(PI / 4 + (q * PI) / 2); x.beginPath(); x.ellipse(0.022, 0, 0.018, 0.009, 0, 0, 2 * PI); x.fill(); x.restore(); } }
+        sheen(x, -0.35, -0.6, 0.45, -0.1, 0.2, 0.32);
+        for (let i = -3; i <= 3; i++) { x.strokeStyle = "rgba(25,10,14,0.75)"; x.lineWidth = 0.011; x.beginPath(); x.moveTo(X + 0.012 * i, -0.3); x.quadraticCurveTo(X + 0.034 * i, -0.42, X + 0.022 * i, -0.56); x.stroke(); }
+        x.strokeStyle = mixHex(o.color, "#fff2d0", 0.3); x.lineWidth = 0.02; x.beginPath(); x.moveTo(-0.5, -0.155); x.quadraticCurveTo(-0.3, -0.175, X, -0.335); x.quadraticCurveTo(0.3, -0.175, 0.5, -0.155); x.stroke();
+      });
+      break;
+    }
+    case "kuluk": {
+      const g = o.trim ?? "#f0bf45", X = f * 0.14 * side;
+      patch(x, () => { x.moveTo(-0.43, -0.2); x.lineTo(-0.335, -0.86); x.bezierCurveTo(-0.32, -0.93, 0.32, -0.93, 0.335, -0.86); x.lineTo(0.43, -0.2); x.quadraticCurveTo(0, -0.33, -0.43, -0.2); x.closePath(); }, o.color, 0.03, () => {
+        x.strokeStyle = g; x.lineWidth = 0.02; for (let i = -5; i <= 5; i++) { const u = i / 5.4; x.beginPath(); x.moveTo(0.43 * u, -0.27 + 0.06 * u * u); x.lineTo(0.335 * u, -0.93); x.stroke(); }
+        sheen(x, -0.4, -0.9, 0.42, -0.2, 0.2, 0.34);
+        x.lineWidth = 0.055; x.beginPath(); x.moveTo(-0.45, -0.235); x.quadraticCurveTo(0, -0.365, 0.45, -0.235); x.stroke(); x.lineWidth = 0.05; x.beginPath(); x.moveTo(-0.36, -0.845); x.quadraticCurveTo(0, -0.915, 0.36, -0.845); x.stroke();
+      });
+      patch(x, () => { x.ellipse(0, -0.878, 0.322, 0.05, 0, 0, 2 * PI); }, mixHex(o.color, g, 0.35), 0.018);
+      patch(x, () => { x.moveTo(X - 0.1, -0.36); x.quadraticCurveTo(X - 0.1, -0.52, X, -0.66); x.quadraticCurveTo(X + 0.1, -0.52, X + 0.1, -0.36); x.quadraticCurveTo(X, -0.3, X - 0.1, -0.36); x.closePath(); }, g, 0.016);
+      patch(x, () => disc(x, X, -0.43, 0.045), o.jewel ?? "#d8263c", 0.012, () => { x.fillStyle = "rgba(255,255,255,0.7)"; x.beginPath(); disc(x, X - 0.014, -0.446, 0.013); x.fill(); });
+      break;
+    }
+    case "caping": {
+      const c = o.color ?? "#e2bd74", d = "rgba(110,64,22,0.5)";
+      patch(x, () => { x.moveTo(-0.78, -0.2); x.quadraticCurveTo(-0.4, -0.52, -0.045, -0.86); x.quadraticCurveTo(0, -0.9, 0.045, -0.86); x.quadraticCurveTo(0.4, -0.52, 0.78, -0.2); x.bezierCurveTo(0.6, -0.1, -0.6, -0.1, -0.78, -0.2); x.closePath(); }, c, 0.03, () => {
+        x.strokeStyle = d; x.lineWidth = 0.011; for (let i = -7; i <= 7; i++) { x.beginPath(); x.moveTo(0, -0.88); x.quadraticCurveTo(0.04 * i, -0.5, 0.115 * i, -0.08); x.stroke(); }
+        for (let j = 1; j < 6; j++) { const k = j / 6; x.beginPath(); x.moveTo(-0.78 * k, -0.88 + 0.68 * k); x.quadraticCurveTo(0, -0.88 + 0.8 * k, 0.78 * k, -0.88 + 0.68 * k); x.stroke(); }
+        sheen(x, -0.6, -0.8, 0.7, -0.1, 0.22, 0.34);
+      });
+      break;
+    }
+    case "bun": {
+      patch(x, () => { x.moveTo(-0.5, -0.02); x.bezierCurveTo(-0.57, -0.36, -0.33, -0.55, 0, -0.55); x.bezierCurveTo(0.33, -0.55, 0.57, -0.36, 0.5, -0.02); x.bezierCurveTo(0.4, -0.24, 0.22, -0.3, f * 0.1 * side, -0.335); x.bezierCurveTo(-0.22, -0.3, -0.4, -0.24, -0.5, -0.02); x.closePath(); }, o.color, 0.028, () => { sheen(x, -0.35, -0.6, 0.45, -0.05, 0.2, 0.3); glint(x, 0, -0.1, 0.42, 0.39, PI * 1.15, PI * 1.42, 0.02, "rgba(255,255,255,0.3)"); });
+      break;
+    }
     case "visor": {
       patch(
         x,
@@ -868,6 +914,6 @@ export const drawHat = (x: Ctx, o: Hat, s: number) => {
 };
 /** hats that come down to the brows: the face sits a little lower under them */
 export const hatDrop = (hats: Hat[]) =>
-  hats.some((h) => ["bandana", "knit", "cop", "turban", "kepi", "visor", "flatcap"].includes(h.t) || (h.t === "hair" && h.style === "tuft"))
+  hats.some((h) => ["bandana", "knit", "cop", "turban", "kepi", "visor", "flatcap", "blangkon", "kuluk", "caping"].includes(h.t) || (h.t === "hair" && h.style === "tuft"))
     ? 0.045
     : 0;

@@ -1,0 +1,8 @@
+# The bellows of a Javanese smith (ububan), 1.3 m wide, 2.3 m tall, front to -Y: two hollow tree trunks side by side, a feather piston on a pole in each, two bamboo pipes that meet, a high bench behind for the man who pumps. Parts piston_l and piston_r go up and down
+_w = (0.6, 0.38, 0.22)
+trunks = [pipe(0.24, 0.19, 1.25) | move(x, 0, 0.645) for x in [-0.32, 0.32]] | add(cyl(0.2, 0.1, segs=30, z0=0.03, at=[(-0.32, 0, 0), (0.32, 0, 0)])) | mat("trunk_wood", color=_w)
+hoops = torus(0.245, 0.016, segs=40, rings=8, at=[(x, 0, z) for (x, z) in [(-0.32, 0.18), (-0.32, 1.12), (0.32, 0.18), (0.32, 1.12), (-0.32, 0.65), (0.32, 0.65)]]) | mat("rattan", color=(0.88, 0.7, 0.42))
+pipes = tube([(-0.32, 0.18, 0.16), (-0.24, 0.5, 0.2), (0, 0.8, 0.3)], r=0.05, segs=14) | add(tube([(0.32, 0.18, 0.16), (0.24, 0.5, 0.2), (0, 0.8, 0.3)], r=0.05, segs=14)) | mat("bamboo", color=(0.86, 0.72, 0.4))
+piston_l = cyl(0.022, 1.15, segs=12, z0=0.95, at=(-0.32, 0, 0)) | add(cyl(0.06, 0.09, segs=18, z0=2.05, at=(-0.32, 0, 0))) | add(cone(0.18, 0.1, 0.16, segs=26, z0=1.12, at=(-0.32, 0, 0))) | mat("pole", color=(0.8, 0.58, 0.34))
+piston_r = cyl(0.022, 1.15, segs=12, z0=0.95, at=(0.32, 0, 0)) | add(cyl(0.06, 0.09, segs=18, z0=2.05, at=(0.32, 0, 0))) | add(cone(0.18, 0.1, 0.16, segs=26, z0=1.12, at=(0.32, 0, 0))) | mat("pole", color=(0.8, 0.58, 0.34))
+bench = box(1.3, 0.42, 0.07, z0=1.0, at=(0, -0.56, 0)) | add(box(0.09, 0.09, 1.02, z0=0, at=[(-0.58, -0.7, 0), (0.58, -0.7, 0), (-0.58, -0.42, 0), (0.58, -0.42, 0)])) | add(box(1.2, 0.06, 0.08, at=(0, -0.7, 0.45))) | mat("bench_wood", color=(0.68, 0.44, 0.26))
