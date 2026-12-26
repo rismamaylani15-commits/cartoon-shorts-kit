@@ -19,7 +19,7 @@ Openings: the hole the rock makes in the ship, the painting of a ship, the dial 
 | 46.5-53.4 | Bumi berputar sekali dalam dua puluh empat jam. Jadi, selisih tiga jam berarti dia sudah seperdelapan putaran bumi dari rumah. | One whole turn, all clocks run a day; a slice of 1/8 lights up between house and ship | the captain gapes, then beams | wide, the slice, both, into the watch |
 | 53.6-56.2 | Berminggu-minggu di laut, jamnya cuma meleset lima detik. | The watch on the table, a sign: SELISIH 5 DETIK | experts shocked | dial, the sign |
 | 56.5-58.6 | Para ahli cemberut: "Ah, cuma beruntung!" | They cross their arms, one waves it away; he walks out of the door | sour; determined | close, through the door |
-| 59.1-64.5 | Jadi dia mengadu ke raja. Raja menguji sendiri jam buatannya, dan uangnya akhirnya dibayar. | The king holds the watch to his ear; the experts have to push the chest in, it opens | delighted; ashamed | the hall, the king, the chest, into the gold |
+| 59.1-64.5 | Jadi dia mengadu ke raja. Raja menguji sendiri jam buatannya, dan uangnya akhirnya dibayar. | He complains and points at the experts; the king, who has the watch, holds it to his ear; the experts have to push the chest in, it opens | delighted; ashamed | the hall, the king, the chest, into the gold |
 | 64.7-67.3 | Si tukang kayu pulang, lalu membetulkan satu kursi. | He nails the new leg to the same chair | calm | the chair |
 | 68.1-70.6 | Untuk duduk, sambil menghitung uang. | He sits on it, counts coins, lifts the watch to the lens | grin | close, onto the dial |
 

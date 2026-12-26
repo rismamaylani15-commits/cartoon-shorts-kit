@@ -8,3 +8,7 @@
 7. Dog and cat come from procedural-animals. Snow, fog, smoke and spray move with FastNoiseLite. No `Math.random`.
 8. Spray never covers the lens; no tool crosses a face at the moment of the hit.
 9. Script, captions and signs are in Indonesian. No sound effect that sounds like a voice.
+10. From the reviewer: the dials of house and ship stay upright while the earth turns, and the big watch never covers the ship's clock. Arrow, "3 JAM" and "1/8" come on their words.
+11. The rock touches the hull beside the hole, near the waterline, between two gun ports. Nothing lies in the way of the lens.
+12. The telescope stands in front of both experts and points at the moon; the hands stay on the tube while they pull.
+13. The watch is always somewhere: in his hands, in its box, with the king, on the crate beside the coins. The new leg is crooked until the first blow.

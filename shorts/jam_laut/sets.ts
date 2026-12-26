@@ -28,19 +28,20 @@ export const laut = () => {
 };
 
 // ---------- the committee ----------
-export const TABLE: V3 = [0, 0.78, -1.7], PAINT: V3 = [0, 2.1, -3.36], DOOR = 2.9, SCOPE: V3 = [-2.45, 0, -2.25];
-export interface Sidang { left: THREE.Object3D; right: THREE.Object3D; night: THREE.Object3D; day: THREE.Object3D; picture: THREE.Mesh; fire: ReturnType<typeof blaze>; candles: THREE.Object3D }
+export const TABLE: V3 = [0, 0.78, -1.7], PAINT: V3 = [0, 2.1, -3.36], DOOR = 2.9, SCOPE: V3 = [-2.2, 0, -1.75];
+export interface Sidang { left: THREE.Object3D; right: THREE.Object3D; night: THREE.Object3D; day: THREE.Object3D; picture: THREE.Mesh; fire: ReturnType<typeof blaze>; candles: THREE.Object3D; scope: THREE.Object3D }
 export const sidang = () => {
   const g = new THREE.Group(), left = thing("daun", [DOOR - 0.7, 0, -3.5]), right = thing("daun", [DOOR + 0.7, 0, -3.5]), night = luar(true), day = luar(false), picture = lukisan(), fire = blaze(0.5, 0.3, 0.5, 40, 4), candles = model("chandelier", { px: 2.4 }); right.scale.x = -1;
   for (const p of [night, day]) p.position.set(-2.5, 1.9, -4.5); picture.position.set(PAINT[0], PAINT[1], PAINT[2] + 0.012); fire.position.set(4.72, 0.06, -0.6); candles.position.set(0.2, 3.66, 0.2); candles.scale.setScalar(0.8);
-  g.add(skyDome(), thing("sidang", [0, 0, 0], 0, 1, 2.2), left, right, thing("koridor", [DOOR, 0, -3.62], 0, 1, 2.2), night, day, thing("bingkai", PAINT, 0, 1, 2.6), picture, thing("meja", [TABLE[0], 0, TABLE[2]], 0, 1, 2.6), contact(TABLE[0], TABLE[2], 1.75, 0.032, 0.32, 0.7), thing("teleskop", SCOPE, 0, 1, 2.8), contact(SCOPE[0], SCOPE[2], 0.5, 0.03), fire, candles);
+  const scope = thing("teleskop", SCOPE, -1.1, 1.25, 2.8);
+  g.add(skyDome(), thing("sidang", [0, 0, 0], 0, 1, 2.2), left, right, thing("koridor", [DOOR, 0, -3.62], 0, 1, 2.2), night, day, thing("bingkai", PAINT, 0, 1, 2.6), picture, thing("meja", [TABLE[0], 0, TABLE[2]], 0, 1, 2.6), contact(TABLE[0], TABLE[2], 1.75, 0.032, 0.32, 0.7), scope, contact(SCOPE[0], SCOPE[2], 0.5, 0.03), fire, candles);
   const c = jam(); c.position.set(-4.4, 2.35, 0.6); c.rotation.y = PI / 2; c.scale.setScalar(1.3); c.set(8.4); const lj = thing("dinding", [4.15, 0, -2.75], -0.55, 1, 2.6), f = jam(); f.position.set(0, 1.62, 0.18); f.scale.setScalar(0.92); f.set(8.4); lj.add(f); g.add(c, lj, contact(4.1, -2.75, 0.4));
-  return Object.assign(g, { userData: { left, right, night, day, picture, fire, candles } satisfies Sidang });
+  return Object.assign(g, { userData: { left, right, night, day, picture, fire, candles, scope } satisfies Sidang });
 };
 
 // ---------- inside the watch ----------
 /** the middle of the earth, its radius, the sun, the big watch of home */
-export const EARTH: V3 = [0, 4.4, -1.2], RADIUS = 2, SUN: V3 = [0, 9.25, -1.2], HOME: V3 = [1.72, 6.45, -0.2], HOME_S = 3.1;
+export const EARTH: V3 = [0, 4.4, -1.2], RADIUS = 2, SUN: V3 = [0, 9.25, -1.2], HOME: V3 = [2.0, 8.35, -0.2], HOME_S = 3.1;
 export interface Dalam { spin: THREE.Group; slice: THREE.Object3D; lines: THREE.Object3D; arc: THREE.Object3D; watch: ReturnType<typeof saku>; house: ReturnType<typeof jam>; boat: ReturnType<typeof jam>; sun: THREE.Group; face: ReturnType<typeof muka>; cogs: { m: THREE.Object3D; v: number }[]; rays: THREE.Object3D; boatBody: THREE.Object3D }
 export const dalam = () => {
   const g = new THREE.Group(), spin = new THREE.Group(), slice = thing("irisan", [0, 0, 0], 0, 1, 2.8, { slice_glow: toon({ color: "#ffd23a", glow: 0.55 }) }), lines = thing("garis", [0, 0, 0], 0, 1, 1), arc = thing("busur", [0, 0, 0.5], 0, 1, 2.8), watch = saku(3), house = jam(), boat = jam(), sun = new THREE.Group(), face = muka(1.15, ["senang"]);
