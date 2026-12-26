@@ -329,7 +329,7 @@ flood3.cam = (() => {
 })();
 
 export const SHOTS = [lakeDay, mine, flood3],
-  film = toonFilm({ danau, tambang }, SHOTS),
+  film = toonFilm({ danau, tambang }, SHOTS, { hdri: false }),
   { draw } = film,
   FRAMES = film.frames;
 export const init: typeof film.init = async (gl, url) => {

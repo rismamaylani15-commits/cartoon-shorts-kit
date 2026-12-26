@@ -248,5 +248,5 @@ const pintu: Shot = {
   },
 };
 
-export const SHOTS = [kandang, padang, kepalaS, uji, pintu] as Shot[], film = toonFilm({ ladang, sabana, kepala, lapangan, malam } as Record<string, () => THREE.Group>, SHOTS), { draw, drawShot } = film, FRAMES = film.frames;
+export const SHOTS = [kandang, padang, kepalaS, uji, pintu] as Shot[], film = toonFilm({ ladang, sabana, kepala, lapangan, malam } as Record<string, () => THREE.Group>, SHOTS, { hdri: false }), { draw, drawShot } = film, FRAMES = film.frames;
 export const init: typeof film.init = async (gl, url) => { await loadReal(url, ["cow", "cow_far", "lion"]); await film.init(gl, url); };

@@ -247,5 +247,5 @@ const a14 = at(14);
 const awal = shot(14, "ladang", SIANG, [0, 1, 0], 9, [a14(82.15, [0.06, 1.64, 6.9], [0.02, 1.42, 0], 60), a14(END, ...FRAME0)], opener(14, END), (g, set) => openerPlay(g, set, END), { enter: 0.3 });
 
 export const SHOTS = [hook, kampung, sel, jamuan, tolak, minta, tandus, tanam, malam, bawah, kebun, bunga, paceklik, nisan, awal];
-export const film = toonFilm<Place>({ ladang, desa, penjara, aula, tanah, makam }, SHOTS), { draw, drawShot } = film, FRAMES = film.frames;
+export const film = toonFilm<Place>({ ladang, desa, penjara, aula, tanah, makam }, SHOTS, { hdri: false }), { draw, drawShot } = film, FRAMES = film.frames;
 export const init = async (gl: THREE.WebGLRenderer, url: (p: string) => string) => { await loadReal(url, ["pig"]); await film.init(gl, url); /* the paints first: the towns wear them */ await Promise.all([loadCity(url, "countryside"), loadCity(url, "oldtown")]); bakeCrowd(gl, CROWD); };

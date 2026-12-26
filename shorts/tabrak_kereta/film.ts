@@ -411,7 +411,7 @@ const again: Shot<"padang" | "ketel"> = {
 };
 
 export const SHOTS = [hook, show, inside, why, again],
-  film = toonFilm<"padang" | "ketel">({ padang, ketel }, SHOTS),
+  film = toonFilm<"padang" | "ketel">({ padang, ketel }, SHOTS, { hdri: false }),
   { draw, drawShot } = film,
   FRAMES = film.frames;
 export const init: typeof film.init = async (gl, url) => {

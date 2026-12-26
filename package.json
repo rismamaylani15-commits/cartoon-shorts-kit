@@ -36,6 +36,7 @@
     "test:perform": "esbuild kit/drawn/perform.test.ts --bundle --platform=node --outfile=out/perform.test.cjs --log-level=error && node out/perform.test.cjs",
     "test:camera": "esbuild kit/camera/moves.test.ts --bundle --platform=node --outfile=out/camera.test.cjs --log-level=error && node out/camera.test.cjs",
     "test:shape": "esbuild kit/drawn/shape.test.ts --bundle --platform=node --outfile=out/shape.test.cjs --log-level=error && node out/shape.test.cjs",
+    "test:hdri": "esbuild kit/toon/hdri.test.ts --bundle --platform=node --outfile=out/hdri.test.cjs --log-level=error && node out/hdri.test.cjs",
     "test:coat": "esbuild kit/toon/coat.test.ts --bundle --platform=node --outfile=out/coat.test.cjs --log-level=error && node out/coat.test.cjs",
     "test:animals:real": "esbuild kit/toon/real_animals.test.ts --bundle --platform=node --outfile=out/real_animals.test.cjs --log-level=error && node out/real_animals.test.cjs",
     "test:animals": "esbuild kit/toon/animals.test.ts --bundle --platform=node --outfile=out/animals.test.cjs --log-level=error && node out/animals.test.cjs",

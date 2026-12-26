@@ -5,7 +5,7 @@ import json, math, os, sys, urllib.request
 import numpy as np
 from PIL import Image
 
-NAMES = ["ballroom", "castle_zavelstein_cellar", "fireplace", "kloofendal_43d_clear_puresky", "dikhololo_night"]
+NAMES = ["ballroom", "castle_zavelstein_cellar", "fireplace", "kloofendal_43d_clear_puresky", "dikhololo_night", "belfast_sunset_puresky", "small_empty_room_1"]
 URL, W, H = "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/%s_1k.hdr", 512, 256
 LUM = np.array([0.2126, 0.7152, 0.0722])
 

@@ -12,7 +12,7 @@ export { FPS };
 export const WIDTH = 1080,
   HEIGHT = 1920,
   SHOTS = [contest, workshopShot, blows, inside, burst],
-  film = toonFilm({ hall, shop: workshop, deep }, SHOTS),
+  film = toonFilm({ hall, shop: workshop, deep }, SHOTS, { hdri: false }),
   { init, draw, drawShot } = film,
   FRAMES = film.frames;
 /** every word of the voice on its frame; a word too short to read shares the screen with the next one */

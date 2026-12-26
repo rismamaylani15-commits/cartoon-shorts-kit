@@ -1,6 +1,6 @@
 // KIT · TOON LOOK. The light and the materials of the painted cartoon look: every colour is painted, the light only tints it.
 // Measured on the reference (references/toon_look.md): one warm key, a cool violet shade on curved things, brown cast shadows, no tone
-// mapping. A look may name an HDRI (hdri.ts): soft light and reflections of a real place. Colours are read and written in sRGB as they are: what you paint is the pixel you get.
+// mapping. Every look names an HDRI (hdri.ts): soft light and reflections of a real place. Colours are read and written in sRGB as they are: what you paint is the pixel you get.
 //   setLook(mixLook(DAY, DUSK, k));                     // every frame: shared by every toon material, sky, sea and rock
 //   const m = toon({ map: deckTex() }), g = metal("steel");
 import * as THREE from "three";
@@ -39,6 +39,7 @@ export interface Look {
   character: { light: string; shade: string; rim?: string; ink: string }; // tint of the skin and clothes, their shaded side, and the glowing rim of a low sun
 }
 export const DAY: Look = {
+  hdri: "kloofendal_43d_clear_puresky",
   sun: [-0.45, 0.8, 0.42],
   lit: "#ffffff",
   shade: "#8c7f9c",
@@ -61,6 +62,7 @@ export const DAY: Look = {
   character: { light: "#ffffff", shade: "#ffffff", ink: "#2b1a20" },
 };
 export const DUSK: Look = {
+  hdri: "belfast_sunset_puresky",
   sun: [0.72, 0.42, 0.5],
   lit: "#dda6aa",
   shade: "#7a5884",
@@ -83,10 +85,11 @@ export const DUSK: Look = {
   character: { light: "#dd9888", shade: "#ae746d", rim: "#f58a1c", ink: "#2b1216" },
 };
 /** below deck: warm lamp light, no sky */
-export const CABIN: Look = { ...DAY, sun: [-0.35, 0.85, 0.5], lit: "#fff2e4", shade: "#a8806e", cast: "#b48a84", fog: "#7d4a28", fogD: [9, 30] };
+export const CABIN: Look = { ...DAY, hdri: "castle_zavelstein_cellar", sun: [-0.35, 0.85, 0.5], lit: "#fff2e4", shade: "#a8806e", cast: "#b48a84", fog: "#7d4a28", fogD: [9, 30] };
 /** in front of an open furnace: orange everywhere */
 export const EMBER: Look = {
   ...CABIN,
+  hdri: "fireplace",
   lit: "#ffc58a",
   shade: "#a8492c",
   cast: "#a84a28",
@@ -97,6 +100,8 @@ export const EMBER: Look = {
 /** blue night inside: warm lamp light comes from glows, light characters stay readable */
 export const NIGHT: Look = {
   ...CABIN,
+  hdri: "dikhololo_night",
+  hdriK: 0.7,
   sun: [0.4, 0.75, 0.55],
   lit: "#565c90",
   shade: "#17226e",
@@ -117,6 +122,8 @@ export const NIGHT: Look = {
 /** a pale room with hard sun through a window (light the patches with a sun that passes through real openings) */
 export const ROOM: Look = {
   ...DAY,
+  hdri: "small_empty_room_1",
+  hdriK: 0.7,
   sun: [0.62, 0.62, 0.48],
   lit: "#fff4dc",
   shade: "#8f93b4",

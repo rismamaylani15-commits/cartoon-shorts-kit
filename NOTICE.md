@@ -34,6 +34,8 @@ The script downloads them from Poly Haven's own file server, `https://dl.polyhav
 | Fireplace (HDRI, 1k; reduced by `tools/hdri/build.py` and included) | https://polyhaven.com/a/fireplace | `public/hdri/fireplace.jpg`, `public/hdri/index.json` |
 | Kloofendal 43d Clear (Pure Sky) (HDRI, 1k; reduced by `tools/hdri/build.py` and included) | https://polyhaven.com/a/kloofendal_43d_clear_puresky | `public/hdri/kloofendal_43d_clear_puresky.jpg`, `public/hdri/index.json` |
 | Dikhololo Night (HDRI, 1k; reduced by `tools/hdri/build.py` and included) | https://polyhaven.com/a/dikhololo_night | `public/hdri/dikhololo_night.jpg`, `public/hdri/index.json` |
+| Belfast Sunset (Pure Sky) (HDRI, 1k; reduced by `tools/hdri/build.py` and included) | https://polyhaven.com/a/belfast_sunset_puresky | `public/hdri/belfast_sunset_puresky.jpg`, `public/hdri/index.json` |
+| Small Empty Room 1 (HDRI, 1k; reduced by `tools/hdri/build.py` and included) | https://polyhaven.com/a/small_empty_room_1 | `public/hdri/small_empty_room_1.jpg`, `public/hdri/index.json` |
 
 ## Assets made for this kit (included, MIT like the code)
 - `public/mat/`: painted materials exported from our own node graphs (`tools/materials/`) with **Material Maker** (MIT, Rodolphe Suescun and contributors, https://github.com/RodZill4/material-maker).

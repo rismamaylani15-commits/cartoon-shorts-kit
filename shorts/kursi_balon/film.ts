@@ -332,7 +332,7 @@ const town: Shot = {
 };
 
 export const SHOTS = [yard, why, high, town] as Shot<"halaman" | "udara" | "atas" | "kota">[],
-  film = toonFilm({ halaman, udara, atas, kota }, SHOTS),
+  film = toonFilm({ halaman, udara, atas, kota }, SHOTS, { hdri: false }),
   { draw, drawShot } = film,
   FRAMES = film.frames;
 export const init: typeof film.init = async (gl, url) => {

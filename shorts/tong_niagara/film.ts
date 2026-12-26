@@ -497,7 +497,7 @@ const again: Shot<Place> = {
 };
 
 export const SHOTS = [hook, school, catFalls, back, jettyShot, river, underShot, caveShot, rocks, grave, again],
-  film = toonFilm<Place>({ niagara, dalam }, SHOTS),
+  film = toonFilm<Place>({ niagara, dalam }, SHOTS, { hdri: false }),
   { draw, drawShot } = film,
   FRAMES = film.frames;
 export const init: typeof film.init = async (gl, url) => { await Promise.all([loadVehicles(url, ["steamer"]), loadReal(url, ["cat"])]); await film.init(gl, url); bakeCrowd(gl, FOLK); };

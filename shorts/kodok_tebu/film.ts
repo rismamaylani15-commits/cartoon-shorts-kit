@@ -404,5 +404,5 @@ const c9 = at(8), again: Shot<Place> = shot(8, "kebun", MORNING, [0, 0.7, -3], 8
   who(8, DIA, { seed: 3, idle: 0.6, keys: keys(8, [{ t: 0, ...OFFER, handR: [0.18, 1.12, 0.5], elbowR: [1, -0.7, 0.2], handL: [-0.5, 0.8, 0.45], face: F("lid", "line", [0.3, 0.6], 0.1, 0.05) }, { t: 67.18, k: 2.2, handR: [0.5, 1.95, 0.25], elbowR: [1, -0.2, 0], face: F("shine", "grin", [0, 0.1], 0, 0.15), head: { dy: 0.04, tilt: 0 } }, { t: 67.72, k: 1.6, ...OFFER }]) }),
 ], (g) => hiring(g, (s) => s - END), { enter: 0.3 });
 
-export const SHOTS = [hook, under1, sick, beach, yard, under2, field, west, again], film = toonFilm<Place>({ kebun, tanah, barat, hawaii }, SHOTS), { draw, drawShot } = film, FRAMES = film.frames;
+export const SHOTS = [hook, under1, sick, beach, yard, under2, field, west, again], film = toonFilm<Place>({ kebun, tanah, barat, hawaii }, SHOTS, { hdri: false }), { draw, drawShot } = film, FRAMES = film.frames;
 export const init: typeof film.init = async (gl, url) => { await Promise.all([loadReal(url, ["toad", "rat"]), loadAnimals(url, ["toad_hop", "toad_idle"])]); await film.init(gl, url); };
