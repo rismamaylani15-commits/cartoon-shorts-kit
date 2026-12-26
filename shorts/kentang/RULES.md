@@ -15,4 +15,8 @@ Invented: the words of the people, the looks of everybody (no portrait was used)
 4. Nobody looks like a person of an earlier short, the king neither.
 5. One flying take, swoop camera, no hard cut. No hole in the world. Nobody pops in or out on screen. The head bounces on every blink.
 6. The narration is never sped up or trimmed. No sentence on screen, only signs of the world (the board at the field, the name on the tomb).
-7. Whoever sits really sits: the nobles on their chairs, the king on his throne.
+7. Whoever sits really sits: the nobles on their chairs, the king on his throne. [checks.ts]
+8. The take: no cut, every flight ends at its opening, at most 130 px per frame, 0.42 m or more from every head, no head under the captions for more than 0.25 s, never in the ground,
+   and the last picture is the first one. [checks.ts]
+9. Every named thing moves on its word (about 45 moments, from the soldiers' salute to the potato on the tomb). [checks.ts]
+10. The potato that is cut is four quarters from the first cut on; the shoots come out of its real eyes.

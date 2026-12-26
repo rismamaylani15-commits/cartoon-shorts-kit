@@ -47,10 +47,10 @@ export const blossom = (k = 1) => {
   const G = new THREE.ShapeGeometry(s, 10), head = new THREE.Group(); for (let i = 0; i < 5; i++) head.add(mesh(G, petal, [0, 0, 0.002 * i], [0, 0, (i / 5) * 2 * PI])); head.add(mesh(new THREE.ConeGeometry(0.018, 0.04, 14).rotateX(PI / 2), toon({ color: "#ffc22e" }), [0, 0, 0.02])); head.position.y = 0.17; g.add(head);
   for (const q of [-1, 1]) { const l = mesh(G, stalk, [0, 0.05, 0], [0, 0, q * 1.1]); l.scale.set(0.7, 0.9, 1); g.add(l); } inkAll(g, { px: 1.8, edges: false }); g.scale.setScalar(k); return g;
 };
-/** the twenty dishes on the long table (its top at y, its length along Z), candles between them: gives back the flames' places */
+/** the twenty dishes on the long table (its top at y, its length along Z), candles between them: gives back the flames' places, and the dishes that have a silver cover */
 export const dinner = (y: number, z0: number, z1: number) => {
-  const g = new THREE.Group(), kinds = ["dish_mash", "dish_roast", "dish_soup", "dish_roast", "dish_mash"], n = 10, F: V3[] = [];
-  for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const m = put(model(i === 2 || i === 7 ? "dish_tower" : kinds[(i * 2 + (s > 0 ? 3 : 0)) % 5], M), [s * (i === 2 || i === 7 ? 0.24 : 0.3), y, z0 + ((z1 - z0) * (i + 0.5)) / n], s * 0.3 + i); m.scale.setScalar(i === 2 || i === 7 ? 0.78 : 0.92); g.add(m); }
+  const g = new THREE.Group(), kinds = ["dish_mash", "dish_roast", "dish_soup", "dish_roast", "dish_mash"], n = 10, F: V3[] = [], D: V3[] = [];
+  for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const m = put(model(i === 2 || i === 7 ? "dish_tower" : kinds[(i * 2 + (s > 0 ? 3 : 0)) % 5], M), [s * (i === 2 || i === 7 ? 0.24 : 0.3), y, z0 + ((z1 - z0) * (i + 0.5)) / n], s * 0.3 + i); m.scale.setScalar(i === 2 || i === 7 ? 0.78 : 0.92); g.add(m); if (i !== 2 && i !== 7) D.push([m.position.x, y, m.position.z]); }
   for (const i of [0, 1, 2]) { const p: V3 = [0, y, z0 + ((z1 - z0) * (i + 0.45)) / 3], c = put(model("candelabra", { ...M, mats: { flame: toon({ color: "#ffd35a", glow: 1 }) } }), p, 0.4); c.scale.setScalar(1.15); g.add(c); F.push([p[0], y + 0.65, p[2]]); }
-  return Object.assign(g, { F });
+  return Object.assign(g, { F, D });
 };
