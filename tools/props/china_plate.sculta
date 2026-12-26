@@ -1,0 +1,3 @@
+# A blue and white plate, 0.42 m wide, that hangs on a wall: its back at y = 0, its face to -Y, its middle at the origin
+dish = revolve([(0, 0.0), (0.12, 0.0), (0.15, 0.018), (0.208, 0.034), (0.21, 0.04), (0.146, 0.027), (0.116, 0.011), (0, 0.011)], segs=44) | rot(90, 0, 0) | mat("china_dish", color=(0.98, 0.98, 1.0), roughness=0.2)
+line = torus(0.207, 0.0045, segs=48, rings=6, at=(0, 0, 0.037)) | rot(90, 0, 0) | mat("cobalt", color=(0.16, 0.32, 0.68), roughness=0.25)

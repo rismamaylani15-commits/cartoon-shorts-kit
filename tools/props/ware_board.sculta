@@ -1,0 +1,6 @@
+# A long board with white cups and tea pots on it, as the men carry it on a shoulder: 1.5 m along X, its underside at the origin
+board_ = box(1.5, 0.24, 0.03, z0=0) | bevel(all, 0.006) | mat("plank", color=(0.72, 0.5, 0.32))
+_cup = revolve([(0, 0), (0.03, 0), (0.034, 0.01), (0.056, 0.05), (0.064, 0.095), (0.058, 0.095), (0.05, 0.05), (0, 0.02)], segs=26)
+_pot = revolve([(0, 0), (0.05, 0), (0.09, 0.04), (0.098, 0.08), (0.08, 0.125), (0.05, 0.145), (0.012, 0.155), (0.018, 0.175), (0, 0.185)], segs=28)
+ware = [_cup | move(-0.62 + 0.31 * k, 0.05 - 0.1 * (k % 2), 0.03) for k in range(5)] | add([_pot | move(-0.465 + 0.31 * k, 0.0, 0.03) for k in range(4)]) | mat("china", color=(0.99, 0.98, 0.96), roughness=0.2)
+grips = [tube(bezier([(0.09, 0, 0.12), (0.15, 0, 0.13), (0.15, 0, 0.05), (0.09, 0, 0.05)], segs=12), r=0.009) | move(-0.465 + 0.31 * k, 0, 0.03) for k in range(4)] | mat("china", color=(0.99, 0.98, 0.96), roughness=0.2)

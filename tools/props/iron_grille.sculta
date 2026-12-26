@@ -1,0 +1,4 @@
+# A fixed panel of iron bars beside the gate, 1.2 m wide, 2.9 m tall, front to -Y; panels stand side by side
+bars = cyl(0.018, 2.8, segs=14, z0=0.05, at=[(-0.5 + 0.2 * i, 0, 0) for i in range(6)]) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+rails = box(1.2, 0.06, 0.07, at=[(0, 0, 0.05), (0, 0, 0.78), (0, 0, 1.55), (0, 0, 2.265), (0, 0, 2.86)]) | bevel(all, 0.008) | mat("iron", color=(0.24, 0.26, 0.33), metallic=1)
+rivets = sphere(0.018, segs=12, rings=8, at=[(-0.5 + 0.2 * i, -0.032, 0.78) for i in range(6)] + [(-0.5 + 0.2 * i, -0.032, 1.55) for i in range(6)] + [(-0.5 + 0.2 * i, -0.032, 2.265) for i in range(6)]) | mat("steel", color=(0.62, 0.65, 0.72), metallic=1)

@@ -1,0 +1,4 @@
+# A low tub of clay, 0.62 m wide, 0.52 m tall with its heap: "heap_paste" takes the colour of the clay
+staves = [box(0.15, 0.034, 0.3, z0=0.02) | move(0, -0.285, 0) | rot(0, 0, 30 * k) for k in range(12)] | mat("stave_wood", color=(0.68, 0.46, 0.3))
+hoops = pipe(0.312, 0.296, 0.035, at=[(0, 0, 0.09), (0, 0, 0.25)], segs=48) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+heap = revolve([(0, 0.06), (0.27, 0.06), (0.275, 0.27), (0.24, 0.32), (0.17, 0.38), (0.14, 0.45), (0.07, 0.5), (0, 0.52)], segs=26) | add(sphere(0.09, segs=16, rings=10, at=[(0.12, -0.1, 0.36), (-0.13, 0.06, 0.39), (0.02, 0.15, 0.37)])) | mat("heap_paste", color=(0.9, 0.88, 0.84))

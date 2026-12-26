@@ -249,6 +249,50 @@ const flat = (f: string, u: Record<string, { value: unknown }>, add = true) => {
   Object.assign(m.uniforms, U);
   return m;
 };
+/** a drawn fire, w x h m, its foot at the origin: tongues that lick and sway, in layers (dark rim, red, orange, yellow, pale heart), bits of flame that tear off and rise. It always turns its face to the
+ * camera, upright. n = tongues (1 = a candle). at(t, k): k = how high it burns, 0 = out */
+export const fire = (w = 1, h = 1, o: { n?: number; seed?: number } = {}) => {
+  const n = Math.max(1, Math.min(9, o.n ?? 5)), m = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0),
+    new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, defines: { N: n },
+      uniforms: { uT: { value: 0 }, uK: { value: 1 }, uS: { value: o.seed ?? 1 }, uWH: { value: new THREE.Vector2(w, h) } },
+      vertexShader: /* glsl */ `uniform vec2 uWH; varying vec2 v; void main(){ v = vec2(position.x * 1.5, position.y * 1.35 - 0.06); vec3 c = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; float s = length(modelMatrix[0].xyz); vec3 r = normalize(cross(vec3(0.0, 1.0, 0.0), cameraPosition - c)); vec3 p = c + s * (r * v.x * uWH.x + vec3(0.0, v.y * uWH.y, 0.0)); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
+      fragmentShader: /* glsl */ `uniform float uT, uK, uS; uniform vec2 uWH; varying vec2 v;
+  float h1(float x){ return fract(sin(x * 91.7 + uS * 13.1) * 4375.85); }
+  float smx(float a, float b, float k){ float q = clamp(0.5 + 0.5 * (a - b) / k, 0.0, 1.0); return mix(b, a, q) + k * q * (1.0 - q); }
+  // one tongue: foot at x0, wide low belly, a tip that whips; > 0 inside, 1 in its middle, and less towards the tip so that the pale heart stays low
+  float lick(vec2 p, float x0, float w, float h, float ph, float sp){ float y = p.y / h; if (y > 1.0 || y < -0.12) return -1.0; float a = max(y, 0.0); float c = x0 + w * (0.42 * a * sin(4.2 * a - uT * sp + ph) + 0.34 * a * a * sin(8.0 * a - uT * sp * 1.7 + 2.0 * ph)); float hw = w * 0.86 * pow(y + 0.13, 0.42) * pow(1.0 - a, 0.92); return 1.0 - abs(p.x - c) / max(hw, 1e-4) - 0.62 * a; }
+  void main(){
+    float r = uWH.x / uWH.y, f = -1.0; vec2 p = vec2(v.x * r, v.y / max(uK, 0.02));                      // in heights of the fire
+    for (int i = 0; i < N; i++) { float fi = float(i), u = N > 1 ? fi / float(N - 1) - 0.5 : 0.0, a = h1(fi + 1.0), b = h1(fi + 7.0); float tall = N > 1 ? (1.0 - 1.15 * u * u - 0.34 * a * step(0.5, mod(fi, 2.0))) : 1.0, beat = 0.88 + 0.12 * sin(uT * (6.5 + 3.0 * b) + 6.28 * a);
+      f = smx(f, lick(p, u * r * 0.78, N > 1 ? r * (0.30 + 0.16 * b) * (1.0 + 1.6 / float(N)) : r * 0.62, tall * beat, 6.28 * b, 6.5 + 3.5 * a), 0.1); }
+    if (N > 1) { f = smx(f, 1.0 - length(vec2(p.x / (0.56 * r), (p.y - 0.03) / 0.2)), 0.16);
+      for (int i = 0; i < 4; i++) { float fi = float(i), u = fract(uT * (0.75 + 0.3 * h1(fi + 20.0)) + h1(fi + 30.0)), x = r * (0.62 * (h1(fi + 40.0) - 0.5) + 0.12 * sin(uT * 5.0 + fi * 2.0)); f = max(f, lick(p - vec2(x, 0.62 + 0.62 * u), 0.0, r * 0.13 * (1.0 - u) * step(0.12, u), 0.17 * (1.0 - 0.6 * u), fi, 8.0) * 0.6); } }
+    float e = fwidth(f) + 1e-4; if (f < -e || uK < 0.02) discard;
+    vec3 c = vec3(0.62, 0.17, 0.06); c = mix(c, vec3(0.98, 0.33, 0.10), smoothstep(0.075 - e, 0.075 + e, f)); c = mix(c, vec3(1.0, 0.56, 0.13), smoothstep(0.27 - e, 0.27 + e, f)); c = mix(c, vec3(1.0, 0.81, 0.27), smoothstep(0.5 - e, 0.5 + e, f)); c = mix(c, vec3(1.0, 0.965, 0.77), smoothstep(0.76 - e, 0.76 + e, f));
+    gl_FragColor = vec4(c, smoothstep(-e, e, f)); }`,
+    }),
+  );
+  m.frustumCulled = false; m.renderOrder = 3; m.userData.noInk = m.userData.noAO = true;
+  return Object.assign(m, { at: (t: number, k = 1) => { m.visible = k > 0.02; (m.material as THREE.ShaderMaterial).uniforms.uT.value = t + 10 * (o.seed ?? 1); (m.material as THREE.ShaderMaterial).uniforms.uK.value = k; } });
+};
+/** drawn fire on every candle of a model of Sculta (its parts painted "flame"): the modelled flames go, a living one stands on each wick */
+export const candles = <T extends THREE.Object3D>(o: T, k = 1.7) => {
+  const L: ReturnType<typeof fire>[] = [];
+  o.updateMatrixWorld(true);
+  const inv = o.matrixWorld.clone().invert();
+  o.traverse((q) => {
+    const me = q as THREE.Mesh;
+    if (!me.isMesh || me.userData.paint !== "flame") return;
+    me.visible = false;
+    const P = me.geometry.attributes.position, M = inv.clone().multiply(me.matrixWorld), v = new THREE.Vector3(), B: THREE.Box3[] = [];
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); const b = B.find((x) => Math.hypot((x.min.x + x.max.x) / 2 - v.x, (x.min.z + x.max.z) / 2 - v.z) < 0.05); if (b) b.expandByPoint(v); else B.push(new THREE.Box3(v.clone(), v.clone())); }
+    B.forEach((b, i) => { const h = (b.max.y - b.min.y) * k, f = fire(h * 0.5, h, { n: 1, seed: i + 1 }); f.position.set((b.min.x + b.max.x) / 2, b.min.y - 0.004, (b.min.z + b.max.z) / 2); L.push(f); });
+  });
+  if (L.length) o.add(...L);
+  return Object.assign(o, { burn: (t: number, on = 1) => L.forEach((f) => f.at(t, on)) });
+};
 /** a warm soft glow that faces the camera (lamp, match, open fire) */
 export const halo = (color = "#ffb347", size = 1, strength = 0.8) => {
   const m = new THREE.Mesh(

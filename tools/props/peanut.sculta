@@ -1,0 +1,2 @@
+# Half a roasted peanut, 0.016 m long, for the pan of brittle (used 1.6 times as big)
+nut = sphere(0.0062, segs=16, rings=12) | scale(1.25, 1, 0.8) | move(-0.0035, 0, 0.0045) | add(sphere(0.0056, segs=16, rings=12) | scale(1.2, 1, 0.8) | move(0.0042, 0, 0.0043)) | mat("nut", color=(0.87, 0.62, 0.34))

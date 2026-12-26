@@ -1,0 +1,8 @@
+# Round gilt table with a marble top, 0.9 m wide, 0.66 m tall, origin on the floor
+_g = (0.95, 0.72, 0.2)
+top = cyl(0.44, 0.045, segs=56, z0=0.615) | mat("palace_wall", color=(0.97, 0.94, 0.9))
+rim = torus(0.445, 0.024, segs=60, rings=12, at=(0, 0, 0.635)) | add(cyl(0.38, 0.08, segs=48, z0=0.535)) | mat("gold", color=_g, metallic=1)
+beads = sphere(0.02, segs=10, rings=8, at=(0, -0.385, 0.57)) | radial(28) | mat("gold", color=(0.84, 0.58, 0.14), metallic=1)
+legs = tube([(0, -0.34, 0.56), (0, -0.37, 0.46), (0, -0.3, 0.3), (0, -0.24, 0.16), (0, -0.33, 0.04)], r=0.028) | add(sphere(0.045, segs=14, rings=10, at=[(0, -0.36, 0.5), (0, -0.33, 0.045)])) | radial(4) | rot(0, 0, 45) | mat("gold", color=_g, metallic=1)
+urn = revolve([(0, 0.36), (0.03, 0.34), (0.03, 0.31), (0.09, 0.27), (0.1, 0.22), (0.06, 0.16), (0.05, 0.13), (0, 0.13)], segs=30) | mat("gold", color=(0.84, 0.58, 0.14), metallic=1)
+stretcher = tube([(0, -0.25, 0.17), (0, -0.12, 0.21), (0, 0, 0.17)], r=0.018) | radial(4) | rot(0, 0, 45) | mat("gold", color=_g, metallic=1)

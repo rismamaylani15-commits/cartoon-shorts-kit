@@ -1,0 +1,4 @@
+# A gaoler's key, 0.24 m long, its bow at the origin, the bit towards +X, flat to the front
+bow = torus(0.042, 0.009, segs=30, rings=10) | rot(90, 0, 0) | move(-0.042, 0, 0) | mat("iron", color=(0.36, 0.38, 0.46), metallic=1)
+stem = cyl(0.0095, 0.19, segs=16, axis=x, at=(0.095, 0, 0)) | add(cyl(0.017, 0.018, segs=16, axis=x, at=[(0.01, 0, 0), (0.03, 0, 0)])) | mat("iron", color=(0.36, 0.38, 0.46), metallic=1)
+bit = box(0.042, 0.012, 0.058, at=(0.165, 0, -0.03)) | cut(box(0.01, 0.03, 0.026, at=(0.165, 0, -0.05))) | mat("iron", color=(0.36, 0.38, 0.46), metallic=1)
