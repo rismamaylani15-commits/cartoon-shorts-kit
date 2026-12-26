@@ -25,3 +25,4 @@
 8. One flying take, swoop camera, no hard cut. No hole in the world. Nobody pops in or out on screen. The head bounces on every blink. The camera never moves the picture faster than 130 px per frame, keeps 0.42 m from
    every head, never hides a head behind the captions, and goes through the bars in the middle between two of them. The last picture is the first. [checks.ts; `npm run holes`]
 9. The narration is never sped up or trimmed. No sentence on screen, only signs of the world. What a word names is seen on that word, within 0.1 s. [checks.ts]
+10. No thing appears in a hand or changes its shape between two frames: it is picked up from its place, comes from behind a back, or is the same pot before and after it fails. [checks.ts]

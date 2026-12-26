@@ -83,6 +83,7 @@ const room = SHOTS.filter((s) => s.set === "porselen" && s.actors.length > 1);
 ok(room.length >= 2 && room.every((s) => [0.1, s.len / 2, s.len - 0.1].every((t) => JAGA.every(([x, , z]) => s.actors.some((a) => { const q = poseOf(a, t, [0, 1.5, 5]); return Math.hypot(q.hips[0] / 2 - x, q.hips[2] / 2 - z) < 0.25; })))), "two guards stand left and right of the settee in every picture of the king's room");
 ok(JAGA[0][0] < SOFA[0] - 1 && JAGA[1][0] > SOFA[0] + 1 && API > 2 && !/model\("(grand_)?throne/.test(src.sets), "the settee is between them and there is no throne");
 // fire is drawn by the kit, never cones
+ok(["a", "b", "bad", "bowl", "sh8"].every((n) => src.film.includes(`take(${n}, `)) && (src.film.match(/"pot_whole"/g) ?? []).length === 2, "what a hand holds comes from its place; every failed pot has the shape of the whole one");
 ok(/fire\(w \* /.test(src.sets) && !/ConeGeometry/.test(src.sets), "every fire is the drawn fire of the kit");
 
 // whoever sits really sits: his seat on the seat, his thighs over it, as long as he is there
