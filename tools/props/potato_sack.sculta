@@ -1,0 +1,6 @@
+# An open sack of potatoes, 0.5 m wide, 0.62 m high: burlap with folds, the brim rolled down, potatoes on top
+def sr(t) = 0.2 + 0.055 * sin(pi * min(1, t * 1.05)) + 0.02 * t
+sack = loft([(0.5 * k / 9, [(sr(k / 9) * (1 + 0.04 * sin(5 * a * pi / 20 + k * 0.6)) * cos(a * pi / 20), sr(k / 9) * (1 + 0.04 * sin(5 * a * pi / 20 + k * 0.6)) * sin(a * pi / 20)) for a in range(40)]) for k in range(10)]) | smooth(70) | mat("burlap", color=(0.84, 0.68, 0.43))
+brim = torus(0.215, 0.034, segs=44, rings=12, at=(0, 0, 0.5)) | mat("burlap", color=(0.78, 0.61, 0.37))
+_b = sphere(0.062, segs=20, rings=14) | scale(1.25, 0.95, 0.88)
+potatoes = [_b | rot(0, 10 * sin(k * 3), 50 * k) | move(0.115 * cos(k * pi / 3), 0.115 * sin(k * pi / 3), 0.525) for k in range(6)] | add(_b | rot(0, 0, 20) | move(0.01, 0, 0.575)) | add(_b | rot(0, 12, 110) | move(-0.06, -0.05, 0.6)) | add(_b | rot(0, -8, 60) | move(0.07, 0.04, 0.6)) | mat("potato_skin", color=(0.8, 0.57, 0.3))

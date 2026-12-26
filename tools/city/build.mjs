@@ -22,6 +22,15 @@ const TOWNS = {
     sizes: { town: { maxFloors: 3, mainStreet: 0, districts: { downtown: 0, farmland: 1, industrial: 0, park: 0 }, landmarks: { church: 2, townHall: 0, waterTower: 0 } } }, buildings: { houseFloors: 3, sideGap: 0, floorHeight: { house: 2.7 }, houseWidth: [7.5, 10], houseDepth: [9, 13], chimneys: 0.9 }, districts: { styles: { residential: { blockSize: 62, lotArea: 190, lotWidth: 8.5, setback: 0.4, coverage: 0.97, floors: [2, 3] } } },
     architectures: { temperate: { houseMaterials: { plaster: 9, stone: 1, brick: 0, wood: 0 }, houseRoofs: { gable: 8, hip: 2, skillion: 0 }, roofMaterials: { tile: 7, slate: 1, shingle: 1 }, pitch: [1.5, 2.0], wings: 0.15, balconies: 0, airConditioners: 0 } },
   } },
+  // the countryside of old Europe (1780): a dense hamlet with its church on dirt lanes, stone and half-timbered houses with shutters under thatch and tiles, garden walls, hedges, hay, wells, and the patchwork of fields of a worldgen farm round it.
+  // No asphalt, no lamps, no signs. crops: seed and radius of the farm whose fields are laid out here; origin: x, z and turn (degrees) of the place that becomes the origin, the lane runs from there along -Z to the church;
+  // green: half width and depth of the empty village green there; open: x, z, radius of a meadow without field or tree, room for a film's own plot
+  countryside: { size: "hamlet", seed: 11, near: 105, far: 260, roofs: true, rural: true, crops: { seed: 7, radius: 230 }, origin: [-56.5, 68.3, -20.5], green: [22.5, 15.5], open: [-130, -14, 48], options: {
+    sizes: { hamlet: { radius: [120, 130], arms: 3, surfaces: { primary: "dirt", secondary: "dirt", minor: "dirt" }, landmarks: { church: 1, townHall: 0, waterTower: 0 }, districts: { downtown: 0, farmland: 0.95, industrial: 0, park: 0 }, roads: { primary: { width: 7, branchSpacing: 34, branchChance: 1 }, secondary: { width: 5.5, branchSpacing: 40, branchChance: 1 } }, styles: { residential: { blockSize: 0, lotArea: 250, lotWidth: 11, setback: 2.6, coverage: 1, floors: [1, 2] } } } },
+    roadside: { junctionClearance: 4, margin: 0.6 },
+    buildings: { sideGap: 0.6, floorHeight: { house: 2.8 }, houseWidth: [8, 11], houseDepth: [6.5, 8.5], chimneys: 1 },
+    architectures: { temperate: { houseMaterials: { plaster: 5, stone: 5, brick: 0, wood: 0.6 }, houseRoofs: { gable: 8, hip: 3, skillion: 0 }, roofMaterials: { thatch: 7, tile: 3, slate: 0, shingle: 0 }, pitch: [1.05, 1.4], overhang: 0.6, wings: 0.25, balconies: 0, airConditioners: 0 } },
+  } },
 };
 const COMMIT = "625146f", ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../.."), SRC = path.join(ROOT, "out/worldgen_city"), OUT = path.join(ROOT, "public/city");
 const git = (...a) => execFileSync("git", ["-C", SRC, ...a], { stdio: ["ignore", "pipe", "inherit"] }), src = (p) => path.join(SRC, "packages", p, "src");
@@ -53,6 +62,8 @@ const PART = { 1: ["cement", "#b8b0a4"], 2: ["glass", "#8fb4c8"], 3: ["brick", "
 const ROAD = { 0: ["asphalt", "flagstone", "dirt_road", "dirt_road"], 1: ["concrete"], 2: ["kerb"], 3: ["cement"] };
 /** width of a bay and its window: width, height, sill */
 const BAY = { tower: [1.6, 1.42, 2.3, 0.5], block: [3.1, 1.35, 1.65, 0.9], house: [3.4, 1.05, 1.35, 0.95], shed: [7, 4.5, 1.1, 4.6] };
+/** the crops of the countryside: height of the stand, width of a row, how deep the furrows between them are, the tones */
+const CROPS = { wheat: [0.62, 1.5, 0.16, ["#e6bc52", "#dcae44", "#edc967"]], fallow: [0.05, 1.1, 0.17, ["#a9744c", "#b5825a", "#9c6a48"]], pasture: [0.03, 0, 0, ["#8fbf4f", "#9ccb5a"]] };
 const DOORS = ["#a5392e", "#2f6a5c", "#34567f", "#7a4a2c", "#c98a2b"], AWNINGS = ["#cf4438", "#2f7f73", "#e0a32a", "#3f6fa8", "#7d3f62"];
 const TILE = 60; // the mesh is cut in squares, so what lies behind the camera is not drawn
 
@@ -66,8 +77,10 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
   // the main street: a crossing-free stretch of a big road with the most buildings close to it; it becomes the X axis
   const mids = G.edges.map((e) => { const [a, b] = [G.nodes[e.a], G.nodes[e.b]], x = (a.x + b.x) / 2, z = (a.z + b.z) / 2; return { e, x, z, a, b, L: Math.hypot(a.x - b.x, a.z - b.z) }; });
   const score = (m) => (m.e.type === "minor" ? 0.4 : 1) * Math.min(m.L, 60) * plan.buildings.reduce((s, b) => s + (Math.hypot(b.center[0] - m.x, b.center[1] - m.z) < 45 ? (b.shops ? 3 : 1) : 0), 0.01);
-  const M = mids.reduce((p, m) => (score(m) > score(p) ? m : p)), ang = Math.atan2(M.b.z - M.a.z, M.b.x - M.a.x), cs = Math.cos(ang), sn = Math.sin(ang);
-  const turn = (x, z) => [x * cs + z * sn, -x * sn + z * cs], at = (x, z) => turn(x - M.x, z - M.z);
+  const M = mids.reduce((p, m) => (score(m) > score(p) ? m : p)), [OX, OZ, OA] = T.origin ?? [0, 0, 0], ang = Math.atan2(M.b.z - M.a.z, M.b.x - M.a.x) - (OA * Math.PI) / 180, cs = Math.cos(ang), sn = Math.sin(ang);
+  const turn = (x, z) => [x * cs + z * sn, -x * sn + z * cs], cO = Math.cos((OA * Math.PI) / 180), sO = Math.sin((OA * Math.PI) / 180), off = [OX * cO - OZ * sO, OX * sO + OZ * cO], at = (x, z) => { const q = turn(x - M.x, z - M.z); return [q[0] - off[0], q[1] - off[1]]; };
+  const onGreen = (x, z, m = 1) => !!T.green && Math.hypot(x / T.green[0], (z + 1.5) / T.green[1]) < m;
+  if (T.green) plan.buildings = plan.buildings.filter((b) => !b.parts.some((p) => p.tiers[0].polygon.some((q) => onGreen(...at(...q)))));
 
   const sets = new Map();
   /** a flat piece: corners in order, seen from its front; c = colour, uv in metres */
@@ -92,9 +105,10 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
     const [bx, bz] = at(...b.center), d = Math.hypot(bx, bz);
     if (d > T.far) continue;
     shown++;
-    const far = d > T.near, r = b.seed, [mat, tones] = WALLS[b.material], wall = hex(pick(tones, rand(r, 1))), flat = b.parts[0].roof === "flat", roof = hex(pick(ROOFS[b.parts[0].roof === "sawtooth" ? "metal" : flat ? "concrete" : b.roofMaterial], rand(r, 2)));
+    const far = d > T.near, r = b.seed, [mat, tones] = WALLS[b.material], wall = hex(pick(tones, rand(r, 1))), flat = b.parts[0].roof === "flat", roof = hex(pick(T.rural && b.roofMaterial === "thatch" && !flat ? ["#c9a660", "#b8a07a", "#d0b67e", "#a8957a"] : ROOFS[b.parts[0].roof === "sawtooth" ? "metal" : flat ? "concrete" : b.roofMaterial], rand(r, 2)));
     const m = C.buildingGeometry(b, [0, 0], { wall: WHITE, roof: WHITE, overhang: o.architectures[plan.architecture].overhang, parapet: b.style === "house" ? 0 : 0.9 });
     const E = b.entrance, [ex, ez] = at(E.x, E.z), [nx, nz] = turn(E.nx, E.nz), door = b.style === "tower" || b.shops ? 1.9 : 1.05, trim = hex(b.material === "glass" ? "#44586c" : pick(["#fbf4e4", "#fbf4e4", "#5a4032", "#e8dcc4"], rand(r, 3))), glass = hex(pick(["#41607a", "#4b6d84", "#38536e"], rand(r, 4)));
+    const timber = hex(pick(["#6b4a35", "#5a3f30", "#7a5a40"], rand(r, 9))), shut = hex(pick(["#6d8fa8", "#7f9a6c", "#a5574a", "#8d7a5e", "#5f7f86", "#c0a878"], rand(r, 10)));
     const flatCap = far && !T.roofs;
     each(flatCap ? m.simpleWalls : m.walls, 0, 0, (P, uv) => face(mat, far, P, wall, uv));
     // the windows of every upright wall: its quads come as four corners with metres along and up the wall in their uv
@@ -106,6 +120,21 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
       const place = (a, y, out) => [p0[0] + U[0] * a + N[0] * out, b.base - RISE + y, p0[1] + U[1] * a + N[1] * out], s = U[0] * N[1] - U[1] * N[0] > 0 ? 1 : -1;
       const pane = (mt, a, y, w, h, out, c) => face(mt, far, [place(a - (s * w) / 2, y, out), place(a + (s * w) / 2, y, out), place(a + (s * w) / 2, y + h, out), place(a - (s * w) / 2, y + h, out)], c);
       const bays = Math.floor(len / bay), side = (len - bays * bay) / 2, street = N[0] * nx + N[1] * nz > 0.9 && Math.abs((ex - p0[0]) * N[0] + (ez - p0[1]) * N[1]) < 0.6, da = (ex - p0[0]) * U[0] + (ez - p0[1]) * U[1];
+      const old = T.rural && !far && b.style === "house";
+      if (old) { // a foot of field stones; on plaster the timber frame: beams, posts, a brace in both corners of every storey
+        const B = (x, y, w, h, d = 0.07) => block("wood", false, place(x, y, 0), U, N, w, h, d, timber), lean = (x0, x1, y0, y1) => face("wood", false, [place(x0 - s * 0.09, y0, 0.05), place(x0 + s * 0.09, y0, 0.05), place(x1 + s * 0.09, y1, 0.05), place(x1 - s * 0.09, y1, 0.05)], timber);
+        if (low < 0.4) block("stone", false, place(len / 2, low - 0.15, 0), U, N, len + 0.1, 0.62, 0.09, hex("#b5ab9f"));
+        if (mat === "wall" && rand(r, 8) < 0.85) {
+          B(len / 2, top - 0.2, len, 0.2);
+          for (let k = 0; k * fh < top - 1; k++) {
+            const y0 = Math.max(low, k * fh + (k ? 0 : 0.45)), y1 = Math.min(top, (k + 1) * fh);
+            if (y1 - y0 < 1.2) continue;
+            B(len / 2, y0, len, 0.2, 0.09);
+            for (let i = 0; i <= bays; i++) B(Math.min(len - 0.1, Math.max(0.1, i === 0 ? 0 : i === bays ? len : side + i * bay)), y0, 0.2, y1 - y0);
+            lean(0.15, Math.min(1.05, side + bay / 2 - w0 / 2 - 0.65), y0 + 0.2, y1 - 0.15); lean(len - 0.15, len - Math.min(1.05, side + bay / 2 - w0 / 2 - 0.65), y0 + 0.2, y1 - 0.15);
+          }
+        }
+      }
       for (let k = Math.max(0, Math.ceil(low / fh - 0.05)); (k + 1) * fh <= top + 0.2; k++) {
         const shop = b.shops && k === 0, w = shop ? bay * 0.86 : w0, h = shop ? fh * 0.68 : Math.min(h0, fh - 0.75), sill = shop ? 0.35 : b.style === "shed" ? Math.min(sill0, top - h - 0.4) : sill0, y0 = (n) => n * fh + sill;
         if (b.style === "tower" && !shop && y0(k) + h < top - 0.1) { // a band of glass for each storey, cut by the uprights below
@@ -123,6 +152,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
           if (shop) continue;
           pane("trim", a, y, 0.07, h, 0.12, trim); pane("trim", a, y + h * 0.55, w, 0.07, 0.12, trim);
           block("cement", far, place(a, y - 0.2, 0), U, N, w + 0.34, 0.1, 0.2, trim);
+          if (old) for (const q of [-1, 1]) { const x = a + q * (w / 2 + 0.36); block("wood", false, place(x, y - 0.05, 0), U, N, 0.52, h + 0.1, 0.1, shut); for (const j of [0.18, 0.76]) block("wood", false, place(x, y + h * j, 0), U, N, 0.52, 0.1, 0.14, shut.map((v) => v * 0.8)); }
         }
         if (shop && !far && street) { // a sign board and an awning along the front
           const c = hex(pick(AWNINGS, rand(r, 5))), y = fh * 0.68 + 0.42, n = Math.max(2, Math.round(len / 0.55));
@@ -132,7 +162,12 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
       }
       if (b.style === "tower" && !far) for (let i = 0, y = Math.max(low, b.shops ? fh : 0) + 0.1; i <= bays; i++) if (top - y > 1) pane("trim", side + i * bay, y, 0.16, top - y - 0.05, 0.14, trim);
     }
-    each(flatCap ? m.simpleRoofs : m.roofs, 0, 0, (P, uv, i, A2) => { const p = Math.round(A2.facade[4 * i]); if (!p) face("roof", far, P, roof); else face(PART[p][0], far, P, hex(PART[p][1]), uv); });
+    const cover = T.rural && !flat ? (b.roofMaterial === "thatch" ? "thatch" : "tiles") : "roof";
+    if (T.rural) for (const q of b.parts) if (q.roof === "gable" && q.rect) { // a roll of straw or tiles along the ridge
+      const u = turn(...q.rect.axis), n = [-u[1], u[0]], [x, z] = at(...q.rect.center), y = b.base - RISE + q.tiers.at(-1).top + q.roofHeight;
+      block(cover, far, [x - n[0] * 0.3, y - 0.2, z - n[1] * 0.3], u, n, 2 * q.rect.halfLength + 1.2, 0.36, 0.6, roof.map((v) => v * 0.86));
+    }
+    each(flatCap ? m.simpleRoofs : m.roofs, 0, 0, (P, uv, i, A2) => { const p = Math.round(A2.facade[4 * i]); if (!p) face(cover, far, P, roof, uv); else face(PART[p][0], far, P, hex(PART[p][1]), uv); });
     if (far) continue;
     const u = [-nz, nx], y = b.base - RISE + 0.02, H = Math.min(2.15, b.floorHeight - 0.4), foot = (a, h, out) => [ex + u[0] * a + nx * out, y + h, ez + u[1] * a + nz * out], dc = hex(pick(DOORS, rand(r, 6)));
     block("trim", far, foot(0, 0, 0), u, [nx, nz], door + 0.26, H + 0.13, 0.08, trim);
@@ -172,26 +207,79 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
     else if (hw > 3.4) for (let a = Math.floor(v0 / 6) * 6; a < v1; a += 6) stripe(-0.08, 0.08, Math.max(v0, a), Math.min(v1, a + 3), hw > 5 ? YELLOW : LINE);
   }
   // street furniture (lamps, hydrants, benches, bins, bus stops) where the detail is
-  const PROP = { paint: "prop_trim", steel: "prop_panel", plastic: "prop_trim", cable: "prop_trim", wood: "prop_wood", concrete: "prop_cement", stone: "prop_cement", glass: "prop_glass", lamp: "prop_lamp", foliage: "prop_leaf", hay: "prop_trim", adobe: "prop_wall", soil: "prop_trim" };
+  const PROP = { paint: "prop_trim", steel: "prop_panel", plastic: "prop_trim", cable: "prop_trim", wood: "prop_wood", concrete: "prop_cement", stone: T.rural ? "prop_stone" : "prop_cement", glass: "prop_glass", lamp: "prop_lamp", foliage: "prop_leaf", hay: "prop_trim", adobe: "prop_wall", soil: "prop_trim" };
   const flatWorld = { height: () => 0, sample: (x, z, s) => Object.assign(s, { elevation: 0, waterLevel: NaN }) }, data = C.cityData(plan, o.roads), { enabled, seed: ps, ...deco } = o.props, count = {};
-  const furniture = C.decorateRoads(data.roads, { frame: flatWorld }, { ...deco, streetLights: { ...deco.streetLights, spacing: 28 }, benches: { spacing: 60 }, bins: { spacing: 50 }, seed: ps ?? o.seed }, { frame: flatWorld, lots: data.lots });
-  for (const q of furniture) {
-    const [x, z] = at(q.x, q.z);
-    if (Math.hypot(x, z) > T.near) continue;
+  const furniture = T.rural ? [] : C.decorateRoads(data.roads, { frame: flatWorld }, { ...deco, streetLights: { ...deco.streetLights, spacing: 28 }, benches: { spacing: 60 }, bins: { spacing: 50 }, seed: ps ?? o.seed }, { frame: flatWorld, lots: data.lots });
+  /** a prop of the generator, standing at X, Z (our axes), turned by yaw */
+  const stand = (q, X, Z, yaw) => {
     count[q.kind] = (count[q.kind] ?? 0) + 1;
-    const here = new THREE.Matrix4().makeRotationY(q.yaw).setPosition(q.x, q.y, q.z);
+    const here = new THREE.Matrix4().makeRotationY(yaw).setPosition(X, q.y - RISE, Z);
     for (const p of C.buildProp(q).parts) {
       const g = C.shapeData(p.shape), M4 = here.clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(...p.p), new THREE.Quaternion(...p.q), new THREE.Vector3(...p.s))), P = [];
-      for (let i = 0; i < g.position.length; i += 3) { const v = new THREE.Vector3().fromArray(g.position, i).applyMatrix4(M4), [X, Z] = at(v.x, v.z); P.push([X, v.y - RISE, Z]); }
+      for (let i = 0; i < g.position.length; i += 3) { const v = new THREE.Vector3().fromArray(g.position, i).applyMatrix4(M4); P.push([v.x, v.y, v.z]); }
       for (let i = 0; i < g.index.length; i += 3) face(PROP[p.material], false, [0, 1, 2].map((j) => P[g.index[i + j]]), p.color);
     }
+  };
+  for (const q of furniture) { const [x, z] = at(q.x, q.z); if (Math.hypot(x, z) <= T.near) stand(q, x, z, q.yaw + ang); }
+
+
+  // the fields of the countryside: planned by the generator's farm, laid out where no house, garden or lane is
+  const fields = [];
+  if (T.crops) {
+    const fo = C.resolveCityOptions({ size: "farmstead", seed: T.crops.seed, radius: T.crops.radius, architecture: "temperate", climate: { temperature: 11, moisture: 0.5 }, farm: { yard: [20, 20], fieldSize: [34, 78], fieldMinArea: 500, fieldGap: 5, hayBales: [0, 0], crops: { corn: { weight: 0 }, wheat: { weight: 1 }, fallow: { weight: 0.6 }, pasture: { weight: 0.7 } } } });
+    const farm = C.runToEnd(C.planCity(() => ({ height: 0, waterLevel: NaN }), fo, null)).farm, taken = [...plan.lots.filter((l) => l.polygon).map((l) => l.polygon.map((q) => at(...q))), ...plan.buildings.map((b) => b.parts[0].tiers[0].polygon.map((q) => at(...q)))], lanes = plan.profiles.flatMap((p) => p.points.map((q) => at(q[0], q[2])));
+    const within = (P, x, z) => P.reduce((s, a, i) => { const b = P[(i + 1) % P.length]; return (a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0] ? !s : s; }, false), gap = (P, x, z) => P.reduce((s, a, i) => { const b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = Math.min(1, Math.max(0, ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / l / l)); return Math.min(s, Math.hypot(a[0] + (b[0] - a[0]) * k - x, a[1] + (b[1] - a[1]) * k - z)); }, 99);
+    const clip = (P, n, d) => { const o = []; P.forEach((a, i) => { const b = P[(i + 1) % P.length], u = a[0] * n[0] + a[1] * n[1] - d, v = b[0] * n[0] + b[1] * n[1] - d; if (u <= 0) o.push(a); if (u * v < 0) { const k = u / (u - v); o.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]); } }); return o; };
+    for (const F of farm.fields) {
+      const P = F.polygon.map((q) => at(q[0] + M.x, q[1] + M.z)), c = P.reduce((s, q) => [s[0] + q[0] / P.length, s[1] + q[1] / P.length], [0, 0]);
+      if (Math.hypot(...c) > T.far) continue;
+      if (T.open && (within(P, T.open[0], T.open[1]) || gap(P, T.open[0], T.open[1]) < T.open[2])) continue;
+      if (lanes.some((q) => within(P, ...q) || gap(P, ...q) < 4.5) || taken.some((L) => L.some((q) => within(P, ...q)) || P.some((q) => within(L, ...q)))) continue;
+      const [tall, row, deep, tones] = CROPS[F.crop], col = hex(pick(tones, rand(F.id, 3))), y = -RISE + tall, u = turn(...F.rows), n = [-u[1], u[0]], D = P.map((q) => q[0] * n[0] + q[1] * n[1]), d0 = Math.min(...D), d1 = Math.max(...D);
+      const up = (Q, h) => { const A = Q.reduce((s, a, i) => { const b = Q[(i + 1) % Q.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0), R2 = A > 0 ? [...Q].reverse() : Q; return R2.map((q) => [q[0], h(q), q[1]]); };
+      if (!row) face("crop", false, up(P, () => y), col);
+      else for (let d = d0, i = 0; d < d1; d += row, i++) for (const s of [0, 1]) { // two slopes make a ridge
+        const a = d + (s * row) / 2, b = a + row / 2, Q = clip(clip(P, n, b), [-n[0], -n[1]], -a); if (Q.length < 3) continue;
+        face("crop", false, up(Q, (q) => { const k = (q[0] * n[0] + q[1] * n[1] - a) / (row / 2); return y - deep * (s ? k : 1 - k); }), col.map((v) => v * (s ? 0.93 : 1)));
+      }
+      if (tall > 0.3) P.forEach((a, i) => { const b = P[(i + 1) % P.length], e = [b[0] - a[0], b[1] - a[1]], out = e[1] * (c[0] - a[0]) - e[0] * (c[1] - a[1]) > 0, [p, q] = out ? [b, a] : [a, b]; face("crop", false, [[p[0], -RISE - 0.1, p[1]], [q[0], -RISE - 0.1, q[1]], [q[0], y - deep, q[1]], [p[0], y - deep, p[1]]], col.map((v) => v * 0.8)); });
+      fields.push({ crop: F.crop, pts: P.map((q) => q.map((v) => +v.toFixed(2))) });
+      if (F.crop === "pasture" && Math.hypot(...c) < 130) P.forEach((a, i) => { const b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.floor(l / 3); for (let j = 0; j < k; j++) { const t = (j + 0.5) / k; if (i || j !== k >> 1) stand({ kind: "fence", variant: "rail", length: l / k, seed: 100 * F.id + 10 * i + j, y: 0 }, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, -Math.atan2(b[1] - a[1], b[0] - a[0])); } });
+    }
   }
+
+  // the yards of the countryside: a wall, a fence or a hedge along the lane with a gap at the door, walls between neighbours, hay, two wells
+  const bushes = [], yards = [];
+  if (T.rural) plan.buildings.forEach((b, i) => {
+    const l = plan.lots[b.lot], r = b.seed;
+    if (!l?.polygon || l.front === undefined || Math.hypot(...at(...b.center)) > T.near + 15) return;
+    const P = l.polygon.map((q) => at(...q)), n = P.length, door = at(b.entrance.x, b.entrance.z), way = (a, c, kind, gate) => {
+      const L = Math.hypot(c[0] - a[0], c[1] - a[1]), u = [(c[0] - a[0]) / L, (c[1] - a[1]) / L], k = Math.max(1, Math.round(L / 2.3));
+      for (let j = 0; j < k; j++) {
+        const t = ((j + 0.5) * L) / k, x = a[0] + u[0] * t, z = a[1] + u[1] * t;
+        if (onGreen(x, z, 1.04)) continue;
+        if (gate && Math.abs((door[0] - x) * u[0] + (door[1] - z) * u[1]) < L / k / 2 + 0.8) continue;
+        if (kind === "hedge") for (const e of [-0.3, 0.3]) bushes.push([x + u[0] * e * 2, z + u[1] * e * 2, 1.15 + 0.5 * rand(x, e)].map((v) => +v.toFixed(2)));
+        else stand({ kind: "fence", variant: kind, length: L / k + 0.05, seed: i * 40 + j, y: 0 }, x, z, -Math.atan2(u[1], u[0]));
+      }
+    };
+    const f = l.front, near = Math.hypot(...door) < 40, kind = rand(r, 11) < 0.45 ? "stone" : rand(r, 12) < 0.45 ? "hedge" : near ? (rand(r, 13) < 0.5 ? "picket" : "rail") : "stone", mid = (q, c, k) => [q[0] + (c[0] - q[0]) * k, q[1] + (c[1] - q[1]) * k];
+    way(P[f], P[(f + 1) % n], kind, true);
+    if (rand(r, 14) < 0.7) way(P[(f + 1) % n], mid(P[(f + 1) % n], P[(f + 2) % n], 0.96), rand(r, 15) < 0.5 ? "stone" : "hedge");
+    const back = mid(P[(f + 2) % n], P[(f + 3) % n], 0.5), here = mid(back, at(...b.center), 0.22);
+    if (rand(r, 16) < 0.2) for (let j = 0; j < 3; j++) stand({ kind: "hay-bale", variant: "round", seed: i + j, y: 0 }, here[0] + 1.7 * (j - 1), here[1] + 0.4 * j, 0.5 * j);
+    else if (rand(r, 16) < 0.26) stand({ kind: "well", variant: "stone", seed: i, y: 0 }, here[0], here[1], r * 6);
+    else { // a kitchen garden behind the house: x, z of its middle, its turn, width and depth
+      const w = Math.hypot(P[(f + 1) % n][0] - P[f][0], P[(f + 1) % n][1] - P[f][1]) - 2.4, deep = Math.hypot(back[0] - door[0], back[1] - door[1]) - 9.6, m = mid(back, mid(P[f], P[(f + 1) % n], 0.5), (0.8 + deep / 2) / Math.hypot(back[0] - (P[f][0] + P[(f + 1) % n][0]) / 2, back[1] - (P[f][1] + P[(f + 1) % n][1]) / 2));
+      if (deep > 2.2 && !onGreen(...m, 1.25)) yards.push([...m, -Math.atan2(P[(f + 1) % n][1] - P[f][1], P[(f + 1) % n][0] - P[f][0]), w, deep].map((v) => +v.toFixed(2)));
+    }
+  });
 
   // where trees may stand: the yards, and the kerb of the paved centre. [x, z, height]
   const trees = [], boxes = plan.buildings.map((b) => b.parts[0].tiers[0].polygon.map((q) => at(...q))), cross = G.nodes.map((n) => at(n.x, n.z));
   const toWall = (x, z) => boxes.reduce((s, P) => (Math.hypot(P[0][0] - x, P[0][1] - z) > 60 ? s : Math.min(s, ...P.map((a, i) => { const b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = Math.min(1, Math.max(0, ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / l / l)); return Math.hypot(a[0] + (b[0] - a[0]) * k - x, a[1] + (b[1] - a[1]) * k - z); }))), 99);
   const inside = (P, x, z) => P.reduce((s, a, i) => { const b = P[(i + 1) % P.length]; return (a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0] ? !s : s; }, false), paved = new Set(plan.buildings.filter((b) => b.shops || b.style === "tower" || b.style === "shed").map((b) => plan.lots[b.lot]?.block));
-  const plant = (x, z, h, gap) => { if (Math.hypot(x, z) < T.far && !trees.some((t) => Math.hypot(t[0] - x, t[1] - z) < 5) && toWall(x, z) > gap && !boxes.some((P) => inside(P, x, z))) trees.push([x, z, h].map((v) => +v.toFixed(2))); };
+  const plant = (x, z, h, gap) => { if (Math.hypot(x, z) < T.far && !onGreen(x, z, 1.1) && !trees.some((t) => Math.hypot(t[0] - x, t[1] - z) < 5) && toWall(x, z) > gap && !boxes.some((P) => inside(P, x, z))) trees.push([x, z, h].map((v) => +v.toFixed(2))); };
   plan.blocks.forEach((k) => { // the yards
     if (paved.has(k.id)) return;
     const P = k.polygon.map((q) => at(...q)), x = P.map((q) => q[0]), z = P.map((q) => q[1]), x0 = Math.min(...x), z0 = Math.min(...z), w = Math.max(...x) - x0, d = Math.max(...z) - z0;
@@ -206,10 +294,10 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
     }
   });
 
-  if (name === "village") for (let i = 0; i < 260; i++) { // a village has no closed blocks: trees all round, clear of the roads
+  if (name === "village" || T.rural) for (let i = 0; i < 260; i++) { // a village has no closed blocks: trees all round, clear of the roads and fields
     const R0 = T.far * Math.sqrt(rand(i, 3)), A0 = 6.283 * rand(i, 8), x = R0 * Math.cos(A0), z = R0 * Math.sin(A0);
     const free = mids.every((m) => { const [a, b] = [at(m.a.x, m.a.z), at(m.b.x, m.b.z)], l = m.L || 1, k = Math.min(1, Math.max(0, ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / l / l)); return Math.hypot(a[0] + (b[0] - a[0]) * k - x, a[1] + (b[1] - a[1]) * k - z) > m.e.width / 2 + m.e.sidewalk + 2.5; });
-    if (free) plant(x, z, 5 + 5 * rand(i, 1), 3.5);
+    if (free && !(T.open && Math.hypot(x - T.open[0], z - T.open[1]) < T.open[2]) && !fields.some((f) => inside(f.pts, x, z))) plant(x, z, 5 + 5 * rand(i, 1), 3.5);
   }
   // paved ground between the buildings of the centre
   for (const k of plan.blocks) {
@@ -229,7 +317,8 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
       used.add(next.x.id); line = line.concat(next.w.slice(1)); node = next.x.a === node ? next.x.b : next.x.a;
     }
   };
-  const lines = [M, ...mids.filter((m) => Math.hypot(...at(m.x, m.z)) < T.near).sort((a, b) => b.e.width - a.e.width || b.L - a.L)].flatMap(({ e }) => {
+  const away = (m) => { const [a, b] = [at(m.a.x, m.a.z), at(m.b.x, m.b.z)], l = m.L || 1, k = Math.min(1, Math.max(0, -(a[0] * (b[0] - a[0]) + a[1] * (b[1] - a[1])) / l / l)); return Math.hypot(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k); };
+  const first = T.origin ? mids.reduce((p, m) => (away(m) < away(p) ? m : p)) : M, lines = [first, ...mids.filter((m) => Math.hypot(...at(m.x, m.z)) < T.near).sort((a, b) => b.e.width - a.e.width || b.L - a.L)].flatMap(({ e }) => {
     if (used.has(e.id)) return [];
     const back = follow(e, e.b), ahead = follow(e, e.a); // both start with this road: its far half is kept once
     return [{ width: e.width, sidewalk: e.sidewalk, pts: [...back.slice(way(e, e.b).length - 1).reverse(), ...ahead.slice(1)].map((p) => p.map((x) => +x.toFixed(2))) }];
@@ -238,7 +327,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
   const g = new THREE.Group(), mats = new Map();
   let tris = 0;
   for (const [k, s] of sets) {
-    const [mat, tile] = k.split("|"), q = new THREE.BufferGeometry(), plain = !/^(far_)?(brick|cabin_wall|asphalt|flagstone|dirt_road|concrete)$/.test(mat); tris += s.p.length / 9;
+    const [mat, tile] = k.split("|"), q = new THREE.BufferGeometry(), plain = !/^(far_)?(brick|cabin_wall|asphalt|flagstone|dirt_road|concrete|thatch|tiles)$/.test(mat); tris += s.p.length / 9;
     q.setAttribute("position", new THREE.Float32BufferAttribute(s.p.map((x) => Math.round(x * 1000) / 1000), 3)); q.setAttribute("color", new THREE.BufferAttribute(new Uint8Array(s.c), 3, true));
     if (!plain) q.setAttribute("uv", new THREE.Float32BufferAttribute(s.uv, 2));
     if (!mats.has(mat)) mats.set(mat, Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true }), { name: mat }));
@@ -247,7 +336,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
   fs.mkdirSync(OUT, { recursive: true });
   const glb = Buffer.from(await new GLTFExporter().parseAsync(g, { binary: true })), file = path.join(OUT, "index.json"), index = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
   fs.writeFileSync(path.join(OUT, name + ".glb"), glb);
-  index[name] = { near: T.near, far: T.far, ground: -RISE, streets: lines, doors, trees };
+  index[name] = { near: T.near, far: T.far, ground: -RISE, streets: lines, doors, trees, ...(T.crops && { houses: shown, fields, bushes, yards }) };
   fs.writeFileSync(file, JSON.stringify(index) + "\n");
   console.log(`${name}: ${shown} buildings, ${lines.length} streets (main ${lines[0].width} m wide), ${trees.length} trees, ${JSON.stringify(count)}, ${sets.size} meshes, ${Math.round(tris / 1000)}k triangles, ${(glb.length / 1e6).toFixed(1)} MB, materials ${[...mats.keys()].join(" ")}`);
 }

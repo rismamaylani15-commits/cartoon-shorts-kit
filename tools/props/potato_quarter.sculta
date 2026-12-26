@@ -1,0 +1,6 @@
+# A quarter of a potato, cut twice along its length: two pale faces (to -Y and up), an eye with a short sprout on the skin; middle of the potato at the origin
+_body = loft([(0.15 * (k / 17 - 0.5), [(0.05 * pow(max(0.0001, sin(pi * k / 17)), 0.52) * (1 + 0.1 * sin(4.2 * k / 17 + 0.6)) * (1 + 0.07 * sin(2 * a * pi / 14 + 3 * k / 17) + 0.05 * sin(3 * a * pi / 14 - 5 * k / 17 + 1) + 0.03 * sin(5 * a * pi / 14 + 9 * k / 17)) * cos(a * pi / 14), 0.86 * 0.05 * pow(max(0.0001, sin(pi * k / 17)), 0.52) * (1 + 0.1 * sin(4.2 * k / 17 + 0.6)) * (1 + 0.07 * sin(2 * a * pi / 14 + 3 * k / 17) + 0.05 * sin(3 * a * pi / 14 - 5 * k / 17 + 1) + 0.03 * sin(5 * a * pi / 14 + 9 * k / 17)) * sin(a * pi / 14)) for a in range(28)]) for k in range(18)]) | rot(0, 90, 0) | smooth(80)
+_q = _body | cut(box(0.3, 0.2, 0.2, at=(0, 0, 0.1))) | cut(box(0.3, 0.2, 0.2, at=(0, -0.1, 0)))
+skin = _q | mat("potato_skin", color=(0.8, 0.57, 0.3))
+flesh = (_body | scale(0.95, 0.93, 0.93) | cut(box(0.3, 0.2, 0.2, at=(0, 0, 0.1023))) | cut(box(0.3, 0.2, 0.2, at=(0, -0.1023, 0))) | move(0, 0, 0)) | mat("potato_flesh", color=(0.99, 0.9, 0.6))
+sprout = tube([(0.02, 0.036, -0.026), (0.022, 0.056, -0.022), (0.02, 0.066, -0.004), (0.018, 0.068, 0.016)], r=0.0055) | add(sphere(0.009, segs=14, rings=10, at=(0.018, 0.068, 0.02))) | mat("sprout_green", color=(0.72, 0.84, 0.42))

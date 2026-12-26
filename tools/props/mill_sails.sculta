@@ -1,0 +1,6 @@
+# The four sails of the windmill, 8.4 m across, turning about Y at the origin
+_arm = box(0.13, 0.13, 4.2, z0=0) | add(box(0.05, 0.05, 3.2, at=(0.72, 0, 2.5))) | add([box(0.76, 0.05, 0.05, at=(0.36, 0, 0.95 + 0.44 * i)) for i in range(8)])
+arms = [_arm | rot(0, 90 * k, 0) for k in range(4)] | mat("beam_wood", color=(0.46, 0.31, 0.21))
+_c = box(0.66, 0.02, 3.0, at=(0.38, 0.03, 2.5))
+sails = [_c | rot(0, 90 * k, 0) for k in range(4)] | mat("sail_canvas", color=(0.97, 0.92, 0.8))
+hub = cyl(0.24, 0.24, segs=22, axis=y) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)

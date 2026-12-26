@@ -13,8 +13,8 @@ for (const [name, p] of Object.entries(index)) {
   assert(away(0, 0, main.pts) < 0.5, `${name}: the main street misses the origin`);
   for (const [x, z] of p.doors) assert(away(x, z, main.pts) > main.width / 2 + main.sidewalk - 0.3, `${name}: a door on the street at ${x}, ${z}`);
   for (const [x, z] of p.trees) assert(away(x, z, main.pts) > main.width / 2 + 0.4, `${name}: a tree on the road at ${x}, ${z}`);
-  for (const { name: m } of g.materials) { const k = m.replace(/^(far|prop)_/, ""); assert(PAINTED.includes(k) || new RegExp(`\\b${k}: \\{`).test(src), `${name}: nothing paints "${m}"`); }
-  const road = g.nodes.filter((q) => q.name?.startsWith("asphalt") && q.mesh !== undefined).map((q) => g.accessors[g.meshes[q.mesh!].primitives[0].attributes.POSITION]);
+  for (const { name: m } of g.materials) { const k = m.replace(/^(far|prop)_/, ""); assert(PAINTED.includes(k) || new RegExp(`\\b${k}: [({]`).test(src), `${name}: nothing paints "${m}"`); }
+  const road = g.nodes.filter((q) => /^(asphalt|dirt_road)/.test(q.name ?? "") && q.mesh !== undefined).map((q) => g.accessors[g.meshes[q.mesh!].primitives[0].attributes.POSITION]);
   assert(road.length && road.every((a) => Math.abs(a.max![1]) < 0.02), `${name}: the road is not at y = 0`);
 }
 console.log(`city: PASS (${Object.keys(index).join(", ")})`);

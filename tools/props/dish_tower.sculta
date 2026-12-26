@@ -1,0 +1,9 @@
+# The show piece: a tower of potatoes 0.72 m high on a golden stand, a potato flower at its top
+stand = revolve([(0, 0), (0.12, 0), (0.125, 0.015), (0.05, 0.04), (0.035, 0.08), (0.05, 0.11), (0.2, 0.125), (0.21, 0.14), (0, 0.14)], segs=44) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+_b = sphere(0.046, segs=20, rings=14) | scale(1.2, 0.95, 0.9)
+def row(n, r, z, o) = [_b | rot(0, 0, 90) | move(r, 0, z) | rot(0, 0, 360 * k / n + o) for k in range(n)]
+gold_ones = row(9, 0.155, 0.18, 0) | add(row(7, 0.115, 0.325, 10)) | add(row(5, 0.075, 0.465, 30)) | add(row(1, 0, 0.62, 0)) | mat("roast", color=(0.97, 0.74, 0.3))
+brown_ones = row(8, 0.135, 0.252, 20) | add(row(6, 0.095, 0.397, 5)) | add(row(3, 0.045, 0.535, 0)) | mat("potato_skin", color=(0.82, 0.56, 0.3))
+core = cone(0.12, 0.03, 0.42, segs=20) | move(0, 0, 0.35) | mat("crust", color=(0.7, 0.42, 0.18))
+petals = [sphere(0.03, segs=16, rings=10) | scale(1.2, 0.8, 0.3) | rot(0, -20, 0) | move(0.036, 0, 0.685) | rot(0, 0, 72 * k) for k in range(5)] | mat("petal", color=(0.93, 0.87, 1))
+heart = sphere(0.018, segs=16, rings=10, at=(0, 0, 0.695)) | mat("butter", color=(1, 0.78, 0.2))

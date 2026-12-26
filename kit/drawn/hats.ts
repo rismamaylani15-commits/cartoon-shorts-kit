@@ -20,13 +20,13 @@ export type Hat =
       /** woven straw: a pointed brim, stitches, loose ends */ straw?: boolean;
     }
   | { t: "knit"; color: string; tail?: "flop" | "pom" }
-  | { t: "pirate"; color?: string; trim?: string }
+  | { t: "pirate"; color?: string; trim?: string; /** a round cockade of this colour in place of the skull: a soldier, no pirate */ cockade?: string }
   | { t: "kepi"; color: string }
   | { t: "cop"; color?: string; hair?: string }
   | { t: "flatcap"; color: string }
   | { t: "turban"; color: string; hair: string; feather?: string }
   | { t: "visor"; color: string }
-  | { t: "hair"; style: "tuft" | "crop" | "bald" | "bob" | "side" | "wig"; color: string }
+  | { t: "hair"; style: "tuft" | "crop" | "bald" | "bob" | "side" | "wig" | /** powdered hair of about 1780: combed back, two rolls over each ear, a black bow behind */ "roll"; color: string }
   | { t: "lamp" };
 
 /** black straw hat of the navy sailor, boater, bowler and farmer hat: the same drawing with other numbers */
@@ -92,6 +92,12 @@ export const hatBack = (x: Ctx, o: Hat, s: number) => {
   const b = s > 0 ? -1 : 1;
   if (o.t === "hair" && o.style === "wig")
     curls(x, [...LOCKS, ...LOCKS.map(([a, c, r]): [number, number, number] => [-a, c, r])].map(([a, c, r]) => [a + 0.07 * b * Math.abs(s), c, r]), o.color, 0.03);
+  if (o.t === "hair" && o.style === "roll") {
+    // the tail and its black ribbon, on the side the face turns away from
+    const X = b * (0.3 + 0.22 * Math.abs(s));
+    patch(x, () => { x.moveTo(X - 0.09, 0.2); x.quadraticCurveTo(X + b * 0.1, 0.5, X + b * 0.02, 0.8); x.quadraticCurveTo(X - b * 0.1, 0.6, X + 0.09, 0.2); x.closePath(); }, o.color, 0.024);
+    for (const q of [-1, 1]) patch(x, () => { x.moveTo(X, 0.27); x.quadraticCurveTo(X + q * 0.12, 0.1, X + q * 0.19, 0.2); x.quadraticCurveTo(X + q * 0.17, 0.36, X, 0.29); x.closePath(); }, "#2c2630", 0.02);
+  }
   if (o.t === "turban" || (o.t === "hair" && o.style === "bob")) {
     const c = o.t === "turban" ? o.hair : o.color;
     patch(
@@ -399,6 +405,11 @@ export const drawHat = (x: Ctx, o: Hat, s: number) => {
           x.stroke();
         },
       );
+      if (o.cockade) {
+        patch(x, () => disc(x, e + 0.13 * b, -0.47, 0.075), o.cockade, 0.016);
+        patch(x, () => disc(x, e + 0.13 * b, -0.47, 0.03), trim, 0.01);
+        break;
+      }
       x.fillStyle = "#e9dfe2";
       x.beginPath();
       disc(x, e, -0.53, 0.06, 0.055);
@@ -729,6 +740,35 @@ export const drawHat = (x: Ctx, o: Hat, s: number) => {
           },
         );
         for (const q of [-1, 1] as const) curls(x, ([[0.47, -0.03, 0.09], [0.485, 0.13, 0.095], [0.46, 0.3, 0.095]] as const).map(([a, y, r]) => [q * a + 0.05 * s, y, r]), c, 0.018);
+        break;
+      }
+      if (o.style === "roll") {
+        const m = 0.1 * s;
+        patch(
+          x,
+          () => {
+            x.moveTo(-0.5, 0.0);
+            x.bezierCurveTo(-0.57, -0.4, -0.36, -0.64, 0, -0.64);
+            x.bezierCurveTo(0.36, -0.64, 0.57, -0.4, 0.5, 0.0);
+            x.quadraticCurveTo(0.4 + 0.4 * m, -0.24, 0.2 + m, -0.29);
+            x.quadraticCurveTo(m, -0.33, -0.2 + m, -0.29);
+            x.quadraticCurveTo(-0.4 + 0.4 * m, -0.24, -0.5, 0.0);
+            x.closePath();
+          },
+          c,
+          0.024,
+          () => {
+            sheen(x, -0.4, -0.7, 0.5, 0, 0.16, 0.3);
+            x.strokeStyle = mixHex(c, "#1a0c10", 0.3);
+            x.lineWidth = 0.013;
+            for (const q of [-0.3, -0.1, 0.12, 0.32]) { x.beginPath(); x.moveTo(q * 0.62 + m, -0.33); x.quadraticCurveTo(q * 0.9, -0.48, q * 0.8, -0.6); x.stroke(); }
+          },
+        );
+        for (const q of [-1, 1]) for (const [y, w] of [[-0.09, 0.15], [0.05, 0.13]] as const) {
+          const X = q * 0.5 + 0.05 * s;
+          patch(x, () => x.roundRect(X - w, y - 0.072, 2 * w, 0.144, 0.072), c, 0.02);
+          x.strokeStyle = mixHex(c, "#1a0c10", 0.42); x.lineWidth = 0.013; x.beginPath(); x.arc(X + q * (w - 0.07), y, 0.036, 0, 7); x.stroke();
+        }
         break;
       }
       if (o.style === "side") {

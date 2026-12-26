@@ -7,10 +7,10 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { rgb, toon, type V3 } from "./look";
 import { paint, rng } from "./tex";
 
-type Kind = "palm" | "fig" | "mango" | "banana" | "oak" | "maple" | "hawthorn" | "hazel" | "sugarcane" | "gum";
+type Kind = "palm" | "fig" | "mango" | "banana" | "oak" | "maple" | "hawthorn" | "hazel" | "sugarcane" | "gum" | "potato";
 /** the light copies (_far, about 1000 triangles) fill hills and hedges */
 export type PlantName = Kind | `${Kind}_far` | "fern" | "monstera";
-type Plant = { wood?: THREE.BufferGeometry; leaves: THREE.BufferGeometry; h: number; woodM: THREE.Material; leafM: THREE.Material };
+type Plant = { wood?: THREE.BufferGeometry; leaves: THREE.BufferGeometry; /** in their own colours (the crops) */ flowers?: THREE.BufferGeometry; h: number; woodM: THREE.Material; leafM: THREE.Material; flowerM: THREE.Material };
 const all = new Map<string, Plant>();
 /** the crown is shaded as one round mass: every leaf takes the direction from the middle of the crown, and is darker the deeper it lies */
 const crown = (g: THREE.BufferGeometry) => {
@@ -54,8 +54,10 @@ export const loadPlants = async (url: (p: string) => string) => {
       all.set(n, {
         wood: of("wood")?.geometry,
         leaves: leaf.geometry,
+        flowers: of("flowers")?.geometry,
         h: new THREE.Box3().setFromObject(g).max.y,
         woodM: toon({ map: bark.map }),
+        flowerM: toon({ color: "#ffffff", shade: "#c9b2e0", side: THREE.DoubleSide, vertexColors: true }),
         leafM: Object.assign(toon({ map, shade: "#6fa392", side: THREE.DoubleSide, vertexColors: true }), { map, alphaTest: 0.5 }), // map, alphaTest: the shadow has the shape of the leaves
       });
     }),
@@ -67,7 +69,7 @@ export const plants = (
   n: number,
   seed: number,
   place: (i: number, r: () => number) => { p: V3; h: number; k?: number; turn?: number; lean?: number },
-  o: { dark?: string; light?: string; wood?: boolean; /** the patches it is drawn in (m); 0 = all in one mesh, for a film that moves them itself */ cell?: number } = {},
+  o: { dark?: string; light?: string; wood?: boolean; /** false = not in bloom */ flowers?: boolean; /** the patches it is drawn in (m); 0 = all in one mesh, for a film that moves them itself */ cell?: number } = {},
 ) => {
   const g = new THREE.Group(),
     r = rng(seed),
@@ -94,9 +96,11 @@ export const plants = (
     }
     for (const list of patches.values()) {
       const L = new THREE.InstancedMesh(t.leaves, t.leafM, list.length),
-        W = o.wood === false || !t.wood ? null : new THREE.InstancedMesh(t.wood, t.woodM, list.length);
-      list.forEach(({ at, tone }, i) => { L.setMatrixAt(i, at); W?.setMatrixAt(i, at); L.setColorAt(i, c.setRGB(tone.x, tone.y, tone.z)); });
-      for (const me of W ? [L, W] : [L]) {
+        W = o.wood === false || !t.wood ? null : new THREE.InstancedMesh(t.wood, t.woodM, list.length),
+        F = o.flowers === false || !t.flowers ? null : new THREE.InstancedMesh(t.flowers, t.flowerM, list.length);
+      list.forEach(({ at, tone }, i) => { L.setMatrixAt(i, at); W?.setMatrixAt(i, at); F?.setMatrixAt(i, at); L.setColorAt(i, c.setRGB(tone.x, tone.y, tone.z)); });
+      for (const me of [L, W, F]) {
+        if (!me) continue;
         me.castShadow = true;
         me.receiveShadow = me === W;
         me.frustumCulled = cell > 0;

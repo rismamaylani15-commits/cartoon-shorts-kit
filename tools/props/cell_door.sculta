@@ -1,0 +1,6 @@
+# The door of a prison cell, 1.0 m wide, 2.1 m high, front to -Y, its hinge at x = -0.5: oak planks, iron bands with rivets, a barred peep hole, a food flap
+planks = box(0.196, 0.07, 2.1, z0=0, at=[(-0.4 + 0.2 * i, 0, 0) for i in range(5)]) | cut(box(0.36, 0.2, 0.34, at=(0, 0, 1.62))) | mat("door_wood", color=(0.5, 0.32, 0.2))
+bands = box(1.0, 0.09, 0.12, at=[(0, 0, 0.3), (0, 0, 1.11), (0, 0, 1.92)]) | add(box(0.44, 0.1, 0.05, at=[(0, 0, 1.42), (0, 0, 1.82)])) | add(box(0.05, 0.1, 0.4, at=[(-0.205, 0, 1.62), (0.205, 0, 1.62)])) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+bars = cyl(0.013, 0.36, segs=12, at=[(-0.12, 0, 1.62), (-0.04, 0, 1.62), (0.04, 0, 1.62), (0.12, 0, 1.62)]) | mat("iron", color=(0.32, 0.34, 0.42), metallic=1)
+rivets = sphere(0.018, segs=12, rings=8, at=[(-0.42 + 0.21 * (k % 5), -0.045, 0.3 + 0.81 * floor(k / 5)) for k in range(15)]) | mat("steel", color=(0.62, 0.65, 0.72), metallic=1)
+ring = torus(0.07, 0.012, segs=28, rings=10) | rot(90, 0, 0) | move(0.36, -0.07, 0.98) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
