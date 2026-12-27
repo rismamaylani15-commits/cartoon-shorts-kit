@@ -26,3 +26,4 @@
 15. The last picture is the first one again: the same man, the same seedling on his hip, older, before a forest.
 16. The pipe is seen: it runs over the green on forked sticks from the hill past the houses into the tank.
 17. Thrown earth and stones are crumbs (10 cm at most), and none stays lying before the lens.
+18. A hand that takes, plants, presses or turns a thing touches it: he squats and bends until his arm is long enough. [checks.ts]

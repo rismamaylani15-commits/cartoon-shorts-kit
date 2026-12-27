@@ -6,7 +6,7 @@ import * as THREE from "three";
 import type { Look, V3 } from "../../kit/toon/look";
 import { camOf, FPS, poseOf } from "../../kit/toon/player";
 import { motionPx } from "../../kit/camera/moves";
-import { END, FRAMES, SHOTS, START, T } from "./film";
+import { END, FRAMES, KURANG, SHOTS, START, T } from "./film";
 import WORDS from "./words_id.json";
 import { BARIS, DALAM, DEEP, HIJAU, KERING, MALAM, PAGI, PETAK, WIDE, kakiH, lereng } from "./sets";
 import { PEOPLE } from "./people";
@@ -42,6 +42,8 @@ SHOTS.forEach((s, i) => {
   if (s.gate) { const c = camOf(SHOTS, i, s.len - 1 / FPS), d = Math.hypot(...c.pos.map((v, j) => v - s.gate!.at[j])) - (s.gate.near ?? 0.3); ok(d < Math.max(0.12, 0.2 * (s.gate.near ?? 0.3)), `place ${i + 1}: the flight ends ${d.toFixed(3)} m short`); }
 });
 { const n = SHOTS.length - 1, apart = motionPx(camOf(SHOTS, 0, 0), camOf(SHOTS, n, END - START[n] - 1 / FPS)); ok(apart < 3, `the last picture is the first: ${apart.toFixed(2)} px apart`); }
+// a hand that holds a thing is on it
+{ const far = KURANG.reduce((a, b) => (b[1] > a[1] ? b : a), [0, 0]); ok(KURANG.length > 100 && far[1] < 8, `a hand on a thing touches it: ${far[1].toFixed(1)} cm away at the most (${far[0].toFixed(1)} s)`); }
 // what is seen comes on its word: [the word, which one of them, the second in the film]
 const word = (w: string, k = 0) => { const q = WORDS.filter((q) => q.w.toLowerCase().startsWith(w)).at(k); if (!q) throw new Error(`no word "${w}" ${k}`); return q.a; };
 const SEEN: [string, number, number][] = [["gila", 0, T.mad], ["kambingnya", 0, T.goats], ["bibit", 0, T.crate], ["wonogiri", 0, T.sign], ["gundul", 0, T.bare], ["kebakaran", 0, T.fire], ["mengering", 0, T.dry], ["seember", 0, T.bucket], ["susah", 0, T.hard], ["naik", 0, T.climbs], ["cangkul", 0, T.hoe], ["bibit", 1, T.seedlings], ["beringin", 1, T.why], ["akarnya", 0, T.roots], ["menyimpan", 0, T.keep], ["berbuah", 0, T.fruit], ["dijual", 0, T.sell], ["tertawa", 0, T.laugh], ["takut", 0, T.afraid], ["penunggunya", 0, T.ghost], ["menanam", 0, T.plants], ["satu", 0, T.one], ["seratus", 0, T.hundred], ["ribuan", 0, T.thousands], ["mati", 0, T.dead], ["ganti", 0, T.again], ["demi", 0, T.years], ["hijau", 0, T.green], ["keluar", 0, T.out], ["mata", 1, T.spring], ["muncul", 0, T.more], ["mengalir", 0, T.pipe], ["rumah", 0, T.homes], ["sawah", 0, T.fields], ["minum", 0, T.drinks], ["20", 0, T.twenty], ["sebelas", 0, T.forest], ["satu", 1, T.one_man]];
