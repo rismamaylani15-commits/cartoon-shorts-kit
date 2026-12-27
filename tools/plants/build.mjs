@@ -20,9 +20,14 @@ const PLANTS = [
   { name: "hazel", species: "Common Hazel", seed: 8, height: 2.6, lod: 0.1, far: 0.012, grow: [1, 1.3] },
   { name: "sugarcane", species: "Sugarcane", seed: 3, height: 3.1, lod: 0.5, far: 0.02 },
   { name: "gum", species: "River Red Gum", seed: 4, height: 9, lod: 0.06, far: 0.004, grow: [1.5, 2.8] },
+  { name: "beringin", species: "Indian Banyan", seed: 3412, height: 14, lod: 0.06, far: 0.0012, grow: [1.4, 4.2] },
+  { name: "bamboo", species: "Giant Bamboo", seed: 5, height: 11, lod: 0.03, grow: [2.2, 1] },
+  // a young banyan as it is planted: one thin stem, a few big leaves (opts = the settings of the species that differ)
+  { name: "bibit", species: "Fiddle-leaf Fig", seed: 3, height: 1, lod: 0.2, far: 0.004, grow: [1.5, 6], opts: { radius: 0.011, flare: 0.1, branches: 10, forks: 0, start: 0.2, spread: 0.18, lift: 0.9, leafSize: 0.24, density: 1.4 } },
 ].flatMap(({ far, grow = [1, 1], ...p }) => [{ ...p, grow: grow[0] }, ...(far ? [{ ...p, name: p.name + "_far", lod: far, grow: grow[1] }] : [])])
   // crops with their real leaves and flowers (tris = how many triangles of each are kept)
-  .concat([{ name: "potato", species: "Potato", seed: 5, height: 0.62, tris: { leaves: 3600, flowers: 900 } }, { name: "potato_far", species: "Potato", seed: 5, height: 0.62, tris: { leaves: 420, flowers: 90 } }]);
+  .concat([{ name: "potato", species: "Potato", seed: 5, height: 0.62, tris: { leaves: 3600, flowers: 900 } }, { name: "potato_far", species: "Potato", seed: 5, height: 0.62, tris: { leaves: 420, flowers: 90 } },
+    { name: "rice", species: "Rice", seed: 4, height: 0.8, tris: { leaves: 900, flowers: 300 } }, { name: "rice_far", species: "Rice", seed: 4, height: 0.8, tris: { leaves: 110, flowers: 40 } }]);
 const want = process.argv.slice(2), list = PLANTS.filter((p) => !want.length || want.includes(p.name.replace("_far", ""))), OUT = new URL("../../public/plants/", import.meta.url);
 fs.mkdirSync(OUT, { recursive: true });
 const js = (await build({ entryPoints: [new URL("page.mjs", import.meta.url).pathname], bundle: true, write: false, format: "iife", logLevel: "error" })).outputFiles[0].text;

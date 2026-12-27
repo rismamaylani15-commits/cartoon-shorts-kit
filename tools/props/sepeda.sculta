@@ -1,0 +1,17 @@
+# An old roadster (sepeda onthel), 1.72 m long along Y, the front wheel to -Y: thin black frame, rod brakes, a leather saddle, a luggage rack, a chain case
+def oval(a, b) = [(a * cos(k * pi / 12), b * sin(k * pi / 12)) for k in range(24)]
+_k = (0.18, 0.2, 0.27)
+def wheel(py) = torus(0.325, 0.02, segs=52, rings=10) | rot(0, 90, 0) | move(0, py, 0.345) | mat("rubber", color=(0.22, 0.21, 0.26))
+wf = wheel(-0.58)
+wb = wheel(0.52)
+def rimw(py) = torus(0.3, 0.009, segs=52, rings=8) | rot(0, 90, 0) | move(0, py, 0.345) | add(cyl(0.022, 0.09, segs=14, axis=x, at=(0, py, 0.345))) | add([cyl(0.0025, 0.6, segs=5, axis=z) | rot(18 * k, 0, 0) | move(0, py, 0.345) for k in range(10)])
+rims = rimw(-0.58) | add(rimw(0.52)) | mat("steel", color=(0.7, 0.73, 0.8), metallic=1)
+frame = tube([(0, -0.4, 0.88), (0, -0.44, 0.72), (0, -0.53, 0.5), (0, -0.58, 0.345)], r=0.016, segs=12) | add(tube([(0, -0.42, 0.82), (0, 0.17, 0.82)], r=0.016, segs=12)) | add(tube([(0, -0.435, 0.72), (0, 0.06, 0.3)], r=0.017, segs=12)) | add(tube([(0, 0.06, 0.3), (0, 0.19, 0.93)], r=0.016, segs=12)) | add(tube([(0.035, 0.06, 0.3), (0.045, 0.52, 0.345)], r=0.011, segs=10)) | add(tube([(-0.035, 0.06, 0.3), (-0.045, 0.52, 0.345)], r=0.011, segs=10)) | add(tube([(0.02, 0.17, 0.82), (0.045, 0.52, 0.345)], r=0.01, segs=10)) | add(tube([(-0.02, 0.17, 0.82), (-0.045, 0.52, 0.345)], r=0.01, segs=10)) | mat("frame_paint", color=_k, roughness=0.35)
+guards = tube([(0, 0.52 + 0.365 * cos(k * pi / 14), 0.345 + 0.365 * sin(k * pi / 14)) for k in range(15)], r=0.017, segs=8) | add(tube([(0, -0.58 + 0.365 * cos(k * pi / 14 + 0.5), 0.345 + 0.365 * sin(k * pi / 14 + 0.5)) for k in range(12)], r=0.017, segs=8)) | mat("frame_paint", color=_k, roughness=0.35)
+case_ = box(0.03, 0.46, 0.13, at=(0.055, 0.28, 0.32)) | bevel(all, 0.012) | mat("frame_paint", color=(0.2, 0.42, 0.36), roughness=0.35)
+bars = tube([(-0.27, -0.12, 0.98), (-0.25, -0.26, 1.0), (-0.12, -0.4, 1.0), (0, -0.41, 0.98), (0.12, -0.4, 1.0), (0.25, -0.26, 1.0), (0.27, -0.12, 0.98)], r=0.012, segs=12) | mat("steel", color=(0.7, 0.73, 0.8), metallic=1)
+grips = cyl(0.018, 0.1, segs=14, axis=y, at=[(-0.27, -0.13, 0.98), (0.27, -0.13, 0.98)]) | mat("rubber", color=(0.3, 0.2, 0.18))
+saddle = loft([(-0.1, oval(0.028, 0.02)), (0.0, oval(0.045, 0.03)), (0.12, oval(0.105, 0.036)), (0.18, oval(0.1, 0.03))]) | rot(-90, 0, 0) | move(0, 0.13, 0.965) | mat("leather", color=(0.52, 0.28, 0.16))
+rack = box(0.14, 0.4, 0.014, at=(0, 0.52, 0.76)) | add(box(0.012, 0.014, 0.4, at=[(-0.06, 0.6, 0.55), (0.06, 0.6, 0.55)])) | mat("frame_paint", color=_k)
+lamp = sphere(0.05, segs=20, at=(0, -0.5, 0.86)) | mat("steel", color=(0.8, 0.82, 0.88), metallic=1)
+stand_ = tube([(0.03, 0.3, 0.3), (0.2, 0.34, 0.01)], r=0.01, segs=8) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)

@@ -51,7 +51,7 @@ window.buildPlants = async (list) => {
   const out = [];
   for (const p of list) {
     if (p.tris) { const g = new THREE.Group(), tris = await crop(p, g); out.push({ name: p.name, tris, kids: g.children.length, b64: await glb(g) }); continue; }
-    const tree = createTree({ species: p.species, seed: p.seed, height: p.height, detail: "balanced" }), lod = createMeshLOD(tree, p.lod), g = new THREE.Group();
+    const tree = createTree({ species: p.species, seed: p.seed, height: p.height, detail: "balanced", ...p.opts }), lod = createMeshLOD(tree, p.lod), g = new THREE.Group();
     let tris = 0;
     lod.children.forEach((m, i) => {
       const s = m.geometry, b = new THREE.BufferGeometry(), src = [m.material].flat()[0], mat = new THREE.MeshBasicMaterial();

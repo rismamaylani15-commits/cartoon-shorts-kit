@@ -1,0 +1,4 @@
+# A ripe mango, 0.12 m long, lying on z = 0: a bent egg with a blush, a short stalk
+fruit = sphere(0.05, segs=28) | scale(1.2, 0.86, 0.84) | move(0, 0, 0.042) | mat("mango_skin", color=(0.98, 0.72, 0.2), roughness=0.4)
+beak = sphere(0.024, segs=18) | scale(1.2, 1, 1) | move(0.047, 0.012, 0.036) | mat("mango_skin", color=(0.98, 0.72, 0.2), roughness=0.4)
+stalk = tube([(-0.055, 0, 0.05), (-0.072, 0, 0.062)], r=0.005, segs=8) | mat("post_wood", color=(0.4, 0.26, 0.17))

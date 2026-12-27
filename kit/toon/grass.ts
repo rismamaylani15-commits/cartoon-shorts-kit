@@ -44,7 +44,7 @@ vec3 patchy(vec2 p, float k){ float a = 0.6 * gn(p * 0.16) + 0.4 * gn(p * 0.55 +
 const GUSTS = `${NOISE}
 float gusts(vec2 p, vec2 wd, float t){ return clamp(0.8 * smoothstep(-0.25, 0.7, gn(p * 0.14 - wd * t * 0.8)) + 0.2 * sin(dot(p, wd) * 1.2 - t * 4.0) + 0.1, 0.0, 1.0); }`;
 const uniforms = (m: THREE.ShaderMaterial, s: Style) =>
-  Object.assign(m.uniforms, { uRoot: { value: rgb(s.root) }, uTip: { value: rgb(s.tip) }, uPatch: { value: s.patch }, uDroop: { value: s.droop }, uDry: { value: s.dry } });
+  Object.assign(m.uniforms, { uRoot: { value: rgb(s.root) }, uTip: { value: rgb(s.tip) }, uPatch: { value: s.patch }, uDroop: { value: s.droop }, uDry: { value: s.dry }, uGrow: { value: 1 } });
 const swap = (src: string, ...pairs: [string, string][]) =>
   pairs.reduce((t, [a, b]) => {
     if (!t.includes(a)) throw new Error(`grass: the toon shader no longer has "${a}"`);
@@ -62,7 +62,7 @@ const blades = (O: number[], P: number[], s: Style) => {
   uniforms(m, s);
   m.vertexShader = swap(
     m.vertexShader,
-    ["void main(){", `attribute vec4 aO, aP; uniform vec3 uRoot, uTip; uniform float uTime, uPatch, uDroop, uDry;${GUSTS}\nvoid main(){`],
+    ["void main(){", `attribute vec4 aO, aP; uniform vec3 uRoot, uTip; uniform float uTime, uPatch, uDroop, uDry, uGrow;${GUSTS}\nvoid main(){`],
     [
       "#include <beginnormal_vertex>",
       /* glsl */ `float t = position.y, sd = aP.z, turn = aO.w + (fract(sd * 3.7) - 0.5) * 1.6 * t; vec2 root = (modelMatrix * vec4(aO.xyz, 1.0)).xz, wd = normalize(vec2(1.0, 0.35)), face = vec2(sin(aO.w), cos(aO.w)),
@@ -76,7 +76,7 @@ const blades = (O: number[], P: number[], s: Style) => {
     ],
     [
       "#include <begin_vertex>",
-      `vec2 off = side * position.x * aP.y - faceT * (1.0 - abs(position.x * 2.0)) * aP.y * 0.18 + bend * t * t * aP.x; vec3 transformed = aO.xyz + vec3(off.x, t * aP.x * sqrt(1.0 - am * am), off.y);`,
+      `float tall = aP.x * smoothstep(0.55 * fract(sd * 31.7), 0.55 * fract(sd * 31.7) + 0.45, uGrow); vec2 off = side * position.x * aP.y * smoothstep(0.0, 0.3, uGrow) - faceT * (1.0 - abs(position.x * 2.0)) * aP.y * 0.18 + bend * t * t * tall; vec3 transformed = aO.xyz + vec3(off.x, t * tall * sqrt(1.0 - am * am), off.y);`,
     ],
   );
   const me = new THREE.Mesh(g, m);

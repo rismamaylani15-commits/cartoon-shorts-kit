@@ -3,6 +3,7 @@
 //   await loadCity(url, "town");  const t = city("town");  g.add(t);      "village" (27 houses), "town" (shops and houses), "city" (towers), "oldtown" (a European town of 1650, a backdrop),
 //                                                             "countryside" (a hamlet of 1780: dirt lanes, thatched houses, a church, barns, fields of wheat and ploughed earth, fenced pastures),
 //                                                             "royaltown" (the old town of a king, 1700: cobbled streets, half-timbered houses wall to wall, churches, a paved market square = the origin)
+//                                                             "kampung" (a village of Java, 1990s: low houses under wide tiled roofs, dirt lanes, bamboo fences, wet rice fields)
 //   t.street(12, 3)  → { p: [x, y, z], turn }: 12 m along the main street from the origin, 3 m to its right; turn = rotation.y of a vehicle that drives there (+Z = front)
 // The main street runs through the origin along X, its surface is y = 0; the sidewalks lie t.walk higher, the yards at t.ground. Every detail stands within t.near metres of the origin: act there.
 import * as THREE from "three";
@@ -11,7 +12,7 @@ import { lawn, type GrassName } from "./grass";
 import { inkAll } from "./ink";
 import { toon, type ToonOpts, type V3 } from "./look";
 import { hills, land } from "./terrain";
-import { plants } from "./plants";
+import { plants, type PlantName } from "./plants";
 import { hasPaint, paint, paintTex, tone } from "./tex";
 
 interface Street { width: number; sidewalk: number; pts: [number, number][] }
@@ -86,17 +87,17 @@ const built = (g: THREE.Object3D, [ax, az]: [number, number], r: number, top: nu
  * already in that size. The open land is grass (grass: a preset of grass.ts, "lawn" by default) unless ground names a paint; hills: how high the land rises behind it (0 = flat); trees: false = none; clear: [x, z, radius] of places without trees, where
  * people act; bare(x, z): no blade grows there (a yard or a plot of your own).
  * Needs loadPlants (toonFilm does it) */
-export const city = (name: string, o: { size?: number; ground?: string; grass?: GrassName; flowers?: number; color?: string; hills?: number; trees?: boolean; clear?: [number, number, number][]; bare?: (x: number, z: number) => boolean; px?: number; line?: number } = {}) => {
+export const city = (name: string, o: { size?: number; ground?: string; grass?: GrassName; /** more or fewer blades (1), and how far they stand (30 m) */ thick?: number; reach?: number; flowers?: number; color?: string; hills?: number; trees?: boolean; /** the trees that stand there, near and far (oak and maple by default) */ kinds?: [PlantName[], PlantName[]]; clear?: [number, number, number][]; bare?: (x: number, z: number) => boolean; px?: number; line?: number } = {}) => {
   const t = towns.get(name);
   if (!t) throw new Error(`loadCity(url, "${name}") has not run`);
   const { plan } = t, S = o.size ?? 0.7, g = new THREE.Group(), main = plan.streets[0];
   const houses = t.g.clone(true), rise = hills({ flat: plan.far * 0.95, rise: 160, h: o.hills ?? 26, freq: 0.006 });
   inkAll(houses, { px: o.px ?? 2.4, line: o.line ?? 1.3, angle: 30 });
-  const height = (x: number, z: number) => plan.ground - 0.02 + rise(x, z), size = plan.far * 4, c0 = o.clear?.[0], at: [number, number] = c0 ? [c0[0] / S, c0[1] / S] : [0, 0], r = 30, roads = built(t.g, at, r, plan.ground + 0.35);
-  const ground = o.ground ? land({ paint: o.ground, color: o.color, size, height }) : lawn({ preset: o.grass, flowers: o.flowers, size, height, at, r, bare: (x, z) => roads(x, z) || !!o.bare?.(x * S, z * S) });
+  const height = (x: number, z: number) => plan.ground - 0.02 + rise(x, z), size = plan.far * 4, c0 = o.clear?.[0], at: [number, number] = c0 ? [c0[0] / S, c0[1] / S] : [0, 0], r = o.reach ? o.reach / S : 30, roads = built(t.g, at, r, plan.ground + 0.35);
+  const ground = o.ground ? land({ paint: o.ground, color: o.color, size, height }) : lawn({ preset: o.grass, thick: o.thick, flowers: o.flowers, size, height, at, r, bare: (x, z) => roads(x, z) || !!o.bare?.(x * S, z * S) });
   const wood = plan.trees.filter((q) => !o.clear?.some((c) => Math.hypot(q[0] * S - c[0], q[1] * S - c[1]) < c[2])), near = wood.filter((q) => Math.hypot(q[0], q[1]) < 45), far = wood.filter((q) => !near.includes(q)), foot = (l: Plan["trees"]) => (i: number, r: () => number) => ({ p: [l[i][0], plan.ground, l[i][1]] as V3, h: l[i][2], k: 0.3 + 0.4 * r() });
   g.add(houses, ground);
-  if (o.trees !== false) g.add(plants(["oak", "maple"], near.length, 5, foot(near)), plants(["oak_far", "maple_far"], far.length, 6, foot(far)));
+  if (o.trees !== false) g.add(plants(o.kinds?.[0] ?? ["oak", "maple"], near.length, 5, foot(near)), plants(o.kinds?.[1] ?? ["oak_far", "maple_far"], far.length, 6, foot(far)));
   if (plan.bushes) { const L = plan.bushes.filter((q) => !o.clear?.some((c) => Math.hypot(q[0] * S - c[0], q[1] * S - c[1]) < c[2] - 3)); g.add(plants(["hazel_far", "hawthorn_far"], L.length, 8, foot(L))); }
   g.scale.setScalar(S);
   const out = new THREE.Group().add(g), m = (v: number) => +(v * S).toFixed(3);
@@ -115,7 +116,9 @@ export const city = (name: string, o: { size?: number; ground?: string; grass?: 
     const [x, z, dx, dz] = on(zero + metres / S), off = right / S, side = Math.abs(off) - main.width / 2, y = side < 0 ? 0 : side < main.sidewalk ? 0.15 : plan.ground;
     return { p: [(x - dz * off) * S, y * S, (z + dx * off) * S], turn: Math.atan2(dx, dz) };
   };
+  let all: ReturnType<typeof built> | undefined;
   return Object.assign(out, {
+    /** a road, a fence or a house (its roof counts) lies at x, z: plant nothing there. Within r of clear[0] */ taken: (x: number, z: number) => (all ??= built(t.g, at, r, 1e9))(x / S, z / S),
     street, width: m(main.width), sidewalk: m(main.sidewalk), walk: m(0.15), ground: m(plan.ground), near: m(plan.near),
     /** countryside: the kitchen gardens behind the houses, bare grass until a film plants them: x, z, rotation.y, width, depth */ yards: (plan.yards ?? []).map(([x, z, a, w, d]) => [m(x), m(z), a, m(w), m(d)] as const),
     /** x, z of every front door and the way it faces */ doors: plan.doors.map(([x, z, nx, nz]) => [m(x), m(z), nx, nz] as const),

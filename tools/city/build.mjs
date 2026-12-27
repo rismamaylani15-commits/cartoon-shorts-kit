@@ -37,6 +37,14 @@ const TOWNS = {
     buildings: { sideGap: 0.6, floorHeight: { house: 2.8 }, houseWidth: [8, 11], houseDepth: [6.5, 8.5], chimneys: 1 },
     architectures: { temperate: { houseMaterials: { plaster: 5, stone: 5, brick: 0, wood: 0.6 }, houseRoofs: { gable: 8, hip: 3, skillion: 0 }, roofMaterials: { thatch: 7, tile: 3, slate: 0, shingle: 0 }, pitch: [1.05, 1.4], overhang: 0.6, wings: 0.25, balconies: 0, airConditioners: 0 } },
   } },
+  // a village of Java (1990s): low houses of boards under wide tiled roofs with a hip or a gable, on dirt lanes, bamboo fences and hedges, wells, wet rice fields all round. back: nothing is built farther back than this z, room for a hill of the film. No asphalt, no chimneys, no lamps, no signs
+  kampung: { size: "hamlet", seed: 11, near: 64, far: 190, roofs: true, rural: true, java: true, stilts: 1.75, crops: { seed: 7, radius: 190 }, origin: [-51.1, 15.9, -20.5], green: [12.5, 11], back: -72, options: {
+    sizes: { hamlet: { radius: [100, 110], arms: 3, surfaces: { primary: "dirt", secondary: "dirt", minor: "dirt" }, landmarks: { church: 0, townHall: 0, waterTower: 0 }, districts: { downtown: 0, farmland: 0.95, industrial: 0, park: 0 }, roads: { primary: { width: 5.5, branchSpacing: 34, branchChance: 1 }, secondary: { width: 4.5, branchSpacing: 40, branchChance: 1 } }, styles: { residential: { blockSize: 0, lotArea: 250, lotWidth: 11.5, setback: 5, coverage: 1, floors: [1, 1] } } } },
+    terrain: { roadOffset: 0.05 },
+    roadside: { junctionClearance: 4, margin: 0.6 },
+    buildings: { sideGap: 1.2, floorHeight: { house: 3 }, houseWidth: [8.5, 11.5], houseDepth: [7.5, 9.5], chimneys: 0 },
+    architectures: { temperate: { houseMaterials: { wood: 1, plaster: 0, stone: 0, brick: 0 }, houseRoofs: { gable: 5, hip: 6, skillion: 0 }, roofMaterials: { tile: 1, thatch: 0, slate: 0, shingle: 0 }, pitch: [0.72, 0.95], overhang: 1.1, wings: 0.3, balconies: 0, airConditioners: 0 } },
+  } },
 };
 const COMMIT = "625146f", ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../.."), SRC = path.join(ROOT, "out/worldgen_city"), OUT = path.join(ROOT, "public/city");
 const git = (...a) => execFileSync("git", ["-C", SRC, ...a], { stdio: ["ignore", "pipe", "inherit"] }), src = (p) => path.join(SRC, "packages", p, "src");
@@ -69,7 +77,7 @@ const ROAD = { 0: ["asphalt", "flagstone", "dirt_road", "dirt_road"], 1: ["concr
 /** width of a bay and its window: width, height, sill */
 const BAY = { tower: [1.6, 1.42, 2.3, 0.5], block: [3.1, 1.35, 1.65, 0.9], house: [3.4, 1.05, 1.35, 0.95], shed: [7, 4.5, 1.1, 4.6] };
 /** the crops of the countryside: height of the stand, width of a row, how deep the furrows between them are, the tones */
-const CROPS = { wheat: [0.62, 1.5, 0.16, ["#e6bc52", "#dcae44", "#edc967"]], fallow: [0.05, 1.1, 0.17, ["#a9744c", "#b5825a", "#9c6a48"]], pasture: [0.03, 0, 0, ["#8fbf4f", "#9ccb5a"]] };
+const CROPS = { wheat: [0.62, 1.5, 0.16, ["#e6bc52", "#dcae44", "#edc967"]], fallow: [0.05, 1.1, 0.17, ["#a9744c", "#b5825a", "#9c6a48"]], pasture: [0.03, 0, 0, ["#8fbf4f", "#9ccb5a"]], rice: [0.42, 0.75, 0.2, ["#7dbb3c", "#93c94a", "#a9d158"]], mud: [0.02, 1.1, 0.07, ["#8a6a4c", "#7b6250"]] };
 const DOORS = ["#a5392e", "#2f6a5c", "#34567f", "#7a4a2c", "#c98a2b"], AWNINGS = ["#cf4438", "#2f7f73", "#e0a32a", "#3f6fa8", "#7d3f62"];
 const TILE = 60; // the mesh is cut in squares, so what lies behind the camera is not drawn
 
@@ -107,6 +115,8 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
     })));
     plan.buildings = [...churches, ...list];
   }
+  if (T.back) plan.buildings = plan.buildings.filter((b) => at(...b.center)[1] > T.back);
+  if (T.stilts) for (const b of plan.buildings) { b.base += T.stilts; b.bottom = b.base; } // houses on posts: everything above the floor goes up with it
   if (T.cut) plan.buildings = plan.buildings.filter((b) => !T.cut.some(([x, z, r]) => { const c = at(...b.center); return Math.hypot(c[0] - x, c[1] - z) < r; }));
 
   const sets = new Map();
@@ -126,13 +136,40 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
     for (const f of [[q(-s, 0, 1), q(s, 0, 1), q(s, 1, 1), q(-s, 1, 1)], [q(s, 0, 1), q(s, 0, 0), q(s, 1, 0), q(s, 1, 1)], [q(-s, 0, 0), q(-s, 0, 1), q(-s, 1, 1), q(-s, 1, 0)], [q(-s, 1, 1), q(s, 1, 1), q(s, 1, 0), q(-s, 1, 0)], [q(-s, 0, 0), q(s, 0, 0), q(s, 0, 1), q(-s, 0, 1)]]) face(mat, far, f, c);
   };
 
-  let shown = 0;
+  /** a square beam from a to b, w thick (h high) */
+  const beam = (mat, far, a, b, w, c, h = w) => {
+    const D = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(), S = (Math.abs(D.y) > 0.98 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(-D.z, 0, D.x).normalize()), Y = new THREE.Vector3().crossVectors(S, D), q = (p, i, j) => [0, 1, 2].map((k) => p[k] + (S.getComponent(k) * i * w + Y.getComponent(k) * j * h) / 2), R = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    R.forEach((m, i) => { const n = R[(i + 1) % 4]; face(mat, far, [q(a, ...n), q(a, ...m), q(b, ...m), q(b, ...n)].reverse(), c); }); face(mat, far, R.map((m) => q(a, ...m)).reverse(), c); face(mat, far, R.map((m) => q(b, ...m)), c);
+  };
+  /** a wooden house on posts (rumah panggung): posts on flat stones, floor beams, a deck, a terrace with a rail along the front, stairs to the ground. Gives back the ground plan of the stairs */
+  const stilts = (b, far, [ex, ez], [nx, nz], timber, plank) => {
+    const G0 = -RISE, Y = b.base - RISE, H = b.base, u = [-nz, nx], at3 = (a, y, out) => [ex + u[0] * a + nx * out, y, ez + u[1] * a + nz * out], on = (p) => [(p[0] - ex) * u[0] + (p[1] - ez) * u[1], (p[0] - ex) * nx + (p[1] - ez) * nz], dark = timber.map((v) => v * 0.82), stone = hex("#b5ab9f");
+    const post = (a, out, top = Y) => { beam("wood", far, at3(a, G0 + 0.1, out), at3(a, top, out), 0.24, timber); if (!far) block("stone", false, at3(a, G0 - 0.05, out - 0.21), u, [nx, nz], 0.42, 0.24, 0.42, stone); };
+    for (const q of b.parts) { // under every wing: beams round its floor, posts under them
+      const P = q.tiers[0].polygon.map((p) => on(at(...p))), A = P.map((p) => p[0]), O = P.map((p) => p[1]), a0 = Math.min(...A), a1 = Math.max(...A), o0 = Math.min(...O), o1 = Math.max(...O), n = Math.max(1, Math.round((a1 - a0 - 0.3) / (far ? 4 : 2.5))), m = Math.max(1, Math.round((o1 - o0 - 0.3) / (far ? 4 : 2.5)));
+      for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) if (!far || i % n === 0 || j % m === 0) post(a0 + 0.15 + ((a1 - a0 - 0.3) * i) / n, o0 + 0.15 + ((o1 - o0 - 0.3) * j) / m);
+      for (const o of [o0, o1]) beam("wood", far, at3(a0 - 0.18, Y - 0.13, o), at3(a1 + 0.18, Y - 0.13, o), 0.16, dark, 0.3); for (const a of [a0, a1]) beam("wood", far, at3(a, Y - 0.15, o0 - 0.12), at3(a, Y - 0.15, o1 + 0.12), 0.16, dark, 0.3);
+      const lid = [at3(a0, Y - 0.02, o0), at3(a1, Y - 0.02, o0), at3(a1, Y - 0.02, o1), at3(a0, Y - 0.02, o1)], S = (lid[1][0] - lid[0][0]) * (lid[2][2] - lid[0][2]) - (lid[1][2] - lid[0][2]) * (lid[2][0] - lid[0][0]); face("wood", far, S > 0 ? lid : [...lid].reverse(), dark); // the floor seen from below
+    }
+    const F = b.parts.flatMap((q) => q.tiers[0].polygon.map((p) => on(at(...p)))).filter((p) => Math.abs(p[1]) < 0.7).map((p) => p[0]), a0 = Math.min(-0.9, ...F), a1 = Math.max(0.9, ...F), DEEP = 1.6, n = Math.max(2, Math.round((a1 - a0) / 2.4)), step = 0.27, k = Math.round(H / step), run = 0.3;
+    // the terrace: planks, a beam, posts up to the eaves, a rail with a gap at the stairs
+    block("wood", far, at3((a0 + a1) / 2, Y - 0.1, 0), u, [nx, nz], a1 - a0 + 0.2, 0.12, DEEP, plank); beam("wood", far, at3(a0 - 0.1, Y - 0.22, DEEP - 0.08), at3(a1 + 0.1, Y - 0.22, DEEP - 0.08), 0.14, dark, 0.24);
+    const eave = Y + b.parts[0].tiers[0].top - 0.42; for (let i = 0; i <= n; i++) { const a = a0 + 0.1 + ((a1 - a0 - 0.2) * i) / n; if (Math.abs(a) < 0.75 && i % n) { post(a < 0 ? -0.82 : 0.82, DEEP - 0.12, Y); continue; } post(a, DEEP - 0.12, eave); }
+    beam("wood", far, at3(a0 - 0.15, eave, DEEP - 0.12), at3(a1 + 0.15, eave, DEEP - 0.12), 0.16, dark, 0.2);
+    const rail = (p, q) => { const L = Math.hypot(q[0] - p[0], q[2] - p[2]); if (L < 0.35) return; for (const y of [0.42, 0.92]) beam("wood", far, [p[0], p[1] + y, p[2]], [q[0], q[1] + y, q[2]], 0.09, plank); if (!far) for (let i = 1, c = Math.round(L / 0.32); i < c; i++) { const x = p.map((v, j) => v + ((q[j] - v) * i) / c); beam("wood", false, [x[0], x[1] + 0.02, x[2]], [x[0], x[1] + 0.9, x[2]], 0.055, plank); } };
+    rail(at3(a0 + 0.05, Y, 0.1), at3(a0 + 0.05, Y, DEEP - 0.12)); rail(at3(a1 - 0.05, Y, 0.1), at3(a1 - 0.05, Y, DEEP - 0.12)); rail(at3(a0 + 0.05, Y, DEEP - 0.12), at3(-0.82, Y, DEEP - 0.12)); rail(at3(0.82, Y, DEEP - 0.12), at3(a1 - 0.05, Y, DEEP - 0.12));
+    for (let i = 1; i < k; i++) block("wood", far, at3(0, Y - (H * i) / k - 0.07, DEEP + run * (i - 1) - 0.02), u, [nx, nz], 1.36, 0.08, run + 0.05, plank);
+    for (const a of [-0.7, 0.7]) { beam("wood", far, at3(a, Y - 0.12, DEEP - 0.05), at3(a, G0, DEEP + run * (k - 1) + 0.05), 0.09, dark, 0.22); if (!far) { beam("wood", false, at3(a, Y + 0.85, DEEP - 0.1), at3(a, G0 + 0.95, DEEP + run * (k - 1)), 0.08, plank); beam("wood", false, at3(a, G0, DEEP + run * (k - 1)), at3(a, G0 + 1.02, DEEP + run * (k - 1)), 0.12, timber); } }
+    return [at3(-1, 0, 0), at3(1, 0, 0), at3(1, 0, DEEP + run * k + 1.2), at3(-1, 0, DEEP + run * k + 1.2)].map((p) => [p[0], p[2]]);
+  };
+
+  let shown = 0; const stairs = [];
   const doors = [];
   for (const b of plan.buildings) {
     const [bx, bz] = at(...b.center), d = Math.hypot(bx, bz);
     if (d > T.far) continue;
     shown++;
-    const far = d > T.near, r = b.seed, [mat, tones0] = WALLS[b.material], tones = T.old && mat === "wall" ? ["#f4e3bd", "#efe9dc", "#f2d596", "#e9bd8f", "#e3a184", "#d9d0ac", "#c6d2bb", "#f0dcc6", "#dfe2dc", "#d8a06c"] : tones0, wall = hex(pick(tones, rand(r, 1))), flat = b.parts[0].roof === "flat", roof = hex(pick(T.rural && b.roofMaterial === "thatch" && !flat ? ["#c9a660", "#b8a07a", "#d0b67e", "#a8957a"] : ROOFS[b.parts[0].roof === "sawtooth" ? "metal" : flat ? "concrete" : b.roofMaterial], rand(r, 2)));
+    const far = d > T.near, r = b.seed, [mat, tones0] = WALLS[b.material], tones = T.java ? ["#ffffff", "#ffe2bc", "#d8b89c", "#b9a294", "#a68f86", "#f4d6a8", "#9c8f92"] : T.old && mat === "wall" ? ["#f4e3bd", "#efe9dc", "#f2d596", "#e9bd8f", "#e3a184", "#d9d0ac", "#c6d2bb", "#f0dcc6", "#dfe2dc", "#d8a06c"] : tones0, wall = hex(pick(tones, rand(r, 1))), flat = b.parts[0].roof === "flat", roof = hex(pick(T.rural && b.roofMaterial === "thatch" && !flat ? ["#c9a660", "#b8a07a", "#d0b67e", "#a8957a"] : T.java ? ["#c8603c", "#a45a48", "#8a5348", "#b9765a", "#7d5650", "#c98a62", "#96604a"] : ROOFS[b.parts[0].roof === "sawtooth" ? "metal" : flat ? "concrete" : b.roofMaterial], rand(r, 2)));
     const m = C.buildingGeometry(b, [0, 0], { wall: WHITE, roof: WHITE, overhang: o.architectures[plan.architecture].overhang, parapet: b.style === "house" ? 0 : 0.9 });
     const E = b.entrance, [ex, ez] = at(E.x, E.z), [nx, nz] = turn(E.nx, E.nz), door = b.style === "tower" || b.shops ? 1.9 : 1.05, trim = hex(b.material === "glass" ? "#44586c" : pick(["#fbf4e4", "#fbf4e4", "#5a4032", "#e8dcc4"], rand(r, 3))), glass = hex(pick(["#41607a", "#4b6d84", "#38536e"], rand(r, 4)));
     const timber = hex(pick(["#6b4a35", "#5a3f30", "#7a5a40"], rand(r, 9))), shut = hex(pick(["#6d8fa8", "#7f9a6c", "#a5574a", "#8d7a5e", "#5f7f86", "#c0a878"], rand(r, 10)));
@@ -150,8 +187,9 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
       const old = OLD && !far && b.style === "house";
       if (old) { // a foot of field stones; on plaster the timber frame: beams, posts, a brace in both corners of every storey
         const B = (x, y, w, h, d = 0.07) => block("wood", false, place(x, y, 0), U, N, w, h, d, timber), lean = (x0, x1, y0, y1) => face("wood", false, [place(x0 - s * 0.09, y0, 0.05), place(x0 + s * 0.09, y0, 0.05), place(x1 + s * 0.09, y1, 0.05), place(x1 - s * 0.09, y1, 0.05)], timber);
-        if (low < 0.4) block("stone", false, place(len / 2, low - 0.15, 0), U, N, len + 0.1, 0.62, 0.09, hex("#b5ab9f"));
-        if (mat === "wall" && rand(r, 8) < 0.85) {
+        if (low < 0.4 && !T.stilts) block("stone", false, place(len / 2, low - 0.15, 0), U, N, len + 0.1, 0.62, 0.09, hex("#b5ab9f"));
+        if (T.java) for (const x of [0.09, len - 0.09]) B(x, T.stilts ? 0 : 0.45, 0.2, top - (T.stilts ? 0 : 0.45)); // corner posts
+        else if (mat === "wall" && rand(r, 8) < 0.85) {
           B(len / 2, top - 0.2, len, 0.2);
           for (let k = 0; k * fh < top - 1; k++) {
             const y0 = Math.max(low, k * fh + (k ? 0 : 0.45)), y1 = Math.min(top, (k + 1) * fh);
@@ -200,12 +238,13 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
       block(cover, far, [x - n[0] * 0.3, y - 0.2, z - n[1] * 0.3], u, n, 2 * q.rect.halfLength + 1.2, 0.36, 0.6, roof.map((v) => v * 0.86));
     }
     each(flatCap ? m.simpleRoofs : m.roofs, 0, 0, (P, uv, i, A2) => { const p = Math.round(A2.facade[4 * i]); if (!p) face(cover, far, P, roof, uv); else face(PART[p][0], far, P, hex(PART[p][1]), uv); });
+    if (T.stilts) stairs.push(stilts(b, far, [ex, ez], [nx, nz], timber, wall.map((v, i) => v * [0.8, 0.72, 0.62][i])));
     if (far) continue;
     const u = [-nz, nx], y = b.base - RISE + 0.02, H = Math.min(2.15, b.floorHeight - 0.4), foot = (a, h, out) => [ex + u[0] * a + nx * out, y + h, ez + u[1] * a + nz * out], dc = hex(pick(DOORS, rand(r, 6)));
     block("trim", far, foot(0, 0, 0), u, [nx, nz], door + 0.26, H + 0.13, 0.08, trim);
     block(door > 1.5 ? "glass" : "door", far, foot(0, 0, 0), u, [nx, nz], door, H, 0.13, door > 1.5 ? glass : dc);
     if (door > 1.5) for (const a of [-door / 2 + 0.05, 0, door / 2 - 0.05]) block("trim", far, foot(a, 0, 0), u, [nx, nz], 0.09, H, 0.17, dc);
-    else { block("trim", far, foot(door * 0.34, 1, 0), u, [nx, nz], 0.07, 0.07, 0.2, hex("#e0b040")); block("cement", far, foot(0, -0.12, 0), u, [nx, nz], door + 0.6, 0.13, 0.7, hex("#c9c0b2")); }
+    else { block("trim", far, foot(door * 0.34, 1, 0), u, [nx, nz], 0.07, 0.07, 0.2, hex("#e0b040")); if (!T.stilts) block("cement", far, foot(0, -0.12, 0), u, [nx, nz], door + 0.6, 0.13, 0.7, hex("#c9c0b2")); }
     doors.push([ex, ez, nx, nz].map((x) => +x.toFixed(3)));
     for (const q of C.detailInstances(b, [0, 0])) {
       const g = C.detailGeometry(C.DETAIL_SHAPES[q.shape]), P = g.attributes.position, c = Math.cos(q.angle), s = Math.sin(q.angle);
@@ -267,7 +306,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
       if (Math.hypot(...c) > T.far) continue;
       if (T.open && (within(P, T.open[0], T.open[1]) || gap(P, T.open[0], T.open[1]) < T.open[2])) continue;
       if (lanes.some((q) => within(P, ...q) || gap(P, ...q) < 4.5) || taken.some((L) => L.some((q) => within(P, ...q)) || P.some((q) => within(L, ...q)))) continue;
-      const [tall, row, deep, tones] = CROPS[F.crop], col = hex(pick(tones, rand(F.id, 3))), y = -RISE + tall, u = turn(...F.rows), n = [-u[1], u[0]], D = P.map((q) => q[0] * n[0] + q[1] * n[1]), d0 = Math.min(...D), d1 = Math.max(...D);
+      const [tall, row, deep, tones] = CROPS[T.java ? { wheat: "rice", fallow: "mud" }[F.crop] ?? F.crop : F.crop], col = hex(pick(tones, rand(F.id, 3))), y = -RISE + tall, u = turn(...F.rows), n = [-u[1], u[0]], D = P.map((q) => q[0] * n[0] + q[1] * n[1]), d0 = Math.min(...D), d1 = Math.max(...D);
       const up = (Q, h) => { const A = Q.reduce((s, a, i) => { const b = Q[(i + 1) % Q.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0), R2 = A > 0 ? [...Q].reverse() : Q; return R2.map((q) => [q[0], h(q), q[1]]); };
       if (!row) face("crop", false, up(P, () => y), col);
       else for (let d = d0, i = 0; d < d1; d += row, i++) for (const s of [0, 1]) { // two slopes make a ridge
@@ -276,7 +315,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
       }
       if (tall > 0.3) P.forEach((a, i) => { const b = P[(i + 1) % P.length], e = [b[0] - a[0], b[1] - a[1]], out = e[1] * (c[0] - a[0]) - e[0] * (c[1] - a[1]) > 0, [p, q] = out ? [b, a] : [a, b]; face("crop", false, [[p[0], -RISE - 0.1, p[1]], [q[0], -RISE - 0.1, q[1]], [q[0], y - deep, q[1]], [p[0], y - deep, p[1]]], col.map((v) => v * 0.8)); });
       fields.push({ crop: F.crop, pts: P.map((q) => q.map((v) => +v.toFixed(2))) });
-      if (F.crop === "pasture" && Math.hypot(...c) < 130) P.forEach((a, i) => { const b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.floor(l / 3); for (let j = 0; j < k; j++) { const t = (j + 0.5) / k; if (i || j !== k >> 1) stand({ kind: "fence", variant: "rail", length: l / k, seed: 100 * F.id + 10 * i + j, y: 0 }, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, -Math.atan2(b[1] - a[1], b[0] - a[0])); } });
+      if (F.crop === "pasture" && !T.java && Math.hypot(...c) < 130) P.forEach((a, i) => { const b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.floor(l / 3); for (let j = 0; j < k; j++) { const t = (j + 0.5) / k; if (i || j !== k >> 1) stand({ kind: "fence", variant: "rail", length: l / k, seed: 100 * F.id + 10 * i + j, y: 0 }, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, -Math.atan2(b[1] - a[1], b[0] - a[0])); } });
     }
   }
 
@@ -295,11 +334,11 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
         else stand({ kind: "fence", variant: kind, length: L / k + 0.05, seed: i * 40 + j, y: 0 }, x, z, -Math.atan2(u[1], u[0]));
       }
     };
-    const f = l.front, near = Math.hypot(...door) < 40, kind = rand(r, 11) < 0.45 ? "stone" : rand(r, 12) < 0.45 ? "hedge" : near ? (rand(r, 13) < 0.5 ? "picket" : "rail") : "stone", mid = (q, c, k) => [q[0] + (c[0] - q[0]) * k, q[1] + (c[1] - q[1]) * k];
+    const f = l.front, near = Math.hypot(...door) < 40, kind = T.java ? (rand(r, 11) < 0.5 ? "picket" : "hedge") : rand(r, 11) < 0.45 ? "stone" : rand(r, 12) < 0.45 ? "hedge" : near ? (rand(r, 13) < 0.5 ? "picket" : "rail") : "stone", mid = (q, c, k) => [q[0] + (c[0] - q[0]) * k, q[1] + (c[1] - q[1]) * k];
     way(P[f], P[(f + 1) % n], kind, true);
-    if (rand(r, 14) < 0.7) way(P[(f + 1) % n], mid(P[(f + 1) % n], P[(f + 2) % n], 0.96), rand(r, 15) < 0.5 ? "stone" : "hedge");
+    if (rand(r, 14) < 0.7) way(P[(f + 1) % n], mid(P[(f + 1) % n], P[(f + 2) % n], 0.96), rand(r, 15) < 0.5 ? (T.java ? "picket" : "stone") : "hedge");
     const back = mid(P[(f + 2) % n], P[(f + 3) % n], 0.5), here = mid(back, at(...b.center), 0.22);
-    if (rand(r, 16) < 0.2) for (let j = 0; j < 3; j++) stand({ kind: "hay-bale", variant: "round", seed: i + j, y: 0 }, here[0] + 1.7 * (j - 1), here[1] + 0.4 * j, 0.5 * j);
+    if (rand(r, 16) < 0.2 && !T.java) for (let j = 0; j < 3; j++) stand({ kind: "hay-bale", variant: "round", seed: i + j, y: 0 }, here[0] + 1.7 * (j - 1), here[1] + 0.4 * j, 0.5 * j);
     else if (rand(r, 16) < 0.26) stand({ kind: "well", variant: "stone", seed: i, y: 0 }, here[0], here[1], r * 6);
     else { // a kitchen garden behind the house: x, z of its middle, its turn, width and depth
       const w = Math.hypot(P[(f + 1) % n][0] - P[f][0], P[(f + 1) % n][1] - P[f][1]) - 2.4, deep = Math.hypot(back[0] - door[0], back[1] - door[1]) - 9.6, m = mid(back, mid(P[f], P[(f + 1) % n], 0.5), (0.8 + deep / 2) / Math.hypot(back[0] - (P[f][0] + P[(f + 1) % n][0]) / 2, back[1] - (P[f][1] + P[(f + 1) % n][1]) / 2));
@@ -308,14 +347,14 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
   });
 
   // where trees may stand: the yards, and the kerb of the paved centre. [x, z, height]
-  const trees = [], boxes = plan.buildings.map((b) => b.parts[0].tiers[0].polygon.map((q) => at(...q))), cross = G.nodes.map((n) => at(n.x, n.z));
+  const trees = [], boxes = [...plan.buildings.map((b) => b.parts[0].tiers[0].polygon.map((q) => at(...q))), ...stairs], cross = G.nodes.map((n) => at(n.x, n.z));
   const toWall = (x, z) => boxes.reduce((s, P) => (Math.hypot(P[0][0] - x, P[0][1] - z) > 60 ? s : Math.min(s, ...P.map((a, i) => { const b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = Math.min(1, Math.max(0, ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / l / l)); return Math.hypot(a[0] + (b[0] - a[0]) * k - x, a[1] + (b[1] - a[1]) * k - z); }))), 99);
   const inside = (P, x, z) => P.reduce((s, a, i) => { const b = P[(i + 1) % P.length]; return (a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0] ? !s : s; }, false), paved = new Set(plan.buildings.filter((b) => b.shops || b.style === "tower" || b.style === "shed").map((b) => plan.lots[b.lot]?.block));
   const plant = (x, z, h, gap) => { if (Math.hypot(x, z) < T.far && !onGreen(x, z, 1.1) && !trees.some((t) => Math.hypot(t[0] - x, t[1] - z) < 5) && toWall(x, z) > gap && !boxes.some((P) => inside(P, x, z))) trees.push([x, z, h].map((v) => +v.toFixed(2))); };
   plan.blocks.forEach((k) => { // the yards
     if (paved.has(k.id) || k === sq?.k) return;
     const P = k.polygon.map((q) => at(...q)), x = P.map((q) => q[0]), z = P.map((q) => q[1]), x0 = Math.min(...x), z0 = Math.min(...z), w = Math.max(...x) - x0, d = Math.max(...z) - z0;
-    for (let i = 0; i < Math.min(60, (w * d) / 260); i++) { const a = x0 + w * rand(k.id, i), b = z0 + d * rand(i, k.id + 0.5); if (Math.hypot(a, b) < T.far && inside(P, a, b)) plant(a, b, 5 + 4.5 * rand(a, b), 3.2); }
+    for (let i = 0; i < Math.min(T.java ? 160 : 60, (w * d) / (T.java ? 90 : 260)); i++) { const a = x0 + w * rand(k.id, i), b = z0 + d * rand(i, k.id + 0.5); if (Math.hypot(a, b) < T.far && inside(P, a, b)) plant(a, b, 5 + 4.5 * rand(a, b), 3.2); }
   });
   if (!T.old) mids.forEach(({ e, a, b, x, z, L }) => { // the kerb, clear of crossings and lamps
     if (!e.sidewalk || e.sidewalk < 2.4 || Math.hypot(...at(x, z)) > T.near * 1.6) return;
@@ -326,7 +365,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
     }
   });
 
-  if (name === "village" || T.rural) for (let i = 0; i < 260; i++) { // a village has no closed blocks: trees all round, clear of the roads and fields
+  if (name === "village" || T.rural) for (let i = 0; i < (T.java ? 1500 : 260); i++) { // a village has no closed blocks: trees all round, clear of the roads and fields
     const R0 = T.far * Math.sqrt(rand(i, 3)), A0 = 6.283 * rand(i, 8), x = R0 * Math.cos(A0), z = R0 * Math.sin(A0);
     const free = mids.every((m) => { const [a, b] = [at(m.a.x, m.a.z), at(m.b.x, m.b.z)], l = m.L || 1, k = Math.min(1, Math.max(0, ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / l / l)); return Math.hypot(a[0] + (b[0] - a[0]) * k - x, a[1] + (b[1] - a[1]) * k - z) > m.e.width / 2 + m.e.sidewalk + 2.5; });
     if (free && !(T.open && Math.hypot(x - T.open[0], z - T.open[1]) < T.open[2]) && !fields.some((f) => inside(f.pts, x, z))) plant(x, z, 5 + 5 * rand(i, 1), 3.5);
@@ -373,7 +412,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
   fs.mkdirSync(OUT, { recursive: true });
   const glb = Buffer.from(await new GLTFExporter().parseAsync(g, { binary: true })), file = path.join(OUT, "index.json"), index = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
   fs.writeFileSync(path.join(OUT, name + ".glb"), glb);
-  index[name] = { near: T.near, far: T.far, ground: -RISE, streets: lines, doors, trees, ...((T.crops || T.terrace) && { houses: shown }), ...(T.crops && { fields, bushes, yards }), ...(sq && { square: sq.k.polygon.map((q) => at(...q).map((v) => +v.toFixed(2))) }) };
+  index[name] = { near: T.near, far: T.far, ground: -RISE, streets: lines, doors, trees, ...((T.crops || T.terrace) && { houses: shown }), ...(T.crops && { fields, bushes, yards }), ...(T.stilts && { green: T.green }), ...(sq && { square: sq.k.polygon.map((q) => at(...q).map((v) => +v.toFixed(2))) }) };
   fs.writeFileSync(file, JSON.stringify(index) + "\n");
   console.log(`${name}: ${shown} buildings, ${lines.length} streets (main ${lines[0].width} m wide), ${trees.length} trees, ${JSON.stringify(count)}, ${sets.size} meshes, ${Math.round(tris / 1000)}k triangles, ${(glb.length / 1e6).toFixed(1)} MB, materials ${[...mats.keys()].join(" ")}`);
 }

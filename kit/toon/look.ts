@@ -324,7 +324,7 @@ export const ENV_GLSL = /* glsl */ `uniform sampler2D uEnv; uniform float uEnvK;
 vec3 envTo(vec3 d){ return vec3(d.x * uEnvR.x - d.z * uEnvR.y, d.y, d.x * uEnvR.y + d.z * uEnvR.x); }   // from the world into the picture
 vec3 envSoft(vec3 n){ n = envTo(n); return uEnvSH[0] * 0.282095 + 0.488603 * (uEnvSH[1] * n.y + uEnvSH[2] * n.z + uEnvSH[3] * n.x) + 1.092548 * (uEnvSH[4] * n.x * n.y + uEnvSH[5] * n.y * n.z + uEnvSH[7] * n.x * n.z) + uEnvSH[6] * 0.315392 * (3.0 * n.z * n.z - 1.0) + uEnvSH[8] * 0.546274 * (n.x * n.x - n.y * n.y); }
 /* the picture is stored squeezed: back to real light, a lamp or a window up to 4 times the white of the paint */ vec3 envLight(vec3 d, float blur){ d = envTo(d); vec3 q = min(pow(textureLod(uEnv, vec2(atan(d.z, d.x) / 6.2831853 + 0.5, asin(clamp(d.y, -1.0, 1.0)) / 3.1415927 + 0.5), blur).rgb, vec3(2.2)) / 1.25, vec3(0.8)); return q / (1.0 - q); }`;
-const FRAG = /* glsl */ `uniform vec3 uColor; uniform sampler2D uMap; uniform float uCoatK, uUseMap, uFlat, uMetal, uSpec, uFogK, uGlow, uOpacity; uniform vec3 uHi, uMidC, uLow, uTint, uDark, uUp; uniform vec2 uRep, uAoS; uniform float uUseDark, uAoK, uRelief; uniform sampler2D uAo, uNor; uniform vec2 uGlowS; uniform float uMask, uLamp, uSunS;
+const FRAG = /* glsl */ `uniform vec3 uColor; uniform sampler2D uMap; uniform float uCoatK, uCoatFar, uUseMap, uFlat, uMetal, uSpec, uFogK, uGlow, uOpacity; uniform vec3 uHi, uMidC, uLow, uTint, uDark, uUp; uniform vec2 uRep, uAoS; uniform float uUseDark, uAoK, uRelief; uniform sampler2D uAo, uNor; uniform vec2 uGlowS; uniform float uMask, uLamp, uSunS;
 varying vec2 vUv; varying vec3 vWp; varying vec3 vWn; varying vec3 vCol;
 #if COAT > 0
   varying vec3 vCp, vCn, vEven;
@@ -354,7 +354,7 @@ void main(){
   if (uUseMap > 0.5) tx = texture2D(uMap, vUv * uRep);
 #endif
 #if COAT > 0
-  tx = vec4(vEven.g > 0.0 ? pow(tx.rgb / vEven, vec3(uCoatK)) : vec3(1.0), 1.0);   // the thing keeps its own colour
+  tx = vec4(vEven.g > 0.0 ? pow(tx.rgb / vEven, vec3(uCoatK * mix(1.0, uCoatFar, smoothstep(6.0, 40.0, distance(vWp, cameraPosition))))) : vec3(1.0), 1.0);   // the thing keeps its own colour
 #endif
   if (tx.a < 0.5) discard;
   vec3 base = uColor * tx.rgb * vCol, N = normalize(vWn);
@@ -364,7 +364,7 @@ void main(){
 #endif
   vec3 V = normalize(cameraPosition - vWp);
   if (uRelief > 0.0) {   // the normal map of the paint: seams, cracks and grain catch the light like real wood, brick and rock
-    vec3 r1 = cross(dFdy(vWp), N), r2 = cross(N, dFdx(vWp)); float deep = uRelief * mix(0.35, 1.0, smoothstep(26.0, 6.0, distance(vWp, cameraPosition)));
+    vec3 r1 = cross(dFdy(vWp), N), r2 = cross(N, dFdx(vWp)); float deep = uRelief * mix(0.35 * uCoatFar, 1.0, smoothstep(26.0, 6.0, distance(vWp, cameraPosition)));
 #if COAT == 3
     vec3 a = dFdx(vCp), b = dFdy(vCp), X = r1 * a.x + r2 * b.x, Y = r1 * a.y + r2 * b.y, Z = r1 * a.z + r2 * b.z; float k = max(dot(X, X), max(dot(Y, Y), dot(Z, Z)));
       vec2 nx = texture2D(uNor, qx).xy * 2.0 - 1.0, ny = texture2D(uNor, qy).xy * 2.0 - 1.0, nz = texture2D(uNor, qz).xy * 2.0 - 1.0;
@@ -434,6 +434,7 @@ export interface ToonOpts {
   /** wood, earth (soil, sand), stone, cement (concrete), wall (plaster) or burlap (sandbags), when it has no map: its Material Maker coat, laid in metres without UVs, the grain along the
    * thing's own Y. With `repeat` it lies by the UVs. Left out = plain colour. Light (glow over 0.6) and see-through things have none */ coat?: Coat;
   /** how plainly the coat shows (1 = as painted, 1.5 = default; the Sculta models wear theirs at 1.9) */ coatK?: number;
+  /** how much of the coat is left 40 m away (1 = all): a wide open ground wants about 0.1, or one sees its tile come back again and again */ coatFar?: number;
   /** the colour of its shaded side, when it is not just a darker base (rock: peach and lavender) */ shade?: string;
   /** boxes and planks: each face one even tone */ flat?: boolean;
   /** depth of the painted seams and grain (1 = real; 0 = flat paint). Default 1; needs the map's normal map (tex.ts paint) */ relief?: number;
@@ -460,6 +461,7 @@ const make = (o: ToonOpts, m?: { hi: string; mid: string; low: string; tint?: st
       ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),
       uColor: { value: rgb(o.color ?? "#ffffff") },
       uCoatK: { value: o.coatK ?? 1.5 },
+      uCoatFar: { value: o.coatFar ?? 1 },
       uMap: c ? c.map : { value: o.map ?? null },
       uUseMap: { value: o.map || c ? 1 : 0 },
       uRep: coat === 3 ? c!.rep : { value: new THREE.Vector2(...(o.repeat ?? [1, 1])) },

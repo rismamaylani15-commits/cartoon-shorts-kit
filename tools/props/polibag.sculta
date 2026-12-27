@@ -1,0 +1,5 @@
+# A seedling bag, 0.17 m tall: soft black plastic with folds, dark earth in it; the plant itself comes from ProcThreeTree and stands on z = 0.155
+def r(a, z) = (0.062 + 0.012 * z / 0.17) * (1 + 0.05 * sin(7 * a + 9 * z) + 0.03 * sin(13 * a))
+bag = loft([(z, [(r(k * pi / 20, z) * cos(k * pi / 20), r(k * pi / 20, z) * sin(k * pi / 20)) for k in range(40)]) for z in [0, 0.012, 0.05, 0.1, 0.15, 0.172]]) | mat("plastic", color=(0.17, 0.17, 0.22), roughness=0.4)
+soil = cyl(0.064, 0.02, segs=30, z0=0.156) | mat("clod_earth", color=(0.43, 0.27, 0.17))
+clods = sphere(0.016, segs=10, at=[(0.02, 0.01, 0.176), (-0.03, 0.02, 0.174), (0.0, -0.035, 0.175), (0.036, -0.02, 0.173), (-0.026, -0.022, 0.176)]) | mat("clod_earth", color=(0.36, 0.22, 0.14))

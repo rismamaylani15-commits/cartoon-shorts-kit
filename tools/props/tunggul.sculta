@@ -1,0 +1,7 @@
+# The stump that a forest fire has left, 0.62 m tall: charred bark with deep ribs, a torn top with splinters, pale wood in a crack, four roots
+def fl(z) = 1 - min(1, z / 0.16)
+def r(a, z) = (0.2 - 0.05 * z / 0.6 + 0.1 * fl(z) * fl(z)) * (1 + 0.09 * sin(5 * a + 2 * z) + 0.06 * sin(11 * a))
+trunk = loft([(z, [(r(k * pi / 18, z) * cos(k * pi / 18), r(k * pi / 18, z) * sin(k * pi / 18)) for k in range(36)]) for z in [-0.06, 0, 0.06, 0.16, 0.3, 0.42]]) | mat("bark", color=(0.3, 0.25, 0.27))
+torn = cone(0.055, 0.004, 0.2, segs=7) | align_z0(0.38) | move(0.1, 0.02, 0) | add(cone(0.06, 0.004, 0.27, segs=7) | align_z0(0.37) | move(0.02, 0.1, 0)) | add(cone(0.055, 0.004, 0.14, segs=7) | align_z0(0.38) | move(-0.09, 0.05, 0)) | add(cone(0.05, 0.004, 0.1, segs=7) | align_z0(0.38) | move(-0.06, -0.08, 0)) | add(cone(0.055, 0.004, 0.17, segs=7) | align_z0(0.38) | move(0.06, -0.09, 0)) | mat("bark", color=(0.24, 0.2, 0.22))
+heart = cyl(0.115, 0.05, segs=16, z0=0.385) | mat("split_wood", color=(0.72, 0.5, 0.34))
+roots = tube([(0.13, 0, 0.09), (0.28, 0.03, 0.03), (0.44, 0.02, -0.05)], r=0.05, segs=10) | radial(4) | rot(0, 0, 20) | mat("bark", color=(0.3, 0.25, 0.27))

@@ -1,0 +1,7 @@
+# A basket of a carrying pole (pikulan), hung from the origin by four cords: woven bamboo, 0.44 m wide, its floor 0.95 m under the pole
+def wide(z) = 0.17 + 0.055 * z / 0.26
+def w(k, j) = wide(0.0325 * j) * (1 + 0.018 * cos(pi * (k + j)))
+body = loft([(-0.95 + 0.0325 * j, [(w(k, j) * cos(k * pi / 22), w(k, j) * sin(k * pi / 22)) for k in range(44)]) for j in range(9)]) | mat("wicker", color=(0.93, 0.76, 0.46))
+inside = cyl(0.205, 0.012, segs=40, z0=-0.7) | mat("clod_earth", color=(0.4, 0.26, 0.17))
+rim = torus(0.23, 0.016, segs=44, rings=10) | move(0, 0, -0.69) | mat("braid", color=(0.62, 0.38, 0.2))
+cords = tube([(0.225, 0, -0.69), (0.12, 0, -0.34), (0.0, 0, 0.0)], r=0.008, segs=8) | radial(4) | mat("rope", color=(0.86, 0.68, 0.4))

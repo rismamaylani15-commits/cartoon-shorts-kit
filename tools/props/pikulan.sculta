@@ -1,0 +1,3 @@
+# The carrying pole (pikulan), 1.7 m along X, split bamboo that bends a little: lies on a shoulder at the origin, a notch at each end for the cords
+pole = tube([(-0.85, 0, -0.07), (-0.45, 0, -0.012), (0, 0, 0.012), (0.45, 0, -0.012), (0.85, 0, -0.07)], r=0.027, segs=14) | mat("bamboo_wood", color=(0.87, 0.69, 0.36))
+knots = torus(0.027, 0.006, segs=20, rings=8) | rot(0, 90, 0) | move(0.24, 0, 0.004) | add(torus(0.027, 0.006, segs=20, rings=8) | rot(0, 90, 0) | move(-0.24, 0, 0.004)) | add(torus(0.026, 0.006, segs=20, rings=8) | rot(0, 80, 0) | move(0.62, 0, -0.034)) | add(torus(0.026, 0.006, segs=20, rings=8) | rot(0, 100, 0) | move(-0.62, 0, -0.034)) | mat("bamboo_wood", color=(0.7, 0.5, 0.22))
