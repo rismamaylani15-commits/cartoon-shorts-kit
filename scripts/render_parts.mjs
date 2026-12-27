@@ -17,7 +17,7 @@ const chromiumOptions = { gl: process.env.GL ?? "swangle" }, browserExecutable =
   n = composition.durationInFrames, k = Math.min(n, Number(parts)), at = (i) => Math.floor((i * n) / k), file = (i) => resolve(dir, `${String(i).padStart(3, "0")}.mp4`), todo = process.env.ONLY ? process.env.ONLY.split(",").map((i) => Number(i) - 1) : Array.from({ length: k }, (_, i) => i);
 if (todo.some((i) => !(i >= 0 && i < k))) throw new Error(`ONLY takes numbers from 1 to ${k}`);
 if (process.env.RESUME) {
-  const whole = (i) => { try { return Number(execFileSync("ffprobe", ["-v", "error", "-count_packets", "-select_streams", "v", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", file(i)], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })) === at(i + 1) - at(i); } catch { return false; } };
+  const whole = (i) => { try { return parseInt(execFileSync("ffprobe", ["-v", "error", "-count_packets", "-select_streams", "v", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", file(i)], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })) === at(i + 1) - at(i); } catch { return false; } };
   for (const i of [...todo]) if (whole(i)) todo.splice(todo.indexOf(i), 1);
   console.log(`still to draw: ${todo.map((i) => i + 1).join(", ") || "nothing"}`);
 } else rmSync(dir, { recursive: true, force: true });
