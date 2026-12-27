@@ -1,0 +1,6 @@
+# A plastic pail of the 1990s, 0.28 m tall, a thick rim, two rings, a wire bail with a grip (up); "water" inside
+def br(z) = 0.115 + 0.04 * z / 0.28
+body = revolve([(0, 0.006), (br(0), 0.006), (br(0.02), 0.02), (br(0.1), 0.1), (br(0.105) + 0.004, 0.105), (br(0.115), 0.115), (br(0.25), 0.25), (br(0.25) + 0.012, 0.255), (br(0.28) + 0.012, 0.28), (br(0.28) - 0.004, 0.284), (br(0.25) - 0.006, 0.25), (br(0.02) - 0.006, 0.02), (0, 0.016)], segs=48) | mat("pail", color=(0.9, 0.25, 0.2), roughness=0.35)
+bail = tube([(0.158 * cos(k * pi / 20), 0.0, 0.262 + 0.16 * sin(k * pi / 20)) for k in range(21)], r=0.005) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+grip = cyl(0.014, 0.09, segs=14, axis=x, at=(0, 0, 0.42)) | mat("pail_grip", color=(0.96, 0.93, 0.86))
+water = cyl(0.143, 0.004, segs=40, z0=0.235) | mat("water", color=(0.31, 0.64, 0.81), roughness=0.2)

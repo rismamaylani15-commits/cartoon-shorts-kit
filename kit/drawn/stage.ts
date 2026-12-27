@@ -20,7 +20,7 @@ export const stageActors = (scene: THREE.Object3D) => {
   return {
     group: g,
     clear,
-    show: (cam: THREE.PerspectiveCamera, H: number, cast: { pose: Pose3; style: DrawnStyle }[]) => {
+    show: (cam: THREE.PerspectiveCamera, H: number, cast: { pose: Pose3; style: DrawnStyle }[], /** from where the light comes at a point (m) */ light?: (p: V3) => V3, layer?: number) => {
       clear();
       const c = cam.position,
         f = H / (2 * Math.tan((cam.fov * Math.PI) / 360));
@@ -28,7 +28,9 @@ export const stageActors = (scene: THREE.Object3D) => {
         if (a.pose.hips[1] < -100) continue; // sent away under the ground: not on stage now
         const h = a.pose.hips,
           d = Math.max(0.3, Math.hypot(c.x - h[0] * M_PER_D, c.y - h[1] * M_PER_D - 0.4, c.z - h[2] * M_PER_D));
-        g.add(buildDrawn(a.pose, a.style, { cam: toD([c.x, c.y, c.z]), k: Math.min(620, Math.max(90, (f / d) * M_PER_D * 1.3)) }));
+        const m = buildDrawn(a.pose, a.style, { cam: toD([c.x, c.y, c.z]), k: Math.min(620, Math.max(90, (f / d) * M_PER_D * 1.3)), light: light?.([h[0] * M_PER_D, h[1] * M_PER_D + 0.7, h[2] * M_PER_D]) });
+        if (layer !== undefined) m.traverse((o) => o.layers.enable(layer));
+        g.add(m);
       }
     },
   };

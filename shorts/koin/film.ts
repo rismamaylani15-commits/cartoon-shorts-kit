@@ -178,5 +178,5 @@ const ketahuan: Shot = {
   },
 };
 
-export const SHOTS = [raba, jalan, mesin, ketahuan, lagi] as Shot[], film = toonFilm({ warung, pasar, cetak } as Record<string, () => THREE.Group>, SHOTS), { draw, drawShot } = film, FRAMES = film.frames;
+export const SHOTS = [raba, jalan, mesin, ketahuan, lagi] as Shot[], film = toonFilm({ warung, pasar, cetak } as Record<string, () => THREE.Group>, SHOTS, { hdri: false, look: "ink" }), { draw, drawShot } = film, FRAMES = film.frames;
 export const init: typeof film.init = async (gl, url) => { await film.init(gl, url); await loadCity(url, "old_town"); };

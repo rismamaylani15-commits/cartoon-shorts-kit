@@ -41,7 +41,6 @@ const tool = (t: number) => {
 };
 const digs: Shot = {
   len: 5.7,
-  gate: { at: [0.5, 0.02, 0.12], face: [0.1, 0.8, 0.6], near: 0.34, fly: 1.3 }, // down the hole and out into the field
   set: "cell",
   look: (t) => mixLook(day, dark, night(t)),
   focus: [0.1, 0.7, 0],
@@ -144,7 +143,6 @@ const digs: Shot = {
     glint.position.set(HOLE[0], 0.03, HOLE[2]);
     for (const f of [...dirt, ...dust, ...star]) f.position.set(HOLE[0], 0.03, HOLE[2]);
     g.add(hole, contact(-0.18, -0.3, 0.42, 0.006, 0.3), spade, lit, beam, beam2, glint, ...dirt, ...dust, ...star);
-    g.userData.gate = hole.gate;
     const play = run([dirt, dust, star].flatMap((l) => l.map((f, i) => [f, BLOWS[i]] as [Fx, number])));
     return (t) => {
       play(t);

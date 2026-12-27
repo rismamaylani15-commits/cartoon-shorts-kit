@@ -164,5 +164,5 @@ const bersih: Shot = {
 };
 
 
-export const SHOTS = [masuk, tanah, tali, sebab, bersih] as Shot[], film = toonFilm({ ladang, irisan, lanjut } as Record<string, () => THREE.Group>, SHOTS), { draw, drawShot } = film, FRAMES = film.frames;
+export const SHOTS = [masuk, tanah, tali, sebab, bersih] as Shot[], film = toonFilm({ ladang, irisan, lanjut } as Record<string, () => THREE.Group>, SHOTS, { hdri: false, look: "ink" }), { draw, drawShot } = film, FRAMES = film.frames;
 export const init: typeof film.init = async (gl, url) => { await loadReal(url, ["rat_giant"]); await film.init(gl, url); };

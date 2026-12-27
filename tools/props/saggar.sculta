@@ -1,0 +1,4 @@
+# A stack of three round boxes of burnt clay in which the pots are fired, 0.44 m wide, 0.66 m tall
+boxes = cyl(0.215, 0.19, segs=36, z0=0, at=[(0, 0, 0), (0.008, 0.006, 0.215), (-0.006, 0, 0.43)]) | mat("saggar_clay", color=(0.86, 0.68, 0.52))
+rims = torus(0.215, 0.014, segs=40, rings=8, at=[(0, 0, 0.018), (0.008, 0.006, 0.2), (0.008, 0.006, 0.4), (-0.006, 0, 0.62)]) | mat("saggar_clay", color=(0.76, 0.57, 0.42))
+lid = cyl(0.225, 0.03, segs=36, z0=0.62, at=(-0.006, 0, 0)) | mat("saggar_clay", color=(0.8, 0.6, 0.45))

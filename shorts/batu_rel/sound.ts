@@ -28,4 +28,4 @@ const out = process.cwd() + "/out/batu_rel", lib = out + "/sfx", file = (s: stri
 mkdirSync(lib, { recursive: true });
 for (const s of [...new Set([...CUES.map((c) => c.s), "forest/morning"])]) if (!existsSync(file(s))) execFileSync(ear, ["make", "--sound", s, "--lufs", "-18", "-o", file(s)], { stdio: "pipe" });
 writeFileSync(out + "/cues.json", JSON.stringify(CUES.map(({ s, ...c }) => ({ ...c, t: voiceAt(c.t), file: file(s) })), null, 1));
-console.log(execFileSync("python3", ["audio/sound.py", "--voice", "shorts/batu_rel/voice/voice_id.mp3", "--cues", out + "/cues.json", "--ambience", file("forest/morning"), "--out", out + "/mix.wav"], { encoding: "utf8" }));
+console.log(execFileSync("python3", ["audio/sound.py", "--plain", "--voice", "shorts/batu_rel/voice/voice_id.mp3", "--cues", out + "/cues.json", "--ambience", file("forest/morning"), "--out", out + "/mix.wav"], { encoding: "utf8" }));

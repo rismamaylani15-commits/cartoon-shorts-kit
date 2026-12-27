@@ -1,8 +1,8 @@
 // KIT · DRAWN · BODY. The bean of the reference: a glossy painted torso swept along the spine, so stripes, belts and buttons bend with it.
 // Clothes are data: a base colour and layers in body space, u = −1 left edge … +1 right edge, s = D above the shirt hem (0 … 0.92 chin).
 import type { Pose3 } from "../character/skeleton";
-import { mixHex } from "../toon/look";
-import { LINE, disc, patch, type Ctx, type P2 } from "./pen";
+import { STYLE, mixHex } from "../toon/look";
+import { LINE, disc, patch, pen, type Ctx, type P2 } from "./pen";
 
 export type Shape = "bean" | "slim" | "bell" | "barrel" | "round";
 /** half widths: low = the widest, at the height belly; top = under the head, 0.1 D over the chin. Measured: a barrel 0.67 D wide with round shoulders
@@ -27,11 +27,14 @@ export type Layer =
   | { t: "collar"; color: string; tee?: string } // tee: the undershirt in the open collar
   | { t: "buttons"; color: string; n?: number; u?: number }
   | { t: "seam" }
+  /** a hooded sweater: two cords with round tips, a big pocket with stitches, a ribbed hem */ | { t: "hoodie"; cord?: string }
   | { t: "pocket"; side: 1 | -1; s?: number; tip?: string }
   | { t: "suspenders"; color: string }
   | { t: "overalls"; color: string }
   | { t: "badge"; side?: 1 | -1 }
-  | { t: "chain"; color?: string };
+  | { t: "chain"; color?: string }
+  /** a wrapped batik cloth from s0 to s1: diagonal knives (parang) or rows of four petals (kawung) */ | { t: "batik"; base: string; color: string; motif?: "parang" | "kawung"; s0?: number; s1?: number }
+  /** lurik: narrow upright stripes of a woven jacket */ | { t: "lurik"; color: string; n?: number; s0?: number };
 
 export interface BodyPlan {
   shape: Shape;
@@ -48,7 +51,7 @@ export const widthAt = (o: (typeof SHAPES)[Shape], s: number) => {
   return o.low * k * (s < r ? Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, (r - s) / r), 2.6))) : 1);
 };
 
-export const drawBody = (x: Ctx, plan: BodyPlan, spine: Spine, side: number, top: number, rim?: string, fat = 0, loot?: Pose3["loot"]) => {
+export const drawBody = (x: Ctx, plan: BodyPlan, spine: Spine, side: number, top: number, rim?: string, fat = 0, loot?: Pose3["loot"], /** what hangs lags behind (rad) */ sway = 0) => {
   const s0 = SHAPES[plan.shape],
     sh = { low: s0.low + 0.42 * fat, top: s0.top + 0.1 * fat, belly: s0.belly + 0.03 * fat }, // measured: 65 px wide empty, 135 px full
     N = 26;
@@ -173,6 +176,15 @@ export const drawBody = (x: Ctx, plan: BodyPlan, spine: Spine, side: number, top
         across(l.s0, l.s1);
         x.fill();
         break;
+      case "batik": {
+        const a = l.s0 ?? -0.1, b = l.s1 ?? 0.24, up = b - a;
+        x.save(); across(a, b); x.clip(); x.fillStyle = l.base; x.fillRect(-3, -3, 6, 6);
+        if (l.motif === "kawung") { x.fillStyle = l.color; for (let j = 0; j * 0.085 < up; j++) for (let i = -6; i <= 6; i++) { const c = q(i * 0.2 + (j % 2) * 0.1, a + 0.045 + j * 0.085); for (let k = 0; k < 4; k++) { x.save(); x.translate(...c); x.rotate(Math.PI / 4 + (k * Math.PI) / 2); x.beginPath(); x.ellipse(0.022, 0, 0.019, 0.01, 0, 0, 2 * Math.PI); x.fill(); x.restore(); } } }
+        else for (let i = -9; i <= 9; i++) { line([[i * 0.24 - 0.3, a], [i * 0.24, a + up / 2], [i * 0.24 + 0.3, b]], 0.034, l.color); for (let j = 0; j < 5; j++) { const c = q(i * 0.24 - 0.18 + 0.12 * j, a + (up * (j + 0.5)) / 5); x.fillStyle = l.color; x.beginPath(); disc(x, c[0] + 0.024, c[1], 0.015); x.fill(); } }
+        x.restore(); line([[-1, b], [0, b], [1, b]], 0.013);
+        break;
+      }
+      case "lurik": { const n = l.n ?? 9; for (let i = 0; i <= n; i++) { const u = -1 + (2 * i) / n; line([[u, l.s0 ?? 0], [u, 0.35], [u, 0.7], [u, top]], i % 2 ? 0.012 : 0.026, l.color); } break; }
       case "belt": {
         const s = l.s ?? 0.2,
           h = 0.075;
@@ -519,6 +531,25 @@ export const drawBody = (x: Ctx, plan: BodyPlan, spine: Spine, side: number, top
         break;
       }
     }
+  if (STYLE.toy) {
+    // the tailor's work: a hem with ribs, stitches along the side seams, folds where the arm and the waist press
+    const deep = mixHex(plan.base, "#1c0a12", 0.42), pale = mixHex(plan.base, "#ffe9cf", 0.5), hood = plan.layers.find((l) => l.t === "hoodie") as { cord?: string } | undefined,
+      dash = (pts: [number, number][], c = pale) => { x.setLineDash([0.02, 0.018]); line(pts, 0.0085, c); x.setLineDash([]); };
+    if (!plan.layers.some((l) => (l.t === "band" && l.s0 < 0.1) || l.t === "batik" || l.t === "overalls")) {
+      if (hood) { x.fillStyle = mixHex(plan.base, "#1c0a12", 0.16); across(-0.1, 0.135); x.fill(); for (let i = -7; i <= 7; i++) line([[i * 0.135, 0.02], [i * 0.135, 0.125]], 0.007, deep); }
+      line([[-1, 0.135], [0, 0.128], [1, 0.135]], hood ? 0.014 : 0.008, hood ? LINE : deep);
+      if (!hood) dash([[-1, 0.155], [0, 0.148], [1, 0.155]]);
+    }
+    for (const [u, s, k] of [[-0.9, 0.52, 1], [-0.8, 0.36, 0.8], [0.62, 0.3, -0.9], [0.7, 0.6, -0.7]] as const) { const a = q(u, s), b = q(u + 0.2 * k, s - 0.1), c = q(u + 0.24 * k, s + 0.02); x.strokeStyle = x.fillStyle = deep; x.globalAlpha = 0.55; pen(x, a, c, b, 0.012, 0.25); x.globalAlpha = 1; }
+    if (hood) {
+      const u0 = mid, P: [number, number][] = [[u0 - 0.36, 0.47], [u0 + 0.36, 0.47], [u0 + 0.58, 0.31], [u0 + 0.58, 0.17], [u0 - 0.58, 0.17], [u0 - 0.58, 0.31]];
+      x.fillStyle = mixHex(plan.base, "#1c0a12", 0.05); quad(P); x.fill(); x.strokeStyle = LINE; x.lineWidth = 0.013; x.lineJoin = "round"; x.stroke();
+      dash([[u0 - 0.33, 0.45], [u0 - 0.53, 0.305], [u0 - 0.53, 0.18]]); dash([[u0 + 0.33, 0.45], [u0 + 0.53, 0.305], [u0 + 0.53, 0.18]]);
+      for (const d of [-1, 1]) { const a = q(u0 + d * 0.2, 0.92), l = d > 0 ? 0.33 : 0.29, e: P2 = [a[0] + l * Math.sin(sway * 1.4), a[1] + l * Math.cos(sway * 1.4)], m: P2 = [a[0] + 0.5 * l * Math.sin(sway * 0.5), a[1] + 0.5 * l];
+        for (const [w, c] of [[0.04, LINE], [0.02, hood.cord ?? "#f6f1ea"]] as const) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(...a); x.quadraticCurveTo(...m, ...e); x.stroke(); }
+        patch(x, () => disc(x, e[0], e[1], 0.02), "#dfe3ea", 0.012); }
+    }
+  }
   // painted gloss: a soft pale band on the left, a crisp thin light at the very edge, a dark band on the right and a faint bounce after it
   const wash = (u: number, a: number, c: string) => {
     x.fillStyle = c.replace("A", a.toFixed(3));
@@ -556,6 +587,10 @@ export const drawBody = (x: Ctx, plan: BodyPlan, spine: Spine, side: number, top
     0.016,
     "rgba(255,240,232,0.42)",
   );
+  if (STYLE.toy) {
+    // the light catches the edge of the cloth all along the ink
+    x.strokeStyle = mixHex(plan.base, "#fff4e6", 0.55); x.globalAlpha = 0.5; x.lineWidth = 0.008; x.beginPath(); outline(inkL + 0.022, inkR + 0.02, inkB + 0.02); x.stroke(); x.globalAlpha = 1;
+  }
   if (rim) {
     x.lineCap = "butt";
     x.strokeStyle = rim;

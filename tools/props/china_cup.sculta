@@ -1,0 +1,4 @@
+# The cup: white china as thin as a shell, 0.1 m wide, 0.075 m tall, its foot at the origin, the handle to +X
+bowl = revolve([(0, 0.006), (0.022, 0.006), (0.024, 0), (0.029, 0), (0.0285, 0.008), (0.036, 0.014), (0.046, 0.034), (0.05, 0.058), (0.054, 0.075), (0.0515, 0.0752), (0.0475, 0.058), (0.0435, 0.035), (0.034, 0.0165), (0, 0.012)], segs=64) | mat("china", color=(0.99, 0.98, 0.96), roughness=0.2)
+handle = tube(bezier([(0.046, 0, 0.06), (0.086, 0, 0.072), (0.084, 0, 0.014), (0.04, 0, 0.022)], segs=26), r=0.0052) | mat("china", color=(0.99, 0.98, 0.96), roughness=0.2)
+line = torus(0.0528, 0.0012, segs=64, rings=6, at=(0, 0, 0.0745)) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)

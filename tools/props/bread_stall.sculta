@@ -1,0 +1,7 @@
+# A baker's stall, 2.2 m wide, 2.4 m high, front to -Y: a counter with three shelves behind it, a striped awning; the loaves are a thing of their own
+counter = box(2.1, 0.6, 0.06, at=(0, -0.25, 0.86)) | bevel(all, 0.012) | mat("plank_wood", color=(0.74, 0.53, 0.33))
+front = box(0.2, 0.05, 0.8, z0=0.03, at=[(-0.9 + 0.2 * i, -0.5, 0) for i in range(10)]) | mat("plank_wood", color=(0.62, 0.42, 0.27))
+posts = box(0.09, 0.09, 2.2, z0=0, at=[(-1.02, -0.5, 0), (1.02, -0.5, 0), (-1.02, 0.55, 0), (1.02, 0.55, 0)]) | mat("beam_wood", color=(0.48, 0.31, 0.2))
+shelves = box(2.0, 0.34, 0.04, at=[(0, 0.42, 1.0), (0, 0.42, 1.36), (0, 0.42, 1.72)]) | add(box(2.05, 0.04, 1.9, at=(0, 0.6, 1.0))) | mat("plank_wood", color=(0.68, 0.48, 0.3))
+awning_red = [box(0.226, 1.5, 0.03, rot=(17, 0, 0), at=(-0.9 + 0.45 * i, -0.08, 2.22)) | add(cyl(0.113, 0.03, segs=24, axis=y, at=(-0.9 + 0.45 * i, -0.8, 1.99))) for i in range(5)] | mat("awning_red", color=(0.82, 0.24, 0.2))
+awning_white = [box(0.226, 1.5, 0.03, rot=(17, 0, 0), at=(-0.675 + 0.45 * i, -0.08, 2.22)) | add(cyl(0.113, 0.03, segs=24, axis=y, at=(-0.675 + 0.45 * i, -0.8, 1.99))) for i in range(4)] | mat("awning_white", color=(0.99, 0.95, 0.86))

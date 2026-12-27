@@ -1,0 +1,5 @@
+# The lance of a palace guard, 2.7 m tall, the hand at the origin, 1.05 m below it: a red pole with golden rings, a waved blade, a tuft of horse hair
+pole = cyl(0.019, 2.25, segs=14, z0=-1.05) | mat("lacquer_red", color=(0.66, 0.13, 0.14))
+rings = sphere(0.034, segs=16, rings=10, at=[(0, 0, -1.03), (0, 0, 0.7), (0, 0, 1.2)]) | add(cyl(0.026, 0.16, segs=16, z0=1.08)) | mat("gold", color=(0.95, 0.72, 0.22), metallic=1)
+blade = extrude2d([(-0.02, 1.22), (-0.052, 1.3), (-0.034, 1.38), (-0.05, 1.46), (-0.026, 1.54), (0, 1.66), (0.026, 1.54), (0.05, 1.46), (0.034, 1.38), (0.052, 1.3), (0.02, 1.22)], -0.006, 0.006) | rot(90, 0, 0) | mat("steel", color=(0.8, 0.84, 0.9), metallic=1)
+hair_ = revolve([(0, 1.14), (0.03, 1.13), (0.062, 1.02), (0.07, 0.86), (0.05, 0.82), (0, 0.86)], segs=18) | mat("hair_cloth", color=(0.14, 0.42, 0.36))

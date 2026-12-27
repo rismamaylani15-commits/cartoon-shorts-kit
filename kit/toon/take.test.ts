@@ -1,5 +1,7 @@
-// kit/toon self-check:  npm run test:take   the examples are one flying take: no hard cut, no jump inside a shot, flights slow enough to follow
-import { camOf, FPS, takeStats } from "./player";
+// kit/toon self-check:  npm run test:take   the examples are one flying take: no hard cut, no jump inside a shot, no hole that opens on the next place
+import { motionPx } from "../camera/moves";
+import { camOf, FPS, takeStats, talksOf } from "./player";
+import { STYLE } from "./look";
 import { SHOTS as cannonballs } from "../../examples/cannonballs/film";
 import { SHOTS as acting } from "../../examples/acting/film";
 import { SHOTS as cellAndField } from "../../examples/cell_and_field/film";
@@ -18,18 +20,16 @@ for (const [name, shots] of [
   const s = takeStats(shots as never),
     { shot, t, px } = s.top;
   ok(s.cuts === 0, `${name}: ${s.cuts} hard cuts in ${s.seconds.toFixed(1)} s`);
-  ok(px <= 130, `${name}: the picture never moves faster than 130 px per frame (top ${px.toFixed(0)} at shot ${shot}, ${t.toFixed(2)} s)`);
+  ok(px <= 150, `${name}: the picture never moves faster than 150 px per frame, the fastest whip of the boat reference has 144 (top ${px.toFixed(0)} at shot ${shot}, ${t.toFixed(2)} s)`);
   ok(
     s.mean >= 11 && s.mean <= 26 && s.fast >= 0.2,
     `${name}: a quick camera like the references: mean ${s.mean.toFixed(1)} px per frame (11 to 26), over 16 px in ${(100 * s.fast).toFixed(0)} % of the frames (at least 20)`,
   );
-  let far = 0;
-  shots.forEach((q, i) => {
-    if (!q.gate) return;
-    const c = camOf(shots as never, i, q.len - 1 / FPS);
-    far = Math.max(far, Math.hypot(...c.pos.map((v, j) => v - q.gate!.at[j])) - (q.gate.near ?? 0.3));
-  });
-  ok(far < 0.08, `${name}: every flight ends at its opening (${far.toFixed(3)} m short)`);
+  const holes = shots.filter((q) => q.gate).length, joins = shots.slice(0, -1).map((q, i) => [motionPx(camOf(shots as never, i, q.len - 2 / FPS), camOf(shots as never, i, q.len - 1 / FPS)), motionPx(camOf(shots as never, i + 1, 0), camOf(shots as never, i + 1, 1 / FPS))]);
+  ok(holes === 0 && joins.every(([p, q]) => p > 75 && q > 75), `${name}: no place opens in a hole of another; the camera whips over (${joins.map(([p, q]) => `${p.toFixed(0)}/${q.toFixed(0)}`).join(" ")} px before and after)`);
+}
+{ // the defaults the user asked for
+  const talk = (acting as never as Parameters<typeof talksOf>[0][]).map(talksOf).flat(); ok(STYLE.toy && talk.length > 0, `a new short has the painted model look, and the camera pushes in on whoever speaks (${talk.length} line in acting)`);
 }
 console.log(`RESULT: ${fails ? "FAIL" : "PASS"} (${fails} failed)`);
 process.exit(fails ? 1 : 0);

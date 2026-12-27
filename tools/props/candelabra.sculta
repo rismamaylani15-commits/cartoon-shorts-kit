@@ -1,0 +1,7 @@
+# A golden candelabra, 0.62 m high, five candles; the flames are a part of their own
+base = revolve([(0, 0), (0.1, 0), (0.105, 0.012), (0.07, 0.03), (0.03, 0.05), (0.02, 0.08), (0.032, 0.11), (0.02, 0.14), (0.016, 0.26), (0.03, 0.3), (0.018, 0.33), (0.018, 0.4), (0, 0.4)], segs=36) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+arms = [tube([(0, 0, 0.27), (0.09, 0, 0.23), (0.17, 0, 0.27), (0.18, 0, 0.36)], r=0.009) | rot(0, 0, 90 * k + 45) for k in range(4)] | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+_P = [(0, 0, 0.41)] + [(0.18 * cos(pi / 4 + k * pi / 2), 0.18 * sin(pi / 4 + k * pi / 2), 0.37) for k in range(4)]
+cups = [cone(0.018, 0.036, 0.03, segs=20) | move(x, y, z) for (x, y, z) in _P] | mat("gold", color=(0.86, 0.62, 0.16), metallic=1)
+candles = [cyl(0.014, 0.13, segs=16, at=(x, y, z + 0.075)) for (x, y, z) in _P] | mat("wax", color=(1, 0.96, 0.84))
+flames = [revolve([(0, 0), (0.011, 0.012), (0.009, 0.026), (0, 0.055)], segs=14) | move(x, y, z + 0.142) for (x, y, z) in _P] | mat("flame", color=(1, 0.83, 0.35))

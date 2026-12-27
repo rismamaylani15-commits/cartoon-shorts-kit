@@ -199,7 +199,7 @@ const pulang: Shot = {
 };
 
 export const SHOTS = [kail, meleset, rapat, sebab, putus, pulang] as Shot[];
-const film = toonFilm({ halaman, laut, ruang, langit } as Record<string, () => THREE.Group>, SHOTS);
+const film = toonFilm({ halaman, laut, ruang, langit } as Record<string, () => THREE.Group>, SHOTS, { hdri: false, look: "ink" });
 export const { draw, drawShot } = film, FRAMES = film.frames;
 export const init: typeof film.init = async (gl, url) => { await Promise.all([loadReal(url, ["pigeon", "clownfish"]), loadVehicles(url, ["warship"])]); await film.init(gl, url); };
 void WATER; void SHIP; void pane; export type { Actor, Key };

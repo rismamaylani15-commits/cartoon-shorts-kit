@@ -1,0 +1,701 @@
+{
+ "deck": {
+  "size": [
+   3.2,
+   1.52
+  ],
+  "level": false,
+  "row": 0.19,
+  "ramp": [
+   "#71441e",
+   "#c8975b",
+   "#d7a362",
+   "#e6ae69"
+  ],
+  "bump": 0.31
+ },
+ "hull_red": {
+  "size": [
+   3.2,
+   1.92
+  ],
+  "level": false,
+  "row": 0.24,
+  "ramp": [
+   "#8f3114",
+   "#be4827",
+   "#d0502a",
+   "#df5f35"
+  ],
+  "bump": 0.316
+ },
+ "hull_dark": {
+  "size": [
+   3.2,
+   1.92
+  ],
+  "level": false,
+  "row": 0.24,
+  "ramp": [
+   "#2b1915",
+   "#482d24",
+   "#503227",
+   "#644736"
+  ],
+  "bump": 0.316
+ },
+ "cabin_wall": {
+  "size": [
+   3.2,
+   1.68
+  ],
+  "level": false,
+  "row": 0.21,
+  "ramp": [
+   "#6f3a19",
+   "#cc7f46",
+   "#dd8a4c",
+   "#ee9854"
+  ],
+  "bump": 0.313
+ },
+ "cabin_floor": {
+  "size": [
+   3.2,
+   1.6
+  ],
+  "level": false,
+  "row": 0.2,
+  "ramp": [
+   "#75441e",
+   "#c58d54",
+   "#d3975a",
+   "#e4a461"
+  ],
+  "bump": 0.31
+ },
+ "beam": {
+  "size": [
+   3.2,
+   0.8
+  ],
+  "level": false,
+  "row": 0.4,
+  "ramp": [
+   "#75461f",
+   "#945c2d",
+   "#a36530",
+   "#b0753f"
+  ],
+  "bump": 0.086
+ },
+ "crate": {
+  "size": [
+   1.6,
+   0.8
+  ],
+  "level": false,
+  "row": 0.2,
+  "ramp": [
+   "#4b2610",
+   "#a66930",
+   "#ba7635",
+   "#cc833b"
+  ],
+  "bump": 0.161
+ },
+ "mast": {
+  "size": [
+   3.2,
+   1.28
+  ],
+  "level": false,
+  "row": 0.16,
+  "ramp": [
+   "#9b7344",
+   "#b68952",
+   "#c9985b",
+   "#e0a963"
+  ],
+  "bump": 0.232
+ },
+ "staves": {
+  "size": [
+   1.6,
+   1.12
+  ],
+  "level": false,
+  "row": 0.14,
+  "ramp": [
+   "#5d3014",
+   "#965e30",
+   "#ab6a36",
+   "#be793e"
+  ],
+  "bump": 0.306
+ },
+ "brick": {
+  "size": [
+   2.2,
+   2.2
+  ],
+  "level": true,
+  "ramp": [
+   "#5f3d30",
+   "#c4512c",
+   "#e8764a",
+   "#f6a67c"
+  ],
+  "bump": 0.411
+ },
+ "brick_hot": {
+  "size": [
+   1.6,
+   1.6
+  ],
+  "level": true,
+  "ramp": [
+   "#7c3510",
+   "#c8641f",
+   "#ec8f38",
+   "#fbb35a"
+  ],
+  "bump": 0.411
+ },
+ "flagstone": {
+  "size": [
+   3.6,
+   3.6
+  ],
+  "level": true,
+  "ramp": [
+   "#70614e",
+   "#c7b49c",
+   "#dcc5a9",
+   "#f5e9d5"
+  ],
+  "bump": 0.271
+ },
+ "block": {
+  "size": [
+   2.4,
+   2.4
+  ],
+  "level": true,
+  "ramp": [
+   "#dddcde",
+   "#eceded",
+   "#f2efed",
+   "#f7f3ef"
+  ],
+  "bump": 0.076
+ },
+ "sand": {
+  "size": [
+   4,
+   4
+  ],
+  "level": false,
+  "ramp": [
+   "#c4a46e",
+   "#dabb82",
+   "#dec086",
+   "#e3c88f"
+  ],
+  "bump": 0.081
+ },
+ "plaster": {
+  "size": [
+   3,
+   3
+  ],
+  "level": false,
+  "ramp": [
+   "#d26436",
+   "#e16f3f",
+   "#e27140",
+   "#e77849"
+  ],
+  "bump": 0.108
+ },
+ "painted_floor": {
+  "size": [
+   3,
+   3
+  ],
+  "level": false,
+  "ramp": [
+   "#522d3a",
+   "#693b4d",
+   "#693b4d",
+   "#6f3e50"
+  ],
+  "bump": 0.043
+ },
+ "coal": {
+  "size": [
+   1.6,
+   1.6
+  ],
+  "level": false,
+  "ramp": [
+   "#3e1306",
+   "#813b14",
+   "#df6f18",
+   "#fddc59"
+  ],
+  "bump": 0.6
+ },
+ "desert": {
+  "size": [
+   5,
+   5
+  ],
+  "level": false,
+  "ramp": [
+   "#bd966c",
+   "#dab786",
+   "#e6c798",
+   "#f3dcb0"
+  ],
+  "bump": 0.241
+ },
+ "granite": {
+  "size": [
+   0.6,
+   0.6
+  ],
+  "level": false,
+  "ramp": [
+   "#898684",
+   "#b3afab",
+   "#c2beba",
+   "#dcd8d3"
+  ],
+  "bump": 0.6
+ },
+ "ballast": {
+  "size": [
+   1.7,
+   1.7
+  ],
+  "level": false,
+  "ramp": [
+   "#3c3733",
+   "#8b8682",
+   "#b0aaa6",
+   "#d4d0ca"
+  ],
+  "bump": 0.6
+ },
+ "train_paint": {
+  "size": [
+   3.7,
+   2.0
+  ],
+  "level": true,
+  "ramp": [
+   "#766459",
+   "#bbb2a9",
+   "#d2cfca",
+   "#e7e5e0"
+  ],
+  "bump": 0.198,
+  "mask": "#a4522a"
+ },
+ "train_steel": {
+  "size": [
+   2.4,
+   2.0
+  ],
+  "level": true,
+  "ramp": [
+   "#625755",
+   "#a5968d",
+   "#c5beb7",
+   "#e2dcd5"
+  ],
+  "bump": 0.485,
+  "mask": "#a4522a"
+ },
+ "soil": {
+  "size": [
+   2.6,
+   2.6
+  ],
+  "level": false,
+  "ramp": [
+   "#856446",
+   "#9b7958",
+   "#a88664",
+   "#bfa07c"
+  ],
+  "bump": 0.6
+ },
+ "roof_tiles": {
+  "size": [
+   2.6,
+   2.6
+  ],
+  "level": true,
+  "ramp": [
+   "#4b2f2b",
+   "#9d6757",
+   "#c18069",
+   "#e29b7d"
+  ],
+  "bump": 0.6
+ },
+ "old_wood": {
+  "size": [
+   2.1,
+   0.9
+  ],
+  "level": false,
+  "ramp": [
+   "#34241e",
+   "#6f5444",
+   "#9c7e69",
+   "#c5a58c"
+  ],
+  "bump": 0.285
+ },
+ "concrete": {
+  "size": [
+   3.6,
+   3.6
+  ],
+  "level": true,
+  "ramp": [
+   "#6f6760",
+   "#b9b2a7",
+   "#c4bdb2",
+   "#d5cdc1"
+  ],
+  "bump": 0.425
+ },
+ "cliff": {
+  "size": [
+   10,
+   20
+  ],
+  "level": false,
+  "ramp": [
+   "#a79192",
+   "#e8d9d4",
+   "#f7ede6",
+   "#fdfaf6"
+  ],
+  "bump": 0.6
+ },
+ "fields": {
+  "size": [
+   150,
+   150
+  ],
+  "level": false,
+  "ramp": [
+   "#629251",
+   "#95c864",
+   "#c1de81",
+   "#e3e78e"
+  ],
+  "bump": 0.125
+ },
+ "asphalt": {
+  "size": [
+   4,
+   4
+  ],
+  "level": false,
+  "ramp": [
+   "#61616c",
+   "#6d6e78",
+   "#75767f",
+   "#84848c"
+  ],
+  "bump": 0.286
+ },
+ "dirt_road": {
+  "size": [
+   3,
+   3
+  ],
+  "level": false,
+  "ramp": [
+   "#956b48",
+   "#af7f53",
+   "#be8f5f",
+   "#c8ad8e"
+  ],
+  "bump": 0.236
+ },
+ "bark": {
+  "size": [
+   1.2,
+   1.8
+  ],
+  "level": false,
+  "ramp": [
+   "#583824",
+   "#916e4d",
+   "#a27b55",
+   "#bc8c5e"
+  ],
+  "bump": 0.308
+ },
+ "palm_bark": {
+  "size": [
+   1,
+   1
+  ],
+  "level": false,
+  "ramp": [
+   "#66411f",
+   "#a17743",
+   "#b48447",
+   "#cc934d"
+  ],
+  "bump": 0.423
+ },
+ "wood": {
+  "size": [
+   1.6,
+   0.8
+  ],
+  "level": false,
+  "coat": true,
+  "row": 0.2,
+  "ramp": [
+   "#b1a69c",
+   "#dfd5c9",
+   "#ede3d6",
+   "#f4ece2"
+  ],
+  "bump": 0.141
+ },
+ "stone": {
+  "size": [
+   1.3,
+   1.3
+  ],
+  "level": false,
+  "coat": true,
+  "ramp": [
+   "#746564",
+   "#baada8",
+   "#d6cbc4",
+   "#f2eae2"
+  ],
+  "bump": 0.6
+ },
+ "burlap": {
+  "size": [
+   0.42,
+   0.42
+  ],
+  "level": false,
+  "coat": true,
+  "ramp": [
+   "#8b7e6d",
+   "#bdb1a0",
+   "#dad0c0",
+   "#f4ecde"
+  ],
+  "bump": 0.6
+ },
+ "earth": {
+  "size": [
+   0.7,
+   0.7
+  ],
+  "level": false,
+  "coat": true,
+  "ramp": [
+   "#bdafab",
+   "#d2c7c1",
+   "#e2d8d2",
+   "#faf3ea"
+  ],
+  "bump": 0.298
+ },
+ "cement": {
+  "size": [
+   2.4,
+   2.4
+  ],
+  "level": false,
+  "coat": true,
+  "ramp": [
+   "#dad8d7",
+   "#e8e7e5",
+   "#f0eeeb",
+   "#f7f5f0"
+  ],
+  "bump": 0.095
+ },
+ "wall": {
+  "size": [
+   2.4,
+   2.4
+  ],
+  "level": false,
+  "coat": true,
+  "ramp": [
+   "#dbd7d3",
+   "#e7e5e2",
+   "#efebe8",
+   "#f7f4ef"
+  ],
+  "bump": 0.194
+ },
+ "metal": {
+  "size": [
+   0.8,
+   0.8
+  ],
+  "level": false,
+  "coat": true,
+  "ramp": [
+   "#aaa39b",
+   "#dedad4",
+   "#f0eeea",
+   "#ffffff"
+  ],
+  "bump": 0.05
+ },
+ "cloth": {
+  "size": [
+   0.42,
+   0.42
+  ],
+  "level": false,
+  "coat": true,
+  "ramp": [
+   "#bdb5aa",
+   "#e2dcd2",
+   "#f2eee6",
+   "#fffdf8"
+  ],
+  "bump": 0.3
+ },
+ "paint": {
+  "size": [
+   1.1,
+   1.1
+  ],
+  "level": false,
+  "coat": true,
+  "ramp": [
+   "#d2cdc6",
+   "#ebe8e2",
+   "#f5f3ef",
+   "#ffffff"
+  ],
+  "bump": 0.02
+ },
+ "glass": {
+  "size": [
+   0.9,
+   0.9
+  ],
+  "level": false,
+  "coat": true,
+  "ramp": [
+   "#c9d2d6",
+   "#ebf1f2",
+   "#f9fdfd",
+   "#ffffff"
+  ],
+  "bump": 0.07
+ },
+ "leaf": {
+  "size": [
+   0.5,
+   0.5
+  ],
+  "level": false,
+  "coat": true,
+  "ramp": [
+   "#a9b89c",
+   "#dbe4d0",
+   "#f0f4e8",
+   "#ffffff"
+  ],
+  "bump": 0.2
+ },
+ "water": {
+  "size": [
+   4,
+   4
+  ],
+  "level": false,
+  "coat": true,
+  "ramp": [
+   "#808080",
+   "#aaaaaa",
+   "#d5d5d5",
+   "#ffffff"
+  ],
+  "bump": 0.6
+ },
+ "smoke": {
+  "size": [
+   2,
+   2
+  ],
+  "level": false,
+  "coat": true,
+  "ramp": [
+   "#808080",
+   "#aaaaaa",
+   "#d5d5d5",
+   "#ffffff"
+  ],
+  "bump": 0.6
+ },
+ "flame": {
+  "size": [
+   1,
+   1
+  ],
+  "level": false,
+  "coat": true,
+  "ramp": [
+   "#808080",
+   "#aaaaaa",
+   "#d5d5d5",
+   "#ffffff"
+  ],
+  "bump": 0.2
+ },
+ "blade": {
+  "size": [
+   1,
+   1
+  ],
+  "level": false,
+  "coat": true,
+  "ramp": [
+   "#808080",
+   "#aaaaaa",
+   "#d5d5d5",
+   "#ffffff"
+  ],
+  "bump": 0.2
+ },
+ "castle": {
+  "size": [
+   4.8,
+   4.8
+  ],
+  "level": true,
+  "ramp": [
+   "#7d6c60",
+   "#b9a493",
+   "#dccdbd",
+   "#fbf1e2"
+  ],
+  "bump": 0.5
+ }
+}

@@ -226,7 +226,7 @@ function brimAt(t: number, side: number): V3 { return arr(new THREE.Vector3(0.32
 
 
 export const SHOTS = [gelap, jelas, jam, tunggu, tetap] as Shot[];
-const film = toonFilm({ lembah, bengkel, kelas } as Record<string, () => THREE.Group>, SHOTS);
+const film = toonFilm({ lembah, bengkel, kelas } as Record<string, () => THREE.Group>, SHOTS, { hdri: false, look: "ink" });
 export const { draw, drawShot } = film, FRAMES = film.frames;
 export const init: typeof film.init = async (gl, url) => { await film.init(gl, url); await Promise.all([loadCity(url, "alpine"), loadVehicles(url, ["helicopter"])]); };
 export type { DrawnStyle };

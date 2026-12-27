@@ -1,0 +1,8 @@
+# The state umbrella of a Javanese king (payung agung), 3.3 m tall, its foot at the origin: a turned pole, three gilded roofs one over the other with fringes and painted rings, a golden point
+pole = cyl(0.028, 3.0, segs=16, z0=0.1) | mat("lacquer_red", color=(0.74, 0.14, 0.14))
+rings = sphere(0.05, segs=16, rings=10, at=[(0, 0, 0.5), (0, 0, 1.2), (0, 0, 1.9)]) | add(cone(0.16, 0.06, 0.12, segs=24, z0=0)) | add(revolve([(0, 3.1), (0.05, 3.1), (0.03, 3.2), (0.06, 3.28), (0, 3.44)], segs=18)) | mat("gold", color=(0.96, 0.74, 0.22), metallic=1)
+def roof(r, z) = revolve([(0, z + 0.3 * r + 0.02), (0.3 * r, z + 0.24 * r), (0.72 * r, z + 0.1 * r), (r, z), (r, z - 0.02), (0.7 * r, z + 0.07 * r), (0, z + 0.26 * r)], segs=40)
+silk = [roof(r, z) for (r, z) in [(0.78, 2.3), (0.54, 2.66), (0.32, 2.96)]] | mat("gold_cloth", color=(0.98, 0.76, 0.2))
+bands = [torus(0.995 * r, 0.018, segs=44, rings=8, at=(0, 0, z - 0.01)) for (r, z) in [(0.78, 2.3), (0.54, 2.66), (0.32, 2.96)]] | mat("green_cloth", color=(0.1, 0.46, 0.36))
+fringe = [box(0.012, 0.05, 0.1) | move(r, 0, 0) | rot(0, 0, 10 * k) | move(0, 0, z - 0.07) for (r, z, k) in [(0.775, 2.3, 0), (0.775, 2.3, 1), (0.775, 2.3, 2), (0.775, 2.3, 3), (0.775, 2.3, 4), (0.775, 2.3, 5), (0.775, 2.3, 6), (0.775, 2.3, 7), (0.775, 2.3, 8)]]
+fringe4 = [fringe | rot(0, 0, 90 * k) for k in range(4)] | mat("fringe_red", color=(0.82, 0.16, 0.18))

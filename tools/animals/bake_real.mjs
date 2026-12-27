@@ -26,9 +26,10 @@ const RECIPES = {
   // it swims in the water of the bake; its middle stays at the origin. A sprint out of the water looks like a fish that flaps on a deck
   clownfish: { species: "fish", swims: 2, opts: { variant: "clownfish", seed: 3, quality: "medium" }, clips: { idle: "scull", swim: "cruise", flap: "sprint" } },
   // eat: it roots in the ground; watch: it keeps its snout to the lens [ahead, up, to its right] m
-  pig: { species: "pig", opts: { variant: "landrace", sex: "female", age: "adult", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "trot", eat: "eat", watch: { how: "idle", look: [1.6, 0.75, 0] }, left: { how: "idle", look: [0.5, 0.75, -1.4] }, right: { how: "idle", look: [0.5, 0.75, 1.4] } } },
+  sow: { species: "pig", opts: { variant: "landrace", sex: "female", age: "adult", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "trot", eat: "eat", watch: { how: "idle", look: [1.6, 0.75, 0] }, left: { how: "idle", look: [0.5, 0.75, -1.4] }, right: { how: "idle", look: [0.5, 0.75, 1.4] } } },
   pig_far: { species: "pig", opts: { variant: "landrace", sex: "female", age: "adult", seed: 3, quality: "crowd" }, clips: { idle: "idle", walk: "walk", run: "trot" } }, // light, for the drove
   toad: { species: "frog", from: toad, opts: { variant: "bullfrog-pale", sex: "female", age: "adult", seed: 3, quality: "medium", overrides: { plump: 1.32, headWidth: 1.16 } }, clips: { idle: "idle", hop: "hop" } },
+  pig: { species: "pig", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk" } },
   rat: { species: "rat", opts: { variant: "wild", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "gallop" } },
   lion: { species: "lion", opts: { ...LION, quality: "high" }, clips: { idle: "idle", walk: "walk", run: "gallop", stalk: "stalk" } },
 };

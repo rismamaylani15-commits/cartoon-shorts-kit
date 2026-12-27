@@ -1,0 +1,4 @@
+# The stone from the sky, iron with nickel, 1 m long, 0.74 m tall: a black lump, all over the dents the air has melted into it. Scale 0.22 = the size of a coconut
+_n = 46
+def P(k, r) = (r * sqrt(1 - pow((2 * k + 1) / _n - 1, 2)) * cos(k * 2.39996), r * sqrt(1 - pow((2 * k + 1) / _n - 1, 2)) * sin(k * 2.39996), r * (1 - (2 * k + 1) / _n))
+body = icosphere(0.5, subdiv=4) | cut([sphere(0.13 + 0.045 * sin(k * 2.7), segs=14, rings=10, at=P(k, 0.585 + 0.012 * sin(k * 1.7))) for k in range(46)]) | cut(sphere(0.4, segs=20, rings=14, at=(0.3, 0.1, 0.78))) | scale(1.0, 0.82, 0.8) | rot(0, 12, 0) | align_z0(0) | smooth(50) | mat("meteor", color=(0.25, 0.23, 0.27), roughness=0.35)

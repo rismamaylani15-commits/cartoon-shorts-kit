@@ -8,7 +8,7 @@ It has two looks: the **toon look** (default: painted colours, ink lines, round-
 
 ![The toon look: frames of the examples: cannonballs (top), cell and field and acting (bottom)](docs/toon_still.jpg)
 
-Things are modelled in Sculta, materials are painted with Material Maker, plants are grown with ProcThreeTree, and the camera is one flying take without cuts.
+Things are modelled in Sculta, materials are painted with tsl-textures, plants are grown with ProcThreeTree, and the camera is one flying take without cuts.
 
 It has four parts:
 - **a skill** (`SKILL.md` + `references/`) that walks Claude through the whole short: script, production sheet, set, characters, animation, camera, review, checkers, render;

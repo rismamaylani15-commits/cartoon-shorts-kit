@@ -1,7 +1,8 @@
 // KIT · TOON WORLD: the painted outdoors of the reference: gradient sky, puffy clouds, a turquoise sea with little curved strokes, peach and
 // lavender sea stacks with green crowns, vines and waterfalls, palms, jungle hills, pale far mountains. Everything takes its colour from setLook.
 import * as THREE from "three";
-import { LOOK_GLSL, U, toon, rgb, type V3 } from "./look";
+import { LOOK_GLSL, skin, STYLE, U, toon, rgb, type V3 } from "./look";
+import { TOY_SKY, toyCloud, toySea } from "./toy";
 import { leaves, plant, plants } from "./plants";
 import { paint, paintTex, rng } from "./tex";
 
@@ -35,7 +36,7 @@ export const skyDome = () => {
     shader({
       side: THREE.BackSide,
       depthWrite: false,
-      f: `uniform vec3 uSkyC[8]; uniform float uSkyH[8], uHoles; uniform mat4 modelMatrix; void main(){ float y = (normalize(vWp - cameraPosition) * mat3(modelMatrix)).y, h = clamp(y, 0.0, 1.0); if (uHoles > 0.5 && -y * 1000.0 > max(cameraPosition.y, 0.0) + 4.0) /* 4 m: a sea may lie lower than y = 0 */ { gl_FragColor = vec4(1.0, 0.0, 1.0, 1.0); return; } vec3 c = uSkyC[0]; for (int i = 1; i < 8; i++) c = mix(c, uSkyC[i], smoothstep(uSkyH[i-1], uSkyH[i], h)); gl_FragColor = vec4(mix(c, uFogC, smoothstep(0.0, -0.03, y)), 1.0); }`, // under the horizon: the haze the ground melts into
+      f: `uniform vec3 uSkyC[8], uCloudT; uniform float uSkyH[8], uHoles, uToy; uniform mat4 modelMatrix; ${TOY_SKY} void main(){ float y = (normalize(vWp - cameraPosition) * mat3(modelMatrix)).y, h = clamp(y, 0.0, 1.0); if (uHoles > 0.5 && -y * 1000.0 > max(cameraPosition.y, 0.0) + 4.0) /* 4 m: a sea may lie lower than y = 0 */ { gl_FragColor = vec4(1.0, 0.0, 1.0, 1.0); return; } vec3 c = uSkyC[0]; for (int i = 1; i < 8; i++) c = mix(c, uSkyC[i], smoothstep(uSkyH[i-1], uSkyH[i], h)); if (uToy > 0.5) c = pow(toyWisps(toySky(h), normalize(vWp - cameraPosition)), vec3(0.4545)); gl_FragColor = vec4(mix(c, uFogC, smoothstep(0.0, -0.03, y)), 1.0); }`, // under the horizon: the haze the ground melts into
     }),
   );
   m.frustumCulled = false;
@@ -112,15 +113,19 @@ const puffMat = (kind: "cloud" | "smoke", seed: number, o: { top?: string; low?:
     u: {
       uMap: { value: puffTex(seed, kind).map },
       uA: { value: 1 },
+      uCurl: skin("smoke").map,
+      uCurlN: skin("smoke").nor,
+      uSeed: { value: seed * 0.37 },
       uOwn: { value: o.top ? 1 : 0 },
       uTopO: { value: rgb(o.top ?? "#ffffff") },
       uLowO: { value: rgb(o.low ?? "#888888") },
       uFogK: { value: o.fog ?? 0.25 },
     },
-    f: `uniform sampler2D uMap; uniform vec3 uCloudT, uCloudL, uTopO, uLowO; uniform float uA, uOwn, uFogK; void main(){ vec4 t = texture2D(uMap, vUv); float a = smoothstep(0.25, 0.8, t.a) * uA; if (a < 0.01) discard; vec3 c = mix(mix(uCloudL, uCloudT, t.r), mix(uLowO, uTopO, t.r) * mix(vec3(1.0), uLit, 0.7), uOwn); c += glows(vec3(1.0), vWp, vec3(0.0, 1.0, 0.0)) * 0.5; gl_FragColor = vec4(fogged(c, vWp, uFogK), a); }`,
+    f: `uniform sampler2D uMap, uCurl, uCurlN; uniform vec3 uCloudT, uCloudL, uTopO, uLowO; uniform float uSeed, uA, uOwn, uFogK, uToy; void main(){ vec4 t = texture2D(uMap, vUv); float a = smoothstep(0.25, 0.8, t.a) * uA; if (a < 0.01) discard; if (uToy > 0.5) { vec2 cv = vUv * 0.6 + uSeed + vWp.xy * 0.13 - uTime * vec2(0.0, 0.05); float curl = texture2D(uCurl, cv).r * 2.0 - 1.0; a *= smoothstep(-0.25, 0.3, curl + 1.6 * (t.a - 0.55)); vec2 s = vec2(0.012, 0.0), p = vUv * 2.0 - 1.0; vec3 n = normalize(vec3(p * 1.1 + 2.6 * vec2(texture2D(uMap, vUv - s).r - texture2D(uMap, vUv + s).r, texture2D(uMap, vUv - s.yx).r - texture2D(uMap, vUv + s.yx).r) + 0.9 * (texture2D(uCurlN, cv).xy * 2.0 - 1.0), 0.75)); t.r = 0.12 + 0.95 * smoothstep(-0.35, 0.95, dot(n, normalize(mat3(viewMatrix) * uSun))); t.r *= 0.72 + 0.4 * curl; } vec3 c = mix(mix(uCloudL, uCloudT, t.r), mix(uLowO, uTopO, t.r) * mix(vec3(1.0), uLit, 0.7), uOwn); c += glows(vec3(1.0), vWp, vec3(0.0, 1.0, 0.0)) * 0.5; gl_FragColor = vec4(fogged(c, vWp, uFogK), a); }`,
   });
 const QUAD = new THREE.PlaneGeometry(1, 1);
-export const cloud = (p: V3, w: number, seed = 1) => {
+export const cloud = (p: V3, w: number, seed = 1): THREE.Mesh => {
+  if (STYLE.toy) { const m = toyCloud(w, seed); m.position.set(...p); m.rotation.y = Math.atan2(p[0], p[2]); m.renderOrder = -5; return m; }
   const m = new THREE.Mesh(QUAD, puffMat("cloud", seed));
   m.position.set(...p);
   m.scale.set(w, w, 1);
@@ -155,7 +160,8 @@ export const mist = (p: V3, w: number, h: number, color = "#9fdce8", a = 0.7) =>
 };
 
 /** the sea at height y: turquoise far, blue near, small curved pale strokes and flat dark dashes that drift and breathe */
-export const toonSea = (y = 0) => {
+export const toonSea = (y = 0): THREE.Mesh => {
+  if (STYLE.toy) return toySea(y);
   const g = new THREE.PlaneGeometry(1700, 1700).rotateX(-Math.PI / 2),
     m = new THREE.Mesh(
       g,
@@ -399,8 +405,9 @@ export const waterfall = (p: V3, H: number, w: number) => {
       depthWrite: false,
       side: THREE.DoubleSide,
       v: `varying vec2 vUv; varying vec3 vWp; void main(){ vUv = uv; vec4 c = modelMatrix * vec4(0.0,0.0,0.0,1.0); float w = length(modelMatrix[0].xyz), h = length(modelMatrix[1].xyz); vec3 R = normalize(vec3(viewMatrix[0][0], 0.0, viewMatrix[2][0])); vWp = c.xyz + R * position.x * w + vec3(0.0, position.y * h, 0.0); gl_Position = projectionMatrix * viewMatrix * vec4(vWp, 1.0); }`,
-      f: `float h1(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); } float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
-  void main(){ float x = vUv.x * 2.0 - 1.0, y = 1.0 - vUv.y; float sp = 0.62 + 0.38 * y; float s = vn(vec2(vUv.x * 26.0, y * 7.0 - uTime * 2.2)) * 0.6 + 0.4 * vn(vec2(vUv.x * 60.0, y * 14.0 - uTime * 3.4)); float a = smoothstep(sp, sp * 0.55, abs(x) + 0.2 * (s - 0.5)); a *= 0.96 - 0.35 * y; vec3 c = mix(vec3(0.62, 0.83, 0.95), vec3(1.0), smoothstep(0.35, 0.7, s)); gl_FragColor = vec4(fogged(c * uLit, vWp, 0.6), a); }`,
+      u: { uRip: skin("water").map },
+      f: `uniform sampler2D uRip; float h1(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); } float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
+  void main(){ float x = vUv.x * 2.0 - 1.0, y = 1.0 - vUv.y; float sp = 0.62 + 0.38 * y; float s = vn(vec2(vUv.x * 26.0, y * 7.0 - uTime * 2.2)) * 0.6 + 0.4 * vn(vec2(vUv.x * 60.0, y * 14.0 - uTime * 3.4)); float a = smoothstep(sp, sp * 0.55, abs(x) + 0.2 * (s - 0.5)); a *= 0.96 - 0.35 * y; vec3 c = mix(vec3(0.62, 0.83, 0.95), vec3(1.0), smoothstep(0.35, 0.7, s)); c *= 0.6 + 0.5 * texture2D(uRip, vec2(vUv.x * 2.0, y * 0.8 - uTime * 0.5)).r; gl_FragColor = vec4(fogged(c * uLit, vWp, 0.6), a); }`,
     }),
   );
   m.position.set(p[0], p[1] - H / 2, p[2]);

@@ -46,7 +46,7 @@ export interface Pose3 {
   turn: number;               // body turn (rad); 0 = faces +z
   lean?: [number, number];    // rad, torso lean towards world +x and towards world +z
   bend?: [number, number];    // D, spine bend (world x, z)
-  head?: { turn?: number; tilt?: number; dx?: number; dy?: number; faceY?: number; hatY?: number; hatTilt?: number; swing?: number; squash?: number }; // squash: head height scale (width 1/sqrt), for bouncy heads (kit/headball) // hatY/hatTilt: the bandana is redrawn higher or pushed back
+  head?: { turn?: number; tilt?: number; dx?: number; dy?: number; faceY?: number; hatY?: number; hatTilt?: number; swing?: number; squash?: number; /** kit/drawn: hair and cords lag behind the head (lean), and stand on end (0-1) */ hair?: [number, number] }; // squash: head height scale (width 1/sqrt), for bouncy heads (kit/headball) // hatY/hatTilt: the bandana is redrawn higher or pushed back
   footR: Foot; footL: Foot;   // R = the character's right, L = left
   handR: V3; handL: V3;
   coat?: number;              // −1..1: sideways swing of the coat tail and fur collar (what the motion drags)

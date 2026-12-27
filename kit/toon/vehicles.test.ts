@@ -27,7 +27,7 @@ for (const name of index) {
     assert(Math.abs(roll - 1) < 0.1, `${name}: ${w.name} slides (${roll.toFixed(2)} of its size)`);
   }
 }
-assert(fs.readFileSync("kit/toon/models.ts", "utf8").includes("coat = bare ||"), "vehicles wear no Material Maker coat");
+assert(fs.readFileSync("kit/toon/models.ts", "utf8").includes("car ? 0.8 : 1.9"), "vehicles wear a thin tsl-textures coat");
 const v = new THREE.Group(), mount = new THREE.Group(), roll = new THREE.Group();
 mount.userData.steer = 1; roll.userData.spin = { axis: 0, rate: 2, by: "distance" }; v.add(mount.add(roll));
 drive(v, 3, 0.4);

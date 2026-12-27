@@ -1,0 +1,4 @@
+# The golden sheath of a keris, 0.72 m long, its mouth at the origin, the point down (-Z), flat to -Y: a boat-shaped top of light wood, a pierced gold sleeve
+top_ = extrude2d([(-0.13, 0.055), (-0.09, 0.016), (0.0, 0.004), (0.08, 0.01), (0.125, 0.07), (0.1, -0.002), (0.04, -0.045), (-0.05, -0.045), (-0.11, -0.004)], -0.022, 0.022) | rot(90, 0, 0) | bevel(all, 0.004) | mat("sheath_wood", color=(0.82, 0.52, 0.26))
+sleeve = loft([(-0.62, [(0.011 * cos(k * pi / 12), 0.008 * sin(k * pi / 12)) for k in range(24)]), (-0.4, [(0.024 * cos(k * pi / 12), 0.0145 * sin(k * pi / 12)) for k in range(24)]), (-0.04, [(0.033 * cos(k * pi / 12), 0.018 * sin(k * pi / 12)) for k in range(24)])]) | mat("gold", color=(0.95, 0.72, 0.2), metallic=1)
+leaves = sphere(0.0105, segs=12, rings=8, at=[(0.012 - 0.024 * (k % 2), -0.0125, -0.08 - 0.036 * k) for k in range(12)]) | add(sphere(0.012, segs=12, rings=8, at=(0, 0, -0.624))) | mat("gold", color=(1.0, 0.84, 0.36), metallic=1)

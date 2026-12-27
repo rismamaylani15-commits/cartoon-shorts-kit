@@ -1,0 +1,4 @@
+# A round loaf, 0.34 m wide, 0.17 m high, four cuts in its crust
+def br(t) = 0.17 * pow(max(0.0001, 1 - t * t), 0.42)
+loaf = revolve([(0, 0), (0.13, 0)] + [(br(k / 12), 0.03 + 0.14 * k / 12) for k in range(12)] + [(0, 0.17)], segs=40) | smooth(70) | mat("bread_crust", color=(0.82, 0.5, 0.2))
+cuts = box(0.26, 0.026, 0.05, rot=(0, 0, 45), at=[(0, 0, 0.143)]) | add(box(0.26, 0.026, 0.05, rot=(0, 0, -45), at=(0, 0, 0.143))) | bevel(all, 0.008) | mat("bread_crumb", color=(0.98, 0.84, 0.55))

@@ -1,15 +1,15 @@
 // KIT · TOON MODELS. The things of the sets, modelled in Sculta (tools/props/*.sculta → public/props/*.glb) and painted here with the kit's paints.
-// Vehicles and heavy machines come from threejs-worldgen instead (tools/vehicles/build.mjs → public/vehicles/*.glb) and wear no coat: loadVehicles(url, ["tractor"]), then
+// Vehicles and heavy machines come from threejs-worldgen instead (tools/vehicles/build.mjs → public/vehicles/*.glb) and wear a thinner coat: loadVehicles(url, ["tractor"]), then
 // model("tractor") and drive(v, metres, steer).
 //   const b = model("barrel", { px: HERO_INK, hide: ["well"] });      a ready, inked copy; its parts keep their Sculta names: b.getObjectByName("head")
 // The name of its Sculta material says what a part is: steel, iron, brass, hoop, gold (metals), dark; the name of a paint in public/mat (its colour then
-// tints the paint); any other name = its own plain colour, and on wood, stone, earth, concrete and walls the Material Maker coat (coatOf: "easel" → wood,
-// "rock" → earth, "pillow" → none). roughness under 0.5 = a round highlight.
+// tints the paint); any other name = its own plain colour, under the tsl-textures coat of what it is made of (coatOf: "easel" → wood,
+// "rock" → stone, "pillow" → cloth, "tractor_red" → paint, "window" → glass). roughness under 0.5 = a round highlight.
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { metal, toon, type Coat } from "./look";
+import { STYLE, metal, toon, type Coat } from "./look";
 import { inkAll } from "./ink";
-import { hasPaint, paint, rng, type Tex } from "./tex";
+import { loadPaints, hasPaint, paint, rng, type Tex } from "./tex";
 
 const memo = <T>(f: () => T) => {
   let v: T | undefined;
@@ -17,11 +17,11 @@ const memo = <T>(f: () => T) => {
 };
 /** the materials of the sets, made once */
 export const mat = {
-  steel: memo(() => metal("steel")),
-  iron: memo(() => metal("iron")),
-  brass: memo(() => metal("brass", { spec: 0.6 })),
-  hoop: memo(() => metal("hoop")),
-  gold: memo(() => metal("brass", { spec: 0.9 })),
+  steel: memo(() => metal("steel", { coat: "metal" })),
+  iron: memo(() => metal("iron", { coat: "metal" })),
+  brass: memo(() => metal("brass", { spec: 0.6, coat: "metal" })),
+  hoop: memo(() => metal("hoop", { coat: "metal" })),
+  gold: memo(() => metal("brass", { spec: 0.9, coat: "metal" })),
   beam: memo(() => toon({ map: paint("beam").map, shade: "#b8a49c", flat: true })),
   dark: memo(() => toon({ color: "#2a1c20", glow: 0.6 })),
   ball: memo(() => toon({ color: "#3a3c4a", spec: 1 })),
@@ -38,21 +38,29 @@ const STOCK: Record<string, () => THREE.Material> = {
 };
 
 const KINDS: [string, Coat?][] = [
-  ["iron|steel|brass|gold|gilt|silver|copper|tin|metal|chain|blade|bead|bright|forge"], // before wood: a pole_iron is no wood
-  ["wood|wooden|easel|pole|spar|stick|rail|hull|stripe|plank|board|cork|handle", "wood"],
+  ["eye"],
+  ["water|foam", "water"],
+  ["flame|fire|ember", "flame"],
+  ["leaf|leaves|petal|moss|basil|lettuce", "leaf"],
+  ["glass|lampglass|pane|window|lens|mirror|crystal|ruby|sapphire|emerald|light|lamp|beacon|siren", "glass"],
+  ["iron|steel|brass|gold|gilt|silver|copper|tin|metal|chain|blade|bead|bright|forge|hoop|lead|rust|nail|wire", "metal"], // before wood: a pole_iron is no wood
+  ["wood|wooden|easel|pole|spar|stick|rail|hull|stripe|plank|board|cork|handle|bamboo|log|wicker|rattan|carved", "wood"],
   ["stone|rock|boulder|cliff|granite|marble|slab", "stone"],
   ["earth|dirt|soil|clay|ash|mud|sand|gravel", "earth"],
-  ["concrete|cement|pavement|sidewalk|kerb", "cement"],
-  ["burlap|sandbag|jute", "burlap"],
-  ["wall|plaster|stucco", "wall"],
+  ["concrete|cement|pavement|sidewalk|kerb|roof|tile|slate|shingle|crock|column|pillar", "cement"],
+  ["burlap|sandbag|jute|sack", "burlap"],
+  ["wall|plaster|stucco|chimney", "wall"],
+  ["cloth|velvet|silk|felt|canvas|sail|flag|tent|awning|rope|braid|twine|cord|tassel|strap|ribbon|cuff|cushion|pillow|carpet|gingham|seat|fur|hair|straw|thatch|leather", "cloth"],
 ];
-/** the coat of a Sculta material that is no paint, by a word of its name; none on metal, cloth, china, food … */
-export const coatOf = (name: string, metallic = 0): Coat | undefined =>
-  metallic > 0.5 ? undefined : KINDS.find(([k]) => new RegExp(`(^|_)(${k})s?(_|$)`).test(name))?.[1];
+/** the coat of a Sculta material that is no paint, by a word of its name; "paint" when no word tells */
+export const coatOf = (name: string, metallic = 0): Coat | undefined => {
+  const k = KINDS.find(([w]) => new RegExp(`(^|_)(${w})s?(_|$)`).test(name));
+  return k && !k[1] ? undefined : metallic > 0.5 && k?.[1] !== "glass" ? "metal" : k ? k[1] : "paint";
+};
 
 /** UVs in repeats of a paint. Boards: each separate piece has the grain along its longest side, its own stretch of the paint and its own row, so no two
  * look alike and the seams of the paint fall between the pieces. Level paints (brick, wicker): one upright pattern over the whole model. */
-const layPaint = (g: THREE.BufferGeometry, t: Tex, seed: number) => {
+const layPaint = (g: THREE.BufferGeometry, t: Tex, seed: number, ship = false) => {
   const P = g.attributes.position,
     n = P.count,
     uv = new Float32Array(n * 2),
@@ -105,6 +113,12 @@ const layPaint = (g: THREE.BufferGeometry, t: Tex, seed: number) => {
       p.fromBufferAttribute(P, i).sub(m);
       [p.x * p.x, p.y * p.y, p.z * p.z, p.x * p.y, p.x * p.z, p.y * p.z].forEach((v, k) => (C[k] += v / ids.length));
     });
+    const big = box.getSize(new THREE.Vector3());
+    if (ship && Math.max(big.x, big.z) > 3 && [big.x, big.y, big.z].sort((q, w) => w - q)[1] > 0.7) { // the skin of a hull, a deck, a bulkhead: strakes that run on from face to face along the ship, at one height all the way
+      const along = big.z >= big.x;
+      ids.forEach((i) => { const f = N[(i / 3) | 0]; p.fromBufferAttribute(P, i); const flat = Math.abs(f.y) > 0.72, end = !flat && Math.abs(along ? f.z : f.x) > 0.75; uv[2 * i] = (along !== end ? p.z : p.x) / t.size[0]; uv[2 * i + 1] = (flat ? (along ? p.x : p.z) : p.y) / t.size[1]; });
+      continue;
+    }
     // its long direction (the main axis of its corners)
     const L = new THREE.Vector3(C[0] + 1e-9, C[1], C[2]).normalize();
     for (let k = 0; k < 40; k++)
@@ -143,6 +157,8 @@ const layPaint = (g: THREE.BufferGeometry, t: Tex, seed: number) => {
   g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
 };
 
+/** the ships of threejs-worldgen that are built of wood */
+const WOODEN = /^(royal_warship|perahu|sloop|fishing_boat|mail_ship)/;
 const models = new Map<string, THREE.Group>();
 const loadAll = async (url: (p: string) => string, dir: string, how: string, only?: string[]) => {
   const res = await fetch(url(`${dir}/index.json`));
@@ -161,12 +177,13 @@ const loadAll = async (url: (p: string) => string, dir: string, how: string, onl
           if (!me.isMesh) return;
           const src = me.material as THREE.MeshStandardMaterial,
             geo = me.geometry.index ? me.geometry.toNonIndexed() : me.geometry,
-            bare = dir === "vehicles", // vehicles keep their own clean paint: no Material Maker
-            own = !bare && hasPaint(src.name) && !STOCK[src.name],
-            coat = bare || own || STOCK[src.name] ? undefined : coatOf(src.name, src.metalness),
+            timber = STYLE.toy && dir === "vehicles" && WOODEN.test(n) && src.metalness < 0.5 && Math.max(src.color.r, src.color.g, src.color.b) > 0.08 && !(src.color.r > 0.75 && src.color.b < 0.3), // built of wood: planks one can see (not its gilding and its iron)
+            car = dir === "vehicles" && !timber, // vehicles wear a thin coat over their own colours: paint, metal, cloth
+            own = !car && hasPaint(src.name) && !STOCK[src.name],
+            coat = own || STOCK[src.name] ? undefined : timber ? "wood" : STYLE.toy && /^(column|pillar)/.test(n) ? "cement" /* cut and smoothed, not laid of field stones */ : coatOf(src.name, src.metalness),
             t = own ? paint(src.name) : coat === "wood" ? paint(coat) : null; // wood lies along each piece; the other coats need no UVs
           me.geometry = geo;
-          if (t) layPaint(geo, t, seed++);
+          if (t) layPaint(geo, t, seed++, timber);
           else if (!geo.attributes.uv)
             geo.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 2), 2));
           if (!made.has(src)) {
@@ -184,8 +201,9 @@ const loadAll = async (url: (p: string) => string, dir: string, how: string, onl
               toon({
                 map: own ? t!.map : undefined,
                 coat,
-                coatK: 1.9, // modelled things show their Material Maker coat plainly: the default for everything made in Sculta
-                relief: own ? 1 : 1.8,
+                coatK: timber ? 1 : car ? 0.8 : 1.9, // modelled things show their tsl-textures coat plainly: the default for everything made in Sculta
+                relief: own ? 1 : car ? 0.15 : 1.8, // pressed steel is smooth
+         
                 repeat: coat === "wood" ? [1, 1] : undefined,
                 color: "#" + src.color.getHexString(),
                 flat: even * 3 > P.count * 0.5,
@@ -205,7 +223,7 @@ const loadAll = async (url: (p: string) => string, dir: string, how: string, onl
 /** loads every model of public/props. toonFilm does it in init, after loadPaints */
 export const loadModels = (url: (p: string) => string) => loadAll(url, "props", "npm run props");
 /** loads vehicles and heavy machines of threejs-worldgen (tools/vehicles, public/vehicles); a film names the ones it uses, before film.init. Then model("tractor") */
-export const loadVehicles = (url: (p: string) => string, names: string[]) => loadAll(url, "vehicles", "npm run vehicles", names);
+export const loadVehicles = (url: (p: string) => string, names: string[]) => (STYLE.toy ? loadPaints(url) : Promise.resolve()).then(() => loadAll(url, "vehicles", "npm run vehicles", names)); // a wooden ship wears the wood paint
 /** a vehicle after `metres` of road (+ = forwards), its front wheels turned by `steer` radians: every wheel rolls by its own size; rotors turn with the `seconds` */
 export const drive = (v: THREE.Object3D, metres: number, steer = 0, seconds = 0) =>
   v.traverse((o) => {

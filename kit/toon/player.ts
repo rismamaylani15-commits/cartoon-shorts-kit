@@ -1,15 +1,19 @@
 // KIT · TOON PLAYER: plays a list of shots. A shot = a set, a light, a camera path, actors with key poses, and effects on their second.
 //   const film = toonFilm({ deck: pirateDeck, hold }, [shotA, shotB]);   export const { init, draw } = film;   // for <ToonFilm film={…} />
 // Each set is built once and shared by its shots; what a shot adds itself is only visible in that shot.
-// ONE FLYING TAKE is the default: there is no cut between two shots. The camera flies into an opening of a story object (`gate`), the next place is already
-// alive inside it, and it opens until it fills the lens. A shot without a gate keeps pushing in and the next one dissolves in on the motion. `cut: true` = a hard cut.
+// ONE FLYING TAKE is the default: there is no cut between two shots. The camera whips to the side, and when the picture is one smear the next place is there; the whip runs out in it.
+// Nothing ever opens on another place: no hole, no ring, no window (the user). `gate`, the old flight through an opening, stays only for the shorts finished before. `cut: true` = a hard cut.
+import { heavyInk } from "../drawn/head";
 import * as THREE from "three";
-import { mountSun, setLook, type Glow, type Look, type V3 } from "./look";
+import { finish } from "./toy";
+import { LIGHT_LAYER, bloom, lampsOf, lightAt, mountLamps } from "./lamps";
+import { STYLE, U, mountSun, setLook, type Glow, type Look, type V3 } from "./look";
 import { renderToon } from "./ao";
 import { inkHour } from "./ink";
 import { loadPaints, signFonts } from "./tex";
 import { loadModels } from "./models";
 import { loadPlants } from "./plants";
+import { loadHdri } from "./hdri";
 import type { Fx } from "./fx";
 import type { Caption } from "./ToonFilm";
 import { stageActors } from "../drawn/stage";
@@ -31,6 +35,10 @@ export interface Shot<S extends string = string> {
   look: (t: number) => Look;
   cam: Station[];
   /** how the camera goes between its stations: it leaps off and runs out long, as in the pirate reference; false = dash and drift */ swoop?: boolean;
+  /** the camera rides a measured track: where it is off its path at second t of the shot (ridden) */ ride?: (t: number) => Ride;
+  /** and covers the way between its stations when the measured camera moved: its speed at frame f of the shot */ pace?: (f: number) => number;
+  /** who speaks when (seconds of the shot; who = place in `actors`): the camera pushes in on that face before the first word and stays to the last. Left out: read from the `words` of the actors; [] = nobody */ talks?: { who: number; a: number; b: number }[];
+  /** false = the camera rests between its moves (toy look only: otherwise it goes on slowly) */ sway?: boolean;
   /** the camera rides along with something that moves: how far (m) that has gone at this second is added to every station */
   carry?: (t: number) => V3;
   /** camera kicks: second and size in pixels */
@@ -41,7 +49,8 @@ export interface Shot<S extends string = string> {
   /** the middle of the action and how far around it things cast shadows (m); a shot that travels gives them by its second */
   focus: V3 | ((t: number) => V3);
   r?: number | ((t: number) => number);
-  /** the opening this shot leaves through: its middle, the way it faces (default +Z), how near the camera goes (0.3 m), seconds of flight (1.2).
+  /** the side the camera whips to when it leaves: 1 = left, -1 = right (left out: by turns) */ whip?: 1 | -1;
+  /** NOT for a new short (only those finished with it): the opening this shot leaves through: its middle, the way it faces (default +Z), how near the camera goes (0.3 m), seconds of flight (1.2).
    *  build() names the mesh that opens: g.userData.gate = mesh */
   gate?: Gate;
   /** no opening: the next shot begins on a picture of this one's last view (a photograph in a frame). The camera stands still while it melts into it */
@@ -71,28 +80,75 @@ export const poseOf = (a: Actor, t: number, cam: V3 = [0, 1, 4]): Pose3 => {
   return a.fix ? a.fix(p, t, cam) : p;
 };
 
-const SETTLE = 0.6, // s: the new shot comes to rest
+/** off the path, round the point looked at (what is far: round a point on the way to it, 3.5 m or 0.4 of the way): yaw and lift (rad), nearer or farther (log), roll (deg); then the head of the camera alone: to the side and up (rad) */
+export type Ride = [number, number, number, number, number, number];
+export const ridden = (c: Cam, [yaw, lift, away, roll, pan, tilt]: Ride): Cam => {
+  const d = c.pos.map((v, j) => v - c.target[j]), far = Math.hypot(...d), near = Math.min(far, Math.max(3.5, 0.4 * far)), F = c.pos.map((v, j) => v - (d[j] * near) / far),
+    a = Math.atan2(d[0], d[2]) + yaw, e = Math.min(1.4, Math.asin(d[1] / far) + lift), u = [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)], r = near * Math.exp(away), pos = F.map((v, j) => v + u[j] * r) as V3, b = a + pan, g = e - tilt, w = [Math.sin(b) * Math.cos(g), Math.sin(g), Math.cos(b) * Math.cos(g)];
+  return { ...c, pos, target: pos.map((v, j) => v - w[j] * far) as V3, roll: (c.roll ?? 0) + roll };
+};
+const WHIP = 0.5, PEAK = 126, SMEAR = 5, // s before and after the change of place; px a frame at the change; frames on each side that are smeared
+  SWAY = 0.09, // how far, in distances to the point it goes round. The boat reference has 0.28; the user: less swaying
+  SETTLE = 0.6, // s: the new shot comes to rest
   soft = (v: number) => {
     const u = Math.min(1, Math.max(0, v));
     return u * u * (3 - 2 * u);
   },
-  flight = (s?: Shot) => (!s || s.cut ? 0 : s.gate ? (s.gate.fly ?? 1.2) : 0.6),
-  melt = (s: Shot) => (s.gate ? 8 : 12) / FPS;
+  flight = (s?: Shot) => (!s || s.cut ? 0 : s.gate ? (s.gate.fly ?? 1.2) : s.match ? 0.6 : WHIP),
+  melt = (s: Shot) => (s.gate ? 8 : s.match ? 12 : 3) / FPS;
+/** the whip from one place to the next: k = -1..0..1 of its angle. It is as fast as the fastest one of the boat reference (144 px a frame, 0.7 s) whatever the lens */
+export const whipped = (c: Cam, k: number): Cam => {
+  const a = (k * PEAK * WHIP * FPS) / 3 / (960 / Math.tan((c.fov * Math.PI) / 360)), x = c.target[0] - c.pos[0], z = c.target[2] - c.pos[2];
+  return { ...c, target: [c.pos[0] + x * Math.cos(a) + z * Math.sin(a), c.target[1], c.pos[2] + z * Math.cos(a) - x * Math.sin(a)] };
+};
+const SPOKEN = new WeakMap<Shot, NonNullable<Shot["talks"]>>();
+/** the lines of a shot: words of one actor less than 0.8 s apart are one line */
+export const talksOf = (s: Shot) => {
+  if (s.talks) return s.talks;
+  if (!STYLE.toy) return []; // a short finished before this was the default
+  let L = SPOKEN.get(s);
+  if (!L) {
+    L = s.actors.flatMap((x, who) => (x.script.words ?? []).reduce<{ who: number; a: number; b: number }[]>((l, w) => { const q = l[l.length - 1], a = w.f0 / FPS, b = w.f1 / FPS; if (q && a - q.b < 0.8) q.b = b; else l.push({ who, a, b }); return l; }, [])).sort((p, q) => p.a - q.a);
+    SPOKEN.set(s, L);
+  }
+  return L;
+};
+/** pushed in on the one who speaks: the head FACE of the picture high, a little over the middle, clear of the captions */
+const FACE = 0.27, closeUp = (c: Cam, s: Shot, t: number): Cam => {
+  for (const { who, a, b } of talksOf(s)) {
+    const k = soft((t - a + 0.3) / 0.65) * (b > s.len - 0.9 ? 1 : 1 - soft((t - b - 0.15) / 0.6)); // so near the end the whip takes over
+    if (!k) continue;
+    const q = poseOf(s.actors[who], (a + b) / 2, c.pos), [r, l] = q.lean ?? [0, 0], up = [Math.sin(r), Math.cos(r) * Math.cos(l), Math.cos(r) * Math.sin(l)], h = q.hips.map((v, j) => v / 2 + 0.78 * up[j]), d = c.pos.map((v, j) => v - h[j]), far = Math.hypot(...d),
+      tan = Math.tan((c.fov * Math.PI) / 360), want = Math.min(far, (0.27 / (FACE * tan)) * (1 - 0.05 * soft((t - a) / Math.max(0.5, b - a)))), flat = [d[0], 0.25 * d[1], d[2]], n = Math.hypot(...flat) || 1, pos = h.map((v, j) => v + (flat[j] / n) * want) as V3, aim = [h[0], h[1] - 0.2 * tan * want, h[2]];
+    const e = c.target.map((v, j) => v - c.pos[j]), f = Math.hypot(...e), p = c.pos.map((v, j) => v + (pos[j] - v) * k) as V3, g = aim.map((v, j) => (v - pos[j]) / want), m = e.map((v, j) => v / f + (g[j] - v / f) * k), z = Math.hypot(...m), long = f + (want - f) * k;
+    c = { ...c, pos: p, target: p.map((v, j) => v + (m[j] / z) * long) as V3, roll: (c.roll ?? 0) * (1 - k) };
+  }
+  return c;
+};
+const side = (shots: Shot[], i: number) => shots[i].whip ?? (i % 2 ? -1 : 1);
 /** the camera of shot i at its second t (it may be a little before 0: seen through the opening of the shot before) */
 export const camOf = (shots: Shot[], i: number, t: number): Cam => {
   const s = shots[i],
     into = flight(shots[i - 1]),
     out = i < shots.length - 1 ? flight(s) : 0;
-  let c = pathAt(s.cam, (s.swoop === false ? dash : swoop)(s.cam, t * FPS));
+  let c = pathAt(s.cam, s.swoop === false ? dash(s.cam, t * FPS) : swoop(s.cam, t * FPS, s.pace));
+  if (s.ride) c = ridden(c, s.ride(t));
+  else if (STYLE.toy && s.sway !== false) { // measured on the boat reference: the camera moves 82 % of the time. Between two leaps it goes on in a flat ellipse round what it looks at; it goes on through the openings; only the first and the last picture of the film are on the path
+    // round a point at most 3.5 m away: with a far target the background would stand still. To the side, in and out, never up: that would sink the heads into the captions
+    const k = SWAY * (into ? 1 : soft(t / 0.8)) * (out ? 1 : soft((s.len - t) / 1.1)), a = 2 * Math.PI * (t / 3.4) + 1.7 * i, d = c.target.map((v, j) => v - c.pos[j]), far = Math.hypot(...d), l = Math.hypot(d[0], d[2]) || 1, near = Math.min(3.5, far),
+      F = c.pos.map((v, j) => v + (d[j] * near) / far), x = k * near * Math.cos(a), z = 0.7 * k * near * Math.sin(a), pos: V3 = [c.pos[0] - (x * d[2]) / l + (z * d[0]) / far, c.pos[1] + (z * d[1]) / far, c.pos[2] + (x * d[0]) / l + (z * d[2]) / far], e = F.map((v, j) => v - pos[j]), n = Math.hypot(...e);
+    c = { ...c, pos, target: pos.map((v, j) => v + (e[j] * far) / n) as V3 };
+  }
   if (s.carry) {
     const d = s.carry(t);
     c = { ...c, pos: c.pos.map((v, j) => v + d[j]) as V3, target: c.target.map((v, j) => v + d[j]) as V3 };
   }
-  if (into && t < SETTLE && !shots[i - 1].match) c = flyOut(c, (t + into) / (into + SETTLE), s.enter);
+  c = closeUp(c, s, t);
+  if (into && shots[i - 1].gate && t < SETTLE) c = flyOut(c, (t + into) / (into + SETTLE), s.enter);
+  else if (into && !shots[i - 1].match && t < WHIP) c = whipped(c, -side(shots, i - 1) * (t < 0 ? 1 - (3 * t) / WHIP : (1 - t / WHIP) ** 3));
   if (out && !s.match && t > s.len - out) {
-    const u = (t - s.len + out) / out,
-      ahead = c.pos.map((v, j) => v + (c.target[j] - v) * 0.5) as V3;
-    c = s.gate ? flyInto(c, s.gate, u) : { ...c, pos: c.pos.map((v, j) => v + (ahead[j] - v) * 0.5 * u * u) as V3 };
+    const u = (t - s.len + out) / out;
+    c = s.gate ? flyInto(c, s.gate, u) : whipped(c, side(shots, i) * u ** 3);
   }
   return c;
 };
@@ -155,8 +211,10 @@ export interface Sound {
   cues: [number, number, string, number, number?, number?][];
 }
 
-type World = { scene: THREE.Scene; set: THREE.Group; sun: ReturnType<typeof mountSun>; actors: ReturnType<typeof stageActors> };
-export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, shots: Shot<S>[]) => {
+type World = { scene: THREE.Scene; set: THREE.Group; sun: ReturnType<typeof mountSun>; lamps?: ReturnType<typeof mountLamps>; actors: ReturnType<typeof stageActors> };
+/** hdri: false = only painted light, for the shorts that were finished before HDRI became the default */
+export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, shots: Shot<S>[], o: { hdri?: boolean; /** the world is lit like a painted model, without ink on it (toy.ts). "ink" = the drawn world, only for the shorts finished before that became the default: do not copy it into a new short */ look?: "toy" | "ink"; /** camera shakes on the seconds of the film, beside the `hits` of the shots: jolts(CUES, [seconds]) (quake.ts) */ shakes?: { t: number; px: number }[] } = {}) => {
+  STYLE.toy = o.look !== "ink"; U.uToy.value = STYLE.toy ? 1 : 0; if (STYLE.toy) heavyInk();
   const starts = shots.map((_, i) => shots.slice(0, i).reduce((s, q) => s + q.len, 0)),
     frames = Math.round(shots.reduce((s, q) => s + q.len, 0) * FPS),
     worlds = new Map<S, World>(),
@@ -164,11 +222,20 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
   let cam: THREE.PerspectiveCamera, next: THREE.FramebufferTexture | undefined;
   const door = peek("void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", true),
     veil = peek("void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }", false),
-    over = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), veil),
-    overScene = new THREE.Scene().add(over);
+    over = new THREE.Mesh<THREE.PlaneGeometry, THREE.Material>(new THREE.PlaneGeometry(2, 2), veil),
+    overScene = new THREE.Scene().add(over),
+    // the middle of a whip is one smear, as in the boat reference: two places are never seen through each other
+    smear = new THREE.ShaderMaterial({ uniforms: { tNext: { value: null }, uPx: { value: new THREE.Vector2() }, uW: { value: 0 } }, depthTest: false, depthWrite: false, vertexShader: "void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }",
+      fragmentShader: "uniform sampler2D tNext; uniform vec2 uPx; uniform float uW; void main(){ vec2 p = gl_FragCoord.xy * uPx; vec3 c = vec3(0.0); float n = 0.0; for (int i = -24; i <= 24; i++) { float x = float(i) / 24.0, w = exp(-2.2 * x * x); c += w * texture2D(tNext, p + vec2(0.5 * x * uW, 0.0)).rgb; n += w; } gl_FragColor = vec4(c / n, 1.0); }" }),
+    hold = (gl: THREE.WebGLRenderer) => { // the picture as it is now, for the veil and the smear
+      const { width: w, height: h } = gl.domElement;
+      if (!next || next.image.width !== w || next.image.height !== h) { next?.dispose(); next = new THREE.FramebufferTexture(w, h); }
+      gl.copyFramebufferToTexture(next);
+      for (const m of [door, veil, smear]) { m.uniforms.tNext.value = next; m.uniforms.uPx.value.set(1 / w, 1 / h); }
+    };
   over.frustumCulled = false;
   const init = async (_gl: THREE.WebGLRenderer, url: (p: string) => string) => {
-    await Promise.all([signFonts(url), loadPaints(url).then(() => Promise.all([loadModels(url), loadPlants(url)]))]);
+    await Promise.all([signFonts(url), loadPaints(url).then(() => Promise.all([loadModels(url), loadPlants(url)])), o.hdri === false ? null : loadHdri(url)]);
     cam = new THREE.PerspectiveCamera(50, 9 / 16, 0.06, 1400);
     worlds.clear();
     built.clear();
@@ -179,7 +246,7 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
     const scene = new THREE.Scene(),
       set = sets[n]();
     scene.add(set);
-    const w = { scene, set, sun: mountSun(scene, gl), actors: stageActors(scene) };
+    const w = { scene, set, sun: mountSun(scene, gl, STYLE.toy ? 4096 : 2048), lamps: o.hdri === false ? undefined : mountLamps(scene), actors: stageActors(scene) };
     worlds.set(n, w);
     return w;
   };
@@ -205,10 +272,11 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
       }
     }
     for (const [q, x] of built) x.g.visible = q === s;
-    const glows = b?.play(t, poses, eye) || [];
-    setLook(s.look(t), { t: T, glows });
+    const named = b?.play(t, poses, eye) || [], focus = typeof s.focus === "function" ? s.focus(t) : s.focus,
+      glows = w.lamps ? lampsOf(w.scene, named, focus, T) : named;
+    setLook(o.hdri === false ? { ...s.look(t), hdri: undefined } : s.look(t), { t: T, glows });
     inkHour();
-    const kicks = (s.hits ?? []).map((h) => ({ f: h.t * FPS, px: h.px })),
+    const from = starts[shots.indexOf(s)], heard = (o.shakes ?? []).map((h) => ({ f: (h.t - from) * FPS, px: h.px })), own = (s.hits ?? []).map((h) => ({ f: h.t * FPS, px: h.px })).filter((h) => !heard.some((q) => Math.abs(q.f - h.f) < 4 && q.px >= h.px)), kicks = [...own, ...heard.filter((h) => !own.some((q) => Math.abs(q.f - h.f) < 4))],
       c = view ? { ...view, roll: 0 } : kick(camOf(shots, shots.indexOf(s), t), f, kicks);
     cam.fov = c.fov;
     cam.aspect = gl.domElement.width / gl.domElement.height;
@@ -218,13 +286,22 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
     cam.rotateZ((-(c.roll ?? 0) * Math.PI) / 180);
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
-    w.sun.fit(new THREE.Vector3(...(typeof s.focus === "function" ? s.focus(t) : s.focus)), (typeof s.r === "function" ? s.r(t) : s.r) ?? 6);
+    w.lamps?.fit(glows, T);
+    w.sun.fit(new THREE.Vector3(...focus), (typeof s.r === "function" ? s.r(t) : s.r) ?? 6);
     w.actors.show(
       cam,
       gl.domElement.height,
       s.actors.map((a, i) => ({ pose: poses[i], style: a.style })),
+      w.lamps && ((p) => lightAt(p, glows)),
+      w.lamps && LIGHT_LAYER,
     );
     renderToon(gl, w.scene, cam);
+    if (w.lamps && !U.uHoles.value) bloom(gl, w.scene, cam);
+    if (STYLE.toy && !U.uHoles.value) {
+      const p = view ? null : kick(camOf(shots, shots.indexOf(s), t - 1 / FPS), f - 1, kicks), was = p ? cam.clone() : null;
+      if (p && was) { was.fov = p.fov; was.position.set(p.pos[0] + 0.008 * Math.sin(T * 1.7), p.pos[1] + 0.006 * Math.sin(T * 2.3 + 1), p.pos[2]); was.lookAt(...p.target); was.rotateZ((-(p.roll ?? 0) * Math.PI) / 180); was.updateProjectionMatrix(); was.updateMatrixWorld(); }
+      finish(gl, w.scene, cam, was);
+    }
   };
   const draw = (gl: THREE.WebGLRenderer, f: number) => {
     let i = shots.length - 1;
@@ -236,28 +313,27 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
       k = fly ? soft(1 - (s.len - t) / melt(s)) : 0;
     door.uniforms.uK.value = s.gate ? soft((u - (s.gate.from ?? 0.08)) / 0.25) : 0;
     if (door.uniforms.uK.value > 0 || k > 0) {
-      const { width: w, height: h } = gl.domElement;
       const inside = door.uniforms.uK.value;
       door.uniforms.uK.value = 0;
       drawShot(gl, shots[i + 1], t - s.len);
-      if (!next || next.image.width !== w || next.image.height !== h) {
-        next?.dispose();
-        next = new THREE.FramebufferTexture(w, h);
-      }
-      gl.copyFramebufferToTexture(next);
+      hold(gl);
       door.uniforms.uK.value = inside;
-      for (const m of [door, veil]) {
-        m.uniforms.tNext.value = next;
-        m.uniforms.uPx.value.set(1 / w, 1 / h);
-      }
     }
     drawShot(gl, s, t);
+    const whip = (j: number) => j >= 0 && j < shots.length - 1 && !shots[j].gate && !shots[j].match && !shots[j].cut, near = Math.min(whip(i) ? s.len - t - 0.5 / FPS : 9, whip(i - 1) ? t + 0.5 / FPS : 9) * FPS; // frames to the change of place
+    gl.autoClear = false;
     if (k > 0) {
+      over.material = veil;
       veil.uniforms.uK.value = k;
-      gl.autoClear = false;
       gl.render(overScene, cam);
-      gl.autoClear = true;
     }
+    if (near < SMEAR) {
+      hold(gl);
+      over.material = smear;
+      smear.uniforms.uW.value = 0.52 * soft(1.15 - near / SMEAR);
+      gl.render(overScene, cam);
+    }
+    gl.autoClear = true;
   };
   /** captions of one shot: [words, from, to] in seconds of the shot */
   const say = (shot: number, words: [string, number, number][]): Caption[] =>

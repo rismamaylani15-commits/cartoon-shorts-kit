@@ -1,0 +1,4 @@
+# A silver dish cover, 0.34 m wide, 0.26 m high: a waiter lifts it off a dish
+bell = revolve([(0, 0.004), (0.165, 0.004), (0.172, 0.015), (0.165, 0.09), (0.13, 0.16), (0.07, 0.2), (0, 0.212)], segs=48) | mat("silver", color=(0.8, 0.82, 0.88), metallic=1)
+band = torus(0.17, 0.008, segs=48, rings=8, at=(0, 0, 0.012)) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+knob = sphere(0.024, segs=20, rings=14, at=(0, 0, 0.236)) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)

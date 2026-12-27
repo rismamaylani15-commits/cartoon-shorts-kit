@@ -206,4 +206,4 @@ const malam: Shot = {
   },
 };
 
-export const SHOTS = [geladak, uji, dalam, danauShot, malam] as Shot[], film = toonFilm({ laut, lab, irisan, danau, pondok } as Record<string, () => THREE.Group>, SHOTS), { init, draw, drawShot } = film, FRAMES = film.frames;
+export const SHOTS = [geladak, uji, dalam, danauShot, malam] as Shot[], film = toonFilm({ laut, lab, irisan, danau, pondok } as Record<string, () => THREE.Group>, SHOTS, { hdri: false, look: "ink" }), { init, draw, drawShot } = film, FRAMES = film.frames;

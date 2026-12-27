@@ -193,6 +193,6 @@ const bak: Shot = {
 };
 
 export const SHOTS = [malam, potong, sesudah, bak] as Shot[];
-const film = toonFilm({ pulau, dalam, mandi } as Record<string, () => THREE.Group>, SHOTS);
+const film = toonFilm({ pulau, dalam, mandi } as Record<string, () => THREE.Group>, SHOTS, { hdri: false, look: "ink" });
 export const { draw, drawShot } = film, FRAMES = film.frames;
 export const init: typeof film.init = async (gl, url) => { await film.init(gl, url); await Promise.all([loadCity(url, "village"), loadVehicles(url, ["car"])]); };

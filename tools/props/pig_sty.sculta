@@ -1,0 +1,7 @@
+# A pigsty, 2.6 m wide, 1.8 m deep, 1.7 m at the ridge, front to -Y: plank walls, a low dark door way, a thatched roof that hangs over
+walls = [box(0.2, 0.06, 1.05 + 0.03 * sin(i * 3), z0=0, at=(-1.2 + 0.2 * i, 0.85, 0)) for i in range(13)] | add(box(0.06, 0.2, 1.05, z0=0, at=[(1.25 * (2 * (k % 2) - 1), -0.75 + 0.2 * floor(k / 2), 0) for k in range(18)])) | add([box(0.2, 0.06, 1.05 + 0.03 * sin(i * 2), z0=0, at=(x, -0.85, 0)) for (i, x) in [(0, -1.2), (1, -1.0), (2, -0.8), (3, -0.6), (4, 0.6), (5, 0.8), (6, 1.0), (7, 1.2)]]) | mat("plank_wood", color=(0.62, 0.42, 0.27))
+frame = box(0.1, 0.1, 1.1, z0=0, at=[(-0.5, -0.87, 0), (0.5, -0.87, 0), (-1.27, -0.87, 0), (1.27, -0.87, 0)]) | add(box(2.64, 0.1, 0.1, at=(0, -0.87, 1.06))) | mat("beam_wood", color=(0.45, 0.29, 0.19))
+dark_in = box(0.96, 0.04, 1.0, at=(0, -0.8, 0.5)) | mat("dark", color=(0.16, 0.1, 0.12))
+gable = extrude2d([(-0.88, 1.05), (0.88, 1.05), (0, 1.62)], -0.03, 0.03) | rot(90, 0, 90) | move(-1.25, 0, 0) | add(extrude2d([(-0.88, 1.05), (0.88, 1.05), (0, 1.62)], -0.03, 0.03) | rot(90, 0, 90) | move(1.25, 0, 0)) | mat("plank_wood", color=(0.55, 0.37, 0.24))
+thatch = [box(2.96 - 0.05 * (i % 2), 0.34, 0.13, rot=(33, 0, 0), at=(0, -1.06 + 0.25 * i, 1.02 + 0.162 * i)) for i in range(5)] | add([box(2.96 - 0.05 * (i % 2), 0.34, 0.13, rot=(-33, 0, 0), at=(0, 1.06 - 0.25 * i, 1.02 + 0.162 * i)) for i in range(5)]) | mat("thatch_straw", color=(0.88, 0.7, 0.36))
+ridge = cyl(0.12, 3.0, segs=18, axis=x, at=(0, 0, 1.72)) | mat("thatch_straw", color=(0.78, 0.58, 0.28))

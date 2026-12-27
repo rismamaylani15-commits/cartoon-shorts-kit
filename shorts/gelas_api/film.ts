@@ -194,6 +194,6 @@ const habis: Shot = {
 };
 
 export const SHOTS = [malam, isi, habis] as Shot[];
-const film = toonFilm({ kemah, dalam } as Record<string, () => THREE.Group>, SHOTS);
+const film = toonFilm({ kemah, dalam } as Record<string, () => THREE.Group>, SHOTS, { hdri: false, look: "ink" });
 export const { init, draw, drawShot } = film, FRAMES = film.frames;
 void model; void TERMO; export type { Actor };

@@ -1,0 +1,6 @@
+# A jerrycan, 0.4 m tall, 0.27 x 0.17 m: rounded blue plastic, a handle on top, a screw cap in the corner
+body = box(0.27, 0.17, 0.31, z0=0) | bevel(all, 0.03) | mat("can_plastic", color=(0.2, 0.5, 0.78), roughness=0.4)
+panel = box(0.17, 0.176, 0.19, z0=0.055) | bevel(all, 0.012) | mat("can_plastic", color=(0.16, 0.43, 0.7), roughness=0.4)
+top = cone(0.11, 0.045, 0.06, segs=28) | align_z0(0.295) | move(0.04, 0, 0) | mat("can_plastic", color=(0.2, 0.5, 0.78), roughness=0.4)
+handle = tube([(-0.105, 0, 0.29), (-0.1, 0, 0.37), (-0.04, 0, 0.392), (0.03, 0, 0.385), (0.055, 0, 0.33)], r=0.016, segs=12) | mat("can_plastic", color=(0.2, 0.5, 0.78), roughness=0.4)
+cap = cyl(0.03, 0.035, segs=24, z0=0.31, at=(0.105, 0, 0)) | mat("can_cap", color=(0.95, 0.8, 0.2))

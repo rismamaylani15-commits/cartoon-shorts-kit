@@ -149,4 +149,4 @@ const pagi: Shot = {
   },
 };
 
-export const SHOTS = [malam, tetesan, pagi] as Shot[], film = toonFilm({ kebun, tetes } as Record<string, () => THREE.Group>, SHOTS), { init, draw, drawShot } = film, FRAMES = film.frames;
+export const SHOTS = [malam, tetesan, pagi] as Shot[], film = toonFilm({ kebun, tetes } as Record<string, () => THREE.Group>, SHOTS, { hdri: false, look: "ink" }), { init, draw, drawShot } = film, FRAMES = film.frames;

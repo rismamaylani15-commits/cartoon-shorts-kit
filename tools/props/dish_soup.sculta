@@ -1,0 +1,7 @@
+# A china tureen with a ladle and yellow potato soup, 0.4 m wide with its handles, 0.26 m high
+bowl = revolve([(0, 0), (0.07, 0), (0.075, 0.015), (0.045, 0.035), (0.05, 0.05), (0.13, 0.09), (0.16, 0.15), (0.165, 0.2), (0.155, 0.2), (0.15, 0.155), (0.12, 0.1), (0, 0.07)], segs=48) | mat("china_white", color=(0.98, 0.97, 0.95), roughness=0.2)
+lines = torus(0.163, 0.006, segs=48, rings=8, at=(0, 0, 0.165)) | add(torus(0.073, 0.005, segs=36, rings=8, at=(0, 0, 0.012))) | mat("china_blue", color=(0.25, 0.42, 0.78))
+handles = torus(0.035, 0.009, segs=24, rings=10) | rot(90, 0, 0) | move(0.185, 0, 0.16) | mirror(x) | mat("china_blue", color=(0.25, 0.42, 0.78))
+soup = cyl(0.152, 0.01, segs=44, at=(0, 0, 0.18)) | mat("soup", color=(0.98, 0.83, 0.42))
+bits = sphere(0.02, segs=14, rings=10, at=[(-0.06, -0.04, 0.186), (0.03, 0.06, 0.186), (0.05, -0.06, 0.186), (-0.03, 0.08, 0.186)]) | mat("potato_flesh", color=(1, 0.93, 0.66))
+ladle = tube([(0.06, 0.02, 0.19), (0.1, 0.05, 0.27), (0.19, 0.09, 0.34)], r=0.007) | add(sphere(0.014, segs=14, rings=10, at=(0.19, 0.09, 0.34))) | mat("silver", color=(0.78, 0.8, 0.86), metallic=1)

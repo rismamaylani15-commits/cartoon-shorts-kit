@@ -1,0 +1,6 @@
+# A sheaf of failed wheat, 0.8 m: thin grey-yellow stalks tied in the middle, empty ears that hang; held at the origin (the string)
+def a(k) = k * 2.399
+def q(k) = sqrt((k + 0.5) / 24)
+stalks = [tube([(0.1 * q(k) * cos(a(k) + 0.6), 0.1 * q(k) * sin(a(k) + 0.6), -0.3), (0.032 * q(k) * cos(a(k)), 0.032 * q(k) * sin(a(k)), 0), (0.13 * q(k) * cos(a(k)), 0.13 * q(k) * sin(a(k)), 0.26), (0.21 * q(k) * cos(a(k)), 0.21 * q(k) * sin(a(k)), 0.36)], r=0.005) for k in range(24)] | mat("straw_dry", color=(0.74, 0.65, 0.42))
+ears = [sphere(0.018, segs=12, rings=8) | scale(1, 1, 2.6) | rot(0, 100 + 30 * sin(k * 3), 0) | move(0.04, 0, -0.014) | rot(0, 0, a(k) * 180 / pi) | move(0.21 * q(k) * cos(a(k)), 0.21 * q(k) * sin(a(k)), 0.36) for k in range(24)] | mat("ear_dry", color=(0.66, 0.53, 0.33))
+string_ = torus(0.036, 0.009, segs=24, rings=10, at=[(0, 0, -0.01), (0, 0, 0.012)]) | mat("twine", color=(0.45, 0.24, 0.16))

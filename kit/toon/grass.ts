@@ -4,7 +4,7 @@
 //   meadow({ preset: "toonMeadow", r: 12, bare: (x, z) => onPath(x, z) })      blades alone, on a ground you have
 //   grass(n, seed, (i, r) => ({ p: [x, y, z], h: 0.3 }))      single tufts where you want them
 import * as THREE from "three";
-import { rgb, toon, type V3 } from "./look";
+import { rgb, skin, STYLE, toon, type V3 } from "./look";
 import { rng } from "./tex";
 
 /** `lawn` and `toonMeadow` are measured on the reference (the hill with the mirror): smooth plain green, on it separate tufts of thin upright blades, dark roots #276029, tips #aad38f, and small flowers in groups.
@@ -44,7 +44,7 @@ vec3 patchy(vec2 p, float k){ float a = 0.6 * gn(p * 0.16) + 0.4 * gn(p * 0.55 +
 const GUSTS = `${NOISE}
 float gusts(vec2 p, vec2 wd, float t){ return clamp(0.8 * smoothstep(-0.25, 0.7, gn(p * 0.14 - wd * t * 0.8)) + 0.2 * sin(dot(p, wd) * 1.2 - t * 4.0) + 0.1, 0.0, 1.0); }`;
 const uniforms = (m: THREE.ShaderMaterial, s: Style) =>
-  Object.assign(m.uniforms, { uRoot: { value: rgb(s.root) }, uTip: { value: rgb(s.tip) }, uPatch: { value: s.patch }, uDroop: { value: s.droop }, uDry: { value: s.dry } });
+  Object.assign(m.uniforms, { uRoot: { value: rgb(s.root) }, uTip: { value: rgb(s.tip) }, uPatch: { value: s.patch }, uDroop: { value: s.droop }, uDry: { value: s.dry }, uGrow: { value: 1 } });
 const swap = (src: string, ...pairs: [string, string][]) =>
   pairs.reduce((t, [a, b]) => {
     if (!t.includes(a)) throw new Error(`grass: the toon shader no longer has "${a}"`);
@@ -60,9 +60,13 @@ const blades = (O: number[], P: number[], s: Style) => {
   g.setAttribute("aP", new THREE.InstancedBufferAttribute(new Float32Array(P), 4));
   g.instanceCount = O.length / 4;
   uniforms(m, s);
+  if (STYLE.toy) {
+    m.uniforms.uBlade = skin("blade").map;
+    m.fragmentShader = swap(m.fragmentShader, ["void main(){", "uniform sampler2D uBlade;\nvoid main(){"], ["vec3 base = uColor * tx.rgb * vCol,", "vec3 base = uColor * vCol * (1.0 + 1.3 * (texture2D(uBlade, vUv).r - 0.68)),"]);
+  }
   m.vertexShader = swap(
     m.vertexShader,
-    ["void main(){", `attribute vec4 aO, aP; uniform vec3 uRoot, uTip; uniform float uTime, uPatch, uDroop, uDry;${GUSTS}\nvoid main(){`],
+    ["void main(){", `attribute vec4 aO, aP; uniform vec3 uRoot, uTip; uniform float uTime, uPatch, uDroop, uDry, uGrow;${GUSTS}\nvoid main(){`],
     [
       "#include <beginnormal_vertex>",
       /* glsl */ `float t = position.y, sd = aP.z, turn = aO.w + (fract(sd * 3.7) - 0.5) * 1.6 * t; vec2 root = (modelMatrix * vec4(aO.xyz, 1.0)).xz, wd = normalize(vec2(1.0, 0.35)), face = vec2(sin(aO.w), cos(aO.w)),
@@ -76,7 +80,7 @@ const blades = (O: number[], P: number[], s: Style) => {
     ],
     [
       "#include <begin_vertex>",
-      `vec2 off = side * position.x * aP.y - faceT * (1.0 - abs(position.x * 2.0)) * aP.y * 0.18 + bend * t * t * aP.x; vec3 transformed = aO.xyz + vec3(off.x, t * aP.x * sqrt(1.0 - am * am), off.y);`,
+      `float tall = aP.x * smoothstep(0.55 * fract(sd * 31.7), 0.55 * fract(sd * 31.7) + 0.45, uGrow); vec2 off = side * position.x * aP.y * smoothstep(0.0, 0.3, uGrow) - faceT * (1.0 - abs(position.x * 2.0)) * aP.y * 0.18 + bend * t * t * tall; vec3 transformed = aO.xyz + vec3(off.x, t * tall * sqrt(1.0 - am * am), off.y); vUv = vec2(position.x + 0.5, t + sd);`,
     ],
   );
   const me = new THREE.Mesh(g, m);
@@ -121,7 +125,7 @@ export const groundGrid = (size: number, n: number, height?: (x: number, z: numb
   for (let i = 0; i < p.count; i++) p.setXYZ(i, out(p.getX(i)), height?.(p.getX(i), p.getZ(i)) ?? 0, out(p.getZ(i)));
   return geo;
 };
-/** a grass ground to the horizon: plain green in the colour of the blades (no Material Maker on grass), blades around `at` */
+/** a grass ground to the horizon: plain green in the colour of the blades (no tsl-textures on grass), blades around `at` */
 export const lawn = (o: Meadow & { size?: number; cells?: number } = {}) => {
   const s = styleOf(o.preset ?? "lawn"), size = o.size ?? 520, n = o.cells ?? 130, geo = groundGrid(size, n, o.height), g = new THREE.Group();
   geo.computeVertexNormals();
@@ -131,7 +135,7 @@ export const lawn = (o: Meadow & { size?: number; cells?: number } = {}) => {
 };
 /** any mesh of ground in the colour of the grass that stands on it */
 export const turf = (geo: THREE.BufferGeometry, preset: GrassName | Style = "lawn", at: [number, number] = [0, 0], r = 20) => {
-  const s = typeof preset === "string" ? styleOf(preset) : preset, m = toon({ relief: 0 }), me = new THREE.Mesh(geo, m);
+  const s = typeof preset === "string" ? styleOf(preset) : preset, m = toon(STYLE.toy ? { coat: "earth", coatK: 0.7, relief: 0.5 } : { relief: 0 }), me = new THREE.Mesh(geo, m);
   uniforms(m, s);
   Object.assign(m.uniforms, { uAt: { value: new THREE.Vector3(at[0], at[1], r) } });
   // the depth of the roots: darker where the blades stand thick
@@ -139,7 +143,7 @@ export const turf = (geo: THREE.BufferGeometry, preset: GrassName | Style = "law
   m.fragmentShader = swap(
     m.fragmentShader,
     ["void main(){", `uniform vec3 uRoot, uTip; uniform float uPatch; varying float vThin;${NOISE}\nvoid main(){`],
-    ["vec3 base = uColor * tx.rgb * vCol,", "vec3 base = mix(uRoot, uTip, mix(0.16, 0.24, vThin)) * patchy(vWp.xz, uPatch) * (1.0 + 0.04 * gn(vWp.xz * vec2(2.0, 5.0))),"],
+    ["vec3 base = uColor * tx.rgb * vCol,", "vec3 base = mix(uRoot, uTip, mix(0.16, 0.24, vThin)) * tx.rgb * patchy(vWp.xz, uPatch) * (1.0 + 0.04 * gn(vWp.xz * vec2(2.0, 5.0))),"],
   );
   me.receiveShadow = true;
   me.userData.noInk = true;

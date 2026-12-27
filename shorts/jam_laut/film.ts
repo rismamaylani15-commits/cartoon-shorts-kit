@@ -288,7 +288,7 @@ const pulang: Shot = {
 };
 
 export const SHOTS = [badai, komite, layar, bumi, beruntung, raja, pulang] as Shot[];
-const film = toonFilm({ laut, sidang, dalam, istana, bengkel } as Record<string, () => THREE.Group>, SHOTS);
+const film = toonFilm({ laut, sidang, dalam, istana, bengkel } as Record<string, () => THREE.Group>, SHOTS, { hdri: false, look: "ink" });
 export const { draw, drawShot } = film, FRAMES = film.frames;
 export const init: typeof film.init = async (gl, url) => { await loadReal(url, ["cat", "dog"]); await film.init(gl, url); };
 export { ISLE, KING, W0, W2, W4, W6, HB };

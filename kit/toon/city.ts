@@ -1,27 +1,42 @@
-// KIT · TOON CITY. Villages, towns and cities from threejs-worldgen (tools/city/build.mjs → public/city/<name>.glb), painted with the kit's paints: Material Maker on the
+// KIT · TOON CITY. Villages, towns and cities from threejs-worldgen (tools/city/build.mjs → public/city/<name>.glb), painted with the kit's paints: tsl-textures on the
 // walls, asphalt, dirt roads, paving, stone and wood; roofs, windows, doors, frames and awnings in plain colour.
-//   await loadCity(url, "town");  const t = city("town");  g.add(t);      "village" (27 houses), "town" (shops and houses), "city" (towers), "oldtown" (a European town of 1650, a backdrop)
+//   await loadCity(url, "town");  const t = city("town");  g.add(t);      "village" (27 houses), "town" (shops and houses), "city" (towers), "oldtown" (a European town of 1650, a backdrop),
+//                                                             "countryside" (a hamlet of 1780: dirt lanes, thatched houses, a church, barns, fields of wheat and ploughed earth, fenced pastures),
+//                                                             "royaltown" (the old town of a king, 1700: cobbled streets, half-timbered houses wall to wall, churches, a paved market square = the origin)
+//                                                             "kampung" (a village of Java, 1990s: low houses under wide tiled roofs, dirt lanes, bamboo fences, wet rice fields)
 //   t.street(12, 3)  → { p: [x, y, z], turn }: 12 m along the main street from the origin, 3 m to its right; turn = rotation.y of a vehicle that drives there (+Z = front)
 // The main street runs through the origin along X, its surface is y = 0; the sidewalks lie t.walk higher, the yards at t.ground. Every detail stands within t.near metres of the origin: act there.
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { lawn, type GrassName } from "./grass";
 import { inkAll } from "./ink";
-import { toon, type ToonOpts, type V3 } from "./look";
+import { STYLE, toon, type ToonOpts, type V3 } from "./look";
 import { hills, land } from "./terrain";
-import { plants } from "./plants";
-import { hasPaint, paint } from "./tex";
+import { plants, type PlantName } from "./plants";
+import { hasPaint, paint, paintTex, tone } from "./tex";
 
 interface Street { width: number; sidewalk: number; pts: [number, number][] }
 /** trees: x, z, height */
-interface Plan { trees: [number, number, number][]; near: number; far: number; ground: number; streets: Street[]; doors: [number, number, number, number][] }
+interface Plan { trees: [number, number, number][]; near: number; far: number; ground: number; streets: Street[]; doors: [number, number, number, number][]; fields?: { crop: string; pts: [number, number][] }[]; bushes?: [number, number, number][]; yards?: [number, number, number, number, number][] }
 const towns = new Map<string, { g: THREE.Group; plan: Plan }>();
 /** how each named part is painted; a name of public/mat = that paint */
 const LOOKS: Record<string, ToonOpts> = {
-  wall: { coat: "wall", coatK: 1, relief: 0.5 }, stone: { coat: "stone", coatK: 1.9 }, concrete_wall: { coat: "cement" }, cement: { coat: "cement" }, kerb: { coat: "cement" }, wood: { coat: "wood" },
-  glass: { spec: 0.8 }, marking: { relief: 0 }, roof: {}, panel: {}, trim: {}, cloth: { side: THREE.DoubleSide }, door: {}, leaf: { shade: "#3f7d4e" }, lamp: { glow: 0.7 },
+  wall: { coat: "wall", coatK: 1, relief: 0.5, old: 1 }, stone: { coat: "stone", coatK: 1.9 }, concrete_wall: { coat: "cement" }, cement: { coat: "cement" }, kerb: { coat: "cement" }, wood: { coat: "wood" },
+  crop: { coat: "earth", coatK: 0.8, relief: 0.6 }, glass: { spec: 0.8, coat: "glass" }, marking: { relief: 0 }, roof: { tiles: 0.24, coat: "cement", coatK: 1.8, relief: 1.4 }, panel: {}, trim: {}, cloth: { side: THREE.DoubleSide }, door: {}, flower: {}, leaf: { shade: "#3f7d4e", coat: "leaf" }, lamp: { glow: 0.7 },
 };
-const NO_INK = /^(far_glass|asphalt|dirt_road|flagstone|concrete|marking)_/;
+/** straw and roof tiles, drawn (no paint of tsl-textures): u along the eaves, v up the slope, metres */
+export const COVERS: Record<string, () => ReturnType<typeof paintTex>> = {
+  thatch: () => paintTex("city_thatch", 768, 768, [2.6, 2.6], (x, r) => {
+    x.fillStyle = "#f1e4c4"; x.fillRect(0, 0, 768, 768); x.lineCap = "round";
+    for (let j = 0; j < 4; j++) { for (let i = 0; i < 900; i++) { const X = 768 * r(), Y = 192 * j + 192 * r(), l = 40 + 70 * r(); x.strokeStyle = tone(["#e2cb98", "#fbf3dc", "#c9ae78", "#efdcae"][Math.floor(4 * r())], 0.05 * (r() - 0.5)); x.lineWidth = 2 + 3 * r(); x.beginPath(); x.moveTo(X, Y); x.lineTo(X + 10 * (r() - 0.5), Y + l); x.stroke(); }
+      x.fillStyle = "rgba(110,76,40,.34)"; for (let X = 0; X < 768; X += 12) x.fillRect(X, 192 * j + 178 + 8 * r(), 12, 10 + 8 * r()); }
+  }),
+  tiles: () => paintTex("city_tiles", 512, 512, [2, 2], (x, r) => {
+    x.fillStyle = "#a98f86"; x.fillRect(0, 0, 512, 512);
+    for (let j = 7; j >= 0; j--) for (let i = -1; i < 9; i++) { const X = i * 64 + (j % 2) * 32, Y = j * 64; x.fillStyle = tone(["#ffffff", "#f1ded6", "#e2cdc4", "#fff3ec"][Math.floor(4 * r())], 0.06 * (r() - 0.5)); x.strokeStyle = "#7d5f57"; x.lineWidth = 5; x.beginPath(); x.moveTo(X + 3, Y - 8); x.lineTo(X + 3, Y + 38); x.quadraticCurveTo(X + 32, Y + 78, X + 61, Y + 38); x.lineTo(X + 61, Y - 8); x.closePath(); x.fill(); x.stroke(); }
+  }),
+};
+const NO_INK = /^(far_glass|crop|asphalt|dirt_road|flagstone|concrete|marking)_/;
 
 export const loadCity = async (url: (p: string) => string, name: string) => {
   if (towns.has(name)) return;
@@ -33,12 +48,13 @@ export const loadCity = async (url: (p: string) => string, name: string) => {
   g.traverse((o) => {
     const me = o as THREE.Mesh;
     if (!me.isMesh) return;
-    const kind = (me.material as THREE.Material).name.replace(/^(far|prop)_/, ""), geo = me.geometry.toNonIndexed(), t = hasPaint(kind) && !LOOKS[kind] ? paint(kind) : null, n = geo.attributes.position.count;
+    const kind = (me.material as THREE.Material).name.replace(/^(far|prop)_/, ""), geo = me.geometry.toNonIndexed(), t = COVERS[kind] ? COVERS[kind]() : hasPaint(kind) && !LOOKS[kind] ? paint(kind) : null, n = geo.attributes.position.count;
     geo.computeVertexNormals(); // flat: the file holds none
+    if (kind === "flower") { const P = geo.attributes.position, N = geo.attributes.normal, sum = new Map<string, THREE.Vector3>(), key = (i: number) => [P.getX(i), P.getY(i), P.getZ(i)].map((v) => Math.round(v * 500)).join(), v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) sum.set(key(i), (sum.get(key(i)) ?? new THREE.Vector3()).add(v.fromBufferAttribute(N, i))); for (let i = 0; i < P.count; i++) { v.copy(sum.get(key(i))!).normalize(); N.setXYZ(i, v.x, v.y, v.z); } } // round tufts
     const uv = geo.attributes.uv ?? new THREE.BufferAttribute(new Float32Array(n * 2), 2), own = new Float32Array(n * 2);
     for (let i = 0; i < n; i++) { own[2 * i] = uv.getX(i) / (t?.size[0] ?? 1); own[2 * i + 1] = uv.getY(i) / (t?.size[1] ?? 1); } // metres → repeats of the paint
     geo.setAttribute("uv", new THREE.BufferAttribute(own, 2));
-    if (!made.has(kind)) made.set(kind, toon({ map: t?.map, flat: true, ...LOOKS[kind], vertexColors: true }));
+    if (!made.has(kind)) made.set(kind, toon({ map: t?.map, flat: kind !== "flower", color: STYLE.toy ? { cabin_wall: "#d9bd94", asphalt: "#efe2cc" }[kind] : undefined, ...LOOKS[kind], vertexColors: true }));
     me.geometry = geo;
     me.material = made.get(kind)!;
     me.castShadow = !/^(asphalt|dirt_road|flagstone|concrete|marking|kerb)_/.test(me.name);
@@ -70,19 +86,20 @@ const built = (g: THREE.Object3D, [ax, az]: [number, number], r: number, top: nu
 };
 /** a town with its ground, closed to the horizon. size: 0.7 by default, so its doors suit the kit's people (1.45 m tall; vehicles 0.55, animals 0.7); every number it gives back is
  * already in that size. The open land is grass (grass: a preset of grass.ts, "lawn" by default) unless ground names a paint; hills: how high the land rises behind it (0 = flat); trees: false = none; clear: [x, z, radius] of places without trees, where
- * people act.
+ * people act; bare(x, z): no blade grows there (a yard or a plot of your own).
  * Needs loadPlants (toonFilm does it) */
-export const city = (name: string, o: { size?: number; ground?: string; grass?: GrassName; flowers?: number; color?: string; hills?: number; trees?: boolean; clear?: [number, number, number][]; px?: number; line?: number } = {}) => {
+export const city = (name: string, o: { size?: number; ground?: string; grass?: GrassName; /** more or fewer blades (1), and how far they stand (30 m) */ thick?: number; reach?: number; flowers?: number; color?: string; hills?: number; trees?: boolean; /** the trees that stand there, near and far (oak and maple by default) */ kinds?: [PlantName[], PlantName[]]; clear?: [number, number, number][]; bare?: (x: number, z: number) => boolean; px?: number; line?: number } = {}) => {
   const t = towns.get(name);
   if (!t) throw new Error(`loadCity(url, "${name}") has not run`);
   const { plan } = t, S = o.size ?? 0.7, g = new THREE.Group(), main = plan.streets[0];
   const houses = t.g.clone(true), rise = hills({ flat: plan.far * 0.95, rise: 160, h: o.hills ?? 26, freq: 0.006 });
   inkAll(houses, { px: o.px ?? 2.4, line: o.line ?? 1.3, angle: 30 });
-  const height = (x: number, z: number) => plan.ground - 0.02 + rise(x, z), size = plan.far * 4, c0 = o.clear?.[0], at: [number, number] = c0 ? [c0[0] / S, c0[1] / S] : [0, 0], r = 30;
-  const ground = o.ground ? land({ paint: o.ground, color: o.color, size, height }) : lawn({ preset: o.grass, flowers: o.flowers, size, height, at, r, bare: built(t.g, at, r, plan.ground + 0.35) });
+  const height = (x: number, z: number) => plan.ground - 0.02 + rise(x, z), size = plan.far * 4, c0 = o.clear?.[0], at: [number, number] = c0 ? [c0[0] / S, c0[1] / S] : [0, 0], r = o.reach ? o.reach / S : 30, roads = built(t.g, at, r, plan.ground + 0.35);
+  const ground = o.ground ? land({ paint: o.ground, color: o.color, size, height }) : lawn({ preset: o.grass, thick: o.thick, flowers: o.flowers, size, height, at, r, bare: (x, z) => roads(x, z) || !!o.bare?.(x * S, z * S) });
   const wood = plan.trees.filter((q) => !o.clear?.some((c) => Math.hypot(q[0] * S - c[0], q[1] * S - c[1]) < c[2])), near = wood.filter((q) => Math.hypot(q[0], q[1]) < 45), far = wood.filter((q) => !near.includes(q)), foot = (l: Plan["trees"]) => (i: number, r: () => number) => ({ p: [l[i][0], plan.ground, l[i][1]] as V3, h: l[i][2], k: 0.3 + 0.4 * r() });
   g.add(houses, ground);
-  if (o.trees !== false) g.add(plants(["oak", "maple"], near.length, 5, foot(near)), plants(["oak_far", "maple_far"], far.length, 6, foot(far)));
+  if (o.trees !== false) g.add(plants(o.kinds?.[0] ?? ["oak", "maple"], near.length, 5, foot(near)), plants(o.kinds?.[1] ?? ["oak_far", "maple_far"], far.length, 6, foot(far)));
+  if (plan.bushes) { const L = plan.bushes.filter((q) => !o.clear?.some((c) => Math.hypot(q[0] * S - c[0], q[1] * S - c[1]) < c[2] - 3)); g.add(plants(["hazel_far", "hawthorn_far"], L.length, 8, foot(L))); }
   g.scale.setScalar(S);
   const out = new THREE.Group().add(g), m = (v: number) => +(v * S).toFixed(3);
   // metres along the main street, 0 where it comes nearest the origin
@@ -100,8 +117,11 @@ export const city = (name: string, o: { size?: number; ground?: string; grass?: 
     const [x, z, dx, dz] = on(zero + metres / S), off = right / S, side = Math.abs(off) - main.width / 2, y = side < 0 ? 0 : side < main.sidewalk ? 0.15 : plan.ground;
     return { p: [(x - dz * off) * S, y * S, (z + dx * off) * S], turn: Math.atan2(dx, dz) };
   };
+  let all: ReturnType<typeof built> | undefined;
   return Object.assign(out, {
+    /** a road, a fence or a house (its roof counts) lies at x, z: plant nothing there. Within r of clear[0] */ taken: (x: number, z: number) => (all ??= built(t.g, at, r, 1e9))(x / S, z / S),
     street, width: m(main.width), sidewalk: m(main.sidewalk), walk: m(0.15), ground: m(plan.ground), near: m(plan.near),
+    /** countryside: the kitchen gardens behind the houses, bare grass until a film plants them: x, z, rotation.y, width, depth */ yards: (plan.yards ?? []).map(([x, z, a, w, d]) => [m(x), m(z), a, m(w), m(d)] as const),
     /** x, z of every front door and the way it faces */ doors: plan.doors.map(([x, z, nx, nz]) => [m(x), m(z), nx, nz] as const),
   });
 };

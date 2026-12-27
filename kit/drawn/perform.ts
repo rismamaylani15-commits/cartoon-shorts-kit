@@ -9,6 +9,7 @@
 import type { Face, Foot, Pose3, V3 } from "../character/skeleton";
 import { blinkAt, clamp, faceChange, mix, mix3, smooth, swingFoot, type Word } from "../character/motion";
 import { DRAWN_DIM } from "./build";
+import { STYLE } from "../toon/look";
 import { line, lips, stress } from "./speech";
 
 type XZ = [number, number];
@@ -127,7 +128,32 @@ interface Plan {
   first: { R: [XZ, number]; L: [XZ, number] };
   walks: { t0: number; t1: number; n: number; T: number; from: XZ; to: XZ; run: boolean; first: 1 | -1; dir: number }[];
   blinks: number[];
+  /** every new face, those of the keys and the small ones between them, with the way the head and the hands stand from then on */ faces: Beat[];
 }
+
+interface Beat { t: number; face: Face; tilt: number; dy: number; dx: number; hand: number }
+/** Measured on the divers reference: nobody keeps one face for longer than 0.4 to 0.9 s. Between two faces of the story come small ones of the same mood: other eyes, a brow, a mouth that gives way.
+ *  Each is a beat for the whole body: the eyes shut for two frames, the head sets itself a little lower or more tilted, hands and shoulders follow. */
+const EYES: Partial<Record<Face["eyes"], Face["eyes"][]>> = { lid: ["lid", "dot", "lid"], dot: ["dot", "lid", "dot"], O: ["ring", "O", "O"], ring: ["O", "ring", "big"], big: ["ring", "big"], arc: ["arc", "dot", "arc"] };
+const MOUTHS: Partial<Record<Face["mouth"], Face["mouth"][]>> = { smile: ["smirk", "smile", "smile"], smirk: ["smile", "smirk", "line"], line: ["line", "smirk", "lens"], lens: ["line", "lens", "frown"], frown: ["lens", "frown"], wavy: ["line", "wavy"], o: ["o", "line"], laugh: ["laugh", "grin", "smile"], grin: ["grin", "smile", "laugh"], gnash: ["gnash", "teeth", "wavy"], teeth: ["gnash", "teeth"] };
+const beats = (K: Full[], seed: number, idle: number): Beat[] => {
+  const out: Beat[] = [], own = K.filter((k, i) => !i || k.face !== K[i - 1].face), live = STYLE.toy && idle > 0, amp = Math.min(1, idle * 1.4), stand = (n: number) => (live ? { tilt: amp * 0.11 * (hash(n + 0.2) - 0.5), dy: amp * (0.025 - 0.085 * hash(n + 0.4)), dx: amp * 0.05 * (hash(n + 0.6) - 0.5), hand: amp * (hash(n + 0.8) - 0.5) } : { tilt: 0, dy: 0, dx: 0, hand: 0 });
+  own.forEach((k, i) => {
+    out.push({ t: k.t, face: k.face, ...(i ? stand(seed * 31 + i) : { tilt: 0, dy: 0, dx: 0, hand: 0 }) });
+    if (!live) return;
+    const f = k.face, E = EYES[f.eyes], M = MOUTHS[f.mouth], last = own[i + 1]?.t ?? k.t + 30;
+    if (!E || f.rig) return;
+    let was = f;
+    for (let t = Math.max(k.t, -2) + 0.45 + 0.4 * hash(seed * 7 + i), n = 1; t < last - 0.35; n++) {
+      const h = (q: number) => hash(seed * 13.7 + i * 5.1 + n * 1.9 + q), back = n % 3 === 0; // every third time he falls back into the face of the story
+      const at = Math.floor(h(0.1) * 6), eyes = E.map((_, j) => E[(at + j) % E.length]).find((e) => e !== was.eyes) ?? f.eyes, mouth = M && h(0.3) < 0.55 ? (M.map((_, j) => M[(at + j) % M.length]).find((m) => m !== was.mouth) ?? f.mouth) : was.mouth;
+      was = back ? f : { ...f, eyes, mouth, brows: f.brows === null ? null : { ang: 0, height: 0, ...f.brows, lift: (f.brows?.lift ?? 0) + (h(0.7) < 0.4 ? 0.05 : 0) } };
+      out.push({ t, face: was, ...stand(seed * 17 + i * 3 + n) });
+      t += 0.4 + 0.36 * h(0.9);
+    }
+  });
+  return out;
+};
 
 const footOf = (k: Full, side: 1 | -1): [XZ, number] => {
   const p = frame3([k.at[0], 0, k.at[1]], k.turn, side * k.feet.width, 0, side * k.feet.stagger);
@@ -238,7 +264,9 @@ const plan = (s: Script): Plan => {
     for (let i = blinks.length - 1; i >= 0; i--) if (blinks[i] > from - 0.1 && blinks[i] < last / f) blinks.splice(i, 1);
     blinks.push(...gaps.map(([a]) => (a + 1) / f));
   }
-  const out = { keys, steps, first, walks, blinks };
+  const faces = beats(keys, s.seed ?? 1, s.idle ?? 1);
+  if (STYLE.toy) for (let i = blinks.length - 1; i >= 0; i--) if (faces.some((b, j) => j && Math.abs(b.t - blinks[i]) < 0.42)) blinks.splice(i, 1); // a new face has its own blink
+  const out = { keys, steps, first, walks, blinks, faces };
   plans.set(s, out);
   return out;
 };
@@ -275,8 +303,19 @@ const effort = (K: Full[], t: number) => {
   return v;
 };
 
+/** the toy look: hair, cords and hat brims are late. How far = what the head did in the last moments, on a soft spring (0.36 s back, 6 steps) */
 export const perform = (s: Script, t: number): Pose3 => {
-  const { keys: K, steps, first, walks, blinks } = plan(s),
+  const p = act(s, t);
+  if (!STYLE.toy || (s.idle ?? 1) === 0) return p;
+  let sw = 0, up = 0;
+  const h = (q: Pose3) => q.hips[0] * Math.cos(q.turn) - q.hips[2] * Math.sin(q.turn) + (q.head?.dx ?? 0) + 0.5 * ((q.head?.tilt ?? 0) + (q.lean?.[0] ?? 0)), W = [0.9, 0.75, 0.2, -0.3, -0.35, -0.15];
+  let a = h(p);
+  const wide = (q: Pose3) => ["O", "ring", "big"].includes(q.face.eyes), calm = !wide(act(s, t - 0.62)); // the fright is the moment, not the face: hair falls back while the eyes stay wide
+  for (let i = 0; i < 6; i++) { const q = act(s, t - 0.06 * (i + 1)), b = h(q); sw += W[i] * (a - b); a = b; if (calm && wide(q)) up += [0.05, 0.25, 0.35, 0.2, 0.1, 0.05][i]; }
+  return { ...p, head: { ...p.head, hair: [clamp(1.5 * sw, -0.32, 0.32) + 0.012 * Math.sin(2.3 * t + (s.seed ?? 1)), Math.min(1, up) * 0.55] } };
+};
+const act = (s: Script, t: number): Pose3 => {
+  const { keys: K, steps, first, walks, blinks, faces } = plan(s),
     fps = s.fps ?? 30,
     idle = s.idle ?? 1,
     ph = (s.seed ?? 1) * 1.9,
@@ -341,6 +380,10 @@ export const perform = (s: Script, t: number): Pose3 => {
     hTilt = chan(K, t, (k) => k.head.tilt, 10, 0.6, 0.06, 0.1) + 0.012 * idle * sn(0.21, 4),
     hdx = chan(K, t, (k) => k.head.dx, 10, 0.6, 0.06),
     hdy = chan(K, t, (k) => k.head.dy, 11, 0.55, 0.06, 0.1) + 0.007 * breath;
+  if (STYLE.toy) { // measured: in a calm stretch only 1 frame in 10 is still; the head drifts 0.013 D either way in about 1 s, tilts with it and sinks a little when it breathes out
+    const q = (1 - env) * Math.min(1, idle * 1.6);
+    hdx += q * (0.009 * sn(0.43, 0.5) + 0.005 * sn(0.97, 3)); hdy += q * (0.007 * sn(0.61, 2) + 0.003 * sn(1.3, 1)); hTilt += q * (0.02 * sn(0.37, 1.1) + 0.009 * sn(0.83, 0.2)); lx += q * 0.012 * sn(0.29, 2.2);
+  }
   if (env > 0) hTurn = mix(hTurn, clamp(hTurn, -0.5, 0.5), env);
   const hand = (key: "handR" | "handL"): V3 => [0, 1, 2].map((i) => chan(K, t, (k) => k[key][i], 11.5, 0.68, 0.075, 0.13)) as V3,
     hr = hand("handR"),
@@ -481,20 +524,21 @@ export const perform = (s: Script, t: number): Pose3 => {
     }
     return p && w > 0.002 ? mix3(free, p, Math.min(1, w)) : free;
   };
-  const lw = dir3(turn, [lx, 0, lz]),
-    bw = dir3(turn, [bx, 0, bz]);
+  const bw = dir3(turn, [bx, 0, bz]);
   // ---- face
   let face = K[0].face,
-    fi = 0,
     hop = 0; // the small bounce of the head on every blink
-  for (let i = 1; i < K.length; i++) {
-    if (K[i].face === K[i - 1].face || t < K[i].t) continue;
-    const q = ((t - K[i].t) * fps) / 9;
-    hop += swing(t - K[i].t - 0.075, 13, 0.42); // a new face comes inside a blink
-    face = faceChange(face, K[i].face, q);
-    fi = i;
+  for (let i = 1; i < faces.length; i++) {
+    const b = faces[i], a = faces[i - 1], d = t - b.t;
+    if (d < 0) break;
+    hop += swing(d - 0.075, 13, 0.42); // a new face comes inside a blink
+    face = faceChange(face, b.face, (d * fps) / (STYLE.toy ? 7 : 9));
+    // the head sets itself anew, a moment after the eyes; the hands come last
+    const e = (1 - env) * settle(d - 0.06, 12, 0.55);
+    hTilt += (b.tilt - a.tilt) * e; hdy += (b.dy - a.dy) * (1 - env) * settle(d - 0.24, 10, 0.6); // first it hops, then it lands in its new place
+    hdx += (b.dx - a.dx) * e; lx += 0.5 * (b.tilt - a.tilt) * (1 - env) * settle(d - 0.1, 8, 0.7);
+    const m = (b.hand - a.hand) * (1 - env) * settle(d - 0.13, 9, 0.5); hr[1] += 0.07 * m; hl[1] -= 0.06 * m; hr[0] += 0.03 * m; hl[0] += 0.03 * m;
   }
-  void fi;
   let lk = K[0].look;
   for (let i = 1; i < K.length; i++) {
     const b = K[i].look;
@@ -503,6 +547,11 @@ export const perform = (s: Script, t: number): Pose3 => {
       a: XZ = lk ?? [0, 0],
       e: XZ = b ?? [0, 0];
     lk = [mix(a[0], e[0], q), mix(a[1], e[1], q)];
+  }
+  if (STYLE.toy) { // the eyes never rest on one point: a jump of two frames, then they hold 0.5 to 1.7 s
+    let a = -((s.seed ?? 1) * 0.37) % 1.3, i = (s.seed ?? 1) * 7, was: XZ = [0, 0], now: XZ = [0, 0]; const rnd = (n: number) => { const q = Math.sin(n * 127.1 + 3.7) * 43758.5; return q - Math.floor(q); };
+    while (a <= t) { was = now; now = rnd(i) < 0.4 ? [0, 0] : [0.34 * (rnd(i + 0.3) - 0.5) * 2, 0.22 * (rnd(i + 0.6) - 0.5) * 2]; i++; const hold = 0.5 + 1.2 * rnd(i + 0.1); if (a + hold > t) break; a += hold; }
+    const q = Math.min(1, (t - a) * 15), e = lk ?? [0, 0], k = Math.min(1, idle); lk = [clamp(e[0] + k * mix(was[0], now[0], q), -1, 1), clamp(e[1] + k * mix(was[1], now[1], q), -1, 1)];
   }
   if (lk) face = { ...face, look: lk };
   const bl = blinkAt(
@@ -535,6 +584,7 @@ export const perform = (s: Script, t: number): Pose3 => {
       0.1,
       Math.cos(f.heading) * 0.55 + Math.cos(turn) * 0.7 + 0 * sd,
     ];
+  const lw = dir3(turn, [lx, 0, lz]);
   return {
     hips,
     turn: chest,

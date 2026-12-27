@@ -1,0 +1,8 @@
+# A potter's kick wheel, 0.9 m wide, 0.8 m to the wheel head, front to -Y: a fly wheel below, a wheel head ("head", it turns), a bench with a splash board, a lump of white clay
+frame = box(0.07, 0.07, 0.72, z0=0, at=[(-0.42, -0.32, 0), (0.42, -0.32, 0), (-0.42, 0.42, 0), (0.42, 0.42, 0)]) | add(box(0.9, 0.06, 0.07, at=[(0, -0.32, 0.14), (0, 0.42, 0.14), (0, 0.42, 0.68)])) | add(box(0.06, 0.78, 0.07, at=[(-0.42, 0.05, 0.14), (0.42, 0.05, 0.14), (-0.42, 0.05, 0.68), (0.42, 0.05, 0.68)])) | mat("frame_wood", color=(0.62, 0.41, 0.26))
+seat = box(0.8, 0.26, 0.05, at=(0, 0.52, 0.72)) | bevel(all, 0.01) | mat("seat_wood", color=(0.72, 0.5, 0.32))
+back = box(0.98, 0.05, 0.24, at=(0, 0.36, 0.86)) | add(box(0.05, 0.4, 0.18, at=[(-0.47, 0.18, 0.83), (0.47, 0.18, 0.83)])) | mat("plank", color=(0.68, 0.46, 0.3))
+fly = cyl(0.38, 0.08, segs=48, z0=0.2) | bevel(all, 0.012) | mat("plank", color=(0.7, 0.48, 0.3)) | group("head", pivot=(0, 0, 0))
+axle = cyl(0.028, 0.72, segs=18, z0=0.06) | mat("iron", color=(0.3, 0.32, 0.4), metallic=1) | group("head")
+wheel = cyl(0.19, 0.035, segs=48, z0=0.76) | bevel(all, 0.006) | mat("plank", color=(0.76, 0.55, 0.36)) | group("head")
+lump = revolve([(0, 0.795), (0.085, 0.795), (0.09, 0.82), (0.075, 0.86), (0.06, 0.9), (0.068, 0.94), (0.058, 0.945), (0.045, 0.9), (0, 0.88)], segs=36) | mat("wet_china", color=(0.95, 0.93, 0.9)) | group("head")

@@ -4,11 +4,12 @@
 //   const g = buildDrawn(pose, NAVY, { cam: camInD, k: pixelsPerD });
 import * as THREE from "three";
 import { DIM, solvePose, type Face, type Pose3, type V3 } from "../character/skeleton";
-import { LOOK_GLSL, U, hex, look, mixHex, rgb } from "../toon/look";
+import { ENV_GLSL, LOOK_GLSL, STYLE, U, hex, look, mixHex, rgb } from "../toon/look";
 import { drawBody, type BodyPlan } from "./body";
 import { drawFeatures, type FaceWear } from "./face";
 import { drawHat, hatBack, hatDrop, type Hat } from "./hats";
 import { FACE, HEAD, edgeAt, headPath } from "./head";
+import { HAIR, drawHair } from "./hair";
 import { LINE, type Ctx, type P2 } from "./pen";
 
 /** proportions measured on the reference: body 0.92 D under the chin, legs 1.2 D, arms 0.95 D */
@@ -39,14 +40,20 @@ export interface DrawnStyle {
 }
 export interface DrawnEnv {
   cam: V3;
+  /** from where the light comes (world direction): the crescent on the head and the shade of the body turn away from it. Left out = from the upper left of the picture */ light?: V3;
   /** canvas pixels per D: about the size of one D on the final picture */ k?: number;
 }
 
 const CARD_V = /* glsl */ `varying vec2 vUv; varying vec3 vWp; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vWp = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
-const CARD_F = /* glsl */ `uniform sampler2D uMap; uniform vec3 uL, uS, uR, uU, uF; varying vec2 vUv; varying vec3 vWp;
+const CARD_F = /* glsl */ `uniform sampler2D uMap; uniform vec3 uL, uS, uR, uU, uF; uniform vec2 uAway; uniform float uMask, uLamp; varying vec2 vUv; varying vec3 vWp;
 ${LOOK_GLSL}
-void main(){ vec4 t = texture2D(uMap, vUv); if (t.a < 0.04) discard; vec2 p = vUv * 2.0 - 1.0; vec3 c = t.rgb * mix(uL, uS, smoothstep(-0.1, 0.75, dot(p, vec2(0.62, -0.5))));
-  vec3 N = normalize(uR * p.x * 1.5 + uU * p.y * 1.5 + uF); c += glows(t.rgb, vWp, N) * 0.8; gl_FragColor = vec4(fogged(c, vWp, 1.0), t.a); }`;
+${ENV_GLSL}
+void main(){ vec4 t = texture2D(uMap, vUv); if (t.a < 0.04) discard; if (uMask > 0.5) { gl_FragColor = vec4(vec3(-1.0), t.a); return; } vec2 p = vUv * 2.0 - 1.0; vec3 c = t.rgb * mix(uL, uS, smoothstep(-0.1, 0.75, dot(p, uAway)));
+  if (uEnvK > 0.0) { vec3 e = max(envSoft(normalize(uF)), vec3(0.05)); c *= mix(vec3(1.0), e / max(e.r, max(e.g, e.b)), 0.25 * uEnvK); }   // only the tint of the place on that side: a drawing stays flat and bright
+  vec3 N = normalize(uR * p.x * 1.5 + uU * p.y * 1.5 + uF); vec3 g = glows(t.rgb, vWp, N) * 0.8;
+  if (uLamp > 0.5) { float m = max(max(g.r, g.g), max(g.b, 1e-3)); g *= min(1.0, 0.8 / m); m = min(m, 0.8); float ink = smoothstep(0.1, 0.45, dot(t.rgb, vec3(0.3, 0.59, 0.11))); c *= mix(vec3(1.0), g / m, 0.42 * min(1.0, m / 0.45)); c += 1.6 * ink * g * (1.0 - min(c, 1.0)); }   // a white face takes the colour of the fire and keeps its crescent; the ink stays ink, also a hand's breadth from the lamp (0.8)
+  else c += g;
+  gl_FragColor = vec4(fogged(c, vWp, 1.0), t.a); }`;
 const ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); // seen by the sun only: the head and the body throw their shadow
 const HEAD_GEO = new THREE.SphereGeometry(0.5, 20, 14),
   CARD_GEO = new THREE.PlaneGeometry(1, 1),
@@ -61,12 +68,14 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
  *  0.09 D of fade), measured on ten heads of the reference in day, street, night and dusk light. The light part is a smaller copy of the
  *  face's own edge moved up and left, so the crescent follows full cheeks; it stays on the right of the picture when the head tilts. */
 const CRESCENT = { move: [-0.057, -0.058] as P2, inset: 0.0165, soft: 0.047, color: "#e8e2f1" };
-const paintHead = (x: Ctx, pose: Pose3, st: DrawnStyle, rel: number, tilt: number, rim?: string) => {
+/** an open mouth pushes the chin down, and the beard with it */
+const CHIN = (f: Face) => (f.mouth === "talk" ? 0.4 * (f.talk?.h ?? 0) : f.mouth === "laugh" ? 0.045 * clamp(f.mouthOpen ?? 0.8) : f.mouth === "o" ? 0.02 : 0);
+const paintHead = (x: Ctx, pose: Pose3, st: DrawnStyle, rel: number, tilt: number, rim?: string, light?: P2) => {
   const s = Math.sin(rel),
     c = Math.cos(rel),
     skin = st.skin ?? "#fcf7f3",
     front = ss(-0.45, -0.05, c);
-  st.hats.forEach((h) => hatBack(x, h, s));
+  st.hats.forEach((h) => hatBack(x, h, s, { swing: pose.head?.hair?.[0] ?? 0, up: pose.head?.hair?.[1] ?? 0 }));
   x.fillStyle = LINE;
   x.beginPath();
   headPath(x, HEAD, 0, [0, 0], pose.face.cheeks);
@@ -75,7 +84,8 @@ const paintHead = (x: Ctx, pose: Pose3, st: DrawnStyle, rel: number, tilt: numbe
   x.beginPath();
   headPath(x, FACE, 0, [0, 0], pose.face.cheeks);
   x.clip();
-  const { move, inset, soft, color } = CRESCENT,
+  const { inset, soft, color } = CRESCENT,
+    move: P2 = light ? [0.0813 * light[0], -0.0813 * light[1]] : CRESCENT.move,
     dark = rgb(skin).multiply(rgb(color)),
     onScreen = ([a, b]: P2): P2 => [a * Math.cos(tilt) + b * Math.sin(tilt), b * Math.cos(tilt) - a * Math.sin(tilt)], // undoes the head's tilt
     to = onScreen(move);
@@ -124,13 +134,23 @@ const paintHead = (x: Ctx, pose: Pose3, st: DrawnStyle, rel: number, tilt: numbe
       skin,
     );
     x.restore();
+    const bd = st.wear?.beard;
+    if (bd && (STYLE.toy || typeof bd !== "string")) { x.save(); x.globalAlpha = front; drawHair(x, typeof bd === "string" ? "jaw" : bd.style, typeof bd === "string" ? bd : bd.color, s, { swing: pose.head?.hair?.[0] ?? 0, up: pose.head?.hair?.[1] ?? 0, dx: 0.2 * clamp(s * 1.15, -1, 1), low: hatDrop(st.hats) * 0.5 + CHIN(pose.face) }, "beard"); x.restore(); }
   }
   const hy = pose.head?.hatY ?? 0,
     ht = pose.head?.hatTilt ?? 0;
   x.save();
   x.translate(0, -hy);
   x.rotate(ht);
-  st.hats.forEach((h) => drawHat(x, h, s));
+  const [hs, up] = pose.head?.hair ?? [0, 0];
+  st.hats.forEach((h) => {
+    if (h.t !== "hair" || h.style in HAIR || (!hs && !up)) return drawHat(x, h, s, { swing: hs, up });
+    x.save();
+    x.transform(1, 0, hs, 1, 0.2 * hs, 0); // leans over the brow: the tips move most
+    x.transform(1, 0, 0, 1 + 0.1 * up, 0, 0.02 * up);
+    drawHat(x, h, s, { swing: hs, up });
+    x.restore();
+  });
   x.restore();
   if (front > 0.01 && pose.face.cigar) {
     const l = pose.face.cigar.side ?? 1;
@@ -212,6 +232,8 @@ export const buildDrawn = (pose: Pose3, st: DrawnStyle, env: DrawnEnv): THREE.Gr
     cam = new THREE.Vector3(...env.cam),
     K = clamp(env.k ?? 320, 60, 900);
   const { F, R, Uc } = facing(pose, cam);
+  // where the light stands on the picture (x right, y up), never from below: the crescent stays a shade, it does not become a beard of light
+  const light = ((l?: V3): P2 | undefined => { if (!l) return; const q = new THREE.Vector3(...l), x = q.dot(R), y = Math.max(q.dot(Uc), 0.3 * Math.abs(x) + 0.12), h = Math.hypot(x, y); return [x / h, y / h]; })(env.light);
   const jt = solvePose(pose, F, M),
     to2 = (p: THREE.Vector3, o: THREE.Vector3): P2 => {
       const d = p.clone().sub(o);
@@ -254,6 +276,7 @@ export const buildDrawn = (pose: Pose3, st: DrawnStyle, env: DrawnEnv): THREE.Gr
         uR: { value: R },
         uU: { value: Uc },
         uF: { value: F },
+        uAway: { value: light ? new THREE.Vector2(-0.796 * light[0], -0.796 * light[1]) : new THREE.Vector2(0.62, -0.5) },
       },
     });
     Object.assign(m.uniforms, U);
@@ -262,6 +285,7 @@ export const buildDrawn = (pose: Pose3, st: DrawnStyle, env: DrawnEnv): THREE.Gr
     me.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(R, Uc, F));
     me.scale.set(size, size, 1);
     me.renderOrder = order;
+    me.layers.enable(4); // CARD_LAYER (toy.ts)
     trash.push(tex, m);
     group.add(me);
     return me;
@@ -277,7 +301,7 @@ export const buildDrawn = (pose: Pose3, st: DrawnStyle, env: DrawnEnv): THREE.Gr
     return { p: to2(a.p, mid), n: [-d[1] / h, d[0] / h] as P2 };
   };
   card(mid, pose.fat ? 2.3 : 1.9, 0, 0.35, false, (x) =>
-    drawBody(x, st.body, spine, Math.sin(bodyRel), M.chin + 0.1, look.character.rim, pose.fat, pose.loot),
+    drawBody(x, st.body, spine, Math.sin(bodyRel), M.chin + 0.1, look.character.rim, pose.fat, pose.loot, pose.head?.hair?.[0]),
   );
 
   // --- head, on top of the neck
@@ -290,7 +314,7 @@ export const buildDrawn = (pose: Pose3, st: DrawnStyle, env: DrawnEnv): THREE.Gr
     x.scale(1 / Math.sqrt(hs), hs);
     x.translate(0, -0.487);
     if (st.faceScale) x.scale(st.faceScale, st.faceScale);
-    paintHead(x, pose, st, headRel, tilt, look.character.rim);
+    paintHead(x, pose, st, headRel, tilt, look.character.rim, light);
   });
 
   // --- limbs
@@ -347,7 +371,7 @@ export const buildDrawn = (pose: Pose3, st: DrawnStyle, env: DrawnEnv): THREE.Gr
     f.castShadow = true;
     trash.push(f.material as THREE.Material);
     group.add(f);
-    if (ka < 0.5) {
+    if (ka < 0.5 && !STYLE.toy) {
       const d = new THREE.Mesh(
         BALL,
         new THREE.MeshBasicMaterial({ color: new THREE.Color(look.character.rim ? "#a8653a" : "#8d7a72"), toneMapped: false }),

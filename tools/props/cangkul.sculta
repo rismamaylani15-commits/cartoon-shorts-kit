@@ -1,0 +1,4 @@
+# The hoe of a Javanese farmer (cangkul), 1.1 m: held at the origin 0.7 m above its foot, a broad steel blade at the foot that points to -Y and back up to the hand
+pole = cyl(0.021, 1.12, segs=16, at=(0, 0, -0.16)) | mat("pole_wood", color=(0.66, 0.44, 0.25))
+collar = pipe(0.034, 0.019, 0.075) | move(0, 0, -0.68) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+blade = extrude2d([(-0.095, 0), (0.095, 0), (0.12, 0.27), (0.1, 0.3), (-0.1, 0.3), (-0.12, 0.27)], 0, 0.012) | rot(0, 0, 180) | rot(17, 0, 0) | move(0, -0.02, -0.675) | mat("steel", color=(0.62, 0.65, 0.72), metallic=1)

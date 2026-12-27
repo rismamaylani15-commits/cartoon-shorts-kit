@@ -1,9 +1,19 @@
 # Changelog
 
+## 2.0 (2026-12-27)
+Everything here is the default of a new short; the finished ones keep theirs with `look: "ink"` and `--plain`.
+- **Places change by a whip of the camera, never through a hole.** `gate` stays only for the shorts finished with it; the examples lost theirs. A shot without a gate used to dissolve and now whips.
+- **The camera pushes in on the one who speaks** (every actor with `words`; `talks` sets it by hand), is calm between its moves, and shakes only on jolts (`shakes: jolts(…)`, `kit/toon/quake.ts`, with their thump and rattle in the mix).
+- **The painted model look** (`kit/toon/toy.ts`): the world lit like painted models, without ink; hair, beards, clothes and small movements of the people in more detail.
+- **tsl-textures replaces Material Maker** and covers every surface (`npm run materials`; no Godot needed). Finished shorts wear the new paints when they are rendered again.
+- **Shadows fall away from lamps, candles and fire**: the lamps are point lights with shadows to every side, and the light side of things follows them.
+- Louder, busier sound that ducks under the voice (`audio/sound.py`, `--even 6`). `render:parts` removes its bundle from the temporary folder.
+- `shorts/kapal_raja/` uses all of it: the short to copy.
+
 ## 1.12 (2026-12-25)
 - New short: `shorts/babi_kastil/` (the king who brought down a castle with 40 pigs). New Sculta models `babi_*`: a castle, its engines, a mine, the ground cut open.
-- New painted material `castle` (hewn stones, chisel marks, moss), made with Material Maker.
-- New realistic animals: `pig` and `pig_far` (light, for a drove).
+- New painted material `castle` (hewn stones in deep mortar), since 2.0 made with tsl-textures like the others.
+- New realistic animals: `sow` (more clips than `pig`) and `pig_far` (light, for a drove).
 
 ## 1.11 (2026-12-25)
 - New short: `shorts/merpati_bom/` (Project Pigeon: three birds that steer a bomb). New Sculta models `merpati_*`.

@@ -1,0 +1,8 @@
+# The barred gate of a laboratory that is a prison: 1.2 m wide, 2.3 m tall, front to -Y, its hinge at x = -0.6; a lock box with a key hole at x = 0.5, z = 1.05; the bars are 0.19 m apart
+bars = cyl(0.018, 2.16, segs=14, z0=0.07, at=[(-0.38 + 0.19 * i, 0, 0) for i in range(5)]) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+frame = box(0.07, 0.06, 2.3, z0=0, at=[(-0.565, 0, 0), (0.565, 0, 0)]) | add(box(1.2, 0.06, 0.07, at=[(0, 0, 0.05), (0, 0, 0.78), (0, 0, 1.55), (0, 0, 2.265)])) | bevel(all, 0.008) | mat("iron", color=(0.24, 0.26, 0.33), metallic=1)
+tips = cone(0.03, 0.002, 0.12, segs=12, at=[(-0.38 + 0.19 * i, 0, 2.35) for i in range(5)]) | mat("iron", color=(0.27, 0.29, 0.36), metallic=1)
+rivets = sphere(0.02, segs=12, rings=8, at=[(x, -0.032, z) for (x, z) in [(-0.565, 0.05), (0.565, 0.05), (-0.565, 0.78), (0.565, 0.78), (-0.565, 1.55), (0.565, 1.55), (-0.565, 2.265), (0.565, 2.265)]]) | mat("steel", color=(0.62, 0.65, 0.72), metallic=1)
+lock = box(0.24, 0.13, 0.32, at=(0.47, -0.01, 1.05)) | bevel(all, 0.02) | mat("brass", color=(0.86, 0.65, 0.18), metallic=1, roughness=0.3)
+hole = cyl(0.024, 0.02, segs=18, axis=y, at=(0.47, -0.08, 1.08)) | add(box(0.022, 0.02, 0.07, at=(0.47, -0.08, 1.045))) | mat("dark", color=(0.16, 0.11, 0.13))
+hinges = cyl(0.035, 0.16, segs=16, at=[(-0.62, 0, 0.35), (-0.62, 0, 1.9)]) | mat("iron", color=(0.32, 0.34, 0.42), metallic=1)

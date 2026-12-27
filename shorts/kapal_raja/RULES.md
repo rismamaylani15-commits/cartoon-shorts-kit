@@ -12,8 +12,13 @@ Sources: vasamuseet.se, Wikipedia (Vasa), Discover Magazine, Irish Times, Librar
 ## Rules
 1. Ships, barges and tugs come from threejs-worldgen (`tools/vehicles/build.mjs`: `royal_warship`, `_old`, `_wreck`, `_cut`), the town too; things from Sculta; trees from ProcThreeTree.
 2. This king looks like no king of an earlier short: yellow hair and beard, buff coat, blue sash.
-3. One flying take, swoop camera, no hard cut. No hole in the world. Nobody pops in or out on screen. The head bounces on every blink.
+3. One flying take, no hard cut. No hole in the world. Nobody pops in or out on screen. The head bounces on every blink.
 4. The narration is never sped up or trimmed.
 5. Nothing modern in 1628: no machine in the shipbuilder's room. Motor boats and people in shorts only in 1961 and in the museum.
 6. The raised ship (1961) has no sails and no flags; only stumps of her masts are left.
 7. The dead are not shown. The sailors on deck and in the boat are alive.
+8. No place opens in a hole of another: the camera whips to the side.
+9. The camera is calm between its moves and shakes only on the ten jolts of the story (`JOLTS` in `cues.ts`).
+10. The camera pushes in on the face of whoever speaks (five lines), and nothing covers it until the last word.
+11. A shadow falls away from the lamp, candle or fire near it; the closed rooms have no sun shadow.
+12. Every surface wears a tsl-textures paint.

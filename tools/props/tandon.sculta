@@ -1,0 +1,10 @@
+# The village water tank, 1.7 m wide, 1.1 deep, 1.35 tall: rendered brick on a stone foot, a lid, a brass tap at the front (its mouth at x 0, y -0.79, z 0.66), a small basin under it, the pipe comes in at the back at z 1.12
+foot = box(1.84, 1.24, 0.22, z0=0) | bevel(all, 0.015) | mat("foot_stone", color=(0.66, 0.6, 0.56))
+tank = box(1.7, 1.1, 1.1, z0=0.2) | bevel(all, 0.02) | mat("tank_cement", color=(0.8, 0.86, 0.86))
+belt = box(1.74, 1.14, 0.12, z0=0.24) | mat("tank_cement", color=(0.24, 0.55, 0.7))
+lid = box(1.84, 1.24, 0.09, z0=1.28) | bevel(all, 0.012) | mat("tank_cement", color=(0.7, 0.72, 0.72))
+hatch = box(0.5, 0.42, 0.05, z0=1.36, at=(-0.45, 0, 0)) | mat("iron", color=(0.3, 0.36, 0.42), metallic=1)
+stub = tube([(0, -0.52, 0.76), (0, -0.72, 0.76)], r=0.026, segs=14) | mat("lead_pipe", color=(0.43, 0.49, 0.6), metallic=1)
+tap = tube([(0, -0.7, 0.76), (0, -0.77, 0.76), (0, -0.79, 0.72), (0, -0.79, 0.66)], r=0.026, segs=14) | add(cyl(0.017, 0.07, segs=12, z0=0.77, at=(0, -0.72, 0))) | add(box(0.13, 0.026, 0.018, z0=0.835, at=(0, -0.72, 0))) | mat("brass", color=(0.9, 0.68, 0.3), metallic=1)
+basin = box(0.8, 0.62, 0.2, z0=0, at=(0, -0.9, 0)) | cut(box(0.64, 0.46, 0.2, z0=0.07, at=(0, -0.9, 0))) | mat("tank_cement", color=(0.74, 0.76, 0.76))
+inlet = tube([(0.45, 0.8, 1.12), (0.45, 0.5, 1.12)], r=0.034, segs=14) | mat("lead_pipe", color=(0.43, 0.49, 0.6), metallic=1)

@@ -20,6 +20,8 @@ export const HEAD: Edge = {
     r: [0.46, 0.437],
     lumps: [-0.0022, 0.0008, 0.0006, -0.0017, 0.0216, -0.0049, 0.0046, 0.0003, -0.0131, -0.0121],
   };
+/** the toy look: thicker ink on the left and on top, measured on its reference (0.035 D left, 0.057 right, 0.07 chin) */
+export const heavyInk = () => { FACE.at = [-0.011, -0.02]; FACE.r = [0.452, 0.432]; };
 /** the point of an edge at the angle a (0 = right, down is positive), g further in, moved by (dx, dy) */
 export const edgeAt = (o: Edge, a: number, g = 0, [dx, dy]: P2 = [0, 0], cheeks: Face["cheeks"] = [0, 0]): P2 => {
   const puff = cheeks[1] * Math.exp(-(((a - 0.66) / 0.31) ** 2)) + cheeks[0] * Math.exp(-(((a - Math.PI + 0.66) / 0.31) ** 2)), // stuffed cheeks: low on the sides

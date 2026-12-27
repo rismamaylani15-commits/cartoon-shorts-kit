@@ -1,17 +1,19 @@
 // KIT · DRAWN · FACE. The features of the reference: a straight lid with a half pupil hanging from it, brows that float, a small tilted
 // mouth; rings and gritted teeth for fear, ^ ^ for joy, > < for pain. It draws the kit's own `Face`, so expressionAt, talk and faceChange act it.
+import { STYLE, mixHex } from "../toon/look";
 import type { Face, MouthShape } from "../character/skeleton";
 import { drawRigFace } from "../face/draw";
+import type { BeardName } from "./hair";
 import { LINE, disc, patch, pen, type Ctx } from "./pen";
 
 /** what the character always wears on the face */
 export interface FaceWear {
-  mustache?: { kind: "handlebar" | "walrus" | "thin"; color?: string };
+  mustache?: { kind: "handlebar" | "walrus" | "thin" | "brush"; color?: string };
   glasses?: "round" | "monocle" | "shades" | "aviator" | "mask"; // mask: a burglar's black band, the eyes sit in white holes
   /** a sunburnt nose with freckles */
   freckles?: boolean;
   /** pushed up on the forehead */ up?: boolean;
-  beard?: string;
+  /** a colour, or a colour and a shape of BEARD (hair.ts); in the toy look a bare colour is the jaw beard of the reference */ beard?: string | { color: string; style: BeardName };
   stubble?: boolean;
   mole?: boolean;
   patch?: 1 | -1;
@@ -121,14 +123,14 @@ const eyes = (x: Ctx, face: Face, wear: FaceWear, dx: number, dy: number, comp: 
     if (kind === "shut" && mask) pen(x, [-0.1, 0.016], [0, 0.02], [0.1, 0.016], 0.02);
     else if (kind === "shut") pen(x, [-0.08, -0.004], [0, 0.022], [0.08, -0.004], 0.022);
     else if (kind === "lid" || kind === "moon") {
-      const h = (kind === "moon" ? 0.07 + 0.04 * (face.lid ?? 0.75) : 0.108) * open;
+      const h = (kind === "moon" ? 0.07 + 0.04 * (face.lid ?? 0.75) : STYLE.toy ? 0.118 + 0.4 * py : 0.108) * open;
       x.beginPath();
       x.moveTo(px - 0.047, -0.004);
       x.bezierCurveTo(px - 0.054, h * 0.75, px - 0.033, h, px, h);
       x.bezierCurveTo(px + 0.033, h, px + 0.054, h * 0.75, px + 0.047, -0.004);
       x.closePath();
       x.fill();
-      if (open > 0.5) {
+      if (open > 0.5 && !STYLE.toy) {
         x.fillStyle = "#f6eef0";
         x.beginPath();
         disc(x, px - 0.014, 0.026, 0.0125);
@@ -149,7 +151,7 @@ const eyes = (x: Ctx, face: Face, wear: FaceWear, dx: number, dy: number, comp: 
       x.beginPath();
       disc(x, px, py + 0.02, 0.031, 0.05 * open);
       x.fill();
-      x.fillStyle = "#f6eef0";
+      x.fillStyle = STYLE.toy ? LINE : "#f6eef0";
       x.beginPath();
       disc(x, px - 0.009, py + 0.002, 0.008);
       x.fill();
@@ -195,7 +197,7 @@ const eyes = (x: Ctx, face: Face, wear: FaceWear, dx: number, dy: number, comp: 
         x.beginPath();
         disc(x, lx * (r - p - 0.012), ly * (r - p - 0.012) * open, p, p * Math.min(1, open * 1.2));
         x.fill();
-        x.fillStyle = "#fffdfa";
+        x.fillStyle = STYLE.toy ? LINE : "#fffdfa"; // the toy look: a plain dot
         x.beginPath();
         disc(x, lx * (r - p - 0.012) - p * 0.25, ly * (r - p - 0.012) - p * 0.3, p * 0.32);
         x.fill();
@@ -504,7 +506,7 @@ const wears = (x: Ctx, face: Face, w: FaceWear, dx: number, dy: number, comp: nu
     x.quadraticCurveTo(px - 0.02, ey - 0.055, px + 0.04, ey - 0.046);
     x.stroke();
   }
-  if (w.beard) {
+  if (typeof w.beard === "string" && !STYLE.toy) {
     const k = 0.7 + 0.3 * comp;
     patch(
       x,
@@ -530,6 +532,16 @@ const wears = (x: Ctx, face: Face, w: FaceWear, dx: number, dy: number, comp: nu
     if (m.kind === "thin") {
       x.fillStyle = x.strokeStyle = m.color ?? LINE;
       for (const s of [-1, 1]) pen(x, [s * 0.008, 0.004], [s * 0.05, -0.03], [s * 0.105, 0.026], 0.022, 0.4);
+    } else if (STYLE.toy || m.kind === "brush") { // short hairs in it, all combed from the middle outwards, and a thin ink; it sits on the upper lip and lifts at the ends when he smiles
+      const L: Record<string, number[][]> = {
+          brush: [[0, -0.052], [0.04, -0.082, 0.085, -0.072, 0.118, -0.03], [0.136, -0.004, 0.146, 0.018, 0.168, 0.028], [0.135, 0.05, 0.09, 0.02, 0, 0.022]],
+          walrus: [[0, -0.056], [0.05, -0.088, 0.115, -0.066, 0.146, -0.01], [0.166, 0.03, 0.182, 0.064, 0.19, 0.1], [0.145, 0.102, 0.09, 0.026, 0, 0.026]],
+          handlebar: [[0, -0.042], [0.05, -0.078, 0.11, -0.05, 0.15, -0.012], [0.185, 0.018, 0.222, -0.008, 0.206, -0.056], [0.276, -0.02, 0.246, 0.064, 0.165, 0.05], [0.11, 0.04, 0.05, 0.022, 0, 0.022]] },
+        P = L[m.kind], smile = 0.022 * (/laugh|grin|smile|smirk/.test(face.mouth) ? 1 : 0), up = (a: number) => -smile * (a / 0.17) ** 2;
+      patch(x, () => { for (const s of [1, -1]) { x.moveTo(0, P[0][1]); for (const [a, b, c1, d, e, f] of P.slice(1)) x.bezierCurveTo(s * a, b + up(a), s * c1, d + up(c1), s * e, f + up(e)); x.closePath(); } }, c, 0.0135, () => {
+        const dk = mixHex(c, "#1a090c", 0.62), lt = mixHex(c, "#fff0d8", 0.4);
+        for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const a = 0.018 + 0.027 * i, y = -0.04 + 0.009 * i; x.fillStyle = x.strokeStyle = i % 3 === 1 ? lt : dk; x.globalAlpha = 0.7; pen(x, [s * a, y], [s * (a + 0.012), y + 0.02], [s * (a + 0.032), y + 0.044], 0.0085, 0.12); }
+        x.globalAlpha = 1; });
     } else if (m.kind === "walrus")
       patch(
         x,

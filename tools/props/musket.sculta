@@ -1,0 +1,8 @@
+# A French musket with its bayonet, 1.52 + 0.4 m, held upright: the grip at the origin, the butt at z = -0.42, the muzzle up; the lock to -Y
+stock = extrude2d([(-0.055, -0.42), (0.05, -0.42), (0.034, -0.12), (0.024, 0.04), (0.022, 0.92), (-0.018, 0.92), (-0.02, 0.06), (-0.03, -0.1)], -0.017, 0.017) | rot(90, 0, 0) | bevel(all, 0.005) | mat("stock_wood", color=(0.56, 0.31, 0.17))
+barrel = cyl(0.0125, 1.06, segs=16, at=(-0.026, 0, 0.57)) | mat("steel", color=(0.62, 0.65, 0.72), metallic=1)
+bands = box(0.058, 0.044, 0.02, at=[(-0.004, 0, 0.34), (-0.004, 0, 0.62), (-0.004, 0, 0.88)]) | bevel(all, 0.004) | mat("brass", color=(0.85, 0.65, 0.25), metallic=1)
+bayonet = cone(0.012, 0.001, 0.4, segs=3) | move(0.012, 0, 1.26) | add(cyl(0.017, 0.07, segs=16, at=(-0.026, 0, 1.07))) | add(box(0.045, 0.01, 0.012, at=(-0.006, 0, 1.066))) | mat("steel", color=(0.62, 0.65, 0.72), metallic=1)
+lock = box(0.03, 0.012, 0.11, at=(0.002, -0.021, 0.03)) | bevel(all, 0.003) | add(cyl(0.006, 0.05, segs=10, rot=(30, 0, 0), at=(-0.02, -0.024, 0.02))) | mat("steel", color=(0.62, 0.65, 0.72), metallic=1)
+guard = torus(0.03, 0.005, segs=22, rings=8) | rot(90, 0, 0) | move(0.044, 0, 0) | mat("brass", color=(0.85, 0.65, 0.25), metallic=1)
+strap = tube([(0.034, 0, -0.2), (0.075, 0, 0.0), (0.08, 0, 0.24), (0.03, 0, 0.44)], r=0.007) | mat("strap_white", color=(0.95, 0.92, 0.84))

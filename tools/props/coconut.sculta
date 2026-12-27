@@ -1,0 +1,4 @@
+# A brown coconut, 0.2 m, with its fibres and its three eyes
+shell_ = sphere(0.1, segs=36, rings=24) | scale(1, 1, 1.08) | align_z0(0) | mat("coconut", color=(0.5, 0.3, 0.17))
+fibre = [tube([(0.1015 * cos(k * pi / 9) * sin(j * pi / 14), 0.1015 * sin(k * pi / 9) * sin(j * pi / 14), 0.108 - 0.1095 * cos(j * pi / 14)) for j in range(2, 13)], r=0.0026, segs=6) for k in range(18)] | mat("coconut_hair", color=(0.68, 0.46, 0.27))
+eyes = sphere(0.014, segs=12, rings=8, at=[(-0.026, -0.036, 0.206), (0.026, -0.036, 0.206), (0, 0.03, 0.208)]) | mat("dark", color=(0.2, 0.12, 0.1))

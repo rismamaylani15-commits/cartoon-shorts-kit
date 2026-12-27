@@ -1,0 +1,6 @@
+# A deed of parchment, 0.52 m wide, 0.4 m high, rolled at the left and the right round two rods; the face to -Y, its middle at the origin, a red seal below
+sheet_ = extrude2d([(-0.24, -0.17), (0.24, -0.17), (0.24, 0.17), (-0.24, 0.17)], 0, 0.006) | rot(90, 0, 0) | move(0, 0.003, 0) | mat("paper", color=(0.96, 0.86, 0.64))
+rolls = cyl(0.024, 0.34, segs=20, at=[(-0.25, 0, 0), (0.25, 0, 0)]) | mat("paper", color=(0.9, 0.77, 0.53))
+rods = cyl(0.009, 0.43, segs=14, at=[(-0.25, 0, 0), (0.25, 0, 0)]) | mat("pole_wood", color=(0.55, 0.34, 0.2))
+knobs = sphere(0.02, segs=16, rings=10, at=[(-0.25, 0, -0.22), (0.25, 0, -0.22), (-0.25, 0, 0.22), (0.25, 0, 0.22)]) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+seal = cyl(0.034, 0.012, segs=22, at=(0.15, -0.006, -0.12), axis="y") | mat("wax_red", color=(0.78, 0.16, 0.16))

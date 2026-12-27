@@ -1,0 +1,8 @@
+# A sentry box of the king's guards, 1.15 m wide, 2.45 m high, open to -Y: slanting stripes in blue and white, a pointed roof with a golden ball
+walls = box(1.1, 0.06, 1.95, at=(0, 0.5, 0.98)) | add(box(0.06, 1.0, 1.95, at=[(-0.52, 0, 0.98), (0.52, 0, 0.98)])) | mat("guard_blue", color=(0.2, 0.3, 0.58))
+stripes = box(0.02, 0.98, 0.2, at=[(0.555 * (2 * (k % 2) - 1), 0, 0.3 + 0.42 * floor(k / 2)) for k in range(8)]) | mat("guard_white", color=(0.98, 0.95, 0.88))
+front = box(0.14, 0.05, 1.95, at=[(-0.5, -0.5, 0.98), (0.5, -0.5, 0.98)]) | add(extrude2d([(-0.57, 1.95), (-0.57, 1.55), (-0.43, 1.55), (-0.4, 1.68), (-0.3, 1.8), (-0.15, 1.88), (0, 1.9), (0.15, 1.88), (0.3, 1.8), (0.4, 1.68), (0.43, 1.55), (0.57, 1.55), (0.57, 1.95)], -0.025, 0.025) | rot(90, 0, 0) | move(0, -0.5, 0)) | mat("guard_white", color=(0.98, 0.95, 0.88))
+bars = box(0.142, 0.056, 0.16, at=[(0.5 * (2 * (k % 2) - 1), -0.5, 0.24 + 0.36 * floor(k / 2)) for k in range(8)]) | mat("guard_red", color=(0.78, 0.2, 0.2))
+roof = cone(0.92, 0.05, 0.5, segs=4) | rot(0, 0, 45) | align_z0(1.94) | mat("roof_slate", color=(0.29, 0.34, 0.5))
+ball = sphere(0.075, segs=24, rings=16, at=(0, 0, 2.47)) | mat("gold", color=(0.93, 0.7, 0.2), metallic=1)
+floor_ = box(1.2, 1.12, 0.06, at=(0, 0, 0.03)) | mat("plank_wood", color=(0.6, 0.42, 0.27))

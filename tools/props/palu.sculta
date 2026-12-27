@@ -1,0 +1,5 @@
+# The heavy hammer of a smith, 0.62 m long, the hand at the origin, the head up (+Z) at 0.42, its face to -X
+handle = cone(0.022, 0.019, 0.62, segs=16, z0=-0.12) | mat("handle_wood", color=(0.74, 0.48, 0.27))
+head = box(0.24, 0.1, 0.1, at=(-0.02, 0, 0.44)) | bevel(all, 0.014, 2) | mat("iron", color=(0.32, 0.34, 0.42), metallic=1)
+face_ = cyl(0.058, 0.04, segs=26, axis=x, at=(-0.158, 0, 0.44)) | mat("steel", color=(0.66, 0.7, 0.78), metallic=1)
+wedge = cyl(0.03, 0.03, segs=16, z0=0.485) | mat("iron", color=(0.42, 0.44, 0.52), metallic=1)

@@ -34,4 +34,4 @@ const failed = new Set<string>();
 for (const s of new Set([...CUES.map((c) => c.s), bed])) if (!existsSync(file(s))) try { execFileSync(ear, ["make", "--sound", s, "--lufs", "-18", "-o", file(s)], { stdio: "pipe" }); } catch { failed.add(s); }
 if (failed.size) { console.error("no such sound:", [...failed].join(", ")); process.exit(1); }
 writeFileSync(out + "/cues.json", JSON.stringify(CUES.map(({ s, ...c }) => ({ ...c, file: file(s) })), null, 1));
-console.log(execFileSync("python3", ["audio/sound.py", "--voice", "shorts/sapi_bermata/voice/voice_id.mp3", "--cues", out + "/cues.json", "--ambience", file(bed), "--out", out + "/mix.wav"], { encoding: "utf8" }));
+console.log(execFileSync("python3", ["audio/sound.py", "--plain", "--voice", "shorts/sapi_bermata/voice/voice_id.mp3", "--cues", out + "/cues.json", "--ambience", file(bed), "--out", out + "/mix.wav"], { encoding: "utf8" }));

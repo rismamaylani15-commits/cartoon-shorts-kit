@@ -1,4 +1,4 @@
-// KIT · TOON TEXTURES. The materials are painted in Material Maker (tools/materials): flat base colour, a small change of tone per piece, soft
+// KIT · TOON TEXTURES. The materials are painted with tsl-textures, TSL node graphs (tools/materials): flat base colour, a small change of tone per piece, soft
 // brush streaks, brown hand-drawn lines of uneven width, and a normal map. They cover only ground, sand, walls, concrete, roads, stone and wood.
 // Lettering, flags, sailcloth, wicker and checked cloth are drawn here, on a canvas.
 // `size` = the metres one repeat covers.   const t = paint("deck");   toon({ map: t.map, repeat: rep(t, 4, 2) })
@@ -100,7 +100,7 @@ const HAND: Record<string, () => Tex> = {
     level: true,
   }),
 };
-/** the painted materials of public/mat (Material Maker graphs, tools/materials): boards, brick, stone, sand, bark … paint("deck") */
+/** the painted materials of public/mat (tsl-textures, tools/materials): boards, brick, stone, sand, bark … paint("deck") */
 const paints = new Map<string, Tex>();
 export const paint = (name: string): Tex => {
   const t = paints.get(name);
@@ -131,7 +131,8 @@ export const loadPaints = async (url: (p: string) => string) => {
   );
   all.forEach(([n, t]) => {
     paints.set(n, t);
-    if (t.coat) setCoat(n as Coat, t.map, t.size);
+    if (index[n].row) t.map.userData.board = new THREE.Vector3(...t.size, index[n].row);
+    if (t.coat) setCoat(n as Coat, t.map, t.size, n === "wood" ? 0.16 : 0);
   });
   for (const n in HAND) paints.set(n, HAND[n]());
 };
