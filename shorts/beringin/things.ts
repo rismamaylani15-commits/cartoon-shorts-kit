@@ -21,6 +21,8 @@ export const peti = (k = 1) => { const g = new THREE.Group(), b = bunch(9, 0.5, 
 export const pikul = (k = 1) => { const g = new THREE.Group(), B = [-0.83, 0.83].map((x, i) => { const q = new THREE.Group(), s = bunch(7, 0.32, 0.3, 11 + i, 0.44); s.position.y = -0.72; q.add(model("bakul", PX), s); q.position.set(x, -0.065, 0); g.add(q); return q; }); g.add(model("pikulan", PX)); g.scale.setScalar(k); return Object.assign(g, { swing: (t: number, a = 0.06) => B.forEach((q, i) => q.rotation.set(a * Math.sin(5.2 * t + i), 0, a * Math.sin(4.1 * t + 2 * i))) }); };
 /** a basket of ripe mangoes */
 export const keranjang = (k = 1) => { const g = new THREE.Group(), r = rng(8), L = Array.from({ length: 15 }, (_, i) => at([0.32 * (r() - 0.5), 0.24 + 0.05 * Math.floor(i / 6), 0.19 * (r() - 0.5)], 6 * r(), 1.05, 0.5 * r(), 0.5 * r())); g.add(model("basket", { ...PX, hide: ["cloth", "flap"] }), many("mangga", L.length, 2.2).at((i) => L[i])); g.scale.setScalar(k); return g; };
+/** one of them */
+export const mangga = (k = 1) => { const m = model("mangga", PX); m.scale.setScalar(k); return m; };
 /** the sign of the village on two posts */
 export const papan = (w = 1.7) => {
   const g = new THREE.Group(), wood = toon({ color: "#8a5a38", coat: "wood", flat: true }), roof = toon({ color: "#b5654a" }), t = signTex(["DESA GENENG", "WONOGIRI"], { w: 760, h: 360, back: "#f6efda", ink: "#2f6a4a", face: "roman" }), h = w * 0.47;

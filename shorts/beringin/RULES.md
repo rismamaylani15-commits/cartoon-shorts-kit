@@ -18,9 +18,11 @@
 7. The hill has two faces and both are one hill: bare, burnt ground with stumps and black trees (hijau 0), the forest (hijau 1). It turns green from the first seedling outward.
 8. Water: the spring falls down the rock between the roots, the pool feeds the brook, the brook the rice fields. In the dry years there is not a drop: torn mud, an empty bucket. No plant stands in the brook or on a bund. [checks.ts]
 9. Goats come from threejs-procedural-animals, every other thing from Sculta. Material Maker only on ground, walls, stone and wood. [checks.ts]
-10. One flying take, swoop camera, no hard cut. No hole in the world. Nobody pops in or out on screen. The head bounces on every blink.
+10. One flying take, swoop camera, no hard cut, no picture faster than 130 px per frame, no head under the captions. [checks.ts] No hole in the world. Nobody pops in or out on screen. The head bounces on every blink.
 11. The narration is never sped up or trimmed. No sentence on screen, only the sign of the village.
-12. What the voice names is seen on its word, within a tenth of a second.
+12. What the voice names is seen on its word, within a tenth of a second. [checks.ts]
 13. A thing in a hand was fetched: he takes the seedling where it stands, plants it with both hands, presses the earth down. Who drinks fills the cup first.
 14. A seedling, a bucket or a basket never hides the face of its holder.
 15. The last picture is the first one again: the same man, the same seedling on his hip, older, before a forest.
+16. The pipe is seen: it runs over the green on forked sticks from the hill past the houses into the tank.
+17. Thrown earth and stones are crumbs (10 cm at most), and none stays lying before the lens.

@@ -1,9 +1,14 @@
-// Beringin · CHECKS of the sets: the rules of RULES.md that can be measured. (The checks of the take come with the film.)
+// Beringin · CHECKS. The take in numbers (no cut, no picture faster than 130 px per frame, every flight ends at its opening, never into the ground or a head, the last picture is the first, what is seen comes on its word), and the rules of RULES.md
+// that can be measured.
 //   npx esbuild shorts/beringin/checks.ts --bundle --platform=node --outfile=out/beringin/checks.cjs --log-level=error && node out/beringin/checks.cjs
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import type { Look } from "../../kit/toon/look";
-import { SHOTS } from "./film";
-import { BARIS, DALAM, HIJAU, KERING, MALAM, PAGI, PETAK, kakiH, lereng } from "./sets";
+import * as THREE from "three";
+import type { Look, V3 } from "../../kit/toon/look";
+import { camOf, FPS, poseOf } from "../../kit/toon/player";
+import { motionPx } from "../../kit/camera/moves";
+import { END, FRAMES, SHOTS, START, T } from "./film";
+import WORDS from "./words_id.json";
+import { BARIS, DALAM, DEEP, HIJAU, KERING, MALAM, PAGI, PETAK, WIDE, kakiH, lereng } from "./sets";
 import { PEOPLE } from "./people";
 import * as KERIS from "../keris/people";
 import * as CUP from "../cangkir/people";
@@ -17,6 +22,32 @@ let bad = 0;
 const ok = (c: boolean, m: string) => { console.log(c ? "PASS" : "FAIL", m); if (!c) bad++; };
 const src = Object.fromEntries(["sets", "film", "things"].map((f) => [f, readFileSync(`shorts/beringin/${f}.ts`, "utf8")])), code = Object.values(src).join("\n"), town = readFileSync("tools/city/build.mjs", "utf8");
 
+// ---------- the take ----------
+ok(!SHOTS.some((s) => s.cut), "no hard cut"); ok(SHOTS.slice(0, -1).every((s) => s.gate), "every place is left through an opening"); ok(FRAMES === Math.round(END * FPS), `${FRAMES} frames`);
+const lens = new THREE.PerspectiveCamera(60, 9 / 16, 0.05, 2000), on2 = new THREE.Vector3();
+SHOTS.forEach((s, i) => {
+  const under = s.actors.map(() => 0), when = s.actors.map(() => 0), floor = (x: number, z: number) => (s.set === "bukit" ? lereng(x, z) : s.set === "mataair" ? kakiH(x, z) : s.set === "akar" && z > 0 && z < WIDE ? DEEP : 0); let top = [0, 0], near = [9, 0, 0], low = [9, 0];
+  for (let f = 1; f < s.len * FPS; f++) {
+    const t = f / FPS, c = camOf(SHOTS, i, t), p = motionPx(camOf(SHOTS, i, t - 1 / FPS), c); if (p > top[0]) top = [p, START[i] + t];
+    s.actors.forEach((a, n) => { const q = poseOf(a, t, c.pos), [r, l] = q.lean ?? [0, 0], up = [Math.sin(r), Math.cos(r) * Math.cos(l), Math.cos(r) * Math.sin(l)], d = Math.hypot(...c.pos.map((v, j) => v - q.hips[j] / 2 - 0.78 * up[j])); if (d < near[0]) near = [d, START[i] + t, n];
+      const w = WORDS.find((o) => START[i] + t >= o.a && START[i] + t < o.b); if (!w) return; lens.fov = c.fov; lens.position.set(...c.pos); lens.lookAt(...c.target); lens.updateProjectionMatrix(); lens.updateMatrixWorld(); on2.set(...(up.map((v, j) => q.hips[j] / 2 + 0.78 * v) as V3)).project(lens);
+      const y = 0.5 - on2.y / 2, R = 0.27 / d / (2 * Math.tan((c.fov * Math.PI) / 360)); if (on2.z < 1 && R > 0.022 && Math.abs(on2.x / 2) < Math.min(0.42, 0.028 * w.w.length) + 1.4 * R && Math.min(y + R, 0.722) - Math.max(y - R, 0.675) > 0.012) { under[n] += 1 / FPS; when[n] = START[i] + t; } });
+    const h = c.pos[1] - floor(c.pos[0], c.pos[2]); if (h < low[0]) low = [h, START[i] + t];
+  }
+  ok(top[0] <= 130, `place ${i + 1}: top ${top[0].toFixed(0)} px per frame at ${top[1].toFixed(1)} s`);
+  // (into the laughing mouth the camera flies on purpose)
+  ok(near[0] > 0.42 || (i === 7 && near[1] > START[i] + s.len - 0.4), `place ${i + 1}: ${near[0].toFixed(2)} m from the nearest head (actor ${near[2]}) at ${near[1].toFixed(1)} s`);
+  ok(Math.max(0, ...under) < 0.25, `place ${i + 1}: a head is under the captions for ${Math.max(0, ...under).toFixed(2)} s (actor ${under.indexOf(Math.max(...under))}, ${when[under.indexOf(Math.max(...under))]?.toFixed(1)} s)`);
+  ok(low[0] > 0.2, `place ${i + 1}: ${low[0].toFixed(2)} m above the ground at ${low[1].toFixed(1)} s`);
+  if (s.gate) { const c = camOf(SHOTS, i, s.len - 1 / FPS), d = Math.hypot(...c.pos.map((v, j) => v - s.gate!.at[j])) - (s.gate.near ?? 0.3); ok(d < Math.max(0.12, 0.2 * (s.gate.near ?? 0.3)), `place ${i + 1}: the flight ends ${d.toFixed(3)} m short`); }
+});
+{ const n = SHOTS.length - 1, apart = motionPx(camOf(SHOTS, 0, 0), camOf(SHOTS, n, END - START[n] - 1 / FPS)); ok(apart < 3, `the last picture is the first: ${apart.toFixed(2)} px apart`); }
+// what is seen comes on its word: [the word, which one of them, the second in the film]
+const word = (w: string, k = 0) => { const q = WORDS.filter((q) => q.w.toLowerCase().startsWith(w)).at(k); if (!q) throw new Error(`no word "${w}" ${k}`); return q.a; };
+const SEEN: [string, number, number][] = [["gila", 0, T.mad], ["kambingnya", 0, T.goats], ["bibit", 0, T.crate], ["wonogiri", 0, T.sign], ["gundul", 0, T.bare], ["kebakaran", 0, T.fire], ["mengering", 0, T.dry], ["seember", 0, T.bucket], ["susah", 0, T.hard], ["naik", 0, T.climbs], ["cangkul", 0, T.hoe], ["bibit", 1, T.seedlings], ["beringin", 1, T.why], ["akarnya", 0, T.roots], ["menyimpan", 0, T.keep], ["berbuah", 0, T.fruit], ["dijual", 0, T.sell], ["tertawa", 0, T.laugh], ["takut", 0, T.afraid], ["penunggunya", 0, T.ghost], ["menanam", 0, T.plants], ["satu", 0, T.one], ["seratus", 0, T.hundred], ["ribuan", 0, T.thousands], ["mati", 0, T.dead], ["ganti", 0, T.again], ["demi", 0, T.years], ["hijau", 0, T.green], ["keluar", 0, T.out], ["mata", 1, T.spring], ["muncul", 0, T.more], ["mengalir", 0, T.pipe], ["rumah", 0, T.homes], ["sawah", 0, T.fields], ["minum", 0, T.drinks], ["20", 0, T.twenty], ["sebelas", 0, T.forest], ["satu", 1, T.one_man]];
+{ const late = SEEN.filter(([w, k, t]) => Math.abs(word(w, k) - t) > 0.1); ok(!late.length, `what is seen comes on its word (${SEEN.length} words)${late.map(([w, k, t]) => ` · "${w}" ${word(w, k)} s, seen at ${t} s`).join("")}`); }
+
+// ---------- the sets ----------
 // 2 nobody looks like someone of an earlier short
 const old = [KERIS, CUP, SPUD, LOCK, SHIP, SUN, BALL, KRAK].flatMap((L) => Object.values(L.PEOPLE).map((q) => JSON.stringify(q))); ok(!Object.values(PEOPLE).some((p) => old.includes(JSON.stringify(p))), "nobody wears the look of an earlier short");
 ok(new Set([PEOPLE.sadiman, PEOPLE.sadimanAbu, PEOPLE.sadimanPutih].map((p) => JSON.stringify(p))).size === 3, "his hair is black, then grey, then white");
@@ -40,5 +71,5 @@ ok(BARIS.length >= 2500, `${BARIS.length} seedlings can stand on the hill`); ok(
 { const Y = [-1.5, 1, 4, 7, 12, 20, 30, 45].map((z) => kakiH(z < 7 ? 1.5 * Math.min(1, Math.max(0, z) / 6) : 1, z)); ok(Y[Y.length - 1] < Y[0] - PETAK.drop * (PETAK.n - 1) + 1 && Y.slice(3).every((y, i) => i === 0 || y <= Y[i + 2] + 0.2), `the fields step down ${(Y[0] - Y[Y.length - 1]).toFixed(1)} m from the spring`); }
 // 9 where things come from
 ok(/loadReal\(url, \["goat"\]\)/.test(src.film) && /loadCity\(url, "kampung"\)/.test(src.film), "goats from procedural-animals, the village from worldgen");
-ok(new Set(SHOTS.map((s) => s.set)).size === 4 && SHOTS.length === 24, `${SHOTS.length} pictures in 4 places`);
+ok(new Set(SHOTS.map((s) => s.set)).size === 4 && SHOTS.length === START.length, `${SHOTS.length} pictures in 4 places`);
 console.log(bad ? `RESULT: FAIL (${bad})` : "RESULT: PASS"); process.exit(bad ? 1 : 0);

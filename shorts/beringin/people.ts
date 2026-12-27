@@ -1,6 +1,7 @@
 // Beringin · THE PEOPLE as data: Mbah Sadiman in three ages, his neighbours of a village under Mount Lawu, the buyer of the goat, a woman who waits for water, a child.
 import type { DrawnStyle } from "../../kit/drawn/build";
 import type { Hat } from "../../kit/drawn/hats";
+import { mixHex } from "../../kit/toon/look";
 
 const kain = (base: string, color: string, motif: "parang" | "kawung" = "parang") => ({ t: "batik", base, color, motif, s0: -0.1, s1: 0.26 }) as const, crop = (color: string): Hat => ({ t: "hair", style: "crop", color });
 /** Mbah Sadiman: lean, a brick red work shirt open over a white singlet, grey blue trousers with a rope for a belt, a slender mustache. Only his hair tells the years. A character of the kit, no likeness of the
@@ -32,5 +33,7 @@ export const PEOPLE = {
   warga: { hats: [{ t: "caping" }], body: { shape: "slim", base: "#6a8fd0", layers: [{ t: "lurik", color: "#4a6ab0" }, { t: "band", color: "#2b2a38", s0: -0.1, s1: 0.18 }] } },
   warga2: { hats: [{ t: "bun", color: "#4a3430" }], body: { shape: "bell", base: "#e88a3a", layers: [{ t: "open", color: "#fdf0d8", top: 0.12, s: 0.6 }, kain("#3a4a7a", "#f3ead2")] } },
 } satisfies Record<string, DrawnStyle>;
+/** the same man while the years go by: age(k) turns his hair from black (0) to grey (1) */
+export const umur = () => { const hair = { t: "hair", style: "crop", color: HITAM }, mustache = { kind: "thin", color: HITAM }, me = mbah(HITAM); return { ...me, hats: [hair] as Hat[], wear: { ...me.wear, mustache } as DrawnStyle["wear"], age: (k: number) => { hair.color = mustache.color = mixHex(HITAM, ABU, k); } }; };
 /** the small pictures of the crowds, by row */
 export const CROWD: DrawnStyle[] = [PEOPLE.warga, PEOPLE.warga2, PEOPLE.pemuda, PEOPLE.budhe, PEOPLE.pembeli, PEOPLE.anak];
