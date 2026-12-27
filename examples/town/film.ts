@@ -1,5 +1,5 @@
 // Town example · THE FILM: the default living world. A farmer among his animals in a village, then through the door of a house into the main street of a town:
-// houses, roads and vehicles from threejs-worldgen, animals with real fur from procedural-animals, Material Maker on walls, roads, stone and wood.
+// houses, roads and vehicles from threejs-worldgen, animals with real fur from procedural-animals, tsl-textures on everything.
 import * as THREE from "three";
 import { DAY, toon, type Look, type V3 } from "../../kit/toon/look";
 import { loadReal, realAnimal } from "../../kit/toon/real_animals";
@@ -63,7 +63,6 @@ const yard: Shot = {
   look: () => MORNING,
   focus: [0, 0.6, -5],
   r: 9,
-  gate: { at: DOOR, near: 0.35, fly: 1.25 }, // in through the front door, and it opens on the town
   cam: [
     st(0, [3.9, 1.4, -0.4], [-2.6, 0.9, -3.6], 62),
     st(1.4, [1.5, 1.1, -3.1], [0.45, 0.9, -5.5], 58),
@@ -99,7 +98,6 @@ const yard: Shot = {
       leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 1.5), toon({ color: "#2f6a5c" }));
     put(leaf, [DOOR[0], 0.76, DOOR[2]]);
     g.add(tractor, leaf, contact(0.5, -5.5, 0.34, 0.01, 0.28), ...herd);
-    g.userData.gate = leaf;
     return (t) => {
       tractor.at(t);
       herd.forEach((b) => b.live(t));

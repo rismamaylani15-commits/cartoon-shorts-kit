@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0 (2026-12-27)
+Everything here is the default of a new short; the finished ones keep theirs with `look: "ink"` and `--plain`.
+- **Places change by a whip of the camera, never through a hole.** `gate` stays only for the shorts finished with it; the examples lost theirs. A shot without a gate used to dissolve and now whips.
+- **The camera pushes in on the one who speaks** (every actor with `words`; `talks` sets it by hand), is calm between its moves, and shakes only on jolts (`shakes: jolts(…)`, `kit/toon/quake.ts`, with their thump and rattle in the mix).
+- **The painted model look** (`kit/toon/toy.ts`): the world lit like painted models, without ink; hair, beards, clothes and small movements of the people in more detail.
+- **tsl-textures replaces Material Maker** and covers every surface (`npm run materials`; no Godot needed). Finished shorts wear the new paints when they are rendered again.
+- **Shadows fall away from lamps, candles and fire**: the lamps are point lights with shadows to every side, and the light side of things follows them.
+- Louder, busier sound that ducks under the voice (`audio/sound.py`, `--even 6`). `render:parts` removes its bundle from the temporary folder.
+- `shorts/kapal_raja/` uses all of it: the short to copy.
+
 ## 1.9 (2026-12-22)
 - **No more holes in the world.** Every ground (`land`, `lawn`, and with them `city`) runs out to the horizon instead of stopping after 260 m, the sky under the horizon is the haze the ground
   melts into, and a crack in a wall is a dark line. The sky can turn with a rocking sea.

@@ -1,5 +1,5 @@
 // The vehicles, ships and heavy machines of the toon look, from threejs-worldgen (package threejs-vehicles, github.com/AskAlice/threejs-worldgen, Apache-2.0)
-// → public/vehicles/<name>.glb + index.json. kit/toon/models.ts loads them next to the Sculta things; they keep their own clean paint, without a Material Maker coat.
+// → public/vehicles/<name>.glb + index.json. kit/toon/models.ts loads them next to the Sculta things; they keep their own colours under a thin tsl-textures coat.
 //   node tools/vehicles/build.mjs [name ...]      no names = all
 // The source is fetched at one fixed commit (the npm release has no tractor yet). +Z is the front, the ground (for a ship: the water line) is y = 0, metres.
 import { build } from "esbuild";
@@ -190,7 +190,11 @@ function sloop({ MeshBuilder, paint }) {
   const ring = (u, k) => Array.from({ length: 9 }, (_, i) => { const a = -Math.PI / 2 + (Math.PI * i) / 8; return [half(u) * k * Math.sin(a) * Math.abs(Math.sin(a)) ** -0.25 || 0, sheer(u) - (sheer(u) + 0.3 - 0.35 * Math.abs(u) ** 3) * (Math.cos(a) ** 0.7) * k, (u * L) / 2]; });
   for (const [k, c, to] of [[1, BODY, 1], [0.93, IN, -1]]) for (let i = 0; i < N; i++) { const a = ring(-1 + (2 * i) / N, k), b = ring(-1 + (2 * (i + 1)) / N, k); for (let j = 0; j < 8; j++) { const q = [a[j], a[j + 1], b[j + 1], b[j]], mid = q.reduce((s, p) => s.map((v, h) => v + p[h] / 4), [0, 0, 0]); m.face(q, c, to > 0 ? [0, sheer(0), mid[2]] : [mid[0] * 9, mid[1] * 9 - 6, mid[2]]); } }
   for (let i = 0; i < N; i++) for (const s of [-1, 1]) { const p = (u) => [s * half(u) * 0.97, sheer(u) + 0.02, (u * L) / 2]; m.beam(p(-1 + (2 * i) / N), p(-1 + (2 * (i + 1)) / N), 0.09, RIM); }
-  m.box([0, 0.38, -L / 2 + 0.02], [0.7, 0.62, 0.06], BODY); for (const z of [-1.35, -0.1, 1.15]) m.box([0, 0.36, z], [2 * half((2 * z) / L) * 0.9, 0.06, 0.3], WOOD);
+  m.box([0, 0.38, -L / 2 + 0.02], [0.7, 0.62, 0.06], BODY); for (const z of [-1.35, -0.1, 1.15]) m.box([0, 0.44, z], [2 * half((2 * z) / L) * 0.9, 0.06, 0.3], WOOD);
+  m.box([0, 0.4, L / 2], [0.1, 0.76, 0.1], RIM); // the stem: the bow was open
+  // floor boards above the water line: without them the sea stood in the open hull
+  const FLOOR = 0.28, wide = (u) => { const h = (sheer(u) - FLOOR) / (0.93 * (sheer(u) + 0.3 - 0.35 * Math.abs(u) ** 3)); return half(u) * 0.95 * Math.sqrt(1 - Math.min(1, h) ** (2 / 0.7)) ** 0.75; };
+  for (let i = 0; i < 24; i++) { const u = -0.98 + (1.9 * (i + 0.5)) / 24; m.box([0, FLOOR, (u * L) / 2], [2 * wide(u), 0.04, (0.95 * L) / 24 - 0.012], WOOD); }
   for (const s of [-1, 1]) m.beam([s * 0.3, 0.45, -1.7], [s * 0.36, 0.52, 1.2], 0.06, WOOD).box([s * 0.375, 0.54, 1.5], [0.18, 0.03, 0.6], WOOD);
   return { parts: [{ name: "body", mesh: m.build(), mounts: [{ position: [0, 0, 0] }] }] };
 }

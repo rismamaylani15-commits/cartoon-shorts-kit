@@ -56,9 +56,9 @@ export const loadPlants = async (url: (p: string) => string) => {
         leaves: leaf.geometry,
         flowers: of("flowers")?.geometry,
         h: new THREE.Box3().setFromObject(g).max.y,
-        woodM: toon({ map: bark.map }),
+        woodM: toon({ map: bark.map, relief: 1.6 }),
         flowerM: toon({ color: "#ffffff", shade: "#c9b2e0", side: THREE.DoubleSide, vertexColors: true }),
-        leafM: Object.assign(toon({ map, shade: "#6fa392", side: THREE.DoubleSide, vertexColors: true }), { map, alphaTest: 0.5 }), // map, alphaTest: the shadow has the shape of the leaves
+        leafM: Object.assign(toon({ leaf: true, map, shade: "#6fa392", side: THREE.DoubleSide, vertexColors: true }), { map, alphaTest: 0.5 }), // map, alphaTest: the shadow has the shape of the leaves
       });
     }),
   );

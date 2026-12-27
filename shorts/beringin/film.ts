@@ -264,6 +264,6 @@ const lama = shot(16, "bukit", HIJAU, (s) => mix3([0, 1, -1], [0, 2, -16], on(60
 const a17 = at(17), ulang = awal(17, END, [a17(63.75, ...FRAME0), a17(END, ...FRAME0)]);
 
 export const SHOTS: Shot<Place>[] = [gila, jual, gundul, kering, mendaki, kenapa, menyimpan, tertawa, penunggu, menanam, ganti, tahun, keluar, pipa, sawah, minum, lama, ulang];
-export const film = toonFilm<Place>({ desa, bukit, akar, mataair }, SHOTS), { draw, drawShot } = film, FRAMES = film.frames;
+export const film = toonFilm<Place>({ desa, bukit, akar, mataair }, SHOTS, { look: "ink" }), { draw, drawShot } = film, FRAMES = film.frames;
 export const init = async (gl: THREE.WebGLRenderer, url: (p: string) => string) => { await loadReal(url, ["goat"]); await film.init(gl, url); /* the paints first: the village wears them */ await loadCity(url, "kampung"); bakeCrowd(gl, CROWD); };
 void [HITAM, ABU, PAPAN];

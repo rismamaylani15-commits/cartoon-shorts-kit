@@ -1,4 +1,4 @@
-// KIT · TOON CITY. Villages, towns and cities from threejs-worldgen (tools/city/build.mjs → public/city/<name>.glb), painted with the kit's paints: Material Maker on the
+// KIT · TOON CITY. Villages, towns and cities from threejs-worldgen (tools/city/build.mjs → public/city/<name>.glb), painted with the kit's paints: tsl-textures on the
 // walls, asphalt, dirt roads, paving, stone and wood; roofs, windows, doors, frames and awnings in plain colour.
 //   await loadCity(url, "town");  const t = city("town");  g.add(t);      "village" (27 houses), "town" (shops and houses), "city" (towers), "oldtown" (a European town of 1650, a backdrop),
 //                                                             "countryside" (a hamlet of 1780: dirt lanes, thatched houses, a church, barns, fields of wheat and ploughed earth, fenced pastures),
@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { lawn, type GrassName } from "./grass";
 import { inkAll } from "./ink";
-import { toon, type ToonOpts, type V3 } from "./look";
+import { STYLE, toon, type ToonOpts, type V3 } from "./look";
 import { hills, land } from "./terrain";
 import { plants, type PlantName } from "./plants";
 import { hasPaint, paint, paintTex, tone } from "./tex";
@@ -21,10 +21,10 @@ interface Plan { trees: [number, number, number][]; near: number; far: number; g
 const towns = new Map<string, { g: THREE.Group; plan: Plan }>();
 /** how each named part is painted; a name of public/mat = that paint */
 const LOOKS: Record<string, ToonOpts> = {
-  wall: { coat: "wall", coatK: 1, relief: 0.5 }, stone: { coat: "stone", coatK: 1.9 }, concrete_wall: { coat: "cement" }, cement: { coat: "cement" }, kerb: { coat: "cement" }, wood: { coat: "wood" },
-  crop: { coat: "earth", coatK: 0.8, relief: 0.6 }, glass: { spec: 0.8 }, marking: { relief: 0 }, roof: {}, panel: {}, trim: {}, cloth: { side: THREE.DoubleSide }, door: {}, leaf: { shade: "#3f7d4e" }, lamp: { glow: 0.7 },
+  wall: { coat: "wall", coatK: 1, relief: 0.5, old: 1 }, stone: { coat: "stone", coatK: 1.9 }, concrete_wall: { coat: "cement" }, cement: { coat: "cement" }, kerb: { coat: "cement" }, wood: { coat: "wood" },
+  crop: { coat: "earth", coatK: 0.8, relief: 0.6 }, glass: { spec: 0.8, coat: "glass" }, marking: { relief: 0 }, roof: { tiles: 0.24, coat: "cement", coatK: 1.8, relief: 1.4 }, panel: {}, trim: {}, cloth: { side: THREE.DoubleSide }, door: {}, flower: {}, leaf: { shade: "#3f7d4e", coat: "leaf" }, lamp: { glow: 0.7 },
 };
-/** straw and roof tiles, drawn (no paint of Material Maker): u along the eaves, v up the slope, metres */
+/** straw and roof tiles, drawn (no paint of tsl-textures): u along the eaves, v up the slope, metres */
 export const COVERS: Record<string, () => ReturnType<typeof paintTex>> = {
   thatch: () => paintTex("city_thatch", 768, 768, [2.6, 2.6], (x, r) => {
     x.fillStyle = "#f1e4c4"; x.fillRect(0, 0, 768, 768); x.lineCap = "round";
@@ -50,10 +50,11 @@ export const loadCity = async (url: (p: string) => string, name: string) => {
     if (!me.isMesh) return;
     const kind = (me.material as THREE.Material).name.replace(/^(far|prop)_/, ""), geo = me.geometry.toNonIndexed(), t = COVERS[kind] ? COVERS[kind]() : hasPaint(kind) && !LOOKS[kind] ? paint(kind) : null, n = geo.attributes.position.count;
     geo.computeVertexNormals(); // flat: the file holds none
+    if (kind === "flower") { const P = geo.attributes.position, N = geo.attributes.normal, sum = new Map<string, THREE.Vector3>(), key = (i: number) => [P.getX(i), P.getY(i), P.getZ(i)].map((v) => Math.round(v * 500)).join(), v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) sum.set(key(i), (sum.get(key(i)) ?? new THREE.Vector3()).add(v.fromBufferAttribute(N, i))); for (let i = 0; i < P.count; i++) { v.copy(sum.get(key(i))!).normalize(); N.setXYZ(i, v.x, v.y, v.z); } } // round tufts
     const uv = geo.attributes.uv ?? new THREE.BufferAttribute(new Float32Array(n * 2), 2), own = new Float32Array(n * 2);
     for (let i = 0; i < n; i++) { own[2 * i] = uv.getX(i) / (t?.size[0] ?? 1); own[2 * i + 1] = uv.getY(i) / (t?.size[1] ?? 1); } // metres → repeats of the paint
     geo.setAttribute("uv", new THREE.BufferAttribute(own, 2));
-    if (!made.has(kind)) made.set(kind, toon({ map: t?.map, flat: true, ...LOOKS[kind], vertexColors: true }));
+    if (!made.has(kind)) made.set(kind, toon({ map: t?.map, flat: kind !== "flower", color: STYLE.toy ? { cabin_wall: "#d9bd94", asphalt: "#efe2cc" }[kind] : undefined, ...LOOKS[kind], vertexColors: true }));
     me.geometry = geo;
     me.material = made.get(kind)!;
     me.castShadow = !/^(asphalt|dirt_road|flagstone|concrete|marking|kerb)_/.test(me.name);

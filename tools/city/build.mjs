@@ -18,7 +18,7 @@ const TOWNS = {
   town: { size: "town", seed: 1, near: 90, far: 330 },
   city: { size: "city", seed: 1, near: 80, far: 380 },
   // an old European town (1650): narrow plastered houses wall to wall, steep tiled roofs, no shops, towers or parks. A backdrop: plain windows everywhere
-  oldtown: { size: "town", seed: 3, near: 1, far: 135, roofs: true, options: {
+  oldtown: { size: "town", seed: 3, near: 46, far: 135, roofs: true, options: {
     sizes: { town: { maxFloors: 3, mainStreet: 0, districts: { downtown: 0, farmland: 1, industrial: 0, park: 0 }, landmarks: { church: 2, townHall: 0, waterTower: 0 } } }, buildings: { houseFloors: 3, sideGap: 0, floorHeight: { house: 2.7 }, houseWidth: [7.5, 10], houseDepth: [9, 13], chimneys: 0.9 }, districts: { styles: { residential: { blockSize: 62, lotArea: 190, lotWidth: 8.5, setback: 0.4, coverage: 0.97, floors: [2, 3] } } },
     architectures: { temperate: { houseMaterials: { plaster: 9, stone: 1, brick: 0, wood: 0 }, houseRoofs: { gable: 8, hip: 2, skillion: 0 }, roofMaterials: { tile: 7, slate: 1, shingle: 1 }, pitch: [1.5, 2.0], wings: 0.15, balconies: 0, airConditioners: 0 } },
   } },
@@ -136,6 +136,10 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
     for (const f of [[q(-s, 0, 1), q(s, 0, 1), q(s, 1, 1), q(-s, 1, 1)], [q(s, 0, 1), q(s, 0, 0), q(s, 1, 0), q(s, 1, 1)], [q(-s, 0, 0), q(-s, 0, 1), q(-s, 1, 1), q(-s, 1, 0)], [q(-s, 1, 1), q(s, 1, 1), q(s, 1, 0), q(-s, 1, 0)], [q(-s, 0, 0), q(s, 0, 0), q(s, 0, 1), q(-s, 0, 1)]]) face(mat, far, f, c);
   };
 
+  /** a round tuft of flowers or leaves, a little taller than wide */
+  const BALL = new THREE.IcosahedronGeometry(1, 1).attributes.position.array;
+  const flower = (p, r, c) => { for (let i = 0; i < BALL.length; i += 9) face("flower", false, [0, 3, 6].map((j) => [p[0] + BALL[i + j] * r, p[1] + BALL[i + j + 1] * r * 1.25, p[2] + BALL[i + j + 2] * r]), c); };
+
   /** a square beam from a to b, w thick (h high) */
   const beam = (mat, far, a, b, w, c, h = w) => {
     const D = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize(), S = (Math.abs(D.y) > 0.98 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(-D.z, 0, D.x).normalize()), Y = new THREE.Vector3().crossVectors(S, D), q = (p, i, j) => [0, 1, 2].map((k) => p[k] + (S.getComponent(k) * i * w + Y.getComponent(k) * j * h) / 2), R = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
@@ -172,6 +176,8 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
     const far = d > T.near, r = b.seed, [mat, tones0] = WALLS[b.material], tones = T.java ? ["#ffffff", "#ffe2bc", "#d8b89c", "#b9a294", "#a68f86", "#f4d6a8", "#9c8f92"] : T.old && mat === "wall" ? ["#f4e3bd", "#efe9dc", "#f2d596", "#e9bd8f", "#e3a184", "#d9d0ac", "#c6d2bb", "#f0dcc6", "#dfe2dc", "#d8a06c"] : tones0, wall = hex(pick(tones, rand(r, 1))), flat = b.parts[0].roof === "flat", roof = hex(pick(T.rural && b.roofMaterial === "thatch" && !flat ? ["#c9a660", "#b8a07a", "#d0b67e", "#a8957a"] : T.java ? ["#c8603c", "#a45a48", "#8a5348", "#b9765a", "#7d5650", "#c98a62", "#96604a"] : ROOFS[b.parts[0].roof === "sawtooth" ? "metal" : flat ? "concrete" : b.roofMaterial], rand(r, 2)));
     const m = C.buildingGeometry(b, [0, 0], { wall: WHITE, roof: WHITE, overhang: o.architectures[plan.architecture].overhang, parapet: b.style === "house" ? 0 : 0.9 });
     const E = b.entrance, [ex, ez] = at(E.x, E.z), [nx, nz] = turn(E.nx, E.nz), door = b.style === "tower" || b.shops ? 1.9 : 1.05, trim = hex(b.material === "glass" ? "#44586c" : pick(["#fbf4e4", "#fbf4e4", "#5a4032", "#e8dcc4"], rand(r, 3))), glass = hex(pick(["#41607a", "#4b6d84", "#38536e"], rand(r, 4)));
+    // the houses of a painted model: thick cream frames of six panes, dark blue glass, a stone over and under every window, shutters, a box of flowers here and there, stones up the corners, a little roof over the door
+    const fine = !far && !T.java && ["wall", "stone", "brick"].includes(mat) && b.style !== "tower" && b.style !== "shed", CREAM = hex("#f6e8cf"), NAVY = hex(pick(["#1d4a78", "#1a426c", "#235380"], rand(r, 4))), tan = (k) => hex(pick(["#d3ab72", "#c99f66", "#dcb780", "#c4965c"], k)), leafs = hex(pick(["#6f97ab", "#6f97ab", "#5f8f92", "#a8664c", "#c09a62", "#7d8f66"], rand(r, 10)));
     const timber = hex(pick(["#6b4a35", "#5a3f30", "#7a5a40"], rand(r, 9))), shut = hex(pick(["#6d8fa8", "#7f9a6c", "#a5574a", "#8d7a5e", "#5f7f86", "#c0a878"], rand(r, 10)));
     const flatCap = far && !T.roofs;
     each(flatCap ? m.simpleWalls : m.walls, 0, 0, (P, uv) => face(mat, far, P, wall, uv));
@@ -200,6 +206,9 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
           }
         }
       }
+      if (fine && !(old && mat === "wall") && len > 2.5) for (const e of [0, 1]) for (let y = low + 0.02, i = 0; y + 0.2 < top; i++) { // stones up the corners, long and short by turns
+        const h = Math.min(top - y, 0.34 + 0.05 * rand(r + i, 21 + e)), w = i % 2 ? 0.3 : 0.52; block("cement", false, place(e ? len - w / 2 + 0.03 : w / 2 - 0.03, y, 0), U, N, w, h - 0.025, 0.045, tan(rand(r + i, 23 + e + v))); y += h;
+      }
       for (let k = Math.max(0, Math.ceil(low / fh - 0.05)); (k + 1) * fh <= top + 0.2; k++) {
         const shop = b.shops && k === 0, w = shop ? bay * 0.86 : w0, h = shop ? fh * 0.68 : Math.min(h0, fh - 0.75), sill = shop ? 0.35 : b.style === "shed" ? Math.min(sill0, top - h - 0.4) : sill0, y0 = (n) => n * fh + sill;
         if (b.style === "tower" && !shop && y0(k) + h < top - 0.1) { // a band of glass for each storey, cut by the uprights below
@@ -212,6 +221,17 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
           if (k === 0 && street && Math.abs(a - da) < (w + door) / 2 + 0.15) continue; // the door stands here
           if (y + h > top - 0.1) continue;
           if (far) { pane("glass", a, y, w, h, 0.12, glass); continue; }
+          if (fine && !shop) {
+            const R3 = (j) => rand(r * 31 + i * 1.7 + k * 5.3 + v * 0.13, j), wide = Math.min(w + 0.75, bay - 0.35), sh = Math.min(w / 2, (bay - w) / 2 - 0.24), box_ = k > 0 && R3(1) < 0.3;
+            for (const q of [-1, 1]) block("trim", false, place(a + (q * (w + 0.13)) / 2, y - 0.13, 0), U, N, 0.13, h + 0.26, 0.09, CREAM);
+            for (const q of [-0.13, h]) block("trim", false, place(a, y + q, 0), U, N, w + 0.02, 0.13, 0.09, CREAM);
+            pane("glass", a, y, w, h, 0.03, NAVY);
+            block("trim", false, place(a, y, 0), U, N, 0.06, h, 0.06, CREAM); for (const q of [1, 2]) block("trim", false, place(a, y + (h * q) / 3 - 0.025, 0), U, N, w, 0.05, 0.058, CREAM);
+            block("cement", false, place(a, y + h + 0.16, 0), U, N, wide, 0.22, 0.1, tan(R3(2))); block("cement", false, place(a, y - 0.32, 0), U, N, wide, 0.17, 0.17, tan(R3(3)));
+            if (b.style === "house" && sh > 0.2) for (const q of [-1, 1]) block("wood", false, place(a + q * (w / 2 + 0.16 + sh / 2), y - 0.1, 0), U, N, sh, h + 0.2, 0.055, leafs);
+            if (box_) { block("wood", false, place(a, y - 0.16, 0.1), U, N, w + 0.1, 0.24, 0.24, hex("#8f5a34")); for (let j = 0; j < 6; j++) flower(place(a - w / 2 + ((j + 0.5) * w) / 6, y + 0.13 + 0.03 * R3(j + 5), 0.23), (w / 6) * 0.6, hex(["#4f9a34", "#e8344a", "#f08aa4"][Math.floor(3 * R3(j + 11))])); }
+            continue;
+          }
           pane("trim", a, y - 0.1, w + 0.2, h + 0.2, 0.05, trim);
           pane("glass", a, y, w, h, 0.09, glass);
           if (shop) continue;
@@ -245,6 +265,11 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
     block(door > 1.5 ? "glass" : "door", far, foot(0, 0, 0), u, [nx, nz], door, H, 0.13, door > 1.5 ? glass : dc);
     if (door > 1.5) for (const a of [-door / 2 + 0.05, 0, door / 2 - 0.05]) block("trim", far, foot(a, 0, 0), u, [nx, nz], 0.09, H, 0.17, dc);
     else { block("trim", far, foot(door * 0.34, 1, 0), u, [nx, nz], 0.07, 0.07, 0.2, hex("#e0b040")); if (!T.stilts) block("cement", far, foot(0, -0.12, 0), u, [nx, nz], door + 0.6, 0.13, 0.7, hex("#c9c0b2")); }
+    if (fine && door < 1.5 && !T.old) { // the little roof over the door on two brackets
+      const w = door + 0.95, c = hex("#c8452e"), y0 = H + 0.42, d = 0.85, P = (a, h, out) => foot(a, h, out), s = u[0] * nz - u[1] * nx > 0 ? 1 : -1, f = (L, k = 1) => face("roof", false, s > 0 ? L : [...L].reverse(), c.map((q) => q * k), [[0, 0], [w, 0], [w, 1], [0, 1]]);
+      f([P(-w / 2, y0 - 0.3, d), P(w / 2, y0 - 0.3, d), P(w / 2, y0 + 0.14, 0.02), P(-w / 2, y0 + 0.14, 0.02)]); f([P(-w / 2, y0 - 0.39, d), P(w / 2, y0 - 0.39, d), P(w / 2, y0 - 0.3, d), P(-w / 2, y0 - 0.3, d)], 0.8); f([P(-w / 2, y0 + 0.05, 0.02), P(w / 2, y0 + 0.05, 0.02), P(w / 2, y0 - 0.39, d), P(-w / 2, y0 - 0.39, d)], 0.55);
+      for (const a of [-1, 1]) { const L = [P((a * w) / 2, y0 - 0.39, d), P((a * w) / 2, y0 - 0.3, d), P((a * w) / 2, y0 + 0.14, 0.02), P((a * w) / 2, y0 + 0.05, 0.02)]; f(a > 0 ? L : [...L].reverse(), 0.8); beam("wood", false, P(a * (w / 2 - 0.12), y0 - 0.95, 0.03), P(a * (w / 2 - 0.12), y0 - 0.36, d - 0.12), 0.08, hex("#8a5230")); }
+    }
     doors.push([ex, ez, nx, nz].map((x) => +x.toFixed(3)));
     for (const q of C.detailInstances(b, [0, 0])) {
       const g = C.detailGeometry(C.DETAIL_SHAPES[q.shape]), P = g.attributes.position, c = Math.cos(q.angle), s = Math.sin(q.angle);
@@ -280,7 +305,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
   // street furniture (lamps, hydrants, benches, bins, bus stops) where the detail is
   const PROP = { paint: "prop_trim", steel: "prop_panel", plastic: "prop_trim", cable: "prop_trim", wood: "prop_wood", concrete: "prop_cement", stone: T.rural ? "prop_stone" : "prop_cement", glass: "prop_glass", lamp: "prop_lamp", foliage: "prop_leaf", hay: "prop_trim", adobe: "prop_wall", soil: "prop_trim" };
   const flatWorld = { height: () => 0, sample: (x, z, s) => Object.assign(s, { elevation: 0, waterLevel: NaN }) }, data = C.cityData(plan, o.roads), { enabled, seed: ps, ...deco } = o.props, count = {};
-  const furniture = OLD ? [] : C.decorateRoads(data.roads, { frame: flatWorld }, { ...deco, streetLights: { ...deco.streetLights, spacing: 28 }, benches: { spacing: 60 }, bins: { spacing: 50 }, seed: ps ?? o.seed }, { frame: flatWorld, lots: data.lots });
+  const furniture = OLD || name === "oldtown" ? [] : C.decorateRoads(data.roads, { frame: flatWorld }, { ...deco, streetLights: { ...deco.streetLights, spacing: 28 }, benches: { spacing: 60 }, bins: { spacing: 50 }, seed: ps ?? o.seed }, { frame: flatWorld, lots: data.lots });
   /** a prop of the generator, standing at X, Z (our axes), turned by yaw */
   const stand = (q, X, Z, yaw) => {
     count[q.kind] = (count[q.kind] ?? 0) + 1;

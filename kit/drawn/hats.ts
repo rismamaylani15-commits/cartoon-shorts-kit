@@ -1,6 +1,8 @@
 // KIT · DRAWN · HATS AND HAIR of the references, painted in head space (D, y down, origin = centre of the head, radius 0.5 × 0.485).
 // s = where the face points on screen (−1 left … +1 right): fronts (visor, badge) go there, backs (knot, tail) the other way.
-import { mixHex } from "../toon/look";
+import { STYLE, mixHex } from "../toon/look";
+import { locks } from "./detail";
+import { HAIR, drawHair, type HairName } from "./hair";
 import { FACE, headPath } from "./head";
 import { LINE, disc, patch, poly, sheen, type Ctx, type P2 } from "./pen";
 
@@ -26,7 +28,7 @@ export type Hat =
   | { t: "flatcap"; color: string }
   | { t: "turban"; color: string; hair: string; feather?: string }
   | { t: "visor"; color: string }
-  | { t: "hair"; style: "tuft" | "crop" | "bald" | "bob" | "side" | "wig" | /** powdered hair of about 1780: combed back, two rolls over each ear, a black bow behind */ "roll"; color: string }
+  | { t: "hair"; style: "tuft" | "crop" | "bald" | "bob" | "side" | "wig" | /** thick clumps with ink, strands and a will of their own (hair.ts) */ HairName | /** powdered hair of about 1780: combed back, two rolls over each ear, a black bow behind */ "roll"; color: string }
   | { t: "lamp" }
   /** Java: a man's batik head cloth with its pleats over the brow and its knot behind */ | { t: "blangkon"; color: string; motif?: string }
   /** Java: the king's tall stiff cap with golden ribs, a jewel in front */ | { t: "kuluk"; color: string; trim?: string; jewel?: string }
@@ -92,7 +94,8 @@ const curls = (x: Ctx, L: [number, number, number][], c: string, w: number) => {
 };
 
 /** hair and cloth behind the head: painted before it */
-export const hatBack = (x: Ctx, o: Hat, s: number) => {
+export const hatBack = (x: Ctx, o: Hat, s: number, mv: { swing: number; up: number } = { swing: 0, up: 0 }) => {
+  if (o.t === "hair" && o.style in HAIR) return drawHair(x, o.style as HairName, o.color, s, mv, "back");
   const b = s > 0 ? -1 : 1;
   if (o.t === "hair" && o.style === "wig")
     curls(x, [...LOCKS, ...LOCKS.map(([a, c, r]): [number, number, number] => [-a, c, r])].map(([a, c, r]) => [a + 0.07 * b * Math.abs(s), c, r]), o.color, 0.03);
@@ -126,7 +129,7 @@ export const hatBack = (x: Ctx, o: Hat, s: number) => {
   }
 };
 
-export const drawHat = (x: Ctx, o: Hat, s: number) => {
+export const drawHat = (x: Ctx, o: Hat, s: number, /** how far the hair lags behind the head, and how far it stands on end */ mv: { swing: number; up: number } = { swing: 0, up: 0 }) => {
   const b = s > 0 ? -1 : 1,
     f = -b,
     side = Math.min(1, Math.abs(s) * 1.4);
@@ -817,6 +820,7 @@ export const drawHat = (x: Ctx, o: Hat, s: number) => {
         }
         break;
       }
+      if (o.style in HAIR) { drawHair(x, o.style as HairName, c, s, mv, "front"); break; }
       if (o.style === "side") {
         x.save();
         x.beginPath();
@@ -830,6 +834,7 @@ export const drawHat = (x: Ctx, o: Hat, s: number) => {
         x.quadraticCurveTo(b * 0.02, -0.18, f * 0.5, -0.28);
         x.lineTo(f * 0.5, -0.6);
         x.fill();
+        if (STYLE.toy) { x.save(); x.clip(); locks(x, c, 5, [f * 0.3, -0.5], [0.5, 0.5]); x.restore(); }
         x.strokeStyle = LINE;
         x.lineWidth = 0.014;
         x.stroke();
@@ -876,7 +881,8 @@ export const drawHat = (x: Ctx, o: Hat, s: number) => {
         0.024,
         () => {
           sheen(x, -0.35, -0.6, 0.45, 0, 0.14, 0.3);
-          glint(x, 0, 0, 0.42, 0.44, PI * 1.56, PI * 1.85, 0.03, "rgba(255,225,190,0.4)");
+          if (STYLE.toy) locks(x, c, o.style.length, [0.08, -0.5], [0.5, 0.44]);
+          else glint(x, 0, 0, 0.42, 0.44, PI * 1.56, PI * 1.85, 0.03, "rgba(255,225,190,0.4)");
         },
       );
       break;
@@ -914,6 +920,6 @@ export const drawHat = (x: Ctx, o: Hat, s: number) => {
 };
 /** hats that come down to the brows: the face sits a little lower under them */
 export const hatDrop = (hats: Hat[]) =>
-  hats.some((h) => ["bandana", "knit", "cop", "turban", "kepi", "visor", "flatcap", "blangkon", "kuluk", "caping"].includes(h.t) || (h.t === "hair" && h.style === "tuft"))
+  hats.some((h) => ["bandana", "knit", "cop", "turban", "kepi", "visor", "flatcap", "blangkon", "kuluk", "caping"].includes(h.t) || (h.t === "hair" && ["tuft", "bowl", "mullet", "dreads", "messy", "spiky", "quiff"].includes(h.style)))
     ? 0.045
     : 0;

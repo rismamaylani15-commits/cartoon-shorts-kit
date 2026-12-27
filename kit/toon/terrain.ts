@@ -1,4 +1,4 @@
-// KIT · TOON TERRAIN: ground and rock, the default way. The SHAPE comes from FastNoiseLite (kit/noise.ts), the SKIN from Material Maker (public/mat).
+// KIT · TOON TERRAIN: ground and rock, the default way. The SHAPE comes from FastNoiseLite (kit/noise.ts), the SKIN from tsl-textures (public/mat).
 //   land({ paint: "desert", color: "#f6c98e", height: (x, z) => … })      a ground that reaches the horizon; its y at any place = height(x, z)
 //   rock([x, y, z], [w, h, d], 3)      a boulder     mesa([x, y, z], radius, height, 5)      a table of rock, far away
 import * as THREE from "three";

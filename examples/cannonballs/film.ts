@@ -21,7 +21,6 @@ type Shot = AnyShot<"deck" | "hold" | "fort">;
 const HITS = [0.95, 1.2, 1.5];
 const broadside: Shot = {
   len: 4.3,
-  gate: { at: [-1.15, 0.52, -2.55], face: [0.14, 0.22, 1] }, // out through the hole of the first ball
   set: "deck",
   look: () => DAY,
   focus: [-0.9, 0.6, -1.6],
@@ -116,7 +115,6 @@ const broadside: Shot = {
         return s;
       });
     g.add(ship, ...far, ...holes, ...bits, ...dust);
-    g.userData.gate = holes[0].userData.gate;
     const play = run([
       ...far.map((s, i) => [s, 0.25 + 0.16 * i] as [Fx, number]),
       ...bits.map((s, i) => [s, HITS[i]] as [Fx, number]),
@@ -139,8 +137,6 @@ const MUG = 1.35,
   MUG_AT: V3 = [-0.12, 1.02, 0.78];
 const toast: Shot = {
   len: 5,
-  enter: 0.14, // the wall of the hold is right behind the lens
-  gate: { at: [-1.55, 1.3, -3.1], face: [0.05, 0.2, 1], near: 0.34 }, // out through the hole of the ball that took the mug
   set: "hold",
   look: () => CABIN,
   focus: [0, 0.8, 0.3],
@@ -229,7 +225,6 @@ const toast: Shot = {
     inkAll(beer, { px: 3, edges: false });
     beer.position.set(-0.72, 0.86, 0.5);
     g.add(mug, ball, handle, star, chips, hole, dent, beer);
-    g.userData.gate = hole.userData.gate;
     return (t, [p]) => {
       const h: V3 = [p.handR[0] / 2, p.handR[1] / 2, p.handR[2] / 2],
         a = t - MUG,
@@ -265,7 +260,6 @@ const toast: Shot = {
 // ---------- 3 · the beach battery: round shot goes into the furnace, the camera follows it in ----------
 const heat: Shot = {
   len: 4.5,
-  gate: { at: [0, 0.82, 0.5], face: [0, 0.18, 1], near: 0.24, fly: 1.3 }, // into the red-hot shot
   set: "fort",
   look: (t) => mixLook(DAY, EMBER, clamp((t - 2.3) / 0.8)),
   focus: [0, 0.8, 1.2],
@@ -339,7 +333,6 @@ const heat: Shot = {
     g.add(rodG, ball, h, sp, ...fires, contact(-0.92, 2.0, 0.3), contact(0.98, 1.75, 0.3));
     const balls = (set.userData.furnace as THREE.Group).userData.balls as THREE.Object3D[],
       z0 = balls.map((b) => b.position.z);
-    g.userData.gate = balls[0];
     return (t) => {
       const r = rod(t),
         a = new THREE.Vector3(...r.a),

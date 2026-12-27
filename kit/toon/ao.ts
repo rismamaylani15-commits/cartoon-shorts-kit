@@ -3,7 +3,7 @@
 // Characters are drawings: they neither get nor give occlusion (their soft contact shadow is a prop: contact()).
 //   renderToon(gl, scene, camera)      // instead of gl.render
 import * as THREE from "three";
-import { U } from "./look";
+import { D_, STYLE, U } from "./look";
 
 const LAYER = 2,
   quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)),
@@ -31,8 +31,8 @@ const aoMat = new THREE.ShaderMaterial({
   void main(){ vec3 p = at(v); if (-p.z > 30.0) { gl_FragColor = vec4(1.0); return; }
     vec3 l = p - at(v - vec2(uPx.x, 0.0)), r = at(v + vec2(uPx.x, 0.0)) - p, b = p - at(v - vec2(0.0, uPx.y)), t = at(v + vec2(0.0, uPx.y)) - p; vec3 n = normalize(cross(abs(l.z) < abs(r.z) ? l : r, abs(b.z) < abs(t.z) ? b : t));
     float a = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.283, o = 0.0; vec2 k = uR / (-p.z) / uP * 0.5;
-    for (int i = 0; i < 14; i++) { float q = (float(i) + 0.5) / 14.0, g = a + float(i) * 2.39996; vec3 d = at(v + vec2(cos(g), sin(g)) * k * sqrt(q) ) - p; float m = length(d); o += max(0.0, dot(n, d / max(m, 1e-4)) - 0.09) * smoothstep(uR * 1.25, uR * 0.2, m); }
-    gl_FragColor = vec4(vec3(clamp(1.0 - o / 14.0 * 2.6, 0.0, 1.0)), 1.0); }`,
+    for (int i = 0; i < 20; i++) { float R = uR * (i % 2 == 0 ? 1.0 : 0.32), q = (float(i) + 0.5) / 20.0, g = a + float(i) * 2.39996; vec3 d = at(v + vec2(cos(g), sin(g)) * k * (R / uR) * sqrt(q) ) - p; float m = length(d); o += max(0.0, dot(n, d / max(m, 1e-4)) - 0.09) * smoothstep(R * 1.25, R * 0.2, m); }
+    gl_FragColor = vec4(vec3(clamp(1.0 - o / 20.0 * 2.9, 0.0, 1.0)), 1.0); }`,
 });
 const blurMat = new THREE.ShaderMaterial({
   depthTest: false,
@@ -106,13 +106,14 @@ export const renderToon = (gl: THREE.WebGLRenderer, scene: THREE.Scene, cam: THR
   cam.layers.mask = mask;
   gl.shadowMap.autoUpdate = sh;
   gl.shadowMap.needsUpdate = true;
+  D_.target = D;
   const u = aoMat.uniforms,
     t = Math.tan((cam.fov * Math.PI) / 360) / cam.zoom;
   u.uD.value = D.depthTexture;
   u.uPx.value.set(1 / w, 1 / h);
   u.uNear.value = cam.near;
   u.uFar.value = cam.far;
-  u.uR.value = o.radius ?? 0.42;
+  u.uR.value = o.radius ?? (STYLE.toy ? 0.7 : 0.42);
   u.uP.value.set(t * cam.aspect, t);
   quad.material = aoMat;
   gl.setRenderTarget(A);

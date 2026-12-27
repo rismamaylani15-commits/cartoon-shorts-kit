@@ -288,5 +288,5 @@ const belum = shot(14, "sel", SEL, [0, 1, 1.5], 5, [a14(81.06, [0.1, 1.52, 5.4],
   { hits: [{ t: SLAM - START[14], px: 6 }, { t: T.locked + 0.1 - START[14], px: 3 }], enter: 0.4 });
 
 export const SHOTS = [hook, pamer, kerja, kabur, gila, bingung, bawah, gagal, tepung, cahaya, dalam, kacang, ting, pabrik, belum];
-export const film = toonFilm<Place>({ sel, kota, porselen, tungku, lempung, kastel }, SHOTS), { draw, drawShot } = film, FRAMES = film.frames;
+export const film = toonFilm<Place>({ sel, kota, porselen, tungku, lempung, kastel }, SHOTS, { look: "ink" }), { draw, drawShot } = film, FRAMES = film.frames;
 export const init = async (gl: THREE.WebGLRenderer, url: (p: string) => string) => { await film.init(gl, url); /* the paints first: the towns wear them */ await loadCity(url, "royaltown"); bakeCrowd(gl, CROWD); };

@@ -26,7 +26,7 @@ Purpose: the measured lens, framing, camera-move and transition numbers of the t
 | Follow the object | 1-3 per video, object in the central third | aim at the object |
 
 **Toon look, swoop (measured on the pirate reference, px per frame at 1920 tall):** 22 to 26 moves per minute; a move takes 0.6 to 1.2 s (median 0.8) and 440 to 2000 px, and one in four
-is a long flight of 1.2 to 3 s; after a move the camera rests about 1 s (0.6 to 1.9) with a creep of 1 to 4 px. Mean 11 to 26, single peaks up to 130. So: ONE clear move per phrase, a station
+is a long flight of 1.2 to 3 s; after a move the camera rests about 1 s (0.6 to 1.9) with a creep of 1 to 4 px. Mean 11 to 26, single peaks up to 144. So: ONE clear move per phrase, a station
 every 2 to 2.8 s, a face or a thing large in the picture, and it lands on the word. More and shorter moves (39 per minute of 0.5 s) read as twitching. `swoop` in `kit/camera/moves.ts` does it (on by
 itself in the player): the camera leaps off in 8 frames and runs out for 25 or more, never standing still (see `shorts/sapi_bermata`); a long way gets a wider leap by itself; `via` = a bend that is passed without slowing down. A film that asks `pathAt` for its camera itself wraps the frame in `swoop(stations, f)`. `swoop: false` on a shot = the older dash and drift: 24 frames, `travel` for a longer flight; only the shorts made for it keep it. `takeStats` gives `moves`, `move`, `rest`, `mean`, `fast` and `top`.
 
@@ -41,21 +41,24 @@ Rhythm: median shot 2.5-3.4 s (minimum 0.5 s); 10-18 transitions per minute; 17-
 - A sound hit on f0.
 
 ## 4. Transitions: ONE FLYING TAKE is the default
-The whole video is one take. The camera flies into an opening of a story object, the next place is already alive inside it, and it opens until it fills the lens. No hard cut.
+The whole video is one take. In the toon look the camera whips to the side and the next place is there. **No hole, ring, window or other opening ever shows the next place** (the user), and there is no hard cut.
 
-| Part of the flight | Number |
+| Part of the whip | Number |
 |---|---|
-| Approach | 1.2 s; the distance to the opening shrinks by the same share on every frame, so it grows evenly; the camera swings round to face it |
-| Through | the opening fills the lens, the next picture has taken over within 8 f |
-| Landing | the camera comes from 0.6 m further back with a wider lens and rests after 0.6 s |
-| Speed | never more than 130 px per frame at 1920 px tall (`npm run test:take`) |
-| Sound | one long whoosh per flight, under the landing |
+| Off | the last 0.5 s of the shot: the camera turns on the spot, faster and faster (angle grows with the third power of time) |
+| Change | at 100 to 144 px per frame; the picture is one smear for 5 frames on each side, the two places melt inside it in 3 |
+| Out | the first 0.5 s of the next shot, the same way round, until it stands on its first station |
+| Speed | never more than 150 px per frame at 1920 px tall (`npm run test:take`; the fastest whip of the boat reference has 144, 0.7 s long) |
+| Sound | one whoosh per whip, 0.4 s before the change |
 
-Rules: the opening belongs to the story (the hole of the ball, the furnace, the tunnel, a window, a mouth), it is made or shown on a word BEFORE the camera goes for it, the people of the next place
-are already moving in it, and a new time of day comes with the flight or by `mixLook` while the camera rests. Inside a place the camera travels from face to face.
-Code: `gate` in a toon shot (`kit/toon/player.ts`), `flyInto` / `flyOut` in `kit/camera/moves.ts`.
+Rules: the whip starts on the last word of the clause, never while somebody speaks between quotation marks, the people of the next place are already moving, and a new time of day comes with the whip or by `mixLook` while the camera rests.
+Code: nothing to write (`whip: 1 | -1` chooses the side). `gate`, `flyInto` and `flyOut` are the older flight through an opening: only for the shorts finished with it and for the PBR look.
 
-**Riding along** (toon look): when the hero is carried off (a barrel on a river, a fall, a train), give the shot `carry: (t) => [x, y, z]`: how far the thing has gone at that second. It is added to every station, so the stations stay simple views of the thing. Let the ride slow down before the thing hits something, or the camera goes in with it. The 130 px limit counts only what the camera does besides the ride (`shorts/tong_niagara`, `checks.ts`).
+**The one who speaks** (on by itself for every actor with `words`; `talks` on a shot sets it by hand): the camera pushes in from 0.3 s before the first word, the head fills 27 % of the height at 40 % from the top, and it goes back 0.15 s after the last word. No hand, tool or hat of another may cover the face meanwhile.
+
+**Calm between, shaken only by jolts**: no swaying and hardly any roll (under 1 degree in 9 of 10 pictures). A shake belongs to something one can see being hit, falling or breaking, starts on its frame, lasts 0.2 to 0.5 s and has a thump and a rattle (`jolts`, `rattle` in `kit/toon/quake.ts`).
+
+**Riding along** (toon look): when the hero is carried off (a barrel on a river, a fall, a train), give the shot `carry: (t) => [x, y, z]`: how far the thing has gone at that second. It is added to every station, so the stations stay simple views of the thing. Let the ride slow down before the thing hits something, or the camera goes in with it. The 150 px limit counts only what the camera does besides the ride (`shorts/tong_niagara`, `checks.ts`).
 
 **Same picture, other place** (`match: true`): the next shot begins on the view this one ends on. Put the last station of the shot in twice, 0.4 s apart: the camera has to stand still while one picture melts into the other.
 
@@ -69,7 +72,7 @@ Code: `gate` in a toon shot (`kit/toon/player.ts`), `flyInto` / `flyOut` in `kit
 | Trip through a frame (window, door) | scale ×0.21 in 16 f; the camera crosses the frame centred (optional) |
 | Screen that turns out to be a monitor | pull-back of 20-27 f (optional) |
 
-PBR look: build each place at its own world offset (e.g. 200 m apart). Toon look: every set has its own scene, the player draws the next one inside the opening.
+PBR look: build each place at its own world offset (e.g. 200 m apart). Toon look: every set has its own scene, the player changes it in the middle of the whip.
 
 ## 5. Loop
 The last shot ends with the same subject, centre, size and camera speed as f0. Check it with a strip of the last 12 f + the first 6 (one ~800 px sheet) and the mean per-pixel difference between the last frame and f0.

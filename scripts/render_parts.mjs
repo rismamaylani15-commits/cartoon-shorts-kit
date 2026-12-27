@@ -29,6 +29,7 @@ await Promise.all(Array.from({ length: Number(process.env.JOBS ?? 4) }, async ()
     console.log(`part ${i + 1} of ${k}: frames ${at(i)} to ${at(i + 1) - 1}`);
   }
 }));
+rmSync(serveUrl, { recursive: true, force: true }); // the bundle holds a copy of public/: left behind, a few dozen renders fill the disk
 writeFileSync(`${dir}/list.txt`, Array.from({ length: k }, (_, i) => `file '${file(i)}'`).join("\n"));
 execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", `${dir}/list.txt`, "-c", "copy", out], { stdio: "inherit" });
 const [long, got] = execFileSync("ffprobe", ["-v", "error", "-count_packets", "-select_streams", "v", "-show_entries", "stream=duration,nb_read_packets", "-of", "csv=p=0", out], { encoding: "utf8" }).split(",").map(Number);

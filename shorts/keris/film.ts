@@ -301,5 +301,5 @@ const ulang = shot(14, "candi", API, [0, 1, 0], 7, [a14(82.92, [0.3, 1.5, 5.4], 
   { enter: 0.7 });
 
 export const SHOTS: Shot<Place>[] = [hook, besi, langit, kelapa, besar, gelar, tempa, polos, nikelnya, lapis, kilat, lupa, pabrik, rumahnya, ulang];
-export const film = toonFilm<Place>({ candi, pantai, keraton, besalen, logam }, SHOTS), { draw, drawShot } = film, FRAMES = film.frames;
+export const film = toonFilm<Place>({ candi, pantai, keraton, besalen, logam }, SHOTS, { look: "ink" }), { draw, drawShot } = film, FRAMES = film.frames;
 export const init = async (gl: THREE.WebGLRenderer, url: (p: string) => string) => { await Promise.all([loadReal(url, ["cow"]), loadVehicles(url, ["royal_warship", "perahu"])]); await film.init(gl, url); bakeCrowd(gl, CROWD); };

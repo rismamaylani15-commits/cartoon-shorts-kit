@@ -38,7 +38,7 @@ The script downloads them from Poly Haven's own file server, `https://dl.polyhav
 | Small Empty Room 1 (HDRI, 1k; reduced by `tools/hdri/build.py` and included) | https://polyhaven.com/a/small_empty_room_1 | `public/hdri/small_empty_room_1.jpg`, `public/hdri/index.json` |
 
 ## Assets made for this kit (included, MIT like the code)
-- `public/mat/`: painted materials exported from our own node graphs (`tools/materials/`) with **Material Maker** (MIT, Rodolphe Suescun and contributors, https://github.com/RodZill4/material-maker).
+- `public/mat/`: painted materials baked from our own node graphs (`tools/materials/`) with **tsl-textures** (MIT, Pavel Boytchev, https://github.com/boytchev/tsl-textures).
 - `public/props/`: things modelled by us in **Sculta** (`tools/props/*.sculta`, tool GPL-3.0-or-later, https://github.com/wrong-nebula/sculta). Only our sources and the exported meshes are here, none of its code.
 - `public/plants/`: plants grown with **ProcThreeTree** (`threejs-tree-gen`, MIT, SamG-Coder, https://github.com/SamG-Coder/ProcThreeTree).
 - `public/city/`, `public/vehicles/`: meshes generated with **threejs-worldgen** (`threejs-city`, `threejs-props`, `threejs-vehicles`, Apache-2.0, https://github.com/AskAlice/threejs-worldgen), changed by us: windows, doors, shop fronts and road markings as geometry, our own colours.

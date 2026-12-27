@@ -77,4 +77,4 @@ const beds = BEDS.map((b, i) => {
 });
 if (START.length !== 9) throw new Error("the places have changed: look at the beds again");
 writeFileSync(out + "/cues.json", JSON.stringify([...beds, ...CUES.map(({ s, ...c }) => ({ ...c, file: file(s) }))], null, 1));
-console.log(execFileSync("python3", ["audio/sound.py", "--voice", "shorts/kodok_tebu/voice/a.wav", "--cues", out + "/cues.json", "--out", out + "/mix.wav"], { encoding: "utf8" }));
+console.log(execFileSync("python3", ["audio/sound.py", "--plain", "--voice", "shorts/kodok_tebu/voice/a.wav", "--cues", out + "/cues.json", "--out", out + "/mix.wav"], { encoding: "utf8" }));

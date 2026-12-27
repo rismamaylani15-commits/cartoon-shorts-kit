@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import * as THREE from "three";
 import { fire, flash, sparks } from "./fx";
-import { lampsOf, lightAt, shine } from "./lamps";
+import { lampsOf, lightAt, mountLamps, shine } from "./lamps";
 import * as LOOKS from "./look";
 import type { Look, V3 } from "./look";
 let bad = 0;
@@ -32,6 +32,12 @@ ok(lampsOf(stage(put(fire(0.6, 0.8), 0.3)), [{ pos: [0, 1, 0], color: "#ff9a3c",
     if (x > 0) for (const k of new Set([...now.keys(), ...was.keys()])) { const a = was.get(k) ?? [0, 0], b = now.get(k) ?? [0, 0]; light = Math.max(light, Math.abs(a[0] - b[0])); shade = Math.max(shade, Math.abs(a[1] - b[1])); } was.clear(); now.forEach((v, k) => was.set(k, v)); }
   ok(light < 0.1 && shade < 0.2, `the lens flies past eleven lamps: no light jumps (${light.toFixed(3)} a frame), no shadow jumps (${shade.toFixed(3)} a frame)`);
   ok(dark < 100, `and nearly always one of them throws a shadow (${dark} of 651 places without)`);
+}
+{ // the user: shadows fall away from the lamp, the candle, the fire
+  const sc = new THREE.Scene(), lamps = mountLamps(sc); lamps.fit([{ pos: [1, 2, 3], color: "#ffb95a", strength: 1, reach: 6, shade: 1 }], 0);
+  const L: THREE.Light[] = []; sc.traverse((o) => { if ((o as THREE.Light).isLight) L.push(o as THREE.Light); });
+  ok(L.length === 2 && L.every((l) => l instanceof THREE.PointLight && l.castShadow) && L.some((l) => l.position.distanceTo(new THREE.Vector3(1, 2, 3)) < 0.2), "a lamp throws shadows to every side, from the place of its flame");
+  const s = readFileSync("kit/toon/look.ts", "utf8"); ok(LOOKS.EMBER.sunShadow === 0 && s.includes("Ld = normalize(mix((d0") && s.includes("getPointShadow(pointShadowMap[i]"), "by a fire the shadow and the light side of things follow the flame, not the sun");
 }
 LOOKS.setLook({ ...LOOKS.EMBER, sun: [-0.5, 0.7, 0.4], lit: "#b88a80" });
 ok(lightAt([0, 1, 0], [])[0] < 0 && lightAt([0, 1, 0], [{ pos: [1.2, 1, 0.4], color: "#ff9a3c", strength: 1, reach: 5 }])[0] > 0.3, "the crescent on a head turns away from the sun, and from a fire that is nearer");

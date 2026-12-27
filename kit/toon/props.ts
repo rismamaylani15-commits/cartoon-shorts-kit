@@ -3,7 +3,7 @@
 // size is asked for, are built here. Hero props (barrels, guns, balls) carry a fatter outline than boards and boxes, as in the reference. Every function returns a ready, inked group.
 import * as THREE from "three";
 import { Ropes } from "../rope";
-import { metal, rgb, toon, U, LOOK_GLSL, type V3 } from "./look";
+import { STYLE, metal, rgb, toon, U, LOOK_GLSL, type V3 } from "./look";
 import { inkAll } from "./ink";
 import { mat, model } from "./models";
 import { paint, rng, signTex, usFlag, pirateFlag, type Tex } from "./tex";
@@ -77,7 +77,7 @@ export const contact = (x: number, z: number, r: number, y = 0.006, a = 0.34, ry
       polygonOffset: true,
       polygonOffsetFactor: -4,
       polygonOffsetUnits: -4,
-      uniforms: { uA: { value: a } },
+      uniforms: { uA: { value: STYLE.toy ? 0.5 * a : a } },
       vertexShader: "varying vec2 v; void main(){ v = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       fragmentShader:
         "varying vec2 v; uniform float uA; void main(){ float d = length(v); gl_FragColor = vec4(0.27, 0.13, 0.17, uA * smoothstep(1.0, 0.55, d)); }",

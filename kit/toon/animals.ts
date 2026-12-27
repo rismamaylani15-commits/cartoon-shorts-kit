@@ -25,7 +25,7 @@ export const loadAnimals = async (url: (p: string) => string, only?: string[]) =
     }),
   );
 };
-/** px: its outline; coat: the Material Maker coat of its skin; eye: how much bigger its eyes are than in nature */
+/** px: its outline; coat: the tsl-textures coat of its skin; eye: how much bigger its eyes are than in nature */
 export const animal = (name: string, o: { px?: number; coat?: Coat; eye?: number } = {}) => {
   const b = herd.get(name);
   if (!b) throw new Error(herd.size ? `no animal "${name}" in public/animals, it has: ${[...herd.keys()].join(", ")}` : "loadAnimals() has not run");

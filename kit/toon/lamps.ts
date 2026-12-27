@@ -40,19 +40,19 @@ export const lampsOf = (scene: THREE.Scene, given: Glow[], focus: V3, t: number)
   return few.map((g, i) => (i < 2 ? { ...g, shade: clamp((falls(g, focus) - third) / (0.25 * falls(g, focus) + 1e-6)) } : g));
 };
 
-/** the two lights that throw the shadows of lamps. fit() every frame, after setLook */
+/** the two lights that throw the shadows of lamps, to every side: away from the flame, whoever stands where. fit() every frame, after setLook */
 export const mountLamps = (scene: THREE.Scene) => {
-  const S = [0, 1].map(() => { const l = new THREE.SpotLight("#ffffff", 0, 8, 1.12, 1, 1); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.radius = 3; l.shadow.bias = -0.003; l.shadow.normalBias = 0.06; l.shadow.camera.near = 0.3; scene.add(l, l.target); return l; });
-  return { fit: (glows: Glow[], focus: V3, t: number) => S.forEach((l, i) => {
+  const S = [0, 1].map(() => { const l = new THREE.PointLight("#ffffff", 0, 8, 1); l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.radius = 2; l.shadow.bias = -0.0002; l.shadow.normalBias = 0.04; l.shadow.camera.near = 0.2; scene.add(l); return l; });
+  return { fit: (glows: Glow[], t: number) => S.forEach((l, i) => {
     const g = glows[i]; l.intensity = g ? 1.6 * g.strength : 0; if (!g) return; // the light itself is for the realistic animals; what is painted takes its light and shadow in look.ts
     const w = 0.014 * Math.min(1, g.strength); l.color.set(g.color); l.distance = Math.max(2, 1.6 * g.reach); l.position.set(g.pos[0] + w * Math.sin(t * 9.1 + i), g.pos[1] + w * Math.sin(t * 12.7 + 2 * i), g.pos[2] + w * Math.sin(t * 7.3)); // a flame sways, its shadows too
-    const d = v.set(...focus).sub(l.position); if (d.length() < 0.5) d.set(0, -0.6, 0.8); d.normalize(); d.y = clamp(d.y, -0.75, 0.2); l.target.position.copy(l.position).add(d.normalize().multiplyScalar(2)); l.updateMatrixWorld(); l.target.updateMatrixWorld();
+    l.shadow.camera.far = l.distance; l.shadow.camera.updateProjectionMatrix(); l.updateMatrixWorld();
   }) };
 };
 
 /** from where the light comes at a point: the sun of the look and every lamp, weighed */
 export const lightAt = (p: V3, glows: Glow[]): V3 => {
-  const lum = rgb(look.lit).dot(new THREE.Vector3(0.21, 0.72, 0.07)), s = new THREE.Vector3(...look.sun).normalize().multiplyScalar(0.9 * lum * lum);
+  const lum = rgb(look.lit).dot(new THREE.Vector3(0.21, 0.72, 0.07)), s = new THREE.Vector3(...look.sun).normalize().multiplyScalar(0.9 * lum * lum * (look.hdri ? Math.max(0.04, look.sunShadow ?? 1) : 1));
   for (const g of glows) { const d = new THREE.Vector3(...g.pos).sub(v.set(...p)); s.addScaledVector(d.normalize(), 1.5 * falls(g, p)); }
   return s.normalize().toArray() as V3;
 };

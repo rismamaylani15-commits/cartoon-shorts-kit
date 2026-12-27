@@ -146,7 +146,8 @@ export function dash(st: Station[], f: number, drift = 0.22): number {
  *  and never quite stops. Gives the frame to ask pathAt for, like dash(); at the station's own frame about 0.85 of the way is done. */
 const SWOOP = [0.05, 0.12, 0.25, 0.45, 0.65, 0.84, 0.97, 1, 0.94, 0.83, 0.7, 0.59, 0.51, 0.45, 0.41, 0.4, 0.38, 0.36, 0.34, 0.31, 0.3, 0.27, 0.25, 0.22, 0.2, 0.18, 0.16, 0.15, 0.14, 0.14, 0.13, 0.12, 0.12, 0.12, 0.12],
   LEAD = 17;
-export function swoop(path: Station[], f: number): number {
+/** pace = how fast a measured camera went at each frame: the way is then covered when that camera moved, still most of it by the station's own frame */
+export function swoop(path: Station[], f: number, pace?: (f: number) => number): number {
   const st = path.filter((s, i) => !s.via || i === path.length - 1), n = st.length, from = (j: number) => (j <= 0 ? st[0].f - 1e6 : j === 1 ? st[0].f /* no dead start */ : j >= n ? st[n - 1].f + LEAD /* the last move runs out as long as the others */ : Math.max(st[j].f - LEAD, (st[j - 1].f + st[j].f) / 2 - 4));
   let j = n - 1;
   while (j > 0 && f < from(j)) j--;
@@ -155,7 +156,7 @@ export function swoop(path: Station[], f: number): number {
   // the way is measured on the picture, so a turn on the spot does not whip; a long way gets a wider leap
   const N = 24, way = [0], at = (k: number) => pathAt(path, st[j - 1].f + ((st[j].f - st[j - 1].f) * k) / N);
   for (let k = 1; k <= N; k++) way.push(way[k - 1] + motionPx(at(k - 1), at(k)));
-  const wide = Math.min(2.6, Math.max(1, way[N] / 900)), shape = (x: number) => (x >= SWOOP.length - 1 ? SWOOP[SWOOP.length - 1] : SWOOP[Math.floor(x)] + (SWOOP[Math.floor(x) + 1] - SWOOP[Math.floor(x)]) * (x % 1)), speed = (x: number) => shape(x / wide);
+  const wide = Math.min(2.6, Math.max(1, way[N] / 900)), shape = (x: number) => (x >= SWOOP.length - 1 ? SWOOP[SWOOP.length - 1] : SWOOP[Math.floor(x)] + (SWOOP[Math.floor(x) + 1] - SWOOP[Math.floor(x)]) * (x % 1)), speed = pace ? (x: number) => Math.sqrt(shape(x / wide)) * pace(a + x) ** (1 / wide) : (x: number) => shape(x / wide);
   let all = 0, done = 0;
   for (let x = 0; x < len; x += 0.5) { const v = speed(x) * Math.min(0.5, len - x); all += v; done += v * Math.min(1, Math.max(0, (f - a - x) / Math.min(0.5, len - x))); }
   const w = (way[N] * done) / all;
@@ -165,21 +166,27 @@ export function swoop(path: Station[], f: number): number {
   return st[j - 1].f + (st[j].f - st[j - 1].f) * q;
 }
 
-/** impact kick: a short shake on a hit, decaying over `n` frames (px = size on a 1920-px-tall frame) */
+/** impact kick: the picture jumps on the hit itself, then swings out in every direction and turns a little; a hard hit lasts longer (measured on the boat reference: 0.17 to 0.7 s). px = size on a 1920-px-tall frame */
 export function kick(c: Cam, f: number, hits: { f: number; px: number; n?: number }[]): Cam {
   const t = [...c.target] as V3,
     dist = Math.hypot(c.pos[0] - t[0], c.pos[1] - t[1], c.pos[2] - t[2]),
-    rad = (c.fov * Math.PI) / 180 / 1920;
+    rad = (c.fov * Math.PI) / 180 / 1920,
+    l = Math.hypot(c.pos[0] - t[0], c.pos[2] - t[2]) || 1,
+    side = [(c.pos[2] - t[2]) / l, -(c.pos[0] - t[0]) / l]; // to the right of the picture
+  let roll = c.roll ?? 0;
   for (const h of hits) {
-    const n = h.n ?? 7,
+    const n = h.n ?? Math.min(22, Math.round(6 + 0.5 * h.px)),
       d = f - h.f;
-    if (d >= 0 && d < n) {
-      const a = h.px * rad * dist * (1 - d / n) * (Math.floor(d) % 2 ? -1 : 1);
-      t[0] += a;
-      t[1] += 0.5 * a;
-    }
+    if (d < 0 || d >= n) continue;
+    const a = h.px * (1 - d / n) ** 1.4,
+      x = a * rad * dist * Math.cos(2.35 * d + h.f),
+      y = a * rad * dist * Math.cos(2.9 * d);
+    t[0] += x * side[0];
+    t[2] += x * side[1];
+    t[1] -= y;
+    roll += 0.045 * a * Math.sin(2.1 * d + h.f);
   }
-  return { ...c, target: t };
+  return { ...c, target: t, roll };
 }
 
 /** how the camera moves over a film: share of time flying, flights (median, longest, ≥ 3 s), first flight, cuts per minute.

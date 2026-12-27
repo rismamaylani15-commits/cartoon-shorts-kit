@@ -56,10 +56,10 @@ export const sheet = (X: number[], Z: number[], y: Hgt, tile = 5) => {
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return g;
 };
 /** a ground in one colour or one that changes from place to place, with its Material Maker coat: no line round it, no shadow of its own */
-export const floor = (geo: THREE.BufferGeometry, color: string | ((x: number, y: number, z: number, ny: number) => THREE.Color), coat: "earth" | "stone" = "earth", coatK = 0.6) => {
+export const floor = (geo: THREE.BufferGeometry, color: string | ((x: number, y: number, z: number, ny: number) => THREE.Color), coat: "earth" | "stone" = "earth", coatK = 0.6, cobble = 0) => {
   const P = geo.attributes.position, N = geo.attributes.normal, C = new Float32Array(P.count * 3), c = new THREE.Color();
   for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), k = 1 + 0.18 * patch(x, z) + 0.06 * rag(x, z); if (typeof color === "string") c.setRGB(1, 1, 1); else c.copy(color(x, P.getY(i), z, N.getY(i))); C.set([c.r * k, c.g * k, c.b * 0.98 * k], 3 * i); }
-  geo.setAttribute("color", new THREE.BufferAttribute(C, 3)); const m = mesh(geo, toon({ color: typeof color === "string" ? color : "#ffffff", coat, coatK, vertexColors: true, relief: 0.8 })); m.castShadow = false; m.userData.noInk = true; return m;
+  geo.setAttribute("color", new THREE.BufferAttribute(C, 3)); const m = mesh(geo, toon({ cobble, color: typeof color === "string" ? color : "#ffffff", coat, coatK, vertexColors: true, relief: 0.8 })); m.castShadow = false; m.userData.noInk = true; return m;
 };
 const SAND = "#f3dcae", CORAL = "#fbeed2";
 /** the raw rgb of a colour for the vertices of a ground */

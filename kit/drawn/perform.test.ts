@@ -8,6 +8,9 @@ import { solvePose } from "../character/skeleton";
 import * as THREE from "three";
 import { line, lips, lipsOf, spread, stress } from "./speech";
 
+import { STYLE } from "../toon/look";
+
+STYLE.toy = process.env.TOY === "1"; // both looks: npm run test:perform runs this twice
 let fails = 0;
 const test = (name: string, ok: boolean, info = "") => {
   if (!ok) fails++;
@@ -220,5 +223,10 @@ const CAM: V3 = [0, 1.1, 3],
       }
     }
   test("whoever sits, sits: thighs on the seat, knees past its edge, feet over the floor", !bad.length, bad.slice(0, 3).join("; "));
+}
+if (STYLE.toy) { // the small life, measured on the divers reference: 2.4 changes of the face a second with the blinks, no head that stands still, no jump
+  let n = 0, dy = 0, still = 0; const Z: Script = { seed: 4, keys: [{ t: 0, at: [0, 0], face: { eyes: "lid", mouth: "smile" } }] }, F = Array.from({ length: 900 }, (_, i) => perform(Z, i / 30)), eye = (p: Pose3) => p.face.eyes + p.face.mouth + (p.face.brows?.lift ?? 0) + ((p.face.blink ?? 0) > 0.5 ? "shut" : "");
+  let last = -9; for (let i = 1; i < 900; i++) { const h = (p: Pose3) => [p.hips[0] + p.head!.dx!, p.hips[1] + p.head!.dy!, p.head!.tilt!]; const a = h(F[i]), b = h(F[i - 1]), d = Math.hypot(a[0] - b[0], a[1] - b[1], 0.5 * (a[2] - b[2])); dy = Math.max(dy, d); still += Number(d < 0.0004); if (eye(F[i]) !== eye(F[i - 1])) { if (i - last > 5) n++; last = i; } }
+  test("the face lives: 1.6 to 3 changes a second", n / 30 > 1.6 && n / 30 < 3, (n / 30).toFixed(2)); test("the head is hardly ever still, and never jumps", still < 120 && dy < 0.05, `still ${still} of 900 frames, largest step ${dy.toFixed(3)} D`);
 }
 process.exit(fails ? 1 : 0);

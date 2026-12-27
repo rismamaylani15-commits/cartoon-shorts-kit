@@ -6,7 +6,7 @@ import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { inkOutline, INK } from "../ink";
-import { look, rgb } from "./look";
+import { STYLE, look, rgb } from "./look";
 
 const edgeCache = new WeakMap<THREE.BufferGeometry, LineSegmentsGeometry | null>();
 const edgeMats: { m: LineMaterial; px: number }[] = [];
@@ -21,6 +21,7 @@ const edges = (g: THREE.BufferGeometry, angle: number) => {
 };
 
 export const inkAll = (root: THREE.Object3D, o: { px?: number; line?: number; angle?: number; edges?: boolean } = {}) => {
+  if (STYLE.toy) return; // the model world has no drawn lines, only its people
   const px = o.px ?? 2.6,
     line = o.line ?? px,
     list: THREE.Mesh[] = [];

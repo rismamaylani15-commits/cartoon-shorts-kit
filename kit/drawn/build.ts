@@ -4,11 +4,12 @@
 //   const g = buildDrawn(pose, NAVY, { cam: camInD, k: pixelsPerD });
 import * as THREE from "three";
 import { DIM, solvePose, type Face, type Pose3, type V3 } from "../character/skeleton";
-import { ENV_GLSL, LOOK_GLSL, U, hex, look, mixHex, rgb } from "../toon/look";
+import { ENV_GLSL, LOOK_GLSL, STYLE, U, hex, look, mixHex, rgb } from "../toon/look";
 import { drawBody, type BodyPlan } from "./body";
 import { drawFeatures, type FaceWear } from "./face";
 import { drawHat, hatBack, hatDrop, type Hat } from "./hats";
 import { FACE, HEAD, edgeAt, headPath } from "./head";
+import { HAIR, drawHair } from "./hair";
 import { LINE, type Ctx, type P2 } from "./pen";
 
 /** proportions measured on the reference: body 0.92 D under the chin, legs 1.2 D, arms 0.95 D */
@@ -67,12 +68,14 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
  *  0.09 D of fade), measured on ten heads of the reference in day, street, night and dusk light. The light part is a smaller copy of the
  *  face's own edge moved up and left, so the crescent follows full cheeks; it stays on the right of the picture when the head tilts. */
 const CRESCENT = { move: [-0.057, -0.058] as P2, inset: 0.0165, soft: 0.047, color: "#e8e2f1" };
+/** an open mouth pushes the chin down, and the beard with it */
+const CHIN = (f: Face) => (f.mouth === "talk" ? 0.4 * (f.talk?.h ?? 0) : f.mouth === "laugh" ? 0.045 * clamp(f.mouthOpen ?? 0.8) : f.mouth === "o" ? 0.02 : 0);
 const paintHead = (x: Ctx, pose: Pose3, st: DrawnStyle, rel: number, tilt: number, rim?: string, light?: P2) => {
   const s = Math.sin(rel),
     c = Math.cos(rel),
     skin = st.skin ?? "#fcf7f3",
     front = ss(-0.45, -0.05, c);
-  st.hats.forEach((h) => hatBack(x, h, s));
+  st.hats.forEach((h) => hatBack(x, h, s, { swing: pose.head?.hair?.[0] ?? 0, up: pose.head?.hair?.[1] ?? 0 }));
   x.fillStyle = LINE;
   x.beginPath();
   headPath(x, HEAD, 0, [0, 0], pose.face.cheeks);
@@ -131,13 +134,23 @@ const paintHead = (x: Ctx, pose: Pose3, st: DrawnStyle, rel: number, tilt: numbe
       skin,
     );
     x.restore();
+    const bd = st.wear?.beard;
+    if (bd && (STYLE.toy || typeof bd !== "string")) { x.save(); x.globalAlpha = front; drawHair(x, typeof bd === "string" ? "jaw" : bd.style, typeof bd === "string" ? bd : bd.color, s, { swing: pose.head?.hair?.[0] ?? 0, up: pose.head?.hair?.[1] ?? 0, dx: 0.2 * clamp(s * 1.15, -1, 1), low: hatDrop(st.hats) * 0.5 + CHIN(pose.face) }, "beard"); x.restore(); }
   }
   const hy = pose.head?.hatY ?? 0,
     ht = pose.head?.hatTilt ?? 0;
   x.save();
   x.translate(0, -hy);
   x.rotate(ht);
-  st.hats.forEach((h) => drawHat(x, h, s));
+  const [hs, up] = pose.head?.hair ?? [0, 0];
+  st.hats.forEach((h) => {
+    if (h.t !== "hair" || h.style in HAIR || (!hs && !up)) return drawHat(x, h, s, { swing: hs, up });
+    x.save();
+    x.transform(1, 0, hs, 1, 0.2 * hs, 0); // leans over the brow: the tips move most
+    x.transform(1, 0, 0, 1 + 0.1 * up, 0, 0.02 * up);
+    drawHat(x, h, s, { swing: hs, up });
+    x.restore();
+  });
   x.restore();
   if (front > 0.01 && pose.face.cigar) {
     const l = pose.face.cigar.side ?? 1;
@@ -272,6 +285,7 @@ export const buildDrawn = (pose: Pose3, st: DrawnStyle, env: DrawnEnv): THREE.Gr
     me.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(R, Uc, F));
     me.scale.set(size, size, 1);
     me.renderOrder = order;
+    me.layers.enable(4); // CARD_LAYER (toy.ts)
     trash.push(tex, m);
     group.add(me);
     return me;
@@ -287,7 +301,7 @@ export const buildDrawn = (pose: Pose3, st: DrawnStyle, env: DrawnEnv): THREE.Gr
     return { p: to2(a.p, mid), n: [-d[1] / h, d[0] / h] as P2 };
   };
   card(mid, pose.fat ? 2.3 : 1.9, 0, 0.35, false, (x) =>
-    drawBody(x, st.body, spine, Math.sin(bodyRel), M.chin + 0.1, look.character.rim, pose.fat, pose.loot),
+    drawBody(x, st.body, spine, Math.sin(bodyRel), M.chin + 0.1, look.character.rim, pose.fat, pose.loot, pose.head?.hair?.[0]),
   );
 
   // --- head, on top of the neck
@@ -357,7 +371,7 @@ export const buildDrawn = (pose: Pose3, st: DrawnStyle, env: DrawnEnv): THREE.Gr
     f.castShadow = true;
     trash.push(f.material as THREE.Material);
     group.add(f);
-    if (ka < 0.5) {
+    if (ka < 0.5 && !STYLE.toy) {
       const d = new THREE.Mesh(
         BALL,
         new THREE.MeshBasicMaterial({ color: new THREE.Color(look.character.rim ? "#a8653a" : "#8d7a72"), toneMapped: false }),

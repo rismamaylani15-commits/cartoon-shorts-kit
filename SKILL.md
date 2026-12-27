@@ -16,17 +16,18 @@ If something fails, show the failing line and the number; never invent a fix you
 ## Two looks: pick one before anything else
 - **Toon look (the default for a new short)**: a painted 3D world with brown ink, clean flat colour and soft contact shade; round-headed drawn
   characters; movement from key poses with real weight. Matches the reference videos (pirate cannonballs, prison tunnel, mirror and horse race).
-  **Read `references/toon_look.md`** and copy `examples/cannonballs/` (ship, hold, beach), `examples/cell_and_field/` (prison cell, open land), `examples/town/` (village and town, vehicles, animals) or `examples/acting/` (close acting: stuffing
+  **Read `references/toon_look.md`** and copy `shorts/kapal_raja/` (a whole short with every default: sets, cues, shakes, spoken lines, checks); smaller ones: `examples/cannonballs/` (ship, hold, beach), `examples/cell_and_field/` (prison cell, open land), `examples/town/` (village and town, vehicles, animals) or `examples/acting/` (close acting: stuffing
   money into a shirt, eating, drinking, talking). It replaces steps 3, 4 and 5 below; script, voice, camera, sound and
   delivery stay the same.
 - **PBR look (the older one)**: scanned materials and HDRI skies, `examples/pirate_ship/` and `shorts/toraja/`. Use it when the user asks for it or
   continues a short made with it. Steps 3, 4 and 5 below describe this one. Do not mix the two in one short.
 
-**Defaults of the toon look, in every new short:** Material Maker covers only ground, sand, walls, concrete, asphalt, dirt roads, stone and wood; every animal is a realistic one from
-procedural-animals (real fur and eyes: `realAnimal`), every village, town and city, grass, vehicles, ships and heavy machines from threejs-worldgen (vehicles and ships: clean paint, no Material Maker coat), natural shape and movement come from FastNoiseLite; the light is an HDRI of a real place, named by every look and loaded by `toonFilm`, everything that glows is a lamp and the shadows fall away from it (`references/toon_look.md`, "DEFAULTS").
+**Defaults of the toon look, in every new short:** every surface wears a paint made with **tsl-textures** (ground, walls, roads, stone, wood, bark, leaves, tiles, metal, cloth, glass, water, smoke and fire); every animal is a realistic one from
+procedural-animals (real fur and eyes: `realAnimal`), every village, town and city, grass, vehicles, ships and heavy machines from threejs-worldgen (with the paint and metal coat), natural shape and movement come from FastNoiseLite; the world is lit like a painted model without ink on it (`look: "toy"`, on by itself), the people keep their ink; the light is an HDRI of a real place, named by every look and loaded by `toonFilm`, everything that glows is a lamp and the shadows fall away from it (`references/toon_look.md`, "DEFAULTS").
 
-**The camera is ONE FLYING TAKE by default, in both looks**: no hard cut. The camera flies into an opening of a story object (a breach, a window, the mouth of a furnace, a hole in the
-floor) and the next place is already alive inside it. A cut is an exception that needs a reason from the story (step 6).
+**The camera is ONE FLYING TAKE by default, in both looks**: no hard cut. In the toon look the camera whips to the side to change place: the picture is one smear for
+a few frames and the next place is there. **A scene change never opens a hole, a ring or a window on another place** (the user). Between its moves the camera is calm; it shakes only when something in the picture
+is shaken, and it pushes in on the face of the one who speaks (step 6).
 
 **In both: no world may be cut off.** The set closes on every side the camera can see (`references/toon_look.md`, section 3), and in the toon look
 `npm run holes -- <entry> <composition>` must say PASS before the full render.
@@ -72,22 +73,22 @@ Between stops, decide with the references and keep going.
 | `references/camera_and_cuts.md` | lens, movement, hook, transitions, loop |
 | `references/sound_and_subtitles.md` | voice, word timings, sound, subtitles, languages, delivery |
 | `references/known_errors.md` | symptom → cause → fix |
-| `kit/toon/` | the toon world: `look.ts` (times of day, painted materials, lamps), `hdri.ts` (soft light and reflections of a real place from a Poly Haven HDRI, a default; `npm run hdri`, `npm run test:hdri`), `lamps.ts` (all that glows gives light, glints, a soft glow and shadows that follow it), `tex.ts` (painted textures), `ink.ts`, `ao.ts` (contact shade), `world.ts` (sky, sea, rocks, plants), `models.ts` (loads the Sculta things of `public/props`), `plants.ts` (loads the ProcThreeTree plants of `public/plants`), `props.ts` (ship, fort, things for a hand), `places.ts` (prison and farmland), `fx.ts` (blast, smoke, splinters, steam), `player.ts` (plays a list of shots as one flying take, `npm run test:take`), `ToonFilm.tsx` (Remotion component: React Three Fiber through `<ThreeCanvas>`, and captions) |
-| `kit/drawn/` | the toon characters: `cast.ts` (people as data), `perform.ts` (key poses to realistic movement, `npm run test:perform`), `speech.ts` (a talking mouth letter by letter), `actions.ts` (stuff things into the shirt, eat, drink, with everything that belongs to it), `stage.ts`, `build.ts`, `head.ts` and `body.ts` (the measured shapes, `npm run test:shape`), `face.ts`, `hats.ts` |
+| `kit/toon/` | the toon world: `look.ts` (times of day, painted materials, lamps), `hdri.ts` (soft light and reflections of a real place from a Poly Haven HDRI, a default; `npm run hdri`, `npm run test:hdri`), `lamps.ts` (all that glows gives light, glints, a soft glow and shadows that follow it), `tex.ts` (painted textures), `ink.ts`, `ao.ts` (contact shade), `world.ts` (sky, sea, rocks, plants), `models.ts` (loads the Sculta things of `public/props`), `plants.ts` (loads the ProcThreeTree plants of `public/plants`), `props.ts` (ship, fort, things for a hand), `places.ts` (prison and farmland), `fx.ts` (blast, smoke, splinters, steam), `player.ts` (plays a list of shots as one flying take: whips, push-ins on the speaker, shakes; `npm run test:take`), `toy.ts` (the default look: the world lit like painted models, no ink on it, modelled clouds, a smear on fast moves), `quake.ts` (shakes and their rattle from the sound cues), `litter.ts` (scraps, tufts and puddles on a pavement), `ToonFilm.tsx` (Remotion component: React Three Fiber through `<ThreeCanvas>`, and captions) |
+| `kit/drawn/` | the toon characters: `cast.ts` (people as data), `perform.ts` (key poses to realistic movement, `npm run test:perform`), `speech.ts` (a talking mouth letter by letter), `actions.ts` (stuff things into the shirt, eat, drink, with everything that belongs to it), `stage.ts`, `build.ts`, `head.ts` and `body.ts` (the measured shapes, `npm run test:shape`), `face.ts`, `hats.ts`, `hair.ts` and `detail.ts` (hair, hems, stitches and folds of the toy look) |
 | `kit/character/` | the PBR look's character system (`build.ts`, `skeleton.ts`, `motion.ts`, `paint.ts`, `hats.ts`, `props3.ts`, `debug.ts`, `expressions.ts`) |
 | `kit/headball/` | the bouncy head: the head springs like a ball on steps, syllables, blinks and turns (`headball.ts`, tests in `headball.test.ts`) |
 | `docs/HYBRID_ENGINE.md` | audit, architecture and status of the hybrid engine work (what is done, what is only planned) |
 | `kit/` | set toolkit: `light.ts`, `sea.ts`, `ink.ts`, `painted_wood.ts`, `materials.ts`, `builder.ts`, `rope.ts`, `cloth.ts` |
 | `kit/camera/moves.ts` | camera stations: rest with a creep, FLY (S-curve) and land on the beat, orbit, impact kick; `pathAt()` one take: a smooth path through every station, no cut; `swoop()` the quick rhythm of the toon look (default), `dash()` the older one; `cameraStats()` measures flying %, flights, first flight, cuts/min (`npm run test:camera`). `tools/camera_ref/measure.py` measures the same on a reference video |
 | `kit/face/` | rigged face (optional): continuous controls for each eye, lid, brow, cheek, jaw and lip; 12 blended expressions; blinks, saccades and gaze; viseme lip sync; reactions to head turns and body events; MediaPipe retarget (`npm run test:face`, test scene `examples/face_test`) |
-| `kit/toon/terrain.ts`, `kit/toon/animals.ts` | **defaults of the toon look**: ground and rock (FastNoiseLite shape, Material Maker skin); painted animals (`npm run animals`), only when asked for |
+| `kit/toon/terrain.ts`, `kit/toon/animals.ts` | **defaults of the toon look**: ground and rock (FastNoiseLite shape, painted skin); painted animals (`npm run animals`), only when asked for |
 | `kit/toon/real_animals.ts` | **default animals of the toon look**: procedural-animals with real fur, wet nose and real eyes (`loadReal`, `realAnimal`; `npm run animals:real`, `npm run test:animals:real`) |
 | `kit/toon/city.ts`, `tools/city/` | villages, towns and cities from threejs-worldgen (Apache-2.0; `npm run city` writes `public/city/*.glb`, `npm run test:city`): `loadCity`, `city(name)`, `t.street()` |
 | `kit/toon/grass.ts` | lawns, meadows and tufts of real blades in the wind: the grass of threejs-worldgen in the toon shader, with small flowers in groups as in the reference (`npm run test:grass`): `lawn`, `meadow`, `grass`, `blooms`, `flowers` |
 | `tools/vehicles/` | vehicles, ships and heavy machines from threejs-worldgen (Apache-2.0; `npm run vehicles` writes `public/vehicles/*.glb`, `npm run test:vehicles`); `loadVehicles`, `drive` in `kit/toon/models.ts` |
 | `kit/noise.ts` | FastNoiseLite helpers (`noise`, `tileable`, `wobble`, `roughen`, `paintPixels`): textures, terrain, living motion; deterministic (`npm run test:noise`) |
 | `tools/trees/` | trees and shrubs from ProcThreeTree (recipes by species) exported as GLB into `public/trees/` (`npm run trees`), loaded with `GLTFLoader` |
-| `tools/materials/` | the painted materials and the coats of the toon look (only ground, sand, walls, concrete, asphalt, dirt roads, stone and wood), made with **Material Maker** (`graphs.py` writes the node graphs, `npm run materials` exports them to `public/mat/`) |
+| `tools/materials/` | the painted materials and the coats of the toon look, made with **tsl-textures** (MIT): `tsl.page.js` holds the node graphs, `tsl.json` the colours and sizes, `npm run materials [name]` bakes paint and normal map into `public/mat/`, without a graphics card |
 | `tools/props/` | the things of the toon look, modelled in **Sculta** (`*.sculta`, `npm run props` writes `public/props/*.glb`; the name of a material picks its paint, its coat (wood, earth, stone, cement, wall) or a plain colour) |
 | `tools/plants/` | the plants of the toon look, grown with **ProcThreeTree** (`npm run plants` writes `public/plants/*.glb`) |
 | `tools/animals/` | animals from procedural-animals (fork: `rismamaylani15-commits/threejs-procedural-animals`, MIT): `bake.mjs` bakes individuals with `variant` and `overrides` into `.animal` files (e.g. the Toraja water buffalo = an Angus cow, greyed, wide horns); the film rebuilds them per frame (see `Buffalo` in `shorts/toraja/Toraja.tsx`) |
@@ -126,10 +127,10 @@ Between stops, decide with the references and keep going.
 - `python audio/voice_prep.py take.mp3 --out voice_en.wav --lang en --text script.txt` gives the clean voice and `words.json`. The word times are the clock of everything: beats, mouths, sound effects, subtitles.
 
 ### Step 2. Production sheet → `references/production_sheet.md`
-- One row per sentence: what the character does (one complete action), a face to camera in every beat, something happening every second, the camera move, and the opening the camera flies through into the next place.
+- One row per sentence: what the character does (one complete action), a face to camera in every beat, something happening every second, the camera move, and the word on which the place changes.
 
 ### Step 3. The set, with an approved still (PBR look) → `references/look_and_light.md`
-- Real materials: scanned CC0 PBR sets from Poly Haven through `pbrSet` (add them to `scripts/fetch_assets.mjs`); desaturate a scan in the shader when its colour is wrong (see `scanned` in `shorts/toraja/world.ts`). Material Maker also runs without a graphics card: see the top of `tools/materials/build.mjs`.
+- Real materials: scanned CC0 PBR sets from Poly Haven through `pbrSet` (add them to `scripts/fetch_assets.mjs`); desaturate a scan in the shader when its colour is wrong (see `scanned` in `shorts/toraja/world.ts`).
 - Buildings and props with a clear shape: model them in Sculta (`npx sculta-3d@0.4.7 eval --scene --pivot base -o public/<short>/x.glb x.sculta`, UV `unwrap()`, named materials the scene replaces), as `shorts/toraja/assets/tongkonan.sculta`.
 - Far hills: one FastNoiseLite ring (ridged, domain-warped) rising out of the valley floor, not separate balls; sink the valley mesh under it so it never pokes through (`mountainGeo` in `shorts/toraja/world.ts`). Grass: ProcThreeTree grass cards (e.g. Cogon Grass) as instances, knee-high, never on the acting grounds.
 - Write the set's level spec first: every part with its detail, materials, lights and living elements. Then build it complete, once. Never build a basic version to improve later.
@@ -165,15 +166,19 @@ Between stops, decide with the references and keep going.
 - The big gag: silence, charge, hit, a wave, and the world reacting. The hero faces the camera; the people it hits are framed at their own height.
 
 ### Step 6. Camera → `references/camera_and_cuts.md`
-- **ONE FLYING TAKE is the default.** The whole short is one take: the camera travels from face to face inside a place, and flies through an opening into the next place. No hard cut.
-  - Toon look: give a shot its `gate: { at, face, near, fly }` (the opening, in metres) and name the mesh that opens in `build` (`g.userData.gate = mesh`); `toonFilm` does the rest: the
-    flight, the next place alive inside the opening, the landing. A shot without a gate dissolves on the motion. `cut: true` is a hard cut. `npm run test:take` measures it: 0 cuts, and the
-    camera as quick as the references (picture speed 11 to 26 px per frame on average, over 16 px in at least 20 % of the frames), never faster than 130 px per frame.
+- **ONE FLYING TAKE is the default.** The whole short is one take: the camera travels from face to face inside a place and goes on to the next place without a hard cut.
+  - Toon look, change of place: nothing to write, `toonFilm` **whips** the camera to the side for 0.5 s at the end of a shot and lets it run out for 0.5 s in the next one, smeared for 5 frames on each side of the change
+    (`whip: 1` = to the left, `-1` = to the right, by turns when left out). Never give a new short a `gate` (the old flight through an opening): it stays only for the shorts finished with it. `cut: true` is a hard cut.
+    Put the whoosh 0.4 s before the change of place. `npm run test:take` measures it: 0 cuts, 0 holes, the camera as quick as the references (11 to 26 px per frame on average, over 16 px in at least 20 % of the
+    frames), never faster than 150 px per frame.
+  - Toon look, **the one who speaks**: on by itself. An actor with `words` in its script has a line, and the camera pushes in until the head fills 27 % of the height, clear of the
+    captions, and goes back after the last word. Nothing may cover that face while it speaks. So give `words` only to the people who say something, not to a listener. `talks: [{ who, a, b }]` on a shot sets it by hand (`TALKS` in `shorts/kapal_raja/film.ts`), `talks: []` = nobody.
+  - Toon look, **shakes only on jolts**: `shakes: jolts(cues, [seconds])` of `toonFilm` (`kit/toon/quake.ts`) shakes at the moments when something in the picture is hit, falls or breaks (`JOLTS` in `shorts/kapal_raja/cues.ts`), and
+    `rattle()` gives each its sound. No shake for a word, a bell or a cross face. No swaying in between.
   - Toon look, rhythm: **one clear move per phrase, then a rest**, measured on the pirate reference: 22 to 26 moves per minute of 0.6 to 1.2 s, a run-out of about 1 s after each that never stands still, one
     move in four a long flight of 1.2 to 3 s. A station every 2 to 2.8 s on a face or a thing that is large in the picture. The player **swoops** by default: off in 8 frames, there on
     the second of the station, then a long run-out. `via: true` on a station bends a flight without a stop; `swoop: false` on a shot = the older dash and drift. More and shorter moves read as twitching, a slow camera is a fault.
   - PBR look: put every station in one list and use `pathAt()`; `flyInto()` and `flyOut()` (`kit/camera/moves.ts`) make the flights.
-  - Choose each opening from the story: the hole the ball made, the furnace the ball goes into, the tunnel that was dug. Never a random door.
 - The camera is also a pure function of the frame (`shipCam` in `layout.ts`). On a moving object, define it in that object's local space.
 - A cut only when the story needs a jolt, and never more than 2 in a short. Moving in almost every frame. PBR look: slow pushes towards a face; toon look: one quick move per phrase with a rest after it.
 - Fisheye only on purpose (vertical field ≤ 112°); roll ≤ 18°.
