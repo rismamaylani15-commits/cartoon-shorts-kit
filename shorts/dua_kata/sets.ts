@@ -31,7 +31,7 @@ export const GELAP: Look = { ...MERAH, hdriK: 0.3, lit: "#a3607a", shade: "#3320
 export const KOTA_MERAH: Look = { ...MERAH, fogD: [50, 620], fog: "#8a3a48" };
 export const SENJA: Look = { ...DUSK, sun: [-0.6, 0.42, 0.5], lit: "#cf98a4", fogD: [40, 520], sunShadow: 0.25 };
 export const BADAI: Look = { ...NIGHT, hdriK: 0.5, sun: [-0.4, 0.8, 0.5], lit: "#6f78b8", shade: "#262a62", cast: "#343a78", fogD: [6, 46], fog: "#2a2e62", sunShadow: 0 };
-export const PAGI: Look = { ...DAY, hdriK: 0.75, sun: [-0.62, 0.46, 0.6], lit: "#efe0d2", shade: "#7d7a90", cast: "#8f8a9c", sky: [[0, "#e9d9cc"], [0.1, "#cfc6c8"], [0.3, "#a9a8b6"], [1, "#7f869c"]], fog: "#c9c1c0", fogD: [9, 70], cloud: { top: "#e2dcda", low: "#9a98a8" } };
+export const PAGI: Look = { ...DAY, hdriK: 0.75, sun: [-0.62, 0.46, 0.6], lit: "#d6ccca", shade: "#777690", cast: "#84829a", sky: [[0, "#e9d9cc"], [0.1, "#cfc6c8"], [0.3, "#a9a8b6"], [1, "#7f869c"]], fog: "#c9c1c0", fogD: [9, 70], cloud: { top: "#e2dcda", low: "#9a98a8" } };
 export const MALAM: Look = { ...NIGHT, hdri: "dikhololo_night", hdriK: 0.6, sun: [-0.46, 0.66, 0.58], lit: "#6d78c0", shade: "#1f2a68", cast: "#2c3778", fogD: [14, 110], fog: "#1f2860", sunShadow: 0 };
 export const LAMPION: Look = { ...NIGHT, hdri: "dikhololo_night", hdriK: 0.8, sun: [-0.46, 0.66, 0.58], lit: "#a694c8", shade: "#40357c", cast: "#4c4088", fogD: [24, 170], fog: "#3a3578", sunShadow: 0 };
 export const DALAM: Look = { ...NIGHT, hdriK: 0.4, sun: [-0.4, 0.8, 0.5], lit: "#6f6aa6", shade: "#26245c", cast: "#36326e", fogD: [9, 40], sunShadow: 0 };
@@ -51,7 +51,7 @@ export const TROTOAR = 2.5, SEBERANG = 9.6, DEPAN = 12.2, JALAN = -0.13, LEBAR =
 const N = 12;
 /** the candles begin here, near the camera, and go down the street to −X */
 export const LILIN_X = 7.6;
-type Hari = { naik?: number; tulis?: number; pudar?: number; hangus?: boolean; bakar?: number; jendela?: number; lampion?: number; gantung?: boolean; lilin?: number; abu?: number; bara?: number; basah?: number; hujan?: number; langit?: "asap" | "tenang"; pasar?: boolean };
+type Hari = { naik?: number; tulis?: number; pudar?: number; hangus?: boolean; bakar?: number; jendela?: number; lampion?: number; gantung?: boolean; lilin?: number; abu?: number; bara?: number; basah?: number; hujan?: number; mata?: V3; langit?: "asap" | "tenang"; pasar?: boolean };
 export const LAMPU: V3[] = (() => { const L: V3[] = []; for (let k = 0; k < 7; k++) for (let i = 0; i < 6; i++) { const u = (i + 0.5) / 6, x = -13.5 + 4.4 * k; L.push([x + 0.5 * Math.sin(k * 2.3), 4.35 - 0.75 * Math.sin(PI * u), mix(0.2, DEPAN - 0.2, u)]); } return L.sort((a, b) => a[0] - b[0] || a[2] - b[2]); })();
 export const jalan = () => {
   const g = new THREE.Group(), r = rng(8); g.add(skyDome()); const awan = new THREE.Group(); clouds(awan, [[-120, 84, -260, 130, 1], [90, 96, -300, 150, 2], [240, 80, -160, 120, 4], [-260, 90, 60, 150, 5], [60, 92, 300, 160, 3], [-90, 86, 280, 130, 2]]); g.add(awan);
@@ -70,7 +70,7 @@ export const jalan = () => {
   hangus.add(all("dua_hangus_a", [at([-LEBAR, 0, 0]), at([2 * LEBAR, 0, 0])], 2), all("dua_hangus_b", [at([LEBAR, 0, 0]), at([-2 * LEBAR, 0, 0])], 2)); for (const [x, z, a] of [[-4.1, 1.5, 0.3], [4.6, 1.3, 2.6], [-7.6, 1.6, 1.2], [8.8, 1.5, 0.2]] as const) hangus.add(put(benda("puing", 1, M), [x, 0, z], a), contact(x, z, 1.3, 0.02, 0.4, 0.8));
   g.add(jauh, utuh, hangus);
   // his own shop: the counter in the opening, the sign, the door
-  const toko = put(benda("ruko_a", 1, M), [0, 0, 0]), papan = put(benda("papan", 1, M), [0, 3.05, 0.09]), P = pintu(); g.add(toko, papan, P);
+  const toko = put(benda("ruko_a", 1, M), [0, 0, 0]), papan = put(benda("papan", 1, M), [0, 3.05, 0.2]), P = pintu(); g.add(toko, papan, P);
   const isi = new THREE.Group(); isi.add(put(model("koin_shelf", M), [0, 0, -0.82])); for (const [x, z, a] of [[-1.15, -0.45, 0.2], [1.12, -0.5, -0.3], [-0.72, -0.62, 0.1]] as const) isi.add(put(benda("karung", 0.9, M), [x, 0, z], a)); g.add(isi);
   // windows with light behind: the panes of the houses, the nearest first
   const J: { p: V3; ry: number }[] = []; for (const q of L) { const e = new THREE.Vector3(), o = new THREE.Quaternion(), s = new THREE.Vector3(); q.m.decompose(e, o, s); const a = 2 * Math.atan2(o.y, o.w); for (const x of q.k === 1 ? [-0.95, 0.95] : [-1.25, 0, 1.25]) for (const y of [3.75, 5.95]) if (r() < 0.5) J.push({ p: new THREE.Vector3(x, y * s.y, -0.12).applyAxisAngle(new THREE.Vector3(0, 1, 0), a).add(e).toArray() as V3, ry: a }); } J.sort((a, b) => Math.hypot(a.p[0], a.p[2] - 6) - Math.hypot(b.p[0], b.p[2] - 6));
@@ -85,7 +85,7 @@ export const jalan = () => {
   const lil = lautLilin(-36, LILIN_X, TROTOAR + 0.35, SEBERANG - 0.35, JALAN, () => true); g.add(lil); g.userData.lilin = lil.banyak;
   g.userData.at = (t: number, q: Hari = {}): Glow[] => {
     P.at(q.naik ?? 0, q.tulis ?? 0, q.pudar ?? 0); P.visible = (q.naik ?? 0) < 2.18; isi.visible = (q.naik ?? 0) > 0.02; utuh.visible = !q.hangus; hangus.visible = !!q.hangus; awan.visible = q.langit !== "asap"; sampah.visible = q.langit === "asap";
-    air.at(t, q.basah ?? 0, q.hujan ?? 0); tetes.at(t, q.hujan ?? 0);
+    air.at(t, q.basah ?? 0, q.hujan ?? 0); tetes.at(t, q.hujan ?? 0, q.mata);
     A.forEach((m) => m.at(t, q.langit === "asap" ? 1 : 0)); const b = q.bakar ?? 0; API.forEach(({ m, q: h }, i) => { m.at(t, b); m.visible = h.visible = b > 0.02; h.scale.setScalar(Math.max(0.01, b * (1 + 0.08 * Math.sin(8 * t + i)))); });
     debu.at(t, q.abu ?? 0); bara.at(t, q.bara ?? 0); kaca.count = Math.round(J.length * (q.jendela ?? 0)); kaca.visible = kaca.count > 0;
     lam.visible = tali.visible = !!q.gantung; if (q.gantung) lam.at(t, q.lampion ?? 0); lil.visible = q.lilin !== undefined; if (q.lilin !== undefined) lil.at(t, q.lilin);
