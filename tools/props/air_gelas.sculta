@@ -1,0 +1,5 @@
+# A drinking glass, 0.17 m tall, 0.055 m radius at the rim, its foot at z 0: "glass" (see-through) and "water" inside up to z 0.13
+glass = revolve([(0, 0), (0.042, 0), (0.045, 0.006), (0.055, 0.168), (0.053, 0.171), (0.05, 0.168), (0.041, 0.016), (0, 0.014)], segs=48) | mat("glass", color=(0.8, 0.93, 0.98), roughness=0.1)
+rim = tube([(0.0525 * cos(2 * pi * j / 40), 0.0525 * sin(2 * pi * j / 40), 0.169) for j in range(41)], r=0.0022) | mat("rim_white", color=(0.97, 0.99, 1.0))
+foot = tube([(0.0425 * cos(2 * pi * j / 40), 0.0425 * sin(2 * pi * j / 40), 0.006) for j in range(41)], r=0.0025) | mat("rim_white", color=(0.97, 0.99, 1.0))
+water = revolve([(0, 0.016), (0.04, 0.016), (0.0475, 0.13), (0, 0.13)], segs=40) | mat("water", color=(0.4, 0.75, 0.92), roughness=0.1)

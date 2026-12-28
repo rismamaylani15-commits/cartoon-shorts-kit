@@ -1,0 +1,2 @@
+# A plate of dry mud from the middle of air_kerak, its own middle on the origin (its place: 0.170, 0.121)
+plate = extrude2d([(-0.1024, -0.0892), (0.0628, -0.1461), (0.1344, 0.1077), (0.0110, 0.2078), (-0.1222, -0.0314)], 0.005, 0.042) | mat("clay_soil", color=(0.83, 0.62, 0.42))

@@ -1,0 +1,4 @@
+# The old water pipe, 34 m along X, radius 0.42 m, its axis on the origin, cut open to the front (-Y); a gap 0.2 m wide in its top at x 0 (air_tutup closes it), flanges with bolts every 4 m
+shell = cyl(0.42, 34, segs=48, axis=x) | cut(cyl(0.345, 36, segs=48, axis=x)) | cut(box(36, 2, 2, at=(0, -1.02, 0))) | cut(box(0.2, 1, 0.5, at=(0, 0.3, 0.42))) | mat("pipe_rust_metal", color=(0.72, 0.43, 0.28))
+flange = cyl(0.495, 0.13, segs=48, axis=x, at=[(-14 + 4 * i, 0, 0) for i in range(8)]) | cut(cyl(0.39, 36, segs=48, axis=x)) | cut(box(36, 2, 2, at=(0, -1.03, 0))) | mat("flange_rust_metal", color=(0.52, 0.3, 0.22))
+spots = sphere(1, segs=18, rings=10) | scale(0.17, 0.012, 0.07) | move(0, 0, 0) | rot(0, 0, 0) | move(1.5, 0.335, 0.06) | mat("rust_metal", color=(0.85, 0.47, 0.2))

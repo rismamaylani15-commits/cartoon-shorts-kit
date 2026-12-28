@@ -1,0 +1,4 @@
+# A valve box in the ground: a frame of cement 0.74 m wide, 0.12 m high, dark inside with a brass spindle; its lid is air_tutupkotak
+frame = box(0.74, 0.74, 0.12, z0=0) | cut(box(0.5, 0.5, 1)) | mat("cement", color=(0.78, 0.76, 0.73))
+hole = box(0.52, 0.52, 0.02, z0=0.01) | mat("dark", color=(0.1, 0.08, 0.1))
+spindle = cyl(0.05, 0.09, segs=20, z0=0.02) | mat("brass", color=(0.9, 0.7, 0.3), metallic=1)
