@@ -26,7 +26,7 @@ const bias = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 
 export const wet = (geo: THREE.BufferGeometry, y = 0) => {
   const uM = new THREE.Matrix4(), mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: V, fragmentShader: F, uniforms: { uR: { value: null as THREE.Texture | null }, uM: { value: uM }, uT: { value: 0 }, uK: { value: 0 }, uRain: { value: 0 }, uP: { value: 0 } } }), m = new THREE.Mesh(geo.rotateX(-Math.PI / 2), mat), cam = new THREE.PerspectiveCamera(), size = new THREE.Vector2(), plane = new THREE.Plane(), P = new THREE.Vector4(), q = new THREE.Vector4(), dir = new THREE.Vector3(), up = new THREE.Vector3();
   let rt: THREE.WebGLRenderTarget | undefined, busy = false;
-  m.position.y = y; m.castShadow = false; m.renderOrder = 2; m.userData.noInk = m.userData.noAO = true; m.frustumCulled = false;
+  m.position.y = y; m.castShadow = false; m.renderOrder = 2; m.userData.noInk = m.userData.noAO = true;
   m.onBeforeRender = (gl, scene, c0) => {
     const c = c0 as THREE.PerspectiveCamera; if (busy || scene.overrideMaterial || !c.layers.test(m.layers) || !c.isPerspectiveCamera) return;
     gl.getDrawingBufferSize(size); const w = Math.ceil(size.x / 2), h = Math.ceil(size.y / 2); if (!rt || rt.width !== w || rt.height !== h) { rt?.dispose(); rt = new THREE.WebGLRenderTarget(w, h, { samples: 2 }); mat.uniforms.uR.value = rt.texture; }
@@ -36,7 +36,8 @@ export const wet = (geo: THREE.BufferGeometry, y = 0) => {
     // nothing below the ground may stand before it: the near plane is the ground itself (Lengyel)
     plane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, Y + 0.004, 0)).applyMatrix4(cam.matrixWorldInverse); P.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant); const E = cam.projectionMatrix.elements; q.set((Math.sign(P.x) + E[8]) / E[0], (Math.sign(P.y) + E[9]) / E[5], -1, (1 + E[10]) / E[14]); P.multiplyScalar(2 / P.dot(q)); E[2] = P.x; E[6] = P.y; E[10] = P.z + 1; E[14] = P.w; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     const was = gl.getRenderTarget(), sh = gl.shadowMap.autoUpdate, need = gl.shadowMap.needsUpdate, ao = U.uAoK.value; busy = true; m.visible = false; gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = false; U.uAoK.value = 0;
-    gl.setRenderTarget(rt); gl.clear(); gl.render(scene, cam);
+    const away: THREE.Object3D[] = []; scene.traverse((o) => { if (o.visible && (o as THREE.Mesh).geometry?.userData.grass) { o.visible = false; away.push(o); } }); // no blades of grass in the mirror: half the work of a frame, not to be seen
+    gl.setRenderTarget(rt); gl.clear(); gl.render(scene, cam); for (const o of away) o.visible = true;
     gl.setRenderTarget(was); U.uAoK.value = ao; gl.shadowMap.autoUpdate = sh; gl.shadowMap.needsUpdate = need; m.visible = true; busy = false;
   };
   return Object.assign(m, { at: (t: number, k: number, rain = 0, pools = 0) => { m.visible = k > 0.01; mat.uniforms.uT.value = t; mat.uniforms.uK.value = k; mat.uniforms.uRain.value = rain; mat.uniforms.uP.value = pools; } });

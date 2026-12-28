@@ -59,6 +59,7 @@ const blades = (O: number[], P: number[], s: Style) => {
   g.setAttribute("aO", new THREE.InstancedBufferAttribute(new Float32Array(O), 4));
   g.setAttribute("aP", new THREE.InstancedBufferAttribute(new Float32Array(P), 4));
   g.instanceCount = O.length / 4;
+  g.userData.grass = true; // the mirror of wet.ts leaves it out
   uniforms(m, s);
   if (STYLE.toy) {
     m.uniforms.uBlade = skin("blade").map;
