@@ -95,9 +95,9 @@ const penonton = (L: [number, number][], to: [number, number] = [0, 0], back = 9
 const KEPALA = V([0.42, 1.52, 0.35], [-0.42, 1.52, 0.35], [1, 0.1, 0], [-1, 0.1, 0]), PINGGANG = V([0.42, 0.3, 0.2], [-0.42, 0.3, 0.2], [1, 0.1, -0.2], [-1, 0.1, -0.2]), LEBAR = V([1.0, 1.05, 0.45], [-1.0, 1.05, 0.45], [1, 0.1, 0], [-1, 0.1, 0]), DAGU = V([0.45, 0.1, 0.2], [-0.12, 1.12, 0.52]), TAKUT = V([0.2, 1.05, 0.5], [-0.2, 1.05, 0.5], [0.8, -0.8, 0], [-0.8, -0.8, 0]);
 
 // ---------- 1 and 12 · the parcel: the snout in its window, his finger at his lips, the courier with the freight. One second counter for both: u = 0 is the first picture ----------
-const PETI: V3 = [-0.2, 0, 1.3], PETI_A = 0.14, FRAME0: [V3, V3, number] = [[0.3, 1.42, 4.95], [0.08, 0.74, 0], 55];
+const PETI: V3 = [-0.2, 0, 1.3], PETI_A = 0.14, FRAME0: [V3, V3, number] = [[0.3, 1.36, 4.75], [0.08, 0.5, 0], 55];
 const diPeti = (x: number, y: number, z: number): V3 => [PETI[0] + x * Math.cos(PETI_A) + z * Math.sin(PETI_A), y, PETI[2] + z * Math.cos(PETI_A) - x * Math.sin(PETI_A)];
-const LABEL = diPeti(0, 0.865, 0.685), PINGGIR = diPeti(0.3, 0.9, 0.7), VAN: V3 = [3.0, 0, -2.5];
+const LABEL = diPeti(0, 0.865, 0.685), PINGGIR = diPeti(0.3, 0.9, 0.7), VAN: V3 = [3.75, 0, -2.9];
 const paket = (i: number, off: number, cam: Shot["cam"]) => {
   const K = (L: Key[]) => keys(i, L.map((q) => ({ ...q, t: q.t + off }))), tepuk = T.label - END, A = [
     who(i, P.tokoh, { seed: 3, keys: K([{ t: -9, at: D(-0.36, 0.2), turn: 0, lean: [0.02, 0.04], ...V([0.42, 0.62, 0.5], [-0.42, 0.62, 0.5]), face: F("O", "wavy", [-0.7, 0], -0.2, 0.14) }, { t: -1.9, k: 1.4, face: F("O", "wavy", [0.7, 0], -0.2, 0.14) }, { t: tepuk + 0.05, k: 2, lean: [-0.05, -0.05], face: F("ring", "gnash", [0.6, -0.4], -0.3, 0.17) }, { t: -0.35, k: 1.5, lean: [0.02, 0.06], ...V([0.05, 1.22, 0.5], [-0.42, 0.66, 0.5], [1, -0.5, 0]), face: F("O", "o", [0.2, 0], 0.15, 0.1) }, { t: 0.5, k: 1.8, head: { turn: -0.5 }, lean: [0.05, 0.08], face: F("O", "o", [-0.9, 0], 0.1, 0.12) }, { t: 1.05, k: 1.8, head: { turn: 0.5 }, lean: [-0.05, 0.08], face: F("O", "smirk", [0.9, 0], 0.15, 0.1) }]) }),
@@ -112,7 +112,7 @@ const paket = (i: number, off: number, cam: Shot["cam"]) => {
       // the label: in his hand, then on the crate
       const k = sm(tepuk - 0.27, tepuk, u), h = add(m2(Q[1].handR), [0.16, 0.12, 0.1]); lb.position.set(...add(mix3(h, add(LABEL, [0, 0.02 * Math.abs(r), 0]), k), [0, 0, 0.24 * Math.sin(PI * k)])); lb.rotation.set(0, PETI_A * k + 0.02 * r * k, mix(0.25, 0, k) + 0.035 * r * k); return atOf(set, s); }; });
 };
-const a0 = at(0), beli = paket(0, 0, [a0(0, ...FRAME0), a0(0.62, [0.12, 1.12, 4.2], [-0.08, 0.7, 0], 53), a0(1.3, [0.02, 1.08, 3.95], [-0.12, 0.72, 0], 52)]);
+const a0 = at(0), beli = paket(0, 0, [a0(0, ...FRAME0), a0(0.62, [0.12, 1.1, 4.2], [-0.08, 0.5, 0], 53), a0(1.3, [0.02, 1.06, 3.95], [-0.12, 0.52, 0], 53)]);
 
 // ---------- 2 · the night he shows it as a spirit ----------
 const a1 = at(1), HALAMAN: V3 = [0, 0, 0.45];
@@ -238,7 +238,7 @@ const penjara = shot(10, "kantor", KANTOR, [0, 0.9, -0.2], 5, [a10(53.65, [0.15,
     const f = kilat(s); return [{ pos: [0, 1.9, 2.5], color: "#fff0d4", strength: 0.32, reach: 4.6 }, ...(f > 0.03 ? [{ pos: [0, 1.7, 1.1] as V3, color: "#e8f0ff", strength: 1.1 * f, reach: 5 }] : []), ...atOf(set, s)]; }; });
 
 // ---------- 12 · who would pay the freight for a spirit? the first picture ----------
-const a11 = at(11), akhir = paket(11, END, [a11(59.8, [0.7, 1.5, 4.9], [0.25, 0.8, 0], 56), a11(61.2, [0.5, 1.4, 4.6], [0.24, 0.75, 0], 55), a11(62.1, [0.36, 1.38, 4.75], [0.17, 0.74, 0], 55), a11(62.9, ...FRAME0), a11(END, ...FRAME0)]);
+const a11 = at(11), akhir = paket(11, END, [a11(59.8, [0.7, 1.45, 4.8], [0.25, 0.58, 0], 56), a11(61.2, [0.5, 1.37, 4.55], [0.24, 0.52, 0], 55), a11(62.1, [0.36, 1.35, 4.65], [0.17, 0.5, 0], 55), a11(62.9, ...FRAME0), a11(END, ...FRAME0)]);
 
 export const SHOTS: Shot<Place>[] = [beli, mengaku, berbisik, pesan, latihan, kena, sebar, percaya, satuLilin, bongkar, penjara, akhir];
 export const film = toonFilm<Place>({ desa, kamar, gudang, cermin: ruangCermin, kantor }, SHOTS, { shakes: shakesOf(cuesOf(T, START, END).CUES) }), { draw, drawShot } = film, FRAMES = film.frames;
