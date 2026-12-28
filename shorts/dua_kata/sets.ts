@@ -82,9 +82,9 @@ export const jalan = () => {
   const sampah = litter(-9, 9, 0.4, 9, 0.02, { per: 0.8, seed: 5 }); g.add(sampah);
   // lanterns on their lines; candles on the road
   const lam = lampion(LAMPU), tali = new THREE.Group(); for (let k = 0; k < 7; k++) { const x = -13.5 + 4.4 * k + 0.5 * Math.sin(k * 2.3); tali.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 13 }, (_, i) => new THREE.Vector3(x, 4.37 - 0.75 * Math.sin((PI * i) / 12), mix(0, DEPAN, i / 12)))), 40, 0.013, 6), toon({ color: "#4a2a2a" }))); } g.add(lam, tali);
-  const lil = lautLilin(-36, LILIN_X, TROTOAR + 0.35, SEBERANG - 0.35, JALAN, () => true); g.add(lil); g.userData.lilin = lil.banyak;
+  const lil = lautLilin(-36, LILIN_X, TROTOAR + 0.35, SEBERANG - 0.35, JALAN, (x, z) => Math.abs(x - 6.1) > 0.45 || Math.abs(Math.abs(z - 6.05) - 0.98) > 0.4); g.add(lil); g.userData.lilin = lil.banyak;
   g.userData.at = (t: number, q: Hari = {}): Glow[] => {
-    P.at(q.naik ?? 0, q.tulis ?? 0, q.pudar ?? 0); P.visible = (q.naik ?? 0) < 2.18; isi.visible = (q.naik ?? 0) > 0.02; utuh.visible = !q.hangus; hangus.visible = !!q.hangus; awan.visible = q.langit !== "asap"; sampah.visible = q.langit === "asap";
+    P.at(q.naik ?? 0, q.tulis ?? 0, q.pudar ?? 0); P.visible = (q.naik ?? 0) < 2.18; isi.visible = (q.naik ?? 0) > 0.02; utuh.visible = !q.hangus; hangus.visible = !!q.hangus; awan.visible = q.langit !== "asap" && q.lilin === undefined && q.langit !== "tenang"; gm.visible = q.lilin === undefined; sampah.visible = q.langit === "asap";
     air.at(t, q.basah ?? 0, q.hujan ?? 0); tetes.at(t, q.hujan ?? 0, q.mata);
     A.forEach((m) => m.at(t, q.langit === "asap" ? 1 : 0)); const b = q.bakar ?? 0; API.forEach(({ m, q: h }, i) => { m.at(t, b); m.visible = h.visible = b > 0.02; h.scale.setScalar(Math.max(0.01, b * (1 + 0.08 * Math.sin(8 * t + i)))); });
     debu.at(t, q.abu ?? 0); bara.at(t, q.bara ?? 0); kaca.count = Math.round(J.length * (q.jendela ?? 0)); kaca.visible = kaca.count > 0;
