@@ -1,0 +1,5 @@
+# An open can of white paint, 0.2 m wide, 0.2 m high, a wire bail, paint that ran down its side
+can = cyl(0.1, 0.2, segs=30, z0=0) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)
+label = cyl(0.102, 0.11, segs=30, z0=0.045) | mat("paint_blue", color=(0.16, 0.36, 0.66), roughness=0.4)
+paint_top = cyl(0.092, 0.006, segs=30, z0=0.196) | add(box(0.03, 0.012, 0.1, at=(0.03, -0.1, 0.15))) | add(box(0.022, 0.012, 0.06, at=(-0.035, -0.097, 0.17))) | mat("paint_white", color=(0.95, 0.94, 0.9), roughness=0.4)
+bail = torus(0.105, 0.005, segs=30, rings=8) | rot(66, 0, 0) | move(0, 0.02, 0.2) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)

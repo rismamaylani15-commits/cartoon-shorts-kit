@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New `kit/toon/wet.ts`: `wet(plane, y)` lays a film of water on a level road that mirrors the street (planar mirror), smeared on the asphalt, clear in the puddles, with rings where rain falls. First used in `shorts/dua_kata`.
 - `crisp: metres` of a shot, with `carry`: what the camera flies along with stays sharp, only the world rushes by (`kit/toon/toy.ts`). Without it nothing changes.
 - **Clouds of the painted model look are soft, rounded cumulus** (`puff` in `kit/toon/toy.ts`): balls that melt into one body with a nearly flat foot, white instead of the cream lumps of clay that looked like stones. Every short with this look gets them when it is rendered again.
 - New short: `shorts/pesawat_motor/` (the mechanic who built an aeroplane from scrap). New vehicle `motor_plane` (`tools/vehicles/motor_plane.mjs`, worldgen's mesh kit; parts cloth, engine, seat, prop, wheels can be moved one by one) and Sculta models `pesawat_*`: an open workshop, a sand cart, a motorcycle, a sea wall, a clothesline, a kite, a helmet.

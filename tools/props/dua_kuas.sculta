@@ -1,0 +1,5 @@
+# A flat paint brush, 0.34 m along Z, the hand at the origin, the wet tip at z 0.2
+handle = box(0.032, 0.018, 0.24, at=(0, 0, -0.02)) | bevel(all, 0.007, 2) | mat("wood_red", color=(0.8, 0.24, 0.16))
+ferrule = box(0.075, 0.026, 0.045, at=(0, 0, 0.115)) | mat("silver", color=(0.8, 0.84, 0.92), metallic=1)
+hair_part = box(0.07, 0.024, 0.065, at=(0, 0, 0.165)) | mat("hair_brush", color=(0.36, 0.26, 0.2))
+wet = box(0.072, 0.028, 0.03, at=(0, 0, 0.19)) | mat("paint_white", color=(0.95, 0.94, 0.9), roughness=0.4)

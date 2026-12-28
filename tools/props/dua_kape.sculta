@@ -1,0 +1,3 @@
+# A scraper, 0.26 m along Z, the hand at the origin, its edge at z 0.16
+handle = cyl(0.018, 0.13, segs=16, at=(0, 0, -0.02)) | mat("wood_red", color=(0.8, 0.24, 0.16))
+blade = extrude2d([(-0.02, 0.04), (0.02, 0.04), (0.055, 0.16), (-0.055, 0.16)], -0.003, 0.003) | rot(90, 0, 0) | mat("silver", color=(0.8, 0.84, 0.92), metallic=1)

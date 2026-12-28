@@ -1,0 +1,5 @@
+# The rolling door of his shop, 2.98 m wide, 2.2 m high, its lower edge at z 0, its front at y 0; a bottom bar with two grips
+slats = [cyl(0.041, 2.98, segs=14, axis=x) | scale(1, 0.55, 1) | move(0, 0.02, 0.1 + 0.073 * i) for i in range(30)] | mat("metal_door", color=(0.42, 0.5, 0.55))
+back = box(2.98, 0.02, 2.2, z0=0, at=(0, 0.03, 0)) | mat("iron_dark", color=(0.2, 0.23, 0.28))
+bar = box(2.98, 0.07, 0.09, z0=0, at=(0, 0.01, 0)) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)
+grips = box(0.24, 0.05, 0.035, at=[(-0.4, -0.05, 0.05), (0.4, -0.05, 0.05)]) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)

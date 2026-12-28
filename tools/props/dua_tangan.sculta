@@ -1,0 +1,7 @@
+# A big hand that points along -Y: from the cuff at y 0 to the tip of the finger at y -1; dark, no face behind it
+palm = sphere(0.21, segs=26, rings=18) | scale(0.95, 1.15, 0.85) | move(0, -0.36, 0) | mat("paint_shadow", color=(0.17, 0.13, 0.3), roughness=0.6)
+finger = cyl(0.062, 0.5, segs=18, axis=y, at=(-0.09, -0.69, 0.06)) | add(sphere(0.062, segs=18, rings=12, at=(-0.09, -0.94, 0.06))) | mat("paint_shadow", color=(0.17, 0.13, 0.3), roughness=0.6)
+curled = [sphere(0.074, segs=18, rings=12) | scale(1, 1.35, 1.1) | move(-0.01 + 0.09 * i, -0.53 + 0.02 * i, 0.03 - 0.03 * i) for i in range(3)] | mat("paint_shadow", color=(0.17, 0.13, 0.3), roughness=0.6)
+thumb = cyl(0.055, 0.24, segs=16, axis=y) | rot(0, 0, -28) | move(-0.2, -0.45, 0.02) | add(sphere(0.055, segs=16, rings=12, at=(-0.255, -0.555, 0.02))) | mat("paint_shadow", color=(0.17, 0.13, 0.3), roughness=0.6)
+wrist = cyl(0.115, 0.3, segs=22, axis=y, at=(0, -0.14, 0)) | mat("paint_shadow", color=(0.17, 0.13, 0.3), roughness=0.6)
+sleeve = cone(0.24, 0.17, 0.5, segs=26) | rot(90, 0, 0) | move(0, 0.02, 0) | mat("cloth_sleeve", color=(0.09, 0.07, 0.17))

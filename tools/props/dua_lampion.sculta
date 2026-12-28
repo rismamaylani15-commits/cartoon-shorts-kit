@@ -1,0 +1,4 @@
+# A red paper lantern, 0.44 m wide, hung from its top at the origin; ribs, gold caps, a tassel. "light_red" glows
+light_red = [sphere(0.22, segs=16, rings=16) | scale(0.4, 1, 0.8) | rot(0, 0, 15 * i) for i in range(12)] | move(0, 0, -0.26) | mat("light_red", color=(0.95, 0.13, 0.08))
+caps = cyl(0.095, 0.05, segs=24, at=[(0, 0, -0.08), (0, 0, -0.44)]) | add(cyl(0.006, 0.08, segs=8, at=(0, 0, -0.03))) | mat("gold", color=(0.96, 0.74, 0.24), metallic=1)
+tassel = cyl(0.03, 0.2, segs=14, at=(0, 0, -0.57)) | add(sphere(0.032, segs=14, rings=10, at=(0, 0, -0.475))) | mat("cloth_red", color=(0.85, 0.12, 0.1))
