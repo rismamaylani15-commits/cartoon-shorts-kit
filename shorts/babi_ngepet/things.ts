@@ -61,8 +61,8 @@ export const rekam = () => benda("ponsel", 1.35);
 export const lilin = (k = 1) => { const c = candles(benda("lilin", k), 2.1); shine(c, { color: "#ffb45a", strength: 1, reach: 4, at: [0, 0.45, 0], flame: true }); return c; };
 /** a mirror; what it shows is one candle, burning as the real one burns */
 export const cermin = () => {
-  const g = new THREE.Group(), m = benda("cermin"), c = candles(benda("lilin", 0.92), 2.1), h = halo("#ffc870", 1.5, 0.9), sinar = mesh(new THREE.CircleGeometry(0.4, 40), toon({ color: "#ffe6a8", glow: 1, flat: true }), [0, 1.2, 0.012]); sinar.userData.noInk = sinar.userData.noAO = true; sinar.castShadow = false;
+  const g = new THREE.Group(), m = benda("cermin"), c = candles(benda("lilin", 0.92), 2.1), h = halo("#ffc870", 1.0, 0.45), sinar = mesh(new THREE.CircleGeometry(0.4, 40), toon({ color: "#ffe6a8", glow: 1, flat: true }), [0, 1.2, 0.012]); sinar.userData.noInk = sinar.userData.noAO = true; sinar.castShadow = false;
   c.scale.z *= 0.08; c.position.set(0, 0.8, 0.03); h.position.set(0, 1.2, 0.05); m.traverse((o) => { if (o.userData.paint === "pane_dark") (o as THREE.Mesh).material = toon({ color: "#2b3070", spec: 0.5 }); }); g.add(m, c, h, sinar); sinar.visible = false;
-  return Object.assign(g, { at: (t: number, k: number) => { c.visible = k > 0.02; c.burn(t, k); h.visible = k > 0.02; h.scale.setScalar(Math.max(0.01, 1.5 * k)); } });
+  return Object.assign(g, { at: (t: number, k: number) => { c.visible = k > 0.02; c.burn(t, k); h.visible = k > 0.02; h.scale.setScalar(Math.max(0.01, 1.0 * k)); } });
 };
 export { PI };

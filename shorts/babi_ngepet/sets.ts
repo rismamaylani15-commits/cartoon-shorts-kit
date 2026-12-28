@@ -86,9 +86,9 @@ export const ruangCermin = () => {
   const api = lilin(1); api.position.set(0, 0.44, 0); const h = halo("#ffc060", 1.6, 0.75); h.position.set(0, API_Y, 0.04); g.add(meja, api, h, contact(0, 0, 0.42, 0.012));
   const C = CERMIN8.map(({ p }) => { const c = cermin(); c.scale.setScalar(0.68); c.position.set(...p); g.add(c, contact(p[0], p[2], 0.4, 0.012, 0.3)); return c; });
   /** buka(i): how far mirror i has turned to the candle (0 = its edge, 1 = its glass) */
-  g.userData.at = (t: number, buka: (i: number) => number): Glow[] => { const K = C.map((c, i) => { const k = buka(i); c.rotation.y = CERMIN8[i].a + (1 - k) * (i < 4 ? 1.5 : -1.5); c.at(t + i, sm(0.45, 0.85, k)); return sm(0.5, 1, k); }), n = K.reduce((a, b) => a + b, 0) / 8; api.burn(t); api.userData.lampK = 0.75 + 0.55 * n; h.scale.setScalar(1.6 * (1 + 0.5 * n) * (1 + 0.04 * Math.sin(11 * t)));
+  g.userData.at = (t: number, buka: (i: number) => number): Glow[] => { const K = C.map((c, i) => { const k = buka(i); c.rotation.y = CERMIN8[i].a + (1 - k) * (i < 4 ? 1.5 : -1.5); c.at(t + i, sm(0.45, 0.85, k)); return sm(0.5, 1, k); }), n = K.reduce((a, b) => a + b, 0) / 8; api.burn(t); api.userData.lampK = 0.75 + 0.15 * n; h.scale.setScalar(1.6 * (1 - 0.35 * n) * (1 + 0.04 * Math.sin(11 * t)));
     // the mirrors throw it back: two strong ones from the sides
-    return n > 0.02 ? [{ pos: [-1.7, 1.3, -0.9], color: "#ffcf80", strength: 0.95 * n, reach: 5 }, { pos: [1.7, 1.3, -0.9], color: "#ffcf80", strength: 0.95 * n, reach: 5 }] : []; };
+    return n > 0.02 ? [{ pos: [-1.7, 1.3, -0.9], color: "#ffcf80", strength: 0.6 * n, reach: 5 }, { pos: [1.7, 1.3, -0.9], color: "#ffcf80", strength: 0.6 * n, reach: 5 }] : []; };
   return g;
 };
 export const MEJA_K: V3 = [0, 0, 0.1];
