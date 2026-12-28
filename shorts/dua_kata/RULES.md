@@ -13,7 +13,7 @@
 9. The last picture is the first one: the paint runs back into the brush until the door is empty (check).
 10. The city comes from threejs-worldgen, the trees from ProcThreeTree, every other solid thing from Sculta (check).
 11. Nobody and nothing pops in or out.
-12. Sound: `whoosh/soft` at the change of a place, no `whoosh/deep`, no `whoosh/long`, effects quiet, music about 16 LU under the voice.
+12. Sound: `whoosh/soft` ONLY where the scene changes, nowhere else (user); no `whoosh/deep`, no `whoosh/long`; effects quiet; music about 5 LU under the voice (user: 10 dB louder than at first).
 14. **Sad means sad** (reviewer): brows of fear and grief rise at their inner ends, closed eyes hang down, no hair stands on end, nothing falls on anybody.
 15. **Whole pictures** (reviewer): both words, all four chairs and every speaking face stand inside the frame; the burnt shop stays for a second.
 13. No film is rendered before the user says yes.
