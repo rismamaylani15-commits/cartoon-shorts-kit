@@ -21,3 +21,12 @@
 - **General knowledge:** the hose with a thumb on it.
 - **Not read:** the articles themselves; the facts come from search summaries.
 - **Invented:** the people, the stick that flies, the bath tub, the big key, the cat, the queue at the tap.
+
+## Notes of the reviewer, now rules
+
+12. A glass never hides the face behind it: no depth, drawn last, a blue edge that reads on every ground; the fist holds it at the side.
+13. Nobody walks between the lens and the one who acts; heads stay inside the picture.
+14. The grandfather is bent over his stick, his hand on its crook, until "berdiri tegak".
+15. The drops go through the crack one at a time; no two faces in one body.
+16. No water over a face that is not hit; no hair on end (it reads as horns); the cat keeps its eyes and leaves the picture once.
+17. The hands never let go of the key; the pail stands on the head.

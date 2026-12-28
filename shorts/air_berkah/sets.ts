@@ -22,7 +22,7 @@ const PI = Math.PI, M = { px: 2.2, line: 1.1, angle: 36 };
 export const PAGI: Look = { ...P0 }, SUBUH: Look = { ...F0, sun: [-0.6, 0.45, 0.62] }, SORE: Look = { ...S0 }, MALAM: Look = { ...M0 };
 /** the ground cut open: the light comes from the front, so that the cut is bright */
 export const TANAH: Look = { ...P0, sun: [-0.42, 0.55, 0.8], cast: "#a58478" };
-export const MANDI: Look = { ...CABIN, sun: [-0.4, 0.75, 0.6], lit: "#fff1d6", shade: "#8f8aa8", cast: "#9a93a8", fogD: [12, 60], sunShadow: 0.2 };
+export const MANDI: Look = { ...CABIN, sun: [-0.4, 0.75, 0.6], lit: "#fff1d6", shade: "#8f8aa8", cast: "#efe3e6", fogD: [12, 60], sunShadow: 0.65 };
 
 type Tree = { p: V3; h: number; k?: number };
 const KEBUN: NonNullable<Parameters<typeof city>[1]>["kinds"] = [["mango", "palm", "banana", "fig"], ["mango_far", "palm_far", "banana_far", "fig_far"]];
@@ -85,7 +85,7 @@ export const tanah = () => {
 export const BAK: V3 = [-0.55, 0, -0.85];
 export const mandi = () => {
   const g = new THREE.Group(); g.add(skyDome(), model("lava_bath", M), put(model("air_bakmandi", M), BAK), contact(BAK[0], BAK[2], 0.8, 0.012, 0.4, 0.7), litter(-2, 2, -1, 2, 0.012, { per: 0.4, seed: 5, paint: "wood" }));
-  const lampu = shine(put(model("ngepet_lampu", M), [0.2, 2.35, 0.1]), { color: "#ffe2a8", strength: 0.5, reach: 5, at: [0, -0.16, 0] }), h = put(halo("#ffe6b0", 0.8, 0.5), [0.2, 2.19, 0.12]); g.add(lampu, h);
+  const lampu = shine(put(model("ngepet_lampu", M), [0.2, 2.35, 0.1]), { color: "#ffe2a8", strength: 0.35, reach: 5, at: [0, -0.16, 0] }), h = put(halo("#ffe6b0", 0.8, 0.5), [0.2, 2.19, 0.12]); g.add(lampu, h);
   const luar = mesh(new THREE.PlaneGeometry(60, 40), toon({ color: "#8fd0f0", glow: 0.6, flat: true }), [0, 6, -16]); luar.userData.noInk = true; luar.castShadow = false; g.add(luar, grove(["banana", "mango"], [{ p: [0.9, -0.4, -4.4], h: 3, k: 0.4 }, { p: [-0.6, -0.4, -6], h: 4.4, k: 0.6 }, { p: [2.4, -0.4, -6.4], h: 5, k: 0.3 }], 6));
   g.userData.at = (): Glow[] => []; return g;
 };
