@@ -1,0 +1,3 @@
+# The stone, as big as a fist, 0.11 m wide, its middle on the origin: a dark egg with flat faces, rust red, a paler chip
+body = sphere(1, segs=11, rings=7) | scale(0.058, 0.046, 0.046) | rot(12, 24, 8) | mat("stone", color=(0.55, 0.36, 0.32))
+chip = sphere(1, segs=7, rings=5) | scale(0.03, 0.03, 0.026) | rot(30, 10, 40) | move(0.026, -0.022, 0.016) | mat("stone", color=(0.7, 0.5, 0.42))

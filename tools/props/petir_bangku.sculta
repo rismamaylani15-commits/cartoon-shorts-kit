@@ -1,0 +1,3 @@
+# A school bench for two, 1.5 m along X, 0.32 m deep, its seat at z 0.36
+seat = box(1.5, 0.32, 0.045, at=(0, 0, 0.3375)) | bevel(all, 0.012, 1) | mat("desk_wood", color=(0.86, 0.6, 0.34))
+legs = box(0.05, 0.28, 0.32, z0=0, at=[(-0.62, 0, 0), (0.62, 0, 0)]) | add(box(1.2, 0.04, 0.05, at=(0, 0, 0.14))) | mat("wood_dark", color=(0.5, 0.31, 0.2))

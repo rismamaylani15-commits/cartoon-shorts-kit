@@ -1,0 +1,3 @@
+# A cooking pot, 0.44 m wide, its middle on the origin, two red ears, a dent
+pot = revolve([(0, -0.15), (0.19, -0.15), (0.215, -0.12), (0.22, 0.14), (0.232, 0.15), (0.232, 0.162), (0.2, 0.155), (0.198, -0.115), (0, -0.125)], segs=48) | mat("paint_silver", color=(0.76, 0.8, 0.88), roughness=0.25)
+ears = box(0.1, 0.12, 0.022, at=[(-0.26, 0, 0.09), (0.26, 0, 0.09)]) | bevel(all, 0.008, 1) | mat("paint_red", color=(0.86, 0.25, 0.2), roughness=0.4)

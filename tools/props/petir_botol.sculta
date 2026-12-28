@@ -1,0 +1,4 @@
+# A plastic water bottle, 0.3 m tall, 0.085 m wide, standing at z 0, a blue label and a blue cap
+body = revolve([(0, 0), (0.036, 0), (0.042, 0.008), (0.042, 0.1), (0.038, 0.11), (0.042, 0.12), (0.042, 0.2), (0.034, 0.235), (0.016, 0.26), (0.015, 0.275), (0, 0.275)], segs=36) | mat("bottle_pale_plastic", color=(0.74, 0.91, 0.97), roughness=0.15)
+label = revolve([(0.0425, 0.125), (0.0445, 0.125), (0.0445, 0.19), (0.0425, 0.19), (0.0425, 0.125)], segs=36) | mat("label_blue", color=(0.15, 0.45, 0.85))
+cap = cyl(0.02, 0.03, segs=24, z0=0.272) | mat("paint_blue", color=(0.12, 0.38, 0.8), roughness=0.4)
