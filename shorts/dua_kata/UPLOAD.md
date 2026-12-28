@@ -11,7 +11,7 @@ Jumlah korban berbeda antarsumber: relawan mencatat 1.217 orang meninggal, polis
 
 Video ini tidak menuduh kelompok mana pun sebagai pelaku. Mohon berkomentar dengan hormat kepada para korban dan keluarganya.
 
-Sumber: laporan TGPF, Tirto, Vice, Databoks, CNN Indonesia, NU Online.
+Sumber: Tirto, Vice, Databoks, CNN Indonesia, NU Online.
 
 **Tagar:** #mei1998 #sejarahindonesia #menolaklupa #animasi
 
