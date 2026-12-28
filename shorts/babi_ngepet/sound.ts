@@ -10,6 +10,8 @@ const { CUES: OWN, BEDS: SOFT } = cuesOf(T, START, END);
 /** as busy as the boat reference: effects and beds up, then evened out (audio/sound.py --even), and every shake of the camera has its thump and its rattle */
 const CUES = [...OWN.map((c) => ({ ...c, db: c.db + 2 })), ...rattle(shakesOf(OWN))] as Cue[], BEDS = SOFT.map((b) => ({ ...b, db: b.db + 6 }));
 const out = process.cwd() + "/out/babi_ngepet", lib = out + "/sfx", file = (s: string) => `${lib}/${s.replace("/", "_")}.wav`, ear = process.env.EARSHOT || "earshot";
+/** the music under it all (not in the repository, like the voice); without the file the mix has none */
+const MUSIK = "shorts/babi_ngepet/voice/musik.mp3";
 mkdirSync(lib, { recursive: true });
 const failed = new Set<string>();
 for (const s of new Set([...CUES, ...BEDS].map((c) => c.s))) if (!existsSync(file(s))) try { execFileSync(ear, ["make", "--sound", s, "--lufs", "-18", "-o", file(s)], { stdio: "pipe" }); } catch { failed.add(s); }
@@ -23,4 +25,6 @@ if (START.length !== 12) throw new Error("the places have changed: look at the b
 writeFileSync(out + "/cues.json", JSON.stringify([...beds, ...CUES.map(({ s, ...c }) => ({ ...c, file: file(s) }))], null, 1));
 // the voice as it is, with silence after its last word up to the end of the film
 execFileSync("ffmpeg", ["-v", "error", "-y", "-i", "shorts/babi_ngepet/voice/voice_id.mp3", "-af", "apad", "-t", String(END), "-c:a", "pcm_s24le", out + "/voice.wav"]);
-console.log(execFileSync("python3", ["audio/sound.py", "--voice", out + "/voice.wav", "--cues", out + "/cues.json", "--out", out + "/mix.wav"], { encoding: "utf8" }));
+// the music gets as loud at its start as at its end
+if (existsSync(MUSIK)) execFileSync("ffmpeg", ["-v", "error", "-y", "-i", MUSIK, "-af", "dynaudnorm=f=1000:g=9:p=0.5:m=5:r=0.12", "-ar", "48000", out + "/musik.wav"]);
+console.log(execFileSync("python3", ["audio/sound.py", "--voice", out + "/voice.wav", "--cues", out + "/cues.json", "--out", out + "/mix.wav", ...(existsSync(MUSIK) ? ["--music", out + "/musik.wav", "--music-lu", "13.5", "--duck-db", "6"] : [])], { encoding: "utf8" }));
