@@ -1,18 +1,18 @@
 // KIT · WET GROUND: a thin film of water on a level road. The street stands in it upside down: drawn once more from under the ground (a planar mirror), smeared downwards as on rough asphalt, clear in the puddles, with rings where drops fall.
-//   const film = wet(new THREE.PlaneGeometry(100, 7), y); scene.add(film); film.at(t, k, rain);      // k = how wet (0 = dry, costs nothing), rain = rings of drops 0-1
+//   const film = wet(new THREE.PlaneGeometry(100, 7), y); scene.add(film); film.at(t, k, rain);      // k = how wet (0 = dry, costs nothing), rain = rings of drops 0-1, pools = 0 a few puddles .. 0.3 nearly all of it a mirror
 // The geometry lies in its own XY and is turned level here. One mirror for each film; put it 1-2 cm over the ground.
 import * as THREE from "three";
 import { U } from "./look";
 
 const V = /* glsl */ `uniform mat4 uM; varying vec4 vP; varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vP = uM * w; gl_Position = projectionMatrix * viewMatrix * w; }`;
-const F = /* glsl */ `uniform sampler2D uR; uniform float uT, uK, uRain; varying vec4 vP; varying vec3 vW;
+const F = /* glsl */ `uniform sampler2D uR; uniform float uT, uK, uRain, uP; varying vec4 vP; varying vec3 vW;
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
 // rings of drops: every cell gets one again and again, each time in another spot
 vec3 rings(vec2 p, float c, float s){ vec2 i = floor(p / c), o = vec2(0.0); float l = 0.0; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { vec2 q = i + vec2(float(a), float(b)); float t = uT * 1.35 + h(q + s), m = floor(t), u = t - m; vec2 d = p - (q + 0.2 + 0.6 * vec2(h(q + m + s), h(q - m + 3.0 * s))) * c; float r = length(d), w = u * 0.8 * c, e = exp(-pow((r - w) / (0.05 * c), 2.0)) * (1.0 - u) * (1.0 - u); o += d / max(r, 1e-3) * e; l += e; } return vec3(o, l); }
 void main(){
   float d = distance(cameraPosition, vW), far = smoothstep(22.0, 5.0, d);
-  float p = smoothstep(0.5, 0.62, 0.62 * n(vW.xz * vec2(0.42, 0.7)) + 0.38 * n(vW.xz * 1.3 + 9.0));                     // puddles
+  float p = smoothstep(0.5 - uP, 0.62 - uP, 0.62 * n(vW.xz * vec2(0.42, 0.7)) + 0.38 * n(vW.xz * 1.3 + 9.0));                     // puddles
   vec3 r = (rings(vW.xz, 0.5, 1.0) + rings(vW.xz + 7.3, 0.31, 5.0)) * uRain * far;
   vec2 g = vec2(n(vW.xz * 34.0), n(vW.xz * 34.0 + 17.0)) - 0.5, wave = vec2(n(vW.xz * 3.0 + uT * 0.7), n(vW.xz * 3.0 - uT * 0.6)) - 0.5;
   vec2 uv = vP.xy / vP.w + r.xy * 0.03 + wave * 0.012 + g * mix(0.022, 0.0, p) / (1.0 + 0.12 * d);
@@ -24,7 +24,7 @@ void main(){
 
 const bias = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
 export const wet = (geo: THREE.BufferGeometry, y = 0) => {
-  const uM = new THREE.Matrix4(), mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: V, fragmentShader: F, uniforms: { uR: { value: null as THREE.Texture | null }, uM: { value: uM }, uT: { value: 0 }, uK: { value: 0 }, uRain: { value: 0 } } }), m = new THREE.Mesh(geo.rotateX(-Math.PI / 2), mat), cam = new THREE.PerspectiveCamera(), size = new THREE.Vector2(), plane = new THREE.Plane(), P = new THREE.Vector4(), q = new THREE.Vector4(), dir = new THREE.Vector3(), up = new THREE.Vector3();
+  const uM = new THREE.Matrix4(), mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: V, fragmentShader: F, uniforms: { uR: { value: null as THREE.Texture | null }, uM: { value: uM }, uT: { value: 0 }, uK: { value: 0 }, uRain: { value: 0 }, uP: { value: 0 } } }), m = new THREE.Mesh(geo.rotateX(-Math.PI / 2), mat), cam = new THREE.PerspectiveCamera(), size = new THREE.Vector2(), plane = new THREE.Plane(), P = new THREE.Vector4(), q = new THREE.Vector4(), dir = new THREE.Vector3(), up = new THREE.Vector3();
   let rt: THREE.WebGLRenderTarget | undefined, busy = false;
   m.position.y = y; m.castShadow = false; m.renderOrder = 2; m.userData.noInk = m.userData.noAO = true; m.frustumCulled = false;
   m.onBeforeRender = (gl, scene, c0) => {
@@ -39,5 +39,5 @@ export const wet = (geo: THREE.BufferGeometry, y = 0) => {
     gl.setRenderTarget(rt); gl.clear(); gl.render(scene, cam);
     gl.setRenderTarget(was); U.uAoK.value = ao; gl.shadowMap.autoUpdate = sh; gl.shadowMap.needsUpdate = need; m.visible = true; busy = false;
   };
-  return Object.assign(m, { at: (t: number, k: number, rain = 0) => { m.visible = k > 0.01; mat.uniforms.uT.value = t; mat.uniforms.uK.value = k; mat.uniforms.uRain.value = rain; } });
+  return Object.assign(m, { at: (t: number, k: number, rain = 0, pools = 0) => { m.visible = k > 0.01; mat.uniforms.uT.value = t; mat.uniforms.uK.value = k; mat.uniforms.uRain.value = rain; mat.uniforms.uP.value = pools; } });
 };

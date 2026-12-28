@@ -40,7 +40,7 @@ for (const q of TALKS) { const t = (q.a + q.b) / 2, c = camOf(SHOTS, q.i, t), p 
 // rules
 ok(/city\("city"/.test(src.sets) && /benda\("ruko_a"/.test(src.sets) && /grove\(/.test(src.sets), "city from worldgen, trees from ProcThreeTree, houses from Sculta");
 ok(!/Math\.random/.test(Object.values(src).join("")), "no chance in the pictures");
-ok(/basah: 1, hujan: 1/.test(src.film) && /wet\(new THREE/.test(src.sets), "it rains in the storm and the road mirrors the street");
+ok(/basah: 1, genang: 0\.3, hujan: 1/.test(src.film) && /wet\(new THREE/.test(src.sets), "it rains in the storm and the road mirrors the street");
 ok(LILIN === 1217, `${LILIN} candles, one for each of the dead the volunteers counted`);
 { const S = cuesOf(T, START, END), all = [...S.CUES, ...S.BEDS].map((c) => c.s).join(" "); ok(!/gun|scream|siren|crowd|explosion|hurt/.test(all), "no shot, no scream, no siren, no crowd in the sound"); ok(!/whoosh\/(deep|long)/.test(all), "no whoosh/deep, no whoosh/long"); }
 console.log(bad ? `RESULT: FAIL (${bad})` : "RESULT: PASS"); process.exit(bad ? 1 : 0);

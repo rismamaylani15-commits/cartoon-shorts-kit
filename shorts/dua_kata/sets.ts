@@ -51,7 +51,7 @@ export const TROTOAR = 2.5, SEBERANG = 9.6, DEPAN = 12.2, JALAN = -0.13, LEBAR =
 const N = 12;
 /** the candles begin here, near the camera, and go down the street to −X */
 export const LILIN_X = 7.6;
-type Hari = { naik?: number; tulis?: number; pudar?: number; hangus?: boolean; bakar?: number; jendela?: number; lampion?: number; gantung?: boolean; lilin?: number; abu?: number; bara?: number; basah?: number; hujan?: number; mata?: V3; langit?: "asap" | "tenang"; pasar?: boolean };
+type Hari = { naik?: number; tulis?: number; pudar?: number; hangus?: boolean; bakar?: number; jendela?: number; lampion?: number; gantung?: boolean; lilin?: number; abu?: number; bara?: number; basah?: number; genang?: number; hujan?: number; mata?: V3; langit?: "asap" | "tenang"; pasar?: boolean };
 export const LAMPU: V3[] = (() => { const L: V3[] = []; for (let k = 0; k < 7; k++) for (let i = 0; i < 6; i++) { const u = (i + 0.5) / 6, x = -13.5 + 4.4 * k; L.push([x + 0.5 * Math.sin(k * 2.3), 4.35 - 0.75 * Math.sin(PI * u), mix(0.2, DEPAN - 0.2, u)]); } return L.sort((a, b) => a[0] - b[0] || a[2] - b[2]); })();
 export const jalan = () => {
   const g = new THREE.Group(), r = rng(8); g.add(skyDome()); const awan = new THREE.Group(); clouds(awan, [[-120, 84, -260, 130, 1], [90, 96, -300, 150, 2], [240, 80, -160, 120, 4], [-260, 90, 60, 150, 5], [60, 92, 300, 160, 3], [-90, 86, 280, 130, 2]]); g.add(awan);
@@ -82,10 +82,10 @@ export const jalan = () => {
   const sampah = litter(-9, 9, 0.4, 9, 0.02, { per: 0.8, seed: 5 }); g.add(sampah);
   // lanterns on their lines; candles on the road
   const lam = lampion(LAMPU), tali = new THREE.Group(); for (let k = 0; k < 7; k++) { const x = -13.5 + 4.4 * k + 0.5 * Math.sin(k * 2.3); tali.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 13 }, (_, i) => new THREE.Vector3(x, 4.37 - 0.75 * Math.sin((PI * i) / 12), mix(0, DEPAN, i / 12)))), 40, 0.013, 6), toon({ color: "#4a2a2a" }))); } g.add(lam, tali);
-  const lil = lautLilin(-36, LILIN_X, TROTOAR + 0.35, SEBERANG - 0.35, JALAN, (x, z) => Math.abs(x - 6.1) > 0.45 || Math.abs(Math.abs(z - 6.05) - 0.98) > 0.4); g.add(lil); g.userData.lilin = lil.banyak;
+  const lil = lautLilin(-36, LILIN_X, TROTOAR + 0.35, SEBERANG - 0.35, JALAN, (x, z) => Math.abs(x - 6.1) > 0.45 || Math.abs(Math.abs(z - 6.05) - 0.63) > 0.34); g.add(lil); g.userData.lilin = lil.banyak;
   g.userData.at = (t: number, q: Hari = {}): Glow[] => {
     P.at(q.naik ?? 0, q.tulis ?? 0, q.pudar ?? 0); P.visible = (q.naik ?? 0) < 2.18; isi.visible = (q.naik ?? 0) > 0.02; utuh.visible = !q.hangus; hangus.visible = !!q.hangus; awan.visible = q.langit !== "asap" && q.lilin === undefined && q.langit !== "tenang"; gm.visible = q.lilin === undefined; sampah.visible = q.langit === "asap" && !q.basah;
-    air.at(t, q.basah ?? 0, q.hujan ?? 0); tetes.at(t, q.hujan ?? 0, q.mata);
+    air.at(t, q.basah ?? 0, q.hujan ?? 0, q.genang ?? 0); tetes.at(t, q.hujan ?? 0, q.mata);
     A.forEach((m) => m.at(t, q.langit === "asap" ? 1 : 0)); const b = q.bakar ?? 0; API.forEach(({ m, q: h }, i) => { m.at(t, b); m.visible = h.visible = b > 0.02; h.scale.setScalar(Math.max(0.01, b * (1 + 0.08 * Math.sin(8 * t + i)))); });
     debu.at(t, q.abu ?? 0, q.mata); bara.at(t, q.bara ?? 0, q.mata); kaca.count = Math.round(J.length * (q.jendela ?? 0)); kaca.visible = kaca.count > 0;
     lam.visible = tali.visible = !!q.gantung; if (q.gantung) lam.at(t, q.lampion ?? 0); lil.visible = q.lilin !== undefined; if (q.lilin !== undefined) lil.at(t, q.lilin);
@@ -96,7 +96,7 @@ export const jalan = () => {
 };
 
 // ---------- the gate of the campus ----------
-export const KURSI: V3[] = [[-1.35, 0, 1.9], [-0.45, 0, 1.75], [0.45, 0, 1.75], [1.35, 0, 1.9]];
+export const KURSI: V3[] = [[-0.98, 0, 1.75], [-0.33, 0, 1.68], [0.33, 0, 1.68], [0.98, 0, 1.75]];
 export const kampus = () => {
   const g = new THREE.Group(), r = rng(5); g.add(skyDome()); clouds(g, [[-130, 78, -330, 130, 1], [150, 90, -360, 150, 2], [-260, 84, 60, 130, 3], [240, 80, 80, 130, 4], [40, 86, 320, 150, 5]]);
   const kota = city("city", { size: 0.62, thick: 0, flowers: 0, trees: false, hills: 0 }); kota.position.set(0, -0.6, -430); g.add(kota);
@@ -106,7 +106,7 @@ export const kampus = () => {
   const T: { p: V3; h: number; k?: number }[] = []; for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1; T.push({ p: [s * (7.2 + 13 * r()), 0, -1.5 - 20 * r()], h: 4.4 + 2.8 * r(), k: r() }); } for (let i = 0; i < 46; i++) { const a = -0.15 + ((PI + 0.3) * i) / 45, d = 26 + 9 * r(); T.push({ p: [d * Math.cos(a), 0, 12 + d * Math.sin(a) * 0.95], h: 5 + 3 * r(), k: r() }); } g.add(grove(["mango", "fig"], T.slice(0, 26), 12), grove(["mango_far", "fig_far", "palm_far"], T.slice(26), 13));
   for (const p of KURSI) { const c = put(model("school_chair", M), p, 0), j = put(benda("jaket", 1, M), [p[0], 0.02, p[2] - 0.17]), b = put(benda("bunga", 0.95, M), [p[0] + 0.02, 0.37, p[2] + 0.06], 0.35); g.add(c, j, b, contact(p[0], p[2], 0.42, 0.015, 0.4, 0.4)); }
   const A = ([[-22, -120, 40, 88, 1], [26, -150, 52, 116, 2], [62, -130, 46, 92, 3], [-70, -145, 50, 104, 4], [2, -200, 66, 160, 6]] as const).map(([x, z, w, h, s]) => { const m = asap(w, h, { seed: s }); m.position.set(x, 2, z); g.add(m); const q = halo("#ff6a2a", 50, 0.8); q.position.set(x, 11, z + 1); g.add(q); return { m, q }; });
-  const L = [-1.8, -0.9, 0, 0.9, 1.8].map((x, i) => { const c = shine(put(model("ngepet_lilin", M), [x, 0, 2.55 + 0.1 * Math.abs(x)]), { color: "#ffb35a", strength: 0.55, reach: 2.2, at: [0, 0.2, 0], flame: true }), f = fire(0.07, 0.16, { n: 1, seed: i }); f.position.set(x, 0.16, 2.55 + 0.1 * Math.abs(x)); g.add(c, f); return { c, f }; });
+  const L = [-1.3, -0.65, 0, 0.65, 1.3].map((x, i) => { const c = shine(put(model("ngepet_lilin", M), [x, 0, 2.55 + 0.1 * Math.abs(x)]), { color: "#ffb35a", strength: 0.55, reach: 2.2, at: [0, 0.2, 0], flame: true }), f = fire(0.07, 0.16, { n: 1, seed: i }); f.position.set(x, 0.16, 2.55 + 0.1 * Math.abs(x)); g.add(c, f); return { c, f }; });
   g.userData.at = (t: number, q: { asap?: number } = {}): Glow[] => { const k = q.asap ?? 0; A.forEach(({ m, q: h }, i) => { const u = sm(0.12 * i, 0.4 + 0.12 * i, k); m.at(t, u); h.visible = u > 0.02; h.scale.setScalar(Math.max(0.01, 34 * u * (1 + 0.06 * Math.sin(7 * t + i)) / 34)); }); L.forEach(({ c, f }, i) => { f.at(t + i, 1); c.userData.lampK = 0.9 + 0.1 * Math.sin(9 * t + 2 * i); }); return k > 0.02 ? [{ pos: [0, 7, -16], color: "#ff7a34", strength: 0.75 * k * (1 + 0.08 * Math.sin(8 * t)), reach: 34 }, { pos: [0, 3.4, 5], color: "#ff8a48", strength: 0.5 * k, reach: 12 }] : []; };
   return g;
 };
@@ -120,11 +120,12 @@ export const dalam = () => {
   const P = benda("pintu", 1, M); P.rotation.y = PI; P.position.set(0, CELAH, -0.16); g.add(P);
   // outside the gap: a glowing floor, the soles that stand on it
   const luar = mesh(new THREE.BoxGeometry(3.6, 0.7, 0.02), toon({ color: "#ff9a48", glow: 1, bare: true }), [0, 0.3, 0.55]); luar.castShadow = false; luar.userData.noInk = true; const kaki = Array.from({ length: 6 }, () => { const m = mesh(new THREE.BoxGeometry(0.13, 0.4, 0.26), toon({ color: "#170d1c", bare: true }), [0, 0.2, 0.1]); m.userData.noInk = true; g.add(m); return m; }), C = cahayaCelah(); g.add(luar, C);
+  const meja = put(model("koin_counter", M), [-1.2, 0, -4.15], 0);
   // the shop: shelves along the walls, the counter, sacks, tins
-  g.add(put(model("koin_shelf", M), [-2.15, 0, -2.2], PI / 2), put(model("koin_shelf", M), [2.15, 0, -2.6], -PI / 2), put(model("koin_counter", M), [-1.2, 0, -4.15], 0)); for (const [x, z, a, k] of [[1.75, -4.45, -0.4, 1], [1.3, -4.62, 0.2, 0.9], [1.95, -0.9, -1.2, 1], [-1.95, -0.75, 1.1, 1]] as const) g.add(put(benda("karung", k, M), [x, 0, z], a), contact(x, z, 0.4, 0.014, 0.45, 0.32));
+  g.add(put(model("koin_shelf", M), [-2.15, 0, -2.2], PI / 2), put(model("koin_shelf", M), [2.15, 0, -2.6], -PI / 2), meja); for (const [x, z, a, k] of [[1.75, -4.45, -0.4, 1], [1.3, -4.62, 0.2, 0.9], [1.95, -0.9, -1.2, 1], [-1.95, -0.75, 1.1, 1]] as const) g.add(put(benda("karung", k, M), [x, 0, z], a), contact(x, z, 0.4, 0.014, 0.45, 0.32));
   g.add(put(benda("bingkai", 1, M), FOTO), put(foto(), [FOTO[0], FOTO[1], FOTO[2] + 0.012]));
-  const L = shine(put(model("ngepet_lampu", M), [0.15, 2.42, -3.3]), { color: "#ffc070", strength: 1, reach: 5.2, at: [0, -0.16, 0] }), H = halo("#ffb85c", 1, 0.55); H.position.set(0.15, 2.28, -3.24); g.add(L, H);
-  g.userData.at = (t: number, q: { lampu?: number; celah?: number; kaki?: number[] } = {}): Glow[] => { const k = (q.lampu ?? 0) * (0.95 + 0.05 * Math.sin(9 * t + Math.sin(23 * t))), c = (q.celah ?? 0) * (0.92 + 0.08 * Math.sin(11 * t) + 0.05 * Math.sin(27 * t)), X = q.kaki ?? []; L.userData.lampK = k; H.visible = k > 0.02; H.scale.setScalar(Math.max(0.01, k)); C.at(c, X); C.visible = luar.visible = c > 0.01; kaki.forEach((m, i) => { m.visible = i < X.length; if (m.visible) m.position.x = X[i]; }); return c > 0.01 ? [{ pos: [0, 0.35, -0.7], color: "#ff7a34", strength: 0.62 * c, reach: 4.6 }] : []; };
+  const L = shine(put(model("ngepet_lampu", M), [0.15, 2.42, -3.3]), { color: "#ffc070", strength: 1, reach: 5.2, at: [0, -0.16, 0] }), H = halo("#ffb85c", 1, 0.55); H.position.set(0.15, 2.28, -3.24); L.traverse((o) => (o.castShadow = false)); g.add(L, H);
+  g.userData.at = (t: number, q: { lampu?: number; celah?: number; kaki?: number[] } = {}): Glow[] => { const k = (q.lampu ?? 0) * (0.95 + 0.05 * Math.sin(9 * t + Math.sin(23 * t))), c = (q.celah ?? 0) * (0.92 + 0.08 * Math.sin(11 * t) + 0.05 * Math.sin(27 * t)), X = q.kaki ?? []; L.userData.lampK = k; H.visible = meja.visible = k > 0.02; H.scale.setScalar(Math.max(0.01, k)); C.at(c, X); C.visible = luar.visible = c > 0.01; kaki.forEach((m, i) => { m.visible = i < X.length; if (m.visible) m.position.x = X[i]; }); return c > 0.01 ? [{ pos: [0, 0.35, -0.7], color: "#ff7a34", strength: 0.62 * c, reach: 4.6 }] : []; };
   return g;
 };
 
