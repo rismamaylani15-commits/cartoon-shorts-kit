@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- New short: `shorts/babi_ngepet/` (the man who bought a pig online and said he had caught a spirit). New Sculta models `ngepet_*`: a parcel crate, a watch hut, a bedroom, a small stage, a round room with mirrors, a police station.
+- `realAnimal(...).bone(name)` gives the place of a bone after `at()`, to hang a necklace or a band on an animal.
+
 ## 2.0 (2026-12-27)
 Everything here is the default of a new short; the finished ones keep theirs with `look: "ink"` and `--plain`.
 - **Places change by a whip of the camera, never through a hole.** `gate` stays only for the shorts finished with it; the examples lost theirs. A shot without a gate used to dissolve and now whips.

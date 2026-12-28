@@ -1,0 +1,5 @@
+# A thick candle on a brass saucer, 0.42 m high, from z 0
+dish = cyl(0.16, 0.02, segs=36, z0=0) | add(pipe(0.17, 0.15, 0.04, segs=36)) | mat("gold", color=(0.96, 0.74, 0.24), metallic=1)
+wax = cyl(0.062, 0.3, segs=28, z0=0.02) | add(sphere(0.02, segs=10, rings=7, at=[(0.0553, 0.0234, 0.2400), (0.0042, 0.0598, 0.2700), (-0.0542, 0.0256, 0.2000), (-0.0392, -0.0454, 0.2500), (0.0281, -0.0530, 0.1700)])) | add(cyl(0.014, 0.12, segs=10, at=[(0.0571, 0.0241, 0.2800), (-0.0561, 0.0265, 0.2500), (-0.0405, -0.0469, 0.2900)])) | mat("wax", color=(1, 0.95, 0.82), roughness=0.5)
+wick = cyl(0.005, 0.04, segs=8, z0=0.32) | mat("dark", color=(0.12, 0.09, 0.13))
+flame = sphere(0.03, segs=12, rings=8) | scale(1, 1, 2.4) | move(0, 0, 0.41) | mat("flame", color=(1, 0.8, 0.3))

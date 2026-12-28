@@ -1,0 +1,4 @@
+# A biscuit tin where a family keeps its money, 0.3 m wide, 0.24 high, open at the top, from z 0
+tin = cyl(0.15, 0.24, segs=40, z0=0) | cut(cyl(0.142, 0.3, segs=40, z0=0.01)) | mat("tin_red_paint", color=(0.84, 0.2, 0.2), roughness=0.3)
+bands = pipe(0.154, 0.146, 0.02, segs=40) | move(0, 0, 0.015) | add(pipe(0.154, 0.146, 0.02, segs=40) | move(0, 0, 0.215)) | mat("gold", color=(0.96, 0.74, 0.24), metallic=1)
+label = cyl(0.153, 0.11, segs=40, z0=0.065) | cut(cyl(0.142, 0.3, segs=40, z0=0)) | mat("tin_cream_paint", color=(1, 0.93, 0.76), roughness=0.4)

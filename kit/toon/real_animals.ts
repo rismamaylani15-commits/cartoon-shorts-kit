@@ -121,6 +121,8 @@ export const realAnimal = (name: string, o: { size?: number; shells?: number; pa
     return c;
   };
   at(Object.keys(k.clips)[0], 0);
+  /** how a bone has carried the skin away from the rest pose (rest: nose to +Z, y up), in the space of the animal: what an animal wears is its child, with matrix = bone("head") · its place at rest. After at() */
+  const bone = (name: string) => { const b = bones.findIndex((x) => x.name === name); if (b < 0) throw new Error(`no bone "${name}": ${bones.map((x) => x.name).join(" ")}`); read(D, b * W); return new THREE.Matrix4().compose(t, q, ONE); };
   /** put it where it stands first: its eyes need its place */
-  return Object.assign(g, { at, twin, speed: (c: string) => k.kind.clips[c].speed * size, eyes: R.eyes as THREE.Mesh[], render: R });
+  return Object.assign(g, { at, twin, bone, speed: (c: string) => k.kind.clips[c].speed * size, eyes: R.eyes as THREE.Mesh[], render: R });
 };

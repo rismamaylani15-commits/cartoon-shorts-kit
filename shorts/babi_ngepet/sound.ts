@@ -1,0 +1,26 @@
+// Babi Ngepet · SOUND: every effect on the second of its movement (film.ts), and a bed for every place. Makes the effects with earshot, writes cues.json, mixes with the voice (audio/sound.py).
+//   npx esbuild shorts/babi_ngepet/sound.ts --bundle --platform=node --format=esm --outfile=out/babi_ngepet/sound.mjs && node out/babi_ngepet/sound.mjs
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { rattle } from "../../kit/toon/quake";
+import { cuesOf, shakesOf, type Cue } from "./cues";
+import { END, START, T } from "./film";
+
+const { CUES: OWN, BEDS: SOFT } = cuesOf(T, START, END);
+/** as busy as the boat reference: effects and beds up, then evened out (audio/sound.py --even), and every shake of the camera has its thump and its rattle */
+const CUES = [...OWN.map((c) => ({ ...c, db: c.db + 2 })), ...rattle(shakesOf(OWN))] as Cue[], BEDS = SOFT.map((b) => ({ ...b, db: b.db + 6 }));
+const out = process.cwd() + "/out/babi_ngepet", lib = out + "/sfx", file = (s: string) => `${lib}/${s.replace("/", "_")}.wav`, ear = process.env.EARSHOT || "earshot";
+mkdirSync(lib, { recursive: true });
+const failed = new Set<string>();
+for (const s of new Set([...CUES, ...BEDS].map((c) => c.s))) if (!existsSync(file(s))) try { execFileSync(ear, ["make", "--sound", s, "--lufs", "-18", "-o", file(s)], { stdio: "pipe" }); } catch { failed.add(s); }
+if (failed.size) { console.error("no such sound:", [...failed].join(", ")); process.exit(1); }
+const beds = BEDS.map((b, i) => {
+  const f = `${lib}/bed_${i}.wav`, d = b.b - b.a, up = b.up ?? 0.5, down = b.down ?? 0.5;
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-stream_loop", "-1", "-i", file(b.s), "-af", `asetrate=${Math.round(48000 * (b.rate ?? 1))},aresample=48000,atrim=0:${d},afade=t=in:d=${up},afade=t=out:st=${d - down}:d=${down}`, "-t", String(d), "-ar", "48000", f]);
+  return { t: b.a, db: b.db, bed: true, file: f };
+});
+if (START.length !== 12) throw new Error("the places have changed: look at the beds again");
+writeFileSync(out + "/cues.json", JSON.stringify([...beds, ...CUES.map(({ s, ...c }) => ({ ...c, file: file(s) }))], null, 1));
+// the voice as it is, with silence after its last word up to the end of the film
+execFileSync("ffmpeg", ["-v", "error", "-y", "-i", "shorts/babi_ngepet/voice/voice_id.mp3", "-af", "apad", "-t", String(END), "-c:a", "pcm_s24le", out + "/voice.wav"]);
+console.log(execFileSync("python3", ["audio/sound.py", "--voice", out + "/voice.wav", "--cues", out + "/cues.json", "--out", out + "/mix.wav"], { encoding: "utf8" }));

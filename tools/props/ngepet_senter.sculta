@@ -1,0 +1,4 @@
+# A torch, 0.22 m along -Y, the glass to -Y, the hand on the origin
+tube_ = cyl(0.024, 0.15, segs=20, axis=y) | mat("paint_yellow", color=(1, 0.76, 0.16), roughness=0.3)
+head = cyl(0.042, 0.06, segs=24, axis=y, at=(0, -0.1, 0)) | mat("iron", color=(0.3, 0.32, 0.38), metallic=1)
+glass = cyl(0.036, 0.006, segs=24, axis=y, at=(0, -0.133, 0)) | mat("lamp_glass", color=(1, 0.95, 0.72))
