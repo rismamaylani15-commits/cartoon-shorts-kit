@@ -1,0 +1,4 @@
+# A safety helmet, the head at the origin, open below, the peak to -Y, 0.6 m wide for a drawn head
+shell = sphere(0.29, segs=32, rings=18) | cut(box(2, 2, 1, z0=-1)) | mat("paint_yellow", color=(1, 0.76, 0.16), roughness=0.3)
+rim = cyl(0.31, 0.03, segs=36, z0=-0.015) | add(cyl(0.2, 0.026, segs=30, z0=-0.013) | scale(1.15, 1, 1) | move(0, -0.2, 0)) | mat("paint_yellow", color=(1, 0.76, 0.16), roughness=0.3)
+rib = sphere(0.305, segs=32, rings=18) | scale(0.11, 1, 1) | cut(box(2, 2, 1, z0=-1)) | mat("paint_orange", color=(0.93, 0.44, 0.16), roughness=0.35)

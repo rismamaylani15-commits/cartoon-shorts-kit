@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **Clouds of the painted model look are soft, rounded cumulus** (`puff` in `kit/toon/toy.ts`): balls that melt into one body with a nearly flat foot, white instead of the cream lumps of clay that looked like stones. Every short with this look gets them when it is rendered again.
+- New short: `shorts/pesawat_motor/` (the mechanic who built an aeroplane from scrap). New vehicle `motor_plane` (`tools/vehicles/motor_plane.mjs`, worldgen's mesh kit; parts cloth, engine, seat, prop, wheels can be moved one by one) and Sculta models `pesawat_*`: an open workshop, a sand cart, a motorcycle, a sea wall, a clothesline, a kite, a helmet.
 - New short: `shorts/babi_ngepet/` (the man who bought a pig online and said he had caught a spirit). New Sculta models `ngepet_*`: a parcel crate, a watch hut, a bedroom, a small stage, a round room with mirrors, a police station.
 - `realAnimal(...).bone(name)` gives the place of a bone after `at()`, to hang a necklace or a band on an animal.
 

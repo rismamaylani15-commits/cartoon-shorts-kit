@@ -12,6 +12,7 @@ import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 import { helicopter } from "./helicopter.mjs";
 import { warship as greyWarship } from "./warship.mjs";
+import { motorPlane } from "./motor_plane.mjs";
 
 const PI2 = Math.PI * 2;
 /** type, params and seed go to buildVehicle(); color = the body paint (left out: the first of the model's own palette) */
@@ -29,7 +30,8 @@ const VEHICLES = [
   { name: "diesel_loco", type: "train", params: { car: "locomotive", traction: "diesel" }, seed: 2, color: "#c8452e" },
   /** our own, from worldgen's mesh builder: helicopter.mjs */
   { name: "helicopter", make: helicopter },
-  /** our own as well: warship.mjs */
+  /** our own as well: motor_plane.mjs, warship.mjs */
+  { name: "motor_plane", make: motorPlane },
   { name: "warship", make: greyWarship },
   { name: "steam_green", type: "train", params: { car: "locomotive", traction: "steam" }, seed: 2, color: "#2f9a62", add: american },
   { name: "steam_red", type: "train", params: { car: "locomotive", traction: "steam" }, seed: 2, color: "#dd4128", add: american },

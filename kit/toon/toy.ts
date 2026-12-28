@@ -1,7 +1,6 @@
 // KIT · TOY LOOK: the world as a film of painted models, the default of toonFilm. Real light on the same sets: one hard warm sun with dark shadows, blue light from the sky, light thrown back by the ground;
 // no ink on the world (the people keep theirs), modelled clouds and smoke, a teal sea that reflects and takes shadows, and a picture that smears when the camera flies fast. Measured on a reference: references/toon_look.md.
 import * as THREE from "three";
-import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { D_, LOOK_GLSL, skin, STYLE, U, VERT, toon } from "./look";
 import { rng } from "./tex";
 
@@ -12,22 +11,33 @@ export const TOY_SKY = /* glsl */ `${NOISE}
 vec3 toySky(float h){ vec3 c = uSkyC[0]; for (int i = 1; i < 8; i++) c = mix(c, uSkyC[i], smoothstep(uSkyH[i-1], uSkyH[i], h)); c = pow(c, vec3(2.2)); return c * mix(vec3(0.92, 0.95, 0.98), vec3(0.2, 0.36, 0.74), smoothstep(0.02, 0.5, h)); }
 vec3 toyWisps(vec3 c, vec3 d){ vec2 q = d.xz / (d.y + 0.16) * vec2(0.9, 2.3); float f = 0.0, a = 0.5; q += 0.6 * vec2(nd(q * 0.7).x, nd(q * 0.7 + 9.0).x); for (int i = 0; i < 5; i++) { f += a * nd(q + 3.7).x; q = q * 2.03 + 1.7; a *= 0.5; } float m = smoothstep(0.56, 0.86, f) * smoothstep(0.05, 0.25, d.y); return mix(c, pow(uCloudT, vec3(2.2)) * 0.82, 0.55 * m); }`;
 
-const lumps = new Map<number, THREE.BufferGeometry>();
-/** a cloud as a lump of clay: balls heaped on a flat foot, each dented by hand. One wide */
-export const clay = (seed: number) => {
-  if (lumps.has(seed)) return lumps.get(seed)!;
-  const r = rng(seed * 31 + 5), ball = new THREE.IcosahedronGeometry(1, 5), G: THREE.BufferGeometry[] = [], v = new THREE.Vector3(), heaps = Array.from({ length: 4 }, (_, i) => [(-0.3 + 0.2 * i) + 0.06 * (r() - 0.5), (i === 0 || i === 3 ? 0.08 : 0.2) + 0.08 * r()]);
-  const add = (x: number, y: number, z: number, R: number) => {
-    const g = ball.clone(), P = g.attributes.position, a = r() * 9, b = r() * 9;
-    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const n = 1 + 0.1 * Math.sin(4.1 * v.x + a) * Math.sin(3.7 * v.y + b) * Math.sin(4.4 * v.z + a) * 3 + 0.05 * Math.sin(9 * v.x + b) * Math.sin(8 * v.y + a) + 0.012 * Math.sin(21 * v.y + 13 * v.x + a) * Math.sin(17 * v.z + b); v.multiplyScalar(R * n); P.setXYZ(i, x + v.x, Math.max(-0.045 + 0.012 * Math.sin(20 * v.x + a), y + v.y * 0.92), z + v.z); }
-    g.deleteAttribute("normal"); g.deleteAttribute("uv"); const w = mergeVertices(g, 1e-5); w.computeVertexNormals(); G.push(w);
-  };
-  for (const [x, h] of heaps) for (let i = 0; i < 9; i++) { const u = r() * 2 - 1, k = Math.sqrt(r()); add(x + u * 0.13, h * (1 - u * u * 0.7) * k, (r() - 0.5) * 0.22, 0.055 + 0.06 * (1 - 0.5 * k) * (0.7 + 0.6 * r())); }
-  for (let i = 0; i < 9; i++) add(-0.42 + 0.105 * i, 0.01, (r() - 0.5) * 0.16, 0.05 + 0.03 * r());
-  const g = mergeGeometries(G); lumps.set(seed, g); return g;
+/** the balls of a cloud: three to five round heaps, the highest off the middle, each with smaller and smaller billows on its upper side. One wide, the foot at y = 0 */
+const billows = (seed: number) => {
+  const r = rng(seed * 31 + 5), B: number[][] = [], n = 3 + (seed % 3), top = 0.32 + 0.36 * r();
+  const grow = (x: number, y: number, z: number, R: number, depth: number) => { B.push([x, y, z, R]); if (!depth) return; const m = depth === 2 ? 10 : 6; for (let i = 0; i < m; i++) { const a = 2.399963 * i + 6.28 * r(), up = 0.05 + 0.92 * ((i + 0.5) / m), k = Math.sqrt(1 - up * up), q = R * (depth === 2 ? 0.4 + 0.16 * r() : 0.36 + 0.14 * r()), d = R * 0.86; grow(x + d * k * Math.cos(a), y + d * up, z + d * k * Math.sin(a) * 0.8, q, depth - 1); } };
+  for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, h = Math.exp(-(((u - top) / 0.27) ** 2)), R = 0.075 + 0.075 * h; grow(-0.36 + 0.72 * u + 0.03 * (r() - 0.5), 0.02 + 0.1 * h, 0.05 * (r() - 0.5), R, 2); }
+  for (let i = 0; i < 7; i++) { const u = i / 6; B.push([-0.375 + 0.75 * u, 0.006, 0.04 * (r() - 0.5), 0.042 + 0.036 * Math.sin(Math.PI * u) + 0.008 * r()]); }
+  return B;
 };
-let clayMat: THREE.ShaderMaterial | null = null;
-export const toyCloud = (w: number, seed: number) => { const m = new THREE.Mesh(clay(seed), (clayMat ??= toon({ color: "#f3dfc2", fog: 0.1, glow: 0.14, coat: "smoke", coatK: 0.35, relief: 0.35, repeat: [0.05, 0.05] }))); m.scale.set(w, w, w); m.userData = { noInk: true, noAO: true }; return m; };
+const lumps = new Map<number, THREE.BufferGeometry>();
+/** a cloud as one soft body: the balls melt into each other (smooth union), the foot is nearly flat. A hull is drawn in onto that body, so it has no seams and no creases */
+export const puff = (seed: number) => {
+  if (lumps.has(seed)) return lumps.get(seed)!;
+  const B = billows(seed), K = 0.0065;
+  const F = new Float64Array(B.flat()), n = F.length, D = new Float64Array(B.length);
+  const dist = (x: number, y: number, z: number, k: number) => { let near = 1e9, sum = 0; for (let i = 0, j = 0; i < n; i += 4, j++) { const a = x - F[i], b = y - F[i + 1], c = z - F[i + 2], d = (D[j] = Math.sqrt(a * a + b * b + c * c) - F[i + 3]); if (d < near) near = d; } for (let j = 0; j < D.length; j++) { const e = (near - D[j]) / k; if (e > -7) sum += Math.exp(e); } const u = near - k * Math.log(sum), f = -y - 0.012, h = Math.max(0, 0.05 - Math.abs(u - f)) / 0.05; return Math.max(u, f) + h * h * 0.05 * 0.25; };
+  const NX = 170, NA = 116, P: number[] = [], N: number[] = [], I: number[] = [], e = 0.004;
+  for (let i = 0; i <= NX; i++) for (let j = 0; j <= NA; j++) {
+    // from outside, towards the long axis of the cloud
+    const t = Math.PI * (i / NX), a = (2 * Math.PI * j) / NA, cx = -0.38 * Math.cos(t), dx = -Math.cos(t), dy = Math.sin(t) * Math.cos(a), dz = Math.sin(t) * Math.sin(a), y0 = 0.045; let s = 0.3;
+    for (let q = 0; q < 24; q++) { const d = dist(cx + dx * s, y0 + dy * s, dz * s, K); if (d < 0.0006) break; s -= d * 0.9; if (s < 0.002) { s = 0.002; break; } }
+    const x = cx + dx * s, y = y0 + dy * s, z = dz * s, q = K * 1.6, o = dist(x, y, z, q), n = new THREE.Vector3(dist(x + e, y, z, q) - o, dist(x, y + e, z, q) - o, dist(x, y, z + e, q) - o).normalize();
+    P.push(x, y, z); N.push(n.x, n.y, n.z); if (i < NX && j < NA) { const c = i * (NA + 1) + j, d = c + NA + 1; I.push(c, c + 1, d, c + 1, d + 1, d); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array((P.length / 3) * 2), 2)); g.setIndex(I); lumps.set(seed, g); return g;
+};
+let puffPaint: THREE.ShaderMaterial | null = null;
+export const toyCloud = (w: number, seed: number) => { const m = new THREE.Mesh(puff(seed), (puffPaint ??= toon({ color: "#f7f9ff", fog: 0.1, glow: 0.42, side: THREE.DoubleSide }))); m.scale.set(w, w, w); m.userData = { noInk: true, noAO: true }; return m; };
 
 /** the waves: rows that roll along uDirW, each crest a little late here and there. x = height over the calm sea (0-1 of uWave), yz = its slope for a wave 1 m high */
 const WAVE = /* glsl */ `uniform float uWave; const vec2 uDirW = vec2(0.32, 0.947);
