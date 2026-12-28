@@ -41,6 +41,7 @@ export interface Shot<S extends string = string> {
   /** false = the camera rests between its moves (toy look only: otherwise it goes on slowly) */ sway?: boolean;
   /** the camera rides along with something that moves: how far (m) that has gone at this second is added to every station */
   carry?: (t: number) => V3;
+  /** with `carry`: everything nearer than this (m) to the carried point stays sharp while the world rushes by */ crisp?: number;
   /** camera kicks: second and size in pixels */
   hits?: { t: number; px: number }[];
   actors: Actor[];
@@ -300,7 +301,8 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
     if (STYLE.toy && !U.uHoles.value) {
       const p = view ? null : kick(camOf(shots, shots.indexOf(s), t - 1 / FPS), f - 1, kicks), was = p ? cam.clone() : null;
       if (p && was) { was.fov = p.fov; was.position.set(p.pos[0] + 0.008 * Math.sin(T * 1.7), p.pos[1] + 0.006 * Math.sin(T * 2.3 + 1), p.pos[2]); was.lookAt(...p.target); was.rotateZ((-(p.roll ?? 0) * Math.PI) / 180); was.updateProjectionMatrix(); was.updateMatrixWorld(); }
-      finish(gl, w.scene, cam, was);
+      const c1 = s.crisp && s.carry?.(t), c0 = s.crisp && s.carry?.(t - 1 / FPS);
+      finish(gl, w.scene, cam, was, c1 && c0 ? { mid: c1, move: c1.map((v, j) => v - c0[j]), r: s.crisp! } : undefined);
     }
   };
   const draw = (gl: THREE.WebGLRenderer, f: number) => {

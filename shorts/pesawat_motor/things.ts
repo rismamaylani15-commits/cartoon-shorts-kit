@@ -46,7 +46,7 @@ export const selubung = (mobil: THREE.Matrix4, sayap: THREE.Matrix4) => {
     const u = (i / N) * 2 - 1, w = (j / K) * 2 - 1, d = Math.max(Math.abs(u) ** 5, Math.abs(w) ** 4), top = 1.35 + 0.8 * sm(0.78, 0.42, Math.abs(u + 0.12));
     a.push(new THREE.Vector3(1.02 * keep(w), Math.max(0.06, top * (1 - d) ** 0.55) + 0.02 * Math.sin(17 * u + 5 * w), 2.35 * keep(u) + 0.03 * Math.sin(13 * w)).applyMatrix4(mobil)); const x = 4.02 * u, z = mix(0.68, -0.76, (w + 1) / 2);
     b.push(new THREE.Vector3(x, 2.17 + 0.022 * Math.abs(x) + 0.15 * Math.max(0, 1 - ((z - 0.18) / (z > 0.18 ? 0.5 : 0.95)) ** 2) + 0.02, z).applyMatrix4(sayap)); }
-  const m = mesh(geo, toon({ color: "#cfd6dc", side: THREE.DoubleSide, coat: "cloth", coatK: 0.8 })), q = new THREE.Vector3(); m.frustumCulled = false; m.userData.noInk = true; m.receiveShadow = false;
+  const tepi = paintTex("pesawat_selubung", 64, 512, [1, 1], (c) => { const x = c as unknown as Ctx; x.fillStyle = "#cfd6dc"; x.fillRect(0, 0, 64, 512); x.fillStyle = "#2f7fc0"; x.fillRect(0, 0, 64, 46); x.fillRect(0, 466, 64, 46); }), m = mesh(geo, toon({ map: tepi.map, side: THREE.DoubleSide, coat: "cloth", coatK: 0.8 })), q = new THREE.Vector3(); m.frustumCulled = false; m.userData.noInk = true; m.receiveShadow = false;
   return Object.assign(m, { at: (k: number, t: number) => { for (let v = 0; v < P.count; v++) { const i = v % (N + 1), late = 0.35 * (i / N), e = sm(late, late + 0.65, k), up = Math.sin(PI * e); q.lerpVectors(a[v], b[v], e); P.setXYZ(v, q.x + 0.1 * up * Math.sin(9 * t + 0.5 * i), q.y + 1.1 * up + 0.12 * up * Math.sin(13 * t + 0.6 * i), q.z + 0.9 * up); } P.needsUpdate = true; geo.computeVertexNormals(); } });
 };
 
@@ -60,7 +60,7 @@ export const arus = (L: V3[][], n = 7, color = "#ffffff") => {
 /** a big flat arrow that points up, its foot at the origin, h m high at k = 1; with a word on it */
 export const panah = (kata: string, color: string, h = 1.5) => {
   const W = 0.92, s = new THREE.Shape([[-0.6, 0], [0.6, 0], [0.6, 0.56], [W, 0.56], [0, 1], [-W, 0.56], [-0.6, 0.56]].map(([x, y]) => new THREE.Vector2(x * 0.95, y * h))), g = new THREE.Group(), b = mesh(new THREE.ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: true, bevelSize: 0.025, bevelThickness: 0.025, bevelSegments: 3 }), toon({ color, glow: 0.35, fog: 0 }), [0, 0, -0.05]); inkAll(g.add(b), { px: 2.6, edges: false });
-  const t = paintTex("pesawat_" + kata, 1024, 256, [1.1, 0.275], (c) => { const x = c as unknown as Ctx; x.fillStyle = color; x.fillRect(0, 0, 1024, 256); x.fillStyle = "#ffffff"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "900 178px LibreFranklin, Montserrat, sans-serif"; x.fillText(kata, 512, 138); }), p = mesh(new THREE.PlaneGeometry(1.1, 0.275), toon({ map: t.map, glow: 0.7, fog: 0 }), [0, 0.3 * h, 0.085]); p.castShadow = b.castShadow = false; p.userData.noInk = true; p.rotation.z = 0; g.add(p); g.userData.kata = p; g.userData.noAO = true; return g;
+  const t = paintTex("pesawat_" + kata, 1024, 256, [1.1, 0.275], (c) => { const x = c as unknown as Ctx; x.fillStyle = color; x.fillRect(0, 0, 1024, 256); x.fillStyle = "#ffffff"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "900 150px LibreFranklin, Montserrat, sans-serif"; x.fillText(kata, 512, 138); }), p = mesh(new THREE.PlaneGeometry(1.1, 0.275), toon({ map: t.map, glow: 0.7, fog: 0 }), [0, 0.3 * h, 0.085]); p.castShadow = b.castShadow = false; p.userData.noInk = true; p.rotation.z = 0; g.add(p); g.userData.kata = p; g.userData.noAO = true; return g;
 };
 
 // ---------- cards ----------
