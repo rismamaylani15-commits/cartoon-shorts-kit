@@ -27,4 +27,4 @@ writeFileSync(out + "/cues.json", JSON.stringify([...beds, ...CUES.map(({ s, ...
 execFileSync("ffmpeg", ["-v", "error", "-y", "-i", "shorts/dua_kata/voice/voice_id.mp3", "-af", "apad", "-t", String(END), "-c:a", "pcm_s24le", out + "/voice.wav"]);
 // the music gets as loud at its start as at its end
 if (existsSync(MUSIK)) execFileSync("ffmpeg", ["-v", "error", "-y", "-i", MUSIK, "-af", `dynaudnorm=f=1000:g=9:p=0.5:m=5:r=0.12,atrim=0:${END},afade=t=out:st=${END - 1.4}:d=1.4`, "-ar", "48000", out + "/musik.wav"]);
-console.log(execFileSync("python3", ["audio/sound.py", "--voice", out + "/voice.wav", "--cues", out + "/cues.json", "--out", out + "/mix.wav", "--even", "1", ...(existsSync(MUSIK) ? ["--music", out + "/musik.wav", "--music-lu", "11.5", "--duck-db", "6"] : [])], { encoding: "utf8" }));
+console.log(execFileSync("python3", ["audio/sound.py", "--voice", out + "/voice.wav", "--cues", out + "/cues.json", "--out", out + "/mix.wav", "--even", "1", ...(existsSync(MUSIK) ? ["--music", out + "/musik.wav", "--music-lu", "8.5", "--duck-db", "6"] : [])], { encoding: "utf8" }));
