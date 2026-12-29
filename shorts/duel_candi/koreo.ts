@@ -3,8 +3,8 @@
 import type { Face, V3 } from "../../kit/character/skeleton";
 import { M_PER_D } from "../../kit/drawn/stage";
 import { laga, type Jurus, type Saat } from "./laga";
-const F = (eyes: Face["eyes"], mouth: Face["mouth"], look: [number, number] = [0, 0], ang = 0, height = 0.03): Face => ({ eyes, mouth, look, brows: { ang: -ang, height } });
-const garang = (s: number) => F("dot", "gnash", [0.6 * s, 0], 0.6, 0), teriak = (s: number, u = 0) => F("dot", "laugh", [0.5 * s, u], 0.7, 0), kaget = (s: number, u = 0) => F("O", "o", [0.4 * s, u], -0.3, 0.09), sakit = F("line", "gnash", [0, 0], 0.5, 0), tenang = (s: number) => F("dot", "line", [0.6 * s, 0], 0.4, 0.01);
+export const F = (eyes: Face["eyes"], mouth: Face["mouth"], look: [number, number] = [0, 0], ang = 0, height = 0.03): Face => ({ eyes, mouth, look, brows: { ang: -ang, height } });
+export const garang = (s: number) => F("dot", "gnash", [0.6 * s, 0], 0.6, 0), teriak = (s: number, u = 0) => F("dot", "laugh", [0.5 * s, u], 0.7, 0), kaget = (s: number, u = 0) => F("O", "o", [0.4 * s, u], -0.3, 0.09), sakit = F("line", "gnash", [0, 0], 0.5, 0), tenang = (s: number) => F("dot", "line", [0.6 * s, 0], 0.4, 0.01);
 const P = Math.PI, jaga = { hR: [0.6, 0.62] as [number, number], hL: [0.42, 0.95] as [number, number] };
 export const LEMPAR = 1.74, TANGKAP = 3.08, PUNCAK_B = 5.96;
 export const KM: Jurus[] = [
@@ -44,7 +44,7 @@ export const KB: Jurus[] = [
 export const AWAL = KM[0].t, AKHIR_LAGA = 6.36;
 let gm = laga(KM, 1, 1), gb = laga(KB, -1, -1);
 /** what touches at a blow: the foot of one, the middle of the trunk (or the lance, the head) of the other; the striker is moved so that it lands there */
-const badan = (q: Saat, s: number, u: number, f = 0.28): V3 => [q.hips[0] + s * Math.sin(q.r) * u + s * Math.cos(q.r) * f, q.hips[1] + Math.cos(q.r) * u - Math.sin(q.r) * f, q.hips[2]];
+export const badan = (q: Saat, s: number, u: number, f = 0.28): V3 => [q.hips[0] + s * Math.sin(q.r) * u + s * Math.cos(q.r) * f, q.hips[1] + Math.cos(q.r) * u - Math.sin(q.r) * f, q.hips[2]];
 export const KENA: { w: number; siapa: "M" | "B"; kaki: "R" | "L"; ke: () => V3; nama: string }[] = [
   { w: 2.26, siapa: "M", kaki: "R", ke: () => { const q = gb.at(2.26); return [q.hips[0] + q.s[0][0], q.hips[1] + q.s[0][1], 0]; }, nama: "flying kick on the lance" },
   { w: 2.8, siapa: "M", kaki: "R", ke: () => badan(gb.at(2.8), -1, 1.62, 0.36), nama: "axe kick on the head cloth" },
@@ -52,7 +52,9 @@ export const KENA: { w: number; siapa: "M" | "B"; kaki: "R" | "L"; ke: () => V3;
   { w: 4.5, siapa: "B", kaki: "R", ke: () => badan(gm.at(4.5), 1, 0.6), nama: "both feet in the chest" },
   { w: PUNCAK_B, siapa: "B", kaki: "R", ke: () => badan(gm.at(PUNCAK_B), 1, 0.5), nama: "kick out of the air" },
 ];
-for (let n = 0; n < 3; n++) for (const h of KENA) { const K = h.siapa === "M" ? KM : KB, q = (h.siapa === "M" ? gm : gb).at(h.w)[h.kaki], d = (h.ke()[0] - q[0]) * M_PER_D, i = K.findIndex((k) => Math.abs(k.t - h.w) < 1e-6); [i, i + 1].forEach((j) => { K[j].x += d; }); if (h.w === PUNCAK_B) K[i - 1].x += 0.6 * d; gm = laga(KM, 1, 1); gb = laga(KB, -1, -1); }
+/** moves the striker so that foot and target meet */
+export const serasi = (km: Jurus[], kb: Jurus[], L: typeof KENA, set: (m: ReturnType<typeof laga>, b: ReturnType<typeof laga>) => void) => { let m = laga(km, 1, 1), b = laga(kb, -1, -1); set(m, b); for (let n = 0; n < 3; n++) for (const h of L) { const K = h.siapa === "M" ? km : kb, q = (h.siapa === "M" ? m : b).at(h.w)[h.kaki], d = (h.ke()[0] - q[0]) * M_PER_D, i = K.findIndex((k) => Math.abs(k.t - h.w) < 1e-6); [i, i + 1].forEach((j) => { K[j].x += d; }); if (h.w === PUNCAK_B) K[i - 1].x += 0.6 * d; m = laga(km, 1, 1); b = laga(kb, -1, -1); set(m, b); } };
+serasi(KM, KB, KENA, (m, b) => { gm = m; gb = b; });
 export const saatM = (w: number) => gm.at(w), saatB = (w: number) => gb.at(w);
 /** the thrown keris: from the hand, over the old one who bends back, round behind him, home to the hand (m); it spins. Null while it is held */
 export const terbang = (w: number): { p: V3; a: number } | null => { if (w < LEMPAR || w > TANGKAP) return null; const g = (v: V3): V3 => [v[0] * M_PER_D, v[1] * M_PER_D, v[2] * M_PER_D], A = g(gm.at(LEMPAR).hR), Z = g(gm.at(TANGKAP).hR), T: [number, V3][] = [[LEMPAR, A], [1.94, [1.2, 1.56, 0.02]], [2.18, [3.0, 1.9, -0.5]], [2.5, [3.3, 1.75, -1.7]], [2.82, [1.6, 1.8, -1.5]], [TANGKAP, Z]]; let i = 0; while (i < T.length - 2 && w > T[i + 1][0]) i++; const [a, b] = [T[i], T[i + 1]], c = T[Math.max(0, i - 1)], d = T[Math.min(T.length - 1, i + 2)], h = b[0] - a[0], u = (w - a[0]) / h, v = (p: [number, V3], q: [number, V3], j: number) => (q[1][j] - p[1][j]) / (q[0] - p[0]); return { p: [0, 1, 2].map((j) => { const m0 = v(c === a ? a : c, b, j), m1 = v(a, d === b ? b : d, j); return a[1][j] * (1 + 2 * u) * (1 - u) ** 2 + h * m0 * u * (1 - u) ** 2 + b[1][j] * u * u * (3 - 2 * u) + h * m1 * u * u * (u - 1); }) as V3, a: -(2 * P * 6 * (w - LEMPAR)) / (TANGKAP - LEMPAR) + (1.4 * (w - LEMPAR)) / (TANGKAP - LEMPAR) }; };
