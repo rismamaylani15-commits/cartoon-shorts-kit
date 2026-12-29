@@ -54,6 +54,7 @@ export interface Script {
   fps?: number;
   seed?: number;
   /** size of breathing and swaying */ idle?: number;
+  /** the small faces between two faces of the story never shut the lids halfway: for a moustache (lids, eyes and moustache run into one dark blot) or a mood that must not look sly */ awake?: boolean;
 }
 
 export const frame3 = (o: V3, g: number, r: number, u: number, f: number): V3 => [
@@ -136,12 +137,12 @@ interface Beat { t: number; face: Face; tilt: number; dy: number; dx: number; ha
  *  Each is a beat for the whole body: the eyes shut for two frames, the head sets itself a little lower or more tilted, hands and shoulders follow. */
 const EYES: Partial<Record<Face["eyes"], Face["eyes"][]>> = { lid: ["lid", "dot", "lid"], dot: ["dot", "lid", "dot"], O: ["ring", "O", "O"], ring: ["O", "ring", "big"], big: ["ring", "big"], arc: ["arc", "dot", "arc"] };
 const MOUTHS: Partial<Record<Face["mouth"], Face["mouth"][]>> = { smile: ["smirk", "smile", "smile"], smirk: ["smile", "smirk", "line"], line: ["line", "smirk", "lens"], lens: ["line", "lens", "frown"], frown: ["lens", "frown"], wavy: ["line", "wavy"], o: ["o", "line"], laugh: ["laugh", "grin", "smile"], grin: ["grin", "smile", "laugh"], gnash: ["gnash", "teeth", "wavy"], teeth: ["gnash", "teeth"] };
-const beats = (K: Full[], seed: number, idle: number): Beat[] => {
+const beats = (K: Full[], seed: number, idle: number, awake = false): Beat[] => {
   const out: Beat[] = [], own = K.filter((k, i) => !i || k.face !== K[i - 1].face), live = STYLE.toy && idle > 0, amp = Math.min(1, idle * 1.4), stand = (n: number) => (live ? { tilt: amp * 0.11 * (hash(n + 0.2) - 0.5), dy: amp * (0.025 - 0.085 * hash(n + 0.4)), dx: amp * 0.05 * (hash(n + 0.6) - 0.5), hand: amp * (hash(n + 0.8) - 0.5) } : { tilt: 0, dy: 0, dx: 0, hand: 0 });
   own.forEach((k, i) => {
     out.push({ t: k.t, face: k.face, ...(i ? stand(seed * 31 + i) : { tilt: 0, dy: 0, dx: 0, hand: 0 }) });
     if (!live) return;
-    const f = k.face, E = EYES[f.eyes], M = MOUTHS[f.mouth], last = own[i + 1]?.t ?? k.t + 30;
+    const f = k.face, E = EYES[f.eyes]?.filter((e) => !awake || e !== "lid" || f.eyes === "lid"), M = MOUTHS[f.mouth]?.filter((m) => !awake || m !== "smirk" || f.mouth === "smirk"), last = own[i + 1]?.t ?? k.t + 30;
     if (!E || f.rig) return;
     let was = f;
     for (let t = Math.max(k.t, -2) + 0.45 + 0.4 * hash(seed * 7 + i), n = 1; t < last - 0.35; n++) {
@@ -264,7 +265,7 @@ const plan = (s: Script): Plan => {
     for (let i = blinks.length - 1; i >= 0; i--) if (blinks[i] > from - 0.1 && blinks[i] < last / f) blinks.splice(i, 1);
     blinks.push(...gaps.map(([a]) => (a + 1) / f));
   }
-  const faces = beats(keys, s.seed ?? 1, s.idle ?? 1);
+  const faces = beats(keys, s.seed ?? 1, s.idle ?? 1, s.awake);
   if (STYLE.toy) for (let i = blinks.length - 1; i >= 0; i--) if (faces.some((b, j) => j && Math.abs(b.t - blinks[i]) < 0.42)) blinks.splice(i, 1); // a new face has its own blink
   const out = { keys, steps, first, walks, blinks, faces };
   plans.set(s, out);
@@ -308,7 +309,8 @@ export const perform = (s: Script, t: number): Pose3 => {
   const p = act(s, t);
   if (!STYLE.toy || (s.idle ?? 1) === 0) return p;
   let sw = 0, up = 0;
-  const h = (q: Pose3) => q.hips[0] * Math.cos(q.turn) - q.hips[2] * Math.sin(q.turn) + (q.head?.dx ?? 0) + 0.5 * ((q.head?.tilt ?? 0) + (q.lean?.[0] ?? 0)), W = [0.9, 0.75, 0.2, -0.3, -0.35, -0.15];
+  const cs = Math.cos(p.turn), sn = Math.sin(p.turn); // one axis for all steps: a turn on the spot must not count as a move, however far from the origin
+  const h = (q: Pose3) => q.hips[0] * cs - q.hips[2] * sn + 0.16 * q.turn + (q.head?.dx ?? 0) + 0.5 * ((q.head?.tilt ?? 0) + (q.lean?.[0] ?? 0)), W = [0.9, 0.75, 0.2, -0.3, -0.35, -0.15];
   let a = h(p);
   const wide = (q: Pose3) => ["O", "ring", "big"].includes(q.face.eyes), calm = !wide(act(s, t - 0.62)); // the fright is the moment, not the face: hair falls back while the eyes stay wide
   for (let i = 0; i < 6; i++) { const q = act(s, t - 0.06 * (i + 1)), b = h(q); sw += W[i] * (a - b); a = b; if (calm && wide(q)) up += [0.05, 0.25, 0.35, 0.2, 0.1, 0.05][i]; }

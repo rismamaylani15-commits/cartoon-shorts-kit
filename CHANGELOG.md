@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Drawn characters: the hair of a head that turns no longer jumps when the character stands far from the origin; a head seen from behind is hair down to the neck, no empty face; `awake: true` in a script keeps half shut lids and smirks out of the small faces (for people with a moustache). Finished shorts change only when they are rendered again.
+- New short: `shorts/batu_petir/` (the sleeping boy whose stone was dipped into people's water). New Sculta models `petir_*`: an open pavilion, a table and a bench, a bamboo fence with a gate, a school bag, a water bottle of 19 litres, the hill of an illness.
 - New `kit/toon/wet.ts`: `wet(plane, y)` lays a film of water on a level road that mirrors the street (planar mirror), smeared on the asphalt, clear in the puddles, with rings where rain falls. First used in `shorts/dua_kata`.
 - `crisp: metres` of a shot, with `carry`: what the camera flies along with stays sharp, only the world rushes by (`kit/toon/toy.ts`). Without it nothing changes.
 - **Clouds of the painted model look are soft, rounded cumulus** (`puff` in `kit/toon/toy.ts`): balls that melt into one body with a nearly flat foot, white instead of the cream lumps of clay that looked like stones. Every short with this look gets them when it is rendered again.

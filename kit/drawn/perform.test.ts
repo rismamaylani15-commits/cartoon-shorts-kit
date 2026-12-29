@@ -228,5 +228,9 @@ if (STYLE.toy) { // the small life, measured on the divers reference: 2.4 change
   let n = 0, dy = 0, still = 0; const Z: Script = { seed: 4, keys: [{ t: 0, at: [0, 0], face: { eyes: "lid", mouth: "smile" } }] }, F = Array.from({ length: 900 }, (_, i) => perform(Z, i / 30)), eye = (p: Pose3) => p.face.eyes + p.face.mouth + (p.face.brows?.lift ?? 0) + ((p.face.blink ?? 0) > 0.5 ? "shut" : "");
   let last = -9; for (let i = 1; i < 900; i++) { const h = (p: Pose3) => [p.hips[0] + p.head!.dx!, p.hips[1] + p.head!.dy!, p.head!.tilt!]; const a = h(F[i]), b = h(F[i - 1]), d = Math.hypot(a[0] - b[0], a[1] - b[1], 0.5 * (a[2] - b[2])); dy = Math.max(dy, d); still += Number(d < 0.0004); if (eye(F[i]) !== eye(F[i - 1])) { if (i - last > 5) n++; last = i; } }
   test("the face lives: 1.6 to 3 changes a second", n / 30 > 1.6 && n / 30 < 3, (n / 30).toFixed(2)); test("the head is hardly ever still, and never jumps", still < 120 && dy < 0.05, `still ${still} of 900 frames, largest step ${dy.toFixed(3)} D`);
+  let jump = 0; for (const x of [0, 6]) { const T: Script = { seed: 11, keys: [{ t: -9, at: [x, -2], turn: -0.75, face: { eyes: "dot", mouth: "line" } }, { t: 1, k: 1.7, turn: 0.75 }] }; for (let i = 1; i < 90; i++) jump = Math.max(jump, Math.abs(perform(T, i / 30).head!.hair![0] - perform(T, (i - 1) / 30).head!.hair![0])); }
+  test("the hair of a head that turns swings and never jumps, wherever it stands", jump < 0.12, jump.toFixed(3));
+  const lids = (awake: boolean) => Array.from({ length: 600 }, (_, i) => perform({ seed: 5, awake, keys: [{ t: 0, at: [0, 0], face: { eyes: "dot", mouth: "smile" } }] }, i / 30).face).filter((f) => f.eyes === "lid" || f.mouth === "smirk").length;
+  test("awake: no half shut lids and no smirk between two faces", lids(true) === 0 && lids(false) > 0, `${lids(true)} against ${lids(false)}`);
 }
 process.exit(fails ? 1 : 0);
