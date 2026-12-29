@@ -11,3 +11,4 @@
 9. Like a film: the voice tells why they fight, then nobody speaks while they fight (checked: no word on a blow). It comes back only when the pupil lies beaten, and once more when the teacher is down (checked).
 10. Full HD, 60 pictures a second (`index.tsx`).
 11. Voice Naka v1.2, one take; parts of it that would speak over the fight are left out (`SUARA`, film.ts).
+12. Clouds by day stay white: the storm clouds have their own paint, never a changed copy of the kit's shared one (it showed as a jump at a seam between two rendered parts).
