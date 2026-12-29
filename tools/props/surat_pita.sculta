@@ -1,5 +1,9 @@
-# A gift ribbon round the house surat_rumah: two bands over the roof and the walls and a big bow on the ridge
-bands = tube([(0, -1.02, 0.12), (0, -1.02, 1.86), (0, -1.12, 1.95), (0, -0.02, 3.06), (0, 1.12, 1.95), (0, 1.02, 1.86), (0, 1.02, 0.12)], r=0.05) | add(tube([(-1.26, 0, 0.12), (-1.26, 0, 1.9), (-1.5, 0, 2.96), (0, 0, 3.05), (1.5, 0, 2.96), (1.26, 0, 1.9), (1.26, 0, 0.12)], r=0.05)) | mat("ribbon_cloth", color=(0.88, 0.16, 0.2))
-bow_l = torus(0.24, 0.075, segs=30, rings=12) | rot(90, 0, 0) | scale(1.3, 1.2, 0.8) | rot(0, -20, 0) | move(-0.36, -0.05, 3.28) | mat("ribbon_cloth", color=(0.95, 0.25, 0.27))
-bow_r = torus(0.24, 0.075, segs=30, rings=12) | rot(90, 0, 0) | scale(1.3, 1.2, 0.8) | rot(0, 20, 0) | move(0.36, -0.05, 3.28) | mat("ribbon_cloth", color=(0.95, 0.25, 0.27))
-knot = sphere(0.13, segs=24, rings=14, at=(0, -0.05, 3.2)) | mat("ribbon_cloth", color=(0.78, 0.1, 0.15))
+# A gift ribbon round the house surat_rumah: a flat band down the front, over both slopes of the roof and down the back, one round the walls under the eaves, a big bow on the ridge
+down = box(0.24, 0.03, 1.8, z0=0.12, at=[(0, -0.985, 0), (0, 0.985, 0)]) | mat("ribbon_cloth", color=(0.88, 0.16, 0.2))
+slope_a = box(0.24, 1.6, 0.05, at=(0, 0, 0.07)) | rot(45.8, 0, 0) | move(0, -0.54, 2.4) | mat("ribbon_cloth", color=(0.88, 0.16, 0.2))
+slope_b = box(0.24, 1.6, 0.05, at=(0, 0, 0.07)) | rot(-45.8, 0, 0) | move(0, 0.54, 2.4) | mat("ribbon_cloth", color=(0.88, 0.16, 0.2))
+round_ = box(2.48, 1.98, 0.2, at=(0, 0, 1.6)) | cut(box(2.42, 1.92, 1, at=(0, 0, 1.6))) | mat("ribbon_cloth", color=(0.88, 0.16, 0.2))
+bow_l = torus(0.26, 0.09, segs=30, rings=12) | rot(90, 0, 0) | scale(1.35, 1.6, 0.8) | rot(0, -18, 0) | move(-0.42, -0.08, 3.32) | mat("ribbon_cloth", color=(0.95, 0.25, 0.27))
+bow_r = torus(0.26, 0.09, segs=30, rings=12) | rot(90, 0, 0) | scale(1.35, 1.6, 0.8) | rot(0, 18, 0) | move(0.42, -0.08, 3.32) | mat("ribbon_cloth", color=(0.95, 0.25, 0.27))
+tails = box(0.2, 0.05, 0.7, at=(-0.2, -0.3, 2.95)) | rot(0, 0, 0) | add(box(0.2, 0.05, 0.7, at=(0.2, -0.3, 2.95))) | mat("ribbon_cloth", color=(0.78, 0.1, 0.15))
+knot = sphere(0.16, segs=24, rings=14, at=(0, -0.08, 3.24)) | mat("ribbon_cloth", color=(0.78, 0.1, 0.15))

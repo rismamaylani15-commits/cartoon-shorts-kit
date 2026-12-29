@@ -14,7 +14,7 @@ import { rng } from "../../kit/toon/tex";
 import { grove } from "../beringin/sets";
 import { all, at, clouds, floor } from "../krakatau/sets";
 import { abu, hujan, lautLilin } from "../dua_kata/things";
-import { benda, mix, sm } from "./things";
+import { benda, etiket, mix, sm } from "./things";
 
 const PI = Math.PI, M = { px: 2.2, line: 1.1, angle: 36 }, FAR = { px: 1.6, line: 0.7, angle: 40 };
 export const ARSIP: Look = { ...ROOM, hdri: "small_empty_room_1", hdriK: 0.4, sun: [-0.42, 0.75, 0.5], lit: "#f0cfa0", shade: "#6a5684", cast: "#806a94", fogD: [10, 58], fog: "#4a3654", sunShadow: 0.3 };
@@ -47,7 +47,7 @@ export const arsip = () => {
   // lamps on long cords in two rows
   const kap = [-7.2, -2.6, 2.6, 7.2].flatMap((x) => [3.2, 8.2, 13].map((z) => [x, 6.1, z] as V3)); for (const p of kap) { const m = put(model("ngepet_lampu", { ...M, line: 0.7 }), p); m.scale.setScalar(1.9); const h = halo("#ffcf80", 2.6, 0.55); h.position.set(p[0], p[1] - 0.15, p[2]); g.add(m, h); }
   const debu = abu(150, [9, 6, 8], { size: 0.009, color: "#ffe6b0", fall: 0.07, seed: 6, glow: 0.7 }); debu.position.set(0, 0, 4.2); g.add(debu);
-  const A = put(benda("laci", 1, M), LA), B = put(benda("laci", 1, M), LB); g.add(A, B);
+  const A = put(benda("laci", 1, M), LA), B = put(benda("laci", 1, M), LB); A.add(etiket("11 MARET|1966")); g.add(A, B);
   /** a, b: how far the two drawers are open 0..1; lampu: the lamps of the hall */
   g.userData.at = (t: number, q: { a?: number; b?: number; lampu?: number } = {}): Glow[] => { A.position.z = TARIK * (q.a ?? 0); B.position.z = TARIK * (q.b ?? 0); debu.at(t, 0.9); const k = q.lampu ?? 1; return k < 0.03 ? [] : [{ pos: [-2.6, 5.2, 3.2], color: "#ffc274", strength: 0.5 * k, reach: 7 }, { pos: [2.6, 5.2, 3.2], color: "#ffc274", strength: 0.5 * k, reach: 7 }]; };
   return g;
@@ -59,7 +59,7 @@ const dekat = (x: number, z: number) => { let d = 1e9; for (let i = 1; i < JALAN
 /** u metres down the lane from its bend behind the lens, s metres to its left (−) or right */
 export const DI_JALAN = (u: number, s = 0): { p: V3; arah: number } => { let i = 1, v = u; for (; i < JALAN.length - 1; i++) { const l = Math.hypot(JALAN[i][0] - JALAN[i - 1][0], JALAN[i][1] - JALAN[i - 1][1]); if (v < l) break; v -= l; } const [a, b] = JALAN[i - 1], [c, e] = JALAN[i], l = Math.hypot(c - a, e - b), dx = (c - a) / l, dz = (e - b) / l; return { p: [a + dx * v - dz * s, 0, b + dz * v + dx * s], arah: Math.atan2(dx, dz) }; };
 /** the small houses on both sides of the lane: how far down it, on which side; the last one has somebody in its door */
-export const RUMAH: { u: number; s: -1 | 1; p: V3; ry: number }[] = ([[8.6, -1], [11.2, 1], [14.0, -1], [16.8, 1], [19.6, -1], [22.6, 1]] as const).map(([u, s]) => { const { p, arah } = DI_JALAN(u, s * 3.7); return { u, s, p, ry: arah - (s * PI) / 2 }; });
+export const RUMAH: { u: number; s: -1 | 1; p: V3; ry: number }[] = ([[4, -1], [8.5, 1], [13.5, 1], [18.5, 1], [23.5, -1], [26.5, 1]] as const).map(([u, s]) => { const { p, arah } = DI_JALAN(u, s * 3.7); return { u, s, p, ry: arah + s * (PI / 2 + 0.45) }; });
 /** a place of house i in its own metres */
 export const DI_RUMAH = (i: number, x: number, y: number, z: number): V3 => { const h = RUMAH[i], c = Math.cos(h.ry), s = Math.sin(h.ry); return [h.p[0] + x * c + z * s, y, h.p[2] + z * c - x * s]; };
 const TERANG = rgb("#ffc862"), PADAM = rgb("#1b2358"), HALAMAN = 5.4;
@@ -71,7 +71,7 @@ export const kampung = () => {
   const A = tebar(r, 34, [-17, 20, -26, 2], [3.6, 6.8], (x, z) => bebas(x, z, 0.6) && luas(x, z, 0.8), 2.3), B = tebar(r, 34, [-28, 30, -28, 28], [4, 7.4], (x, z) => Math.hypot(x, z - 1) > 12 && bebas(x, z, 1.4) && luas(x, z, 0.8) && A.every((q) => Math.hypot(q.p[0] - x, q.p[2] - z) > 2.3), 3), C = tebar(r, 80, [-14, 16, -20, 9], [0.6, 1.4], (x, z) => bebas(x, z, 0.1) && luas(x, z, 0.3), 1.05);
   g.add(grove(["palm", "mango", "banana", "fig"], A, 61), grove(KEBUN![1], B, 62), grove(["monstera", "fern", "hazel_far"], C, 63), meadow({ preset: "toonMeadow", at: [0.5, -1], r: 18, h: 0.13, seed: 8, thick: 1.5, bare: (x, z) => taken(x, z) || kosong(x, z, -0.35 + 0.25 * Math.sin(5 * Math.atan2(x, z))) || dirumah(x, z) }));
   // the swept yard
-  const tanah = floor(new THREE.CircleGeometry(HALAMAN, 72).rotateX(-PI / 2).translate(0, 0.012, 0), "#b98a5e", "earth", 0.9); tanah.castShadow = false; g.add(tanah);
+  const tanah = floor(new THREE.CircleGeometry(HALAMAN, 72).rotateX(-PI / 2).translate(0, 0.012, 0), "#dcae7c", "earth", 0.8); tanah.castShadow = false; g.add(tanah);
   // the houses: windows with light behind, a lantern beside the door, its light
   const J = RUMAH.map((h) => { const e = put(new THREE.Group(), h.p, h.ry), kaca = toon({ color: "#ffc862", glow: 0.95, bare: true }), l = put(model("oil_lantern", { ...M, line: 0.8 }), [0.52, 1.5, 1.16]), q = halo("#ffb850", 1.7, 0.85); for (const x of [-0.75, 0.75]) { const m = mesh(new THREE.PlaneGeometry(0.5, 0.54), kaca, [x, 1.1, 0.915]); m.userData.noInk = true; m.castShadow = false; e.add(m); } q.position.set(0.52, 1.28, 1.24); e.add(benda("rumah", 1, M), l, q, contact(0, 0, 1.7, 0.02, 0.45, 0.8)); g.add(e); return { kaca, q }; });
   // two sandals before every door
