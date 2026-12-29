@@ -139,7 +139,7 @@ const LENSA = [q(0, ...s0), q(T.adu - 0.05, [-1.7, 0.72, 3.1], [-0.02, 1.0, 0], 
   // the pupil on his back: down to his face, and up with him
   qw(REBAH + 0.75, [HM[0] - 0.4, 1.7, 2.1], add(HM, [-0.35, 0, 0]), 54), qw(18.9, [HM[0] - 0.55, 1.05, 1.15], add(HM, [-0.62, 0, 0]), 50, -3), qw(20.3, [HM[0] - 0.5, 0.95, 1.05], add(HM, [-0.62, 0.02, 0]), 48, -3), qw(21.35, [HM[0] - 0.75, 0.95, 2.5], add(HM, [-0.45, 0.38, 0]), 56, 1), qw(21.9, [HM[0] - 0.9, 1.0, 2.9], add(HM, [-0.2, 0.6, 0]), 56, 2),
   // the teacher on his: his face, his hand, the whole broken yard
-  qt(ST3 + 0.75, [HB[0] + 0.3, 1.15, 1.75], add(HB, [0.45, 0, 0]), 50), qt(ST3 + 3.4, [HB[0] + 0.55, 0.95, 1.1], add(HB, [0.62, 0.02, 0]), 46, 3), qt(ST3 + 4.7, [HB[0] + 0.6, 1.25, 3.1], [HB[0] + 0.1, 0.5, 0], 56), qt(ST3 + 5.9, [1.0, 4.3, 6.0], [-0.7, 0.15, -0.6], 60), qt(ST3 + 7.3, [-0.3, 1.25, 5.3], [-0.05, 0.7, 0], 52), qt(ST3 + 9.7, [-0.25, 1.2, 4.8], [-0.05, 0.72, 0], 52)].sort((a, b) => a.t - b.t);
+  qt(ST3 + 0.75, [HB[0] + 0.3, 1.15, 1.75], add(HB, [0.45, 0, 0]), 50), qt(ST3 + 3.4, [HB[0] + 0.55, 0.95, 1.1], add(HB, [0.62, 0.02, 0]), 46, 3), qt(ST3 + 4.7, [HB[0] + 0.6, 1.25, 3.1], [HB[0] + 0.28, 0.5, 0], 56), qt(ST3 + 5.9, [1.0, 4.3, 6.0], [-0.7, 0.15, -0.6], 60), qt(ST3 + 7.3, [-0.3, 1.25, 5.3], [-0.05, 0.7, 0], 52), qt(ST3 + 9.7, [-0.25, 1.2, 4.8], [-0.05, 0.72, 0], 52)].sort((a, b) => a.t - b.t);
 
 // it never stops and never cuts: it swings round what it looks at (the angle and the distance flow, not the place), and rests at the end
 for (let i = 1; i < LENSA.length; i++) { const a = LENSA[i].v, b = LENSA[i - 1].v; a[3] += 2 * PI * Math.round((b[3] - a[3]) / (2 * PI)); }
