@@ -1,25 +1,21 @@
 # Duel Candi · production sheet
 
-One flying take, 9:16 (1080x1920), 20.1 s, 604 frames, no voice. Film seconds; the blows are held (hit stop), the greatest one in slow motion.
+A film of 72.4 s, 9:16, 60 pictures a second. Voice only where the table has words.
 
-| s | What happens | Camera | Effects |
-|---|---|---|---|
-| 0.0 | the two run at each other through the rain | low, before them, then beside | wet mirror, spray under the feet, speed lines, lightning |
-| 0.8 | keris and lance clash, time stands still | swings round the clash | impact frame, dome, ring of water, sparks |
-| 2.4 | he flips backwards out of it, the old one slides | wide | spray |
-| 2.9 | the keris is thrown, spins over the old one who bends back, flies a ring behind him | behind the young one, then beside | trail of fire |
-| 3.7 | flying kick on the lance | behind the old one, close | sparks, star |
-| 4.0 | low sweep of the lance, he jumps it | from above | row of spray |
-| 4.3 | axe kick on the head cloth | low, over the young one's side | crescent, ring |
-| 4.7 | he catches the keris | behind him | |
-| 5.1 | spinning kick in the belly; the old one flies, falls on his back, rolls, stands | beside, then before the one who falls | dome, speed lines, splash |
-| 6.4 | the old one vaults on his lance, both feet in the chest | low, before the feet | lightning, crescent of water |
-| 6.8 | the young one falls on his back, springs up | over him | splash |
-| 7.4 | parry; the shaft lifts him off the ground | beside, then behind the old one | sparks |
-| 8.6 | the old one jumps after him, turns and kicks him out of the air | from below | crescent, dome, rain blown away |
-| 9.1 | he lands on the stack of stones; the lance whirls | on him, then on the old one | whirl of water |
-| 10.6 | the blow on the ground, the split runs to the stack, it bursts | wide, then on the stack | cracks of light, geysers, stones |
-| 11.6 | he is above it all, on fire, comes down | from below | fire, lightning |
-| 13.5 | fire on water, slow motion; both are thrown back | swings round | impact frame, three rings, 380 specks |
-| 16.4 | steam, silence, a leaf falls in two halves | between them | |
-| 18.7 | they bow; thunder; they run: the first picture | as at the start | lightning |
+| s | Place, light | What happens | Voice | Camera |
+|---|---|---|---|---|
+| 0 | yard, rain, night | the pupil, keris in hand; the teacher with his lance; both, lightning | Murid ini harus mengalahkan gurunya sendiri. Malam ini juga. | face, face, low and wide |
+| 4.6 | yard by day, ten years before | the boy walks in and bows; the teacher drinks tea and throws him a broom | Sepuluh tahun lalu … menyapu halaman candi. | from the side, to each |
+| 11.1 | morning, then evening | he sweeps, now in red; the leaves fall behind him | Pagi menyapu. Sore menyapu. Sepuluh tahun! | low, round him, high above |
+| 14.5 | evening | the question, the answer | Sampai dia bertanya … "Kalau kamu bisa mengalahkanku." | pushes in on who speaks |
+| 21.1 | rain, night | round one: run, clash (21.9), close fight, the ground splits, fire on water (34.7), thrown apart | none | all round them |
+| 37 | | both on their knees, a leaf falls in two, they stand | none | behind the pupil |
+| 41.6 | | round two: the teacher is too strong; the keris flies off (44.1); the kick (45.0); on his back (45.9) | none | all round them |
+| 45.9 | | flat in the water, his face | Dia jatuh. Lalu dia ingat sesuatu. | down to his face |
+| 49.6 | evening, the memory | he sweeps: left, right, left, right | Menyapu. Kiri, kanan. Kiri, kanan. | low, round him |
+| 53.0 | rain, night | he gets up | Itu bukan hukuman. Itu jurusnya! | with him |
+| 54.6 | | four sweeps beside the lance; the teacher leaps (57.6); the great sweep (60.2); he falls (62.0) | none | behind him, from below |
+| 62.8 | | the teacher smiles, speaks, points at the broken yard | Sang guru malah tersenyum … "Sekarang, sapu." | his face, high above, both |
+| 71 | | the pupil looks at the broom | | rests |
+
+Sound: whoosh only at a change of place (6 times); music `music.json` (cut so that its hits lie on 21.9, 34.7, 35.9, 41.7, 45.9, 54.6, 60.2), about 8 LU under the voice, louder in the fight.
