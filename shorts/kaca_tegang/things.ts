@@ -53,7 +53,7 @@ export const remah = (p: V3, lantai: number) => { const r = rng(17), L = Array.f
 
 // ---------- forces ----------
 /** a flat arrow of force; blue presses, orange pulls */
-export const panah = (warna: "tekan" | "tarik", k = 1) => { const m = model("kaca_panah", { ...PX, mats: { arrow_paint: toon({ color: warna === "tekan" ? "#eafcff" : "#ffe45a", shade: warna === "tekan" ? "#8fd8f4" : "#f0a020", glow: 0.55, flat: true }) } }); m.scale.setScalar(k); m.traverse((o) => (o.castShadow = false)); return m; };
+export const panah = (warna: "tekan" | "tarik", k = 1, /** a deeper blue, for a pale wall */ tua = false) => { const m = model("kaca_panah", { ...PX, mats: { arrow_paint: toon({ color: tua ? "#58b8f0" : warna === "tekan" ? "#eafcff" : "#ffe45a", shade: tua ? "#2468b0" : warna === "tekan" ? "#8fd8f4" : "#f0a020", glow: 0.55, flat: true }) } }); m.scale.setScalar(k); m.traverse((o) => (o.castShadow = false)); return m; };
 /** the crack, a small rascal: its faces */
 export const retak = (k = 1, moods: Parameters<typeof muka>[1] = ["nakal", "kaget", "senang", "cemberut"]) => { const g = new THREE.Group(), f = muka(0.44, moods); f.position.set(0.03, 0.22, 0.09); const pale = mesh(new THREE.CircleGeometry(0.2, 40).scale(1.05, 0.86, 1), toon({ color: "#ffe9c8", glow: 0.6, flat: true }), [0.03, 0.22, 0.078]); pale.castShadow = false; pale.userData.noInk = true; g.add(model("kaca_retak", PX), pale, f); g.scale.setScalar(k); return Object.assign(g, { set: f.set }); };
 /** the stowaway: a lump of nickel sulfide with a hat over its eyes and a suitcase. Its middle at the origin */
