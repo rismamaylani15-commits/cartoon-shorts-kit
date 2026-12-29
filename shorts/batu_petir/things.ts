@@ -10,7 +10,7 @@ import { cipratan, gelas as gelasAir } from "../air_berkah/things";
 export const PX = { px: 2.4, line: 1.1, angle: 36 }, clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a: number, b: number, k: number) => a + (b - a) * k, sm = (a: number, b: number, x: number) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
 export const benda = (name: string, k = 1) => { const m = model(name, PX); m.scale.setScalar(k); return m; };
 /** the glass a fist goes into: 0.19 m tall, 0.06 m to its edge */
-export const KG = 1.1, gelas = () => gelasAir(KG);
+export const KG = 1.1, gelas = () => { const g = gelasAir(KG); /* clear water: the fist and the stone in it are the first picture */ g.traverse((o) => { if (o.userData.paint === "water") { const m = (o as THREE.Mesh).material as THREE.ShaderMaterial; if (m.uniforms?.uOpacity) m.uniforms.uOpacity.value = 0.3; else m.opacity = 0.3; } }); return g; };
 export { cipratan };
 /** the sparks round a thing that is praised: n small stars that come and go on a ring round (0, 0, 0). at(t, k) */
 export const kilau = (n: number, R: number, seed = 4) => { const r = rng(seed), b = balls(n, toon({ color: "#fff3b0", glow: 1 })), L = Array.from({ length: n }, (_, i) => ({ a: (i / n) * 6.283 + 0.4 * r(), d: R * (0.8 + 0.6 * r()), p: r(), s: 0.7 + 0.6 * r() })); b.g.userData.noInk = true; b.g.frustumCulled = false; return Object.assign(b.g, { at: (t: number, k: number) => { b.g.visible = k > 0.01; if (b.g.visible) L.forEach((q, i) => { const u = (((t * 0.9 + q.p) % 1) + 1) % 1; b.set(i, [q.d * Math.cos(q.a + 0.3 * t), q.d * Math.sin(q.a + 0.3 * t) * 0.85, 0.02], 0.017 * q.s * k * Math.sin(Math.PI * u), 1, 0); }); } }); };

@@ -36,12 +36,12 @@ const AWAN: [number, number, number, number, number][] = [[-150, 96, -420, 170, 
 /** where the places stand (m); the pavilion and the gate are at the origin */
 export const PETIR: V3 = [-13, 0, 6], BUKIT: V3 = [-18, 0, 17], PULANG: V3 = [10.5, 0, 16], SEKOLAH: V3 = [20.5, 0.05, -2];
 /** where people act: x0, z0, x1, z1 */
-const PANGGUNG: [number, number, number, number][] = [[-5, -9.5, 6.2, 16], [-9.5, -2.5, 0, 12], [-17, 3, -9, 14.5], [-28.5, 14.5, -7.5, 31.5], [9, 15, 18, 25], [16, -5.8, 25, 6]];
+const PANGGUNG: [number, number, number, number][] = [[-5, -9.5, 6.2, 16], [-9.5, -2.5, 0, 12], [-17, 3, -9, 14.5], [-28.5, 14.5, -7.5, 31.5], [9, 15, 18, 25], [16, -8.2, 25, 6]];
 /** the ways of the camera from place to place: no crown of a tree hangs into them */
 export const TERBANG: [number, number][][] = [[[0, 2], [-12.5, 12.3]], [[4, 7], [11, 6.5], [20.6, 3.6]], [[20.6, 0], [16.5, 3.6], [8, 4.6], [0, 2]], [[0, 6.8], [-20.3, 29.4]], [[-12.7, 23.2], [3.4, 7.1]], [[4.3, 6], [9, 14], [13.5, 22.6]], [[10.1, 22.6], [5, 12], [0, 3.7]], [[0, 1.3], [2, 3.6], [11, 5.4], [20.6, 1.5]]];
 /** houses and sheds that stood in the way */
 const BONGKAR: [number, number, number, number][] = [[-24, 18, -14.2, 31], [-23.5, -1.6, -1.9, 14.8], [-2.5, 2.4, 2, 13.4], [-1.4, 13.4, 20, 34.6], [6.6, 1.5, 9.4, 13.5]];
-const LEGA: [number, number, number][] = [[0, 0, 12.5], [1.5, -7, 6], [-13, 9, 6.5], [-18, 19, 10], [-18, 26, 8], [13.5, 20, 6.5], [20.5, -1.5, 8], [20.5, 5, 6], [9, 6, 5], [14, 5, 5], [-6, 8, 5], [-10, 17, 5], [-5, 13, 5], [5, 13, 5], [9, 15, 4], [4, 18, 5]];
+const LEGA: [number, number, number][] = [[0, 0, 12.5], [1.5, -7, 6], [-13, 9, 6.5], [-18, 19, 10], [-18, 26, 8], [-15, 10.5, 8], [13.5, 20, 6.5], [20.5, -1.5, 8], [18.5, -5.5, 5], [22.5, -5.5, 5], [20.5, 5, 6], [9, 6, 5], [14, 5, 5], [-6, 8, 5], [-10, 17, 5], [-5, 13, 5], [5, 13, 5], [9, 15, 4], [4, 18, 5]];
 
 /** no tree of the village within 3.6 m of a way */
 const JALUR_BEBAS = TERBANG.flatMap((L) => L.slice(1).flatMap(([x, z], i) => { const [a, b] = L[i], n = Math.ceil(Math.hypot(x - a, z - b) / 2); return Array.from({ length: n + 1 }, (_, k): [number, number, number] => [mix(a, x, k / n), mix(b, z, k / n), 3.6]); }));
@@ -88,7 +88,7 @@ export const TINGGI = (x: number) => 2.6 * Math.exp(-((x / 3) ** 2));
 const bukit = () => {
   const g = new THREE.Group(); g.position.set(...BUKIT);
   g.add(meadow({ preset: "toonMeadow", at: [0, 2], r: 14, h: 0.16, seed: 12, thick: 1.3, bare: (x, z) => Math.abs(z) < 1.45 && Math.abs(x) < 9 }), model("petir_bukit", M), put(model("petir_puncak", M), [0, TINGGI(0) - 0.03, -1.05]));
-  const raksa = put(model("kebun_mercury", M), [0, TINGGI(0) + 0.38, -1.0]); raksa.scale.set(1.25, 1, 1.25); g.add(raksa);
+  const raksa = put(model("kebun_mercury", M), [0, TINGGI(0) + 0.38, -0.965]); /* in front of its glass */ raksa.scale.set(1.7, 1, 1.7); g.add(raksa);
   /** panas: how high the column of the thermometer stands, 0..1 */
   g.userData.at = (_t: number, q: { panas?: number } = {}): Glow[] => { raksa.scale.y = 0.15 + 1.25 * (q.panas ?? 0); return []; };
   return g;

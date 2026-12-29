@@ -10,3 +10,4 @@
 8. The camera shakes only on the bolt, the truck that stops and the gate that shuts. *(checks.ts)*
 9. The last picture is the first: a fist in a glass, from above. *(checks.ts)*
 10. `UPLOAD.md` says: serious illness, or one that does not get better, belongs to a doctor; the people are invented; the sources differ on the number of the dead. *(checks.ts)*
+11. What a sentence names is in the picture while it is said: the stone, the sign TUTUP, the red column of the thermometer, the lone man, the pan beside (not before) the face.
