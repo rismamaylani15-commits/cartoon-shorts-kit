@@ -45,7 +45,7 @@ export interface Pose3 {
   hips: V3;                   // bottom centre of the bean (shirt hem)
   turn: number;               // body turn (rad); 0 = faces +z
   lean?: [number, number];    // rad, torso lean towards world +x and towards world +z
-  bend?: [number, number];    // D, spine bend (world x, z)
+  bend?: [number, number, number?];    // D, spine bend (world x, z, and y for a body that lies or turns over)
   head?: { turn?: number; tilt?: number; dx?: number; dy?: number; faceY?: number; hatY?: number; hatTilt?: number; swing?: number; squash?: number; /** kit/drawn: hair and cords lag behind the head (lean), and stand on end (0-1) */ hair?: [number, number] }; // squash: head height scale (width 1/sqrt), for bouncy heads (kit/headball) // hatY/hatTilt: the bandana is redrawn higher or pushed back
   footR: Foot; footL: Foot;   // R = the character's right, L = left
   handR: V3; handL: V3;
@@ -106,9 +106,9 @@ export function solvePose(pose: Pose3, toCam: THREE.Vector3, M: typeof DIM = DIM
   const P0 = v(pose.hips);
   const [ax, az] = pose.lean ?? [0, 0];
   const dir = new THREE.Vector3(Math.sin(ax), Math.cos(ax) * Math.cos(az), Math.sin(az) * Math.cos(ax)).normalize();
-  const [cx, cz] = pose.bend ?? [0, 0];
+  const [cx, cz, cy = 0] = pose.bend ?? [0, 0];
   const P2 = P0.clone().addScaledVector(dir, M.spineLen);
-  const P1 = P0.clone().addScaledVector(dir, M.spineLen / 2).add(new THREE.Vector3(cx, 0, cz));
+  const P1 = P0.clone().addScaledVector(dir, M.spineLen / 2).add(new THREE.Vector3(cx, cy, cz));
   const spine = (t: number) => {
     const u = 1 - t;
     const p = P0.clone().multiplyScalar(u * u).addScaledVector(P1, 2 * u * t).addScaledVector(P2, t * t);

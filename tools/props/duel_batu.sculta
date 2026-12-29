@@ -1,0 +1,4 @@
+# One cut stone of the temple yard, 0.46 x 0.32 x 0.34 m, its middle at the origin; a flat field sunk into its face
+base = box(0.46, 0.34, 0.32) | bevel(all, 0.026, 2)
+face = box(0.3, 0.02, 0.18, at=(0, -0.172, 0)) | bevel(all, 0.008, 1)
+stone = base | add(face) | mat("andesite_stone", color=(0.42, 0.42, 0.48))

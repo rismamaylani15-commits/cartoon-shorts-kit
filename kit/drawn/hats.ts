@@ -30,7 +30,7 @@ export type Hat =
   | { t: "visor"; color: string }
   | { t: "hair"; style: "tuft" | "crop" | "bald" | "bob" | "side" | "wig" | /** thick clumps with ink, strands and a will of their own (hair.ts) */ HairName | /** powdered hair of about 1780: combed back, two rolls over each ear, a black bow behind */ "roll"; color: string }
   | { t: "lamp" }
-  /** Java: a man's batik head cloth with its pleats over the brow and its knot behind */ | { t: "blangkon"; color: string; motif?: string }
+  /** Java: a man's batik head cloth with its pleats over the brow and its knot behind */ | { t: "blangkon"; color: string; motif?: string; /** the hair under it, seen from behind */ hair?: string }
   /** Java: the king's tall stiff cap with golden ribs, a jewel in front */ | { t: "kuluk"; color: string; trim?: string; jewel?: string }
   /** Java: a farmer's pointed hat of bamboo */ | { t: "caping"; color?: string }
   /** a woman's hair drawn back into a bun (Java: sanggul), with flowers in it */ | { t: "bun"; color: string; flower?: string };

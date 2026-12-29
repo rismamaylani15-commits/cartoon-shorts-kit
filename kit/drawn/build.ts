@@ -97,9 +97,9 @@ const paintHead = (x: Ctx, pose: Pose3, st: DrawnStyle, rel: number, tilt: numbe
     headPath(x, FACE, inset + soft * (2 * k - 1), to, pose.face.cheeks);
     x.fill();
   }
-  const back = st.hats.find((h) => h.t === "hair") as { color: string } | undefined;
+  const back = st.hats.find((h) => h.t === "hair") as { color: string } | undefined, under = st.hats.find((h) => h.t === "blangkon") as { hair?: string } | undefined;
   if (front < 0.99 && st.hats.length) { // seen from behind: hair down to the neck, no empty face
-    x.globalAlpha = 1 - front; x.fillStyle = back?.color ?? "#33262a"; x.fillRect(-1, -1, 2, 2);
+    x.globalAlpha = 1 - front; x.fillStyle = back?.color ?? under?.hair ?? "#33262a"; x.fillRect(-1, -1, 2, 2);
     x.strokeStyle = "rgba(255,226,200,0.16)"; x.lineWidth = 0.014; x.lineCap = "round";
     for (let i = -4; i <= 4; i++) { x.beginPath(); x.moveTo(0.05 * i, -0.3); x.quadraticCurveTo(0.125 * i, 0, 0.085 * i, 0.34 - 0.012 * i * i); x.stroke(); }
     x.globalAlpha = 1;
