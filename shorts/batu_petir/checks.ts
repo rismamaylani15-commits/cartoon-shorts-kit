@@ -21,7 +21,7 @@ const [F] = SHOTS, cam = (t: number) => camOf(SHOTS, 0, t), awal = BAGIAN.map((_
 BAGIAN.forEach((b, i) => {
   let top = [0, 0], near = [9, 0], low = [9, 0]; const mine = F.actors.slice(mulai, (mulai += b.actors.length)), under = mine.map(() => 0), when = mine.map(() => 0), a = awal[i], z = awal[i + 1] ?? END;
   for (let f = Math.max(1, Math.round((a - 0.5) * FPS)); f < z * FPS; f++) {
-    const t = f / FPS, c = cam(t), p = seenPx(cam(t - 1 / FPS), c); if (p > top[0]) top = [p, t]; if (c.pos[1] < low[0]) low = [c.pos[1], t];
+    const t = f / FPS, c = cam(t), p = seenPx(cam(t - 1 / FPS), c, false, F.cam.find((q) => !q.via && q.f >= f - 14)?.deep); if (p > top[0]) top = [p, t]; if (c.pos[1] < low[0]) low = [c.pos[1], t];
     F.actors.forEach((x, n) => { if (!ada(b.i, t) && mine.includes(x)) return; const h = headOf(poseOf(x, t, c.pos)); if (h[1] < -50) return; const q = onScreen(c, h); if (q.d < near[0]) near = [q.d, t]; const m = mine.indexOf(x), w = WORDS.find((o) => t >= o.a && t < o.b), R = q.tall / 2; void n; if (m >= 0 && t >= a && w && q.front && R > 0.022 && Math.abs(q.x) < Math.min(0.42, 0.028 * w.w.length) + 1.4 * R && Math.min(q.y + R, 0.722) - Math.max(q.y - R, 0.675) > 0.012) { under[m] += 1 / FPS; when[m] = t; } });
   }
   ok(top[0] <= 1.15 * FLY_TOP, `part ${b.i}: top ${top[0].toFixed(0)} px per frame at ${top[1].toFixed(1)} s`); ok(near[0] > 0.42, `part ${b.i}: ${near[0].toFixed(2)} m from the nearest head at ${near[1].toFixed(1)} s`); ok(low[0] > 0.3, `part ${b.i}: ${low[0].toFixed(2)} m above the ground`);

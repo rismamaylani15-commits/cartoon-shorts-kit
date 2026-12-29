@@ -40,8 +40,11 @@ const PANGGUNG: [number, number, number, number][] = [[-5, -9.5, 6.2, 16], [-9.5
 /** the ways of the camera from place to place: no crown of a tree hangs into them */
 export const TERBANG: [number, number][][] = [[[0, 2], [-12.5, 12.3]], [[4, 7], [11, 6.5], [20.6, 3.6]], [[20.6, 0], [16.5, 3.6], [8, 4.6], [0, 2]], [[0, 6.8], [-20.3, 29.4]], [[-12.7, 23.2], [3.4, 7.1]], [[4.3, 6], [9, 14], [13.5, 22.6]], [[10.1, 22.6], [5, 12], [0, 3.7]], [[0, 1.3], [2, 3.6], [11, 5.4], [20.6, 1.5]]];
 /** houses and sheds that stood in the way */
-const BONGKAR: [number, number, number, number][] = [[-24, 18, -14.2, 31], [-25, -1.6, -1.9, 13.4], [-1.4, 13.4, 20, 34.6], [6.6, 1.5, 9.4, 13.5]];
+const BONGKAR: [number, number, number, number][] = [[-24, 18, -14.2, 31], [-23.5, -1.6, -1.9, 14.8], [-2.5, 2.4, 2, 13.4], [-1.4, 13.4, 20, 34.6], [6.6, 1.5, 9.4, 13.5]];
 const LEGA: [number, number, number][] = [[0, 0, 12.5], [1.5, -7, 6], [-13, 9, 6.5], [-18, 19, 10], [-18, 26, 8], [13.5, 20, 6.5], [20.5, -1.5, 8], [20.5, 5, 6], [9, 6, 5], [14, 5, 5], [-6, 8, 5], [-10, 17, 5], [-5, 13, 5], [5, 13, 5], [9, 15, 4], [4, 18, 5]];
+
+/** no tree of the village within 3.6 m of a way */
+const JALUR_BEBAS = TERBANG.flatMap((L) => L.slice(1).flatMap(([x, z], i) => { const [a, b] = L[i], n = Math.ceil(Math.hypot(x - a, z - b) / 2); return Array.from({ length: n + 1 }, (_, k): [number, number, number] => [mix(a, x, k / n), mix(b, z, k / n), 3.6]); }));
 
 // ---------- the yard ----------
 /** the floor of the pavilion; the fence and the middle of its gate */
@@ -59,7 +62,7 @@ export const ANTRE = (u: number): [number, number] => { let i = 0; while (i < JA
 export let luang: (x: number, z: number) => boolean = () => true;
 /** the village, the yard and the field of the bolt */
 const kampung = () => {
-  const g = new THREE.Group(), r = rng(57), kota = city("kampung", { size: 0.7, hills: 16, thick: 3, reach: 32, kinds: KEBUN, clear: [...LEGA.map(([x, z, d]) => [x - SAMPING, z - GESER, d] as [number, number, number]), ...[4, 5, 6, 7, 8, 9].map((i) => [JALAN[i][0] - SAMPING, JALAN[i][1] - GESER, 3.4] as [number, number, number])], raze: BONGKAR.map(([a, b, c, d]) => [a - SAMPING, b - GESER, c - SAMPING, d - GESER] as [number, number, number, number]), bare: (x, z) => diBalai(x + SAMPING, z + GESER, -0.1) || lantaiSekolah(x + SAMPING, z + GESER) || kakiBukit(x + SAMPING, z + GESER) }), taken = (x: number, z: number) => kota.taken(x - SAMPING, z - GESER); kota.position.set(SAMPING, 0, GESER); g.add(skyDome(), kota); const awan = new THREE.Group(); clouds(awan, AWAN); g.add(awan);
+  const g = new THREE.Group(), r = rng(57), kota = city("kampung", { size: 0.7, hills: 16, thick: 3, reach: 32, kinds: KEBUN, clear: [...[...LEGA, ...JALUR_BEBAS].map(([x, z, d]) => [x - SAMPING, z - GESER, d] as [number, number, number]), ...[4, 5, 6, 7, 8, 9].map((i) => [JALAN[i][0] - SAMPING, JALAN[i][1] - GESER, 3.4] as [number, number, number])], raze: BONGKAR.map(([a, b, c, d]) => [a - SAMPING, b - GESER, c - SAMPING, d - GESER] as [number, number, number, number]), bare: (x, z) => diBalai(x + SAMPING, z + GESER, -0.1) || lantaiSekolah(x + SAMPING, z + GESER) || kakiBukit(x + SAMPING, z + GESER) }), taken = (x: number, z: number) => kota.taken(x - SAMPING, z - GESER); kota.position.set(SAMPING, 0, GESER); g.add(skyDome(), kota); const awan = new THREE.Group(); clouds(awan, AWAN); g.add(awan);
   const warna: { v: THREE.Vector3; o: THREE.Vector3 }[] = []; awan.traverse((o) => { const u = ((o as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms?.uColor; if (u && !warna.some((w) => w.v === u.value)) warna.push({ v: u.value, o: u.value.clone() }); });
   luang = (x, z) => !diBalai(x, z, 0.35) && Math.abs(z - PAGAR_Z) > 0.4 && (!taken(x, z) || dekat(JALAN, x, z) < 1.5);
   const luas = (x: number, z: number, d: number) => ![0, 1, 2, 3, 4, 5, 6, 7].some((i) => taken(x + d * Math.cos((i * PI) / 4), z + d * Math.sin((i * PI) / 4))) && !taken(x, z), bebas = (x: number, z: number, d: number) => !PANGGUNG.some(([a, b, c, e]) => x > a - d && x < c + d && z > b - d && z < e + d) && TERBANG.every((L) => dekat(L, x, z) > 2.4 + d) && dekat(JALAN, x, z) > 2.6 + d;

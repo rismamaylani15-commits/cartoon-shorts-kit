@@ -31,4 +31,5 @@ if __name__ == "__main__":
         L.append((k, m[k], b - a - 1))
     L = np.array(L); calm = m[m < 14]; far = L[L[:, 1] > 100]
     print(f"{len(L) * 1800 / len(m):.0f} flights a minute; fastest frame median {np.median(L[:, 1]):.0f}, top {m.max():.0f}; half of its speed for {np.median(far[:, 2]) if len(far) else 0:.0f} frames (fast ones), {np.median(L[:, 2]):.0f} (all); mean {m.mean():.1f}; between flights {np.median(calm):.1f} px in {len(calm) / len(m):.0%} of the frames")
+    print("flights (s:px):", " ".join(f"{k / 30:.1f}:{v:.0f}" for k, v, _ in L))
     for i in range(0, len(m), 180): print(f"{i / 30:5.1f}s |" + "".join(" .:-=+*#%@"[min(9, int(np.sqrt(m[i + k:i + k + 2].max()) / 1.25))] for k in range(0, min(180, len(m) - i), 2)) + "|")

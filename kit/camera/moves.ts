@@ -11,6 +11,8 @@ export type Station = {
   roll?: number;
   travel?: number; // frames of flight INTO this station (0 or missing = a cut on f)
   creep?: number; // while resting here: fraction of the distance to the target covered per second (0.03-0.06 = a slow creep in)
+  /** on a flight of more than 6 m to this station: how far away what fills the picture lies (7 m). Over an open field 15 to 25, or the flight looks slow */
+  deep?: number;
   via?: boolean; // only a bend of a long flight: swoop() and dash() do not slow down here
   look?: number; // m: what it looks at is farther than 12 m (a view from the air, a hill): a long flight then counts by what is seen, not by a point close to the lens
   orbit?: boolean; // fly round the target (yaw, pitch and distance interpolated) instead of in a straight line
@@ -149,10 +151,10 @@ const LAND = 14, // the frame of FLY that falls on the station's own frame: the 
   CREEP = 6, // px a frame between two flights
   FULL = FLY.reduce((a, b) => a + b),
   fly = (x: number) => { const k = Math.floor(x); return k < 0 || k >= FLY.length - 1 ? 0 : FLY[k] + (FLY[k + 1] - FLY[k]) * (x - k); };
-/** px between two pictures of a flight. While the camera travels, what fills the picture lies farther than the face it left: at least 9 m away */
-export const seenPx = (a: Omit<Cam, "roll">, b: Omit<Cam, "roll">, travels = false): number => {
+/** px between two pictures of a flight. While the camera travels, what fills the picture lies farther than the face it left: at least `far` m away */
+export const seenPx = (a: Omit<Cam, "roll">, b: Omit<Cam, "roll">, travels = false, far = 7): number => {
   if (!travels && Math.hypot(...a.pos.map((v, i) => v - b.pos[i])) < 0.2) return motionPx(a, b);
-  const deep = (c: Omit<Cam, "roll">) => { const d = c.target.map((v, i) => v - c.pos[i]), k = Math.max(1, 9 / Math.hypot(...d)); return { ...c, target: c.pos.map((v, i) => v + d[i] * k) as V3 }; };
+  const deep = (c: Omit<Cam, "roll">) => { const d = c.target.map((v, i) => v - c.pos[i]), k = Math.max(1, far / Math.hypot(...d)); return { ...c, target: c.pos.map((v, i) => v + d[i] * k) as V3 }; };
   return Math.min(motionPx(a, b), motionPx(deep(a), deep(b)));
 };
 type Leg = { from: number; wide: number; way: number[] };
@@ -166,8 +168,8 @@ const legsOf = (path: Station[]) => {
       // the way is measured on the picture, so a turn on the spot does not whip
       const p = st[j - 1], far = Math.hypot(...s.pos.map((v, i) => v - p.pos[i])) > 6, N = far ? 72 : 24, at = (k: number) => pathAt(path, p.f + ((s.f - p.f) * k) / N), way = [0];
       // from one place of a world to another
-      for (let k = 1; k <= N; k++) way.push(way[k - 1] + (far ? seenPx(at(k - 1), at(k), true) : motionPx(at(k - 1), at(k))));
-      const W = way[N], wide = Math.max(1, Math.min(1.8, 1 + (W - 350) / 375, 1.8 - (W - 1400) / 600), W / (FLY_TOP * FULL)); // from 650 to 1400 px the reference walks (half as fast, twice as long); a shorter hop is quick, from 1900 on it flies
+      for (let k = 1; k <= N; k++) way.push(way[k - 1] + (far ? seenPx(at(k - 1), at(k), true, s.deep) : motionPx(at(k - 1), at(k))));
+      const W = way[N], wide = Math.max(s.deep ? 0.75 : 1 /* the shortest flights of the reference: 11 frames */, Math.min(1.8, 1 + (W - 350) / 375, 1.8 - (W - 1400) / 600), W / (FLY_TOP * FULL)); // from 650 to 1400 px the reference walks (half as fast, twice as long); a shorter hop is quick, from 1900 on it flies
       return { from: j === 1 ? p.f /* no dead start */ : Math.max(s.f - LAND * wide, (p.f + s.f) / 2 - 4), wide, way };
     }) }));
   }
