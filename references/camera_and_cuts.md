@@ -25,16 +25,18 @@ Purpose: the measured lens, framing, camera-move and transition numbers of the t
 | Reaction hold | 1-4 per video, 12-31 f of still camera while the character changes every ≤ 8 f | two equal keys |
 | Follow the object | 1-3 per video, object in the central third | aim at the object |
 
-**Toon look, the flight (the user's reference, "He Sawed the Bottom Off His Own Boat", 64 s; it must be the same; px per frame at 1920 tall):** 30 flights a minute. A flight takes about
+**Toon look, the flight (the user's reference, "He Sawed the Bottom Off His Own Boat", 64 s; it must be the same; px per frame at 1920 tall):** 25 flights a minute. A flight takes about
 15 frames however far it goes: from 1900 px on it flies (fastest frame 250 to 417 px), up to 1400 px it walks (45 to 75 px, twice as long). It speeds up over 10 frames and slows down over 14, always
 the same curve (`FLY` in `kit/camera/moves.ts`), and its fastest frame comes 4 before the new phrase. Every picture of it is sharp. Between two flights the camera never stands still: about 4 px, straight
 in or out by about 6 % a second, no swaying, no roll. Mean 29. `swoop` does all of it by itself in the player: put a station on the word, every 1.5 to 2.8 s, on a face or a thing that is large in the picture;
 `via` = a bend that is passed without slowing down. A film that asks `pathAt` for its camera itself wraps the frame in `swoop(stations, f)`. `swoop: false` on a shot = the older dash and drift: 24 frames,
-`travel` for a longer flight; only the shorts made for it keep it. `takeStats` gives `moves`, `move`, `rest`, `mean`, `fast` and `top`; `tools/camera_ref/flow.py` measures a finished video.
+`travel` for a longer flight; only the shorts made for it keep it. `takeStats` gives `moves`, `move`, `rest`, `mean`, `fast` and `top`; `tools/camera_ref/flow.py` measures a finished video and says PASS when it moves like the reference.
 **ONE WORLD is the default for a new short** (the user): in the reference the camera really flies from the beach to the ship and back, over 180 degrees of the same world, and never changes place. Copy `shorts/batu_petir/`:
 - `sets.ts` builds one world; every spot has an origin (`PETIR`, `BUKIT`, …), 12 to 25 m from the next, and the lens always looks at −Z, so a flight is a slide over the village. `PANGGUNG` (where people act) and `TERBANG` (the ways of the camera) stay free of trees; `city(name, { raze })` takes away houses in the way.
 - `film.ts` has ONE shot. Its parts keep their own metres (`O[i]`) and their own people and things from second to second (`ADA[i]`). People of another day at the same spot are exchanged while the lens is somewhere else: put a line of the story elsewhere in between (the empty seat at school). `lewat()` = a `via` point round a post or over heads.
 - `checks.ts` proves it: nobody comes or goes in the picture, 0.42 m from every head, at most 1.15 x 417 px a frame.
+- `lapang(d, station)` (`deep: d` on the landing station) = how far away what fills the picture during the flight is: 7 m by itself, 15 to 25 over an open field (or it looks slow), 9 to 11 past trees and walls.
+- What the sentence names stays large in the picture until the flight starts; no flight over bare lawn for longer than it takes.
 - Leave a flight 0.9 s: the last station before it at least 0.7 s earlier, the next one at least 0.7 s later. A long flight (20 m) takes about 24 frames.
 The whip between two sets below is for a story that cannot be one world.
 

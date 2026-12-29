@@ -16,7 +16,7 @@ If something fails, show the failing line and the number; never invent a fix you
 ## Two looks: pick one before anything else
 - **Toon look (the default for a new short)**: a painted 3D world with brown ink, clean flat colour and soft contact shade; round-headed drawn
   characters; movement from key poses with real weight. Matches the reference videos (pirate cannonballs, prison tunnel, mirror and horse race).
-  **Read `references/toon_look.md`** and copy `shorts/kapal_raja/` (a whole short with every default: sets, cues, shakes, spoken lines, checks); smaller ones: `examples/cannonballs/` (ship, hold, beach), `examples/cell_and_field/` (prison cell, open land), `examples/town/` (village and town, vehicles, animals) or `examples/acting/` (close acting: stuffing
+  **Read `references/toon_look.md`** and copy `shorts/batu_petir/` (a whole short with every default: one world, the camera of the reference, cues, spoken lines, checks); smaller ones, for a set or an act and not for their camera: `examples/cannonballs/` (ship, hold, beach), `examples/cell_and_field/` (prison cell, open land), `examples/town/` (village and town, vehicles, animals) or `examples/acting/` (close acting: stuffing
   money into a shirt, eating, drinking, talking). It replaces steps 3, 4 and 5 below; script, voice, camera, sound and
   delivery stay the same.
 - **PBR look (the older one)**: scanned materials and HDRI skies, `examples/pirate_ship/` and `shorts/toraja/`. Use it when the user asks for it or
@@ -25,8 +25,8 @@ If something fails, show the failing line and the number; never invent a fix you
 **Defaults of the toon look, in every new short:** every surface wears a paint made with **tsl-textures** (ground, walls, roads, stone, wood, bark, leaves, tiles, metal, cloth, glass, water, smoke and fire); every animal is a realistic one from
 procedural-animals (real fur and eyes: `realAnimal`), every village, town and city, grass, vehicles, ships and heavy machines from threejs-worldgen (with the paint and metal coat), natural shape and movement come from FastNoiseLite; the world is lit like a painted model without ink on it (`look: "toy"`, on by itself), the people keep their ink; the light is an HDRI of a real place, named by every look and loaded by `toonFilm`, everything that glows is a lamp and the shadows fall away from it (`references/toon_look.md`, "DEFAULTS").
 
-**The camera is ONE FLYING TAKE by default, in both looks**: no hard cut. In the toon look the camera whips to the side to change place: at its
-fastest frame the next place is there. **A scene change never opens a hole, a ring or a window on another place** (the user). Between its moves the camera is calm; it shakes only when something in the picture
+**The camera is ONE FLYING TAKE by default, in both looks**: no hard cut. In the toon look the whole short is built as **one world** and the camera
+really flies from place to place, exactly as in the user's reference (step 6); only when one world cannot be, it whips to the side and at its fastest frame the next place is there. **A scene change never opens a hole, a ring or a window on another place** (the user). Between its moves the camera is calm; it shakes only when something in the picture
 is shaken, and it pushes in on the face of the one who speaks (step 6).
 
 **In both: no world may be cut off.** The set closes on every side the camera can see (`references/toon_look.md`, section 3), and in the toon look
@@ -178,9 +178,10 @@ Between stops, decide with the references and keep going.
     captions, and goes back after the last word. Nothing may cover that face while it speaks. So give `words` only to the people who say something, not to a listener. `talks: [{ who, a, b }]` on a shot sets it by hand (`TALKS` in `shorts/kapal_raja/film.ts`), `talks: []` = nobody.
   - Toon look, **shakes only on jolts**: `shakes: jolts(cues, [seconds])` of `toonFilm` (`kit/toon/quake.ts`) shakes at the moments when something in the picture is hit, falls or breaks (`JOLTS` in `shorts/kapal_raja/cues.ts`), and
     `rattle()` gives each its sound. No shake for a word, a bell or a cross face. No swaying in between.
-  - Toon look, rhythm: **the camera moves exactly as in the user's reference** ("He Sawed the Bottom Off His Own Boat"), measured frame by frame: 30 flights a minute, each about 15 frames however far, up to
+  - Toon look, rhythm: **the camera moves exactly as in the user's reference** ("He Sawed the Bottom Off His Own Boat"), measured frame by frame: 25 flights a minute, each about 15 frames however far, up to
     417 px a frame, every picture sharp, the fastest frame 4 before the new phrase; between them a slow push straight in or out, never a stop, no swaying. Put a station on the word, every 1.5 to 2.8 s, on a face or
-    a thing that is large in the picture; the player does the rest (`swoop`). Build one large place for the whole film where the story allows it: the camera then really flies from one part to the next. `via: true` on a
+    a thing that is large in the picture; the player does the rest (`swoop`). A flight over open land gets `deep` on its landing station (how far away what fills the picture is, 15 to 25 m), or it looks slow. After the preview
+    `python tools/camera_ref/flow.py <video.mp4>` must say PASS: it measures the finished picture against the reference. `via: true` on a
     station bends a flight without a stop; `swoop: false` on a shot = the older dash and drift.
   - PBR look: put every station in one list and use `pathAt()`; `flyInto()` and `flyOut()` (`kit/camera/moves.ts`) make the flights.
 - The camera is also a pure function of the frame (`shipCam` in `layout.ts`). On a moving object, define it in that object's local space.

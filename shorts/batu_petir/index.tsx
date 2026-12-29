@@ -5,7 +5,7 @@ import { ToonFilm, ToonWords } from "../../kit/toon/ToonFilm";
 import * as film from "./film";
 
 const Film: React.FC<{ captions: boolean }> = ({ captions }) => <ToonFilm film={film} captions={captions ? film.CAPTIONS : undefined} />,
-  size = { width: film.WIDTH, height: film.HEIGHT, fps: film.FPS, durationInFrames: film.FRAMES };
+  size = { width: film.WIDTH, height: film.HEIGHT, /* the user asked for 60 pictures a second here (a new short: `film.FPS`, `film.FRAMES`; 60 takes twice as long to render): the film is a function of time, so half frames of its 30 are pictures too */ fps: 60, durationInFrames: film.FRAMES * 2 };
 registerRoot(() => (
   <>
     <Composition id="BatuPetir" component={Film} {...size} defaultProps={{ captions: true }} />
