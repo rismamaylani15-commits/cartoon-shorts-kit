@@ -49,7 +49,7 @@ export const arsip = () => {
   const debu = abu(150, [9, 6, 8], { size: 0.009, color: "#ffe6b0", fall: 0.07, seed: 6, glow: 0.7 }); debu.position.set(0, 0, 4.2); g.add(debu);
   const A = put(benda("laci", 1, M), LA), B = put(benda("laci", 1, M), LB); A.add(etiket("11 MARET|1966")); g.add(A, B);
   /** a, b: how far the two drawers are open 0..1; lampu: the lamps of the hall */
-  g.userData.at = (t: number, q: { a?: number; b?: number; lampu?: number } = {}): Glow[] => { A.position.z = TARIK * (q.a ?? 0); B.position.z = TARIK * (q.b ?? 0); debu.at(t, 0.9); const k = q.lampu ?? 1; return k < 0.03 ? [] : [{ pos: [-2.6, 5.2, 3.2], color: "#ffc274", strength: 0.6 * k, reach: 7 }, { pos: [2.6, 5.2, 3.2], color: "#ffc274", strength: 0.4 * k, reach: 7 }]; };
+  g.userData.at = (t: number, q: { a?: number; b?: number; lampu?: number; mata?: V3 } = {}): Glow[] => { A.position.z = TARIK * (q.a ?? 0); B.position.z = TARIK * (q.b ?? 0); debu.at(t, 0.9, q.mata); const k = q.lampu ?? 1; return k < 0.03 ? [] : [{ pos: [-2.6, 5.2, 3.2], color: "#ffc274", strength: 0.6 * k, reach: 7 }, { pos: [2.6, 5.2, 3.2], color: "#ffc274", strength: 0.4 * k, reach: 7 }]; };
   return g;
 };
 
@@ -106,7 +106,7 @@ export const ruang = () => {
   const sinar = [-1.7, 1.7].map((x) => { const s = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 4.3, 1, 12).translate(0, -2.15, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uK: { value: 0 } }, vertexShader: "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: "varying vec2 v; uniform float uK; void main(){ float a = smoothstep(0.0, 0.18, v.x) * smoothstep(1.0, 0.82, v.x) * v.y * (0.75 + 0.25 * sin(v.x * 21.0)); gl_FragColor = vec4(vec3(1.0, 0.93, 0.78) * a * uK, 1.0); }" })); s.position.set(x, 2.9, -2.3); s.rotation.x = -0.86; s.castShadow = false; s.userData.noInk = s.userData.noAO = true; g.add(s); return s; }), debu = abu(130, [5, 3, 3.2], { size: 0.008, color: "#fff0cc", fall: 0.06, seed: 9, glow: 0.8 }); debu.position.set(0, 0, -0.6); g.add(debu);
   const M0 = rgb("#2b3a86"), S0 = rgb("#e6ecf4");
   /** siang: how bright it is outside 0..1 */
-  g.userData.at = (t: number, q: { siang?: number } = {}): Glow[] => { const k = q.siang ?? 0; (luar.uniforms.uColor.value as THREE.Vector3).copy(M0).lerp(S0, k); sinar.forEach((s) => ((s.material as THREE.ShaderMaterial).uniforms.uK.value = 0.34 * k)); debu.at(t, 0.35 + 0.65 * k); return k > 0.05 ? [{ pos: [0, 1.6, -0.9], color: "#fff0d0", strength: 0.35 * k, reach: 5 }] : []; };
+  g.userData.at = (t: number, q: { siang?: number; mata?: V3 } = {}): Glow[] => { const k = q.siang ?? 0; (luar.uniforms.uColor.value as THREE.Vector3).copy(M0).lerp(S0, k); sinar.forEach((s) => ((s.material as THREE.ShaderMaterial).uniforms.uK.value = 0.34 * k)); debu.at(t, 0.35 + 0.65 * k, q.mata); return k > 0.05 ? [{ pos: [0, 1.6, -0.9], color: "#fff0d0", strength: 0.35 * k, reach: 5 }] : []; };
   return g;
 };
 void FAR; void sm;
