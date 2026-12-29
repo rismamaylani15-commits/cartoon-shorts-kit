@@ -20,7 +20,7 @@ import { stageActors } from "../drawn/stage";
 import { perform, type Script } from "../drawn/perform";
 import type { DrawnStyle } from "../drawn/build";
 import type { Pose3 } from "../character/skeleton";
-import { dash, FLY, FLY_PEAK, swoop, flyInto, flyOut, kick, motionPx, pathAt, type Cam, type Station } from "../camera/moves";
+import { dash, FLY, FLY_PEAK, FLY_TOP, swoop, flyInto, flyOut, kick, motionPx, pathAt, type Cam, type Station } from "../camera/moves";
 
 export const FPS = 30;
 export interface Actor {
@@ -87,7 +87,7 @@ export const ridden = (c: Cam, [yaw, lift, away, roll, pan, tilt]: Ride): Cam =>
     a = Math.atan2(d[0], d[2]) + yaw, e = Math.min(1.4, Math.asin(d[1] / far) + lift), u = [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)], r = near * Math.exp(away), pos = F.map((v, j) => v + u[j] * r) as V3, b = a + pan, g = e - tilt, w = [Math.sin(b) * Math.cos(g), Math.sin(g), Math.cos(b) * Math.cos(g)];
   return { ...c, pos, target: pos.map((v, j) => v - w[j] * far) as V3, roll: (c.roll ?? 0) + roll };
 };
-const PEAK = 368, SMEAR = 1, // px a frame at the change of place (the median of the reference's five fastest flights); frames on each side that hide the change. The reference has none: it is one place
+const PEAK = FLY_TOP, // px a frame at the change of place: the fastest flight of the reference
   OUT = FLY_PEAK / FPS, IN = (FLY.length - 1 - FLY_PEAK) / FPS, // s of the whip before and after the change
   PUSH = 0.06, // the camera goes this share nearer (or, every third time, farther) in a second while it rests
   SETTLE = 0.6, // s: the new shot comes to rest
@@ -226,14 +226,11 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
     veil = peek("void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }", false),
     over = new THREE.Mesh<THREE.PlaneGeometry, THREE.Material>(new THREE.PlaneGeometry(2, 2), veil),
     overScene = new THREE.Scene().add(over),
-    // one frame on each side of the change of place is smeared: two places are never seen through each other
-    smear = new THREE.ShaderMaterial({ uniforms: { tNext: { value: null }, uPx: { value: new THREE.Vector2() }, uW: { value: 0 } }, depthTest: false, depthWrite: false, vertexShader: "void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }",
-      fragmentShader: "uniform sampler2D tNext; uniform vec2 uPx; uniform float uW; void main(){ vec2 p = gl_FragCoord.xy * uPx; vec3 c = vec3(0.0); float n = 0.0; for (int i = -24; i <= 24; i++) { float x = float(i) / 24.0, w = exp(-2.2 * x * x); c += w * texture2D(tNext, p + vec2(0.5 * x * uW, 0.0)).rgb; n += w; } gl_FragColor = vec4(c / n, 1.0); }" }),
-    hold = (gl: THREE.WebGLRenderer) => { // the picture as it is now, for the veil and the smear
+    hold = (gl: THREE.WebGLRenderer) => { // the picture as it is now, for the veil
       const { width: w, height: h } = gl.domElement;
       if (!next || next.image.width !== w || next.image.height !== h) { next?.dispose(); next = new THREE.FramebufferTexture(w, h); }
       gl.copyFramebufferToTexture(next);
-      for (const m of [door, veil, smear]) { m.uniforms.tNext.value = next; m.uniforms.uPx.value.set(1 / w, 1 / h); }
+      for (const m of [door, veil]) { m.uniforms.tNext.value = next; m.uniforms.uPx.value.set(1 / w, 1 / h); }
     };
   over.frustumCulled = false;
   const init = async (_gl: THREE.WebGLRenderer, url: (p: string) => string) => {
@@ -318,17 +315,10 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
       door.uniforms.uK.value = inside;
     }
     drawShot(gl, s, t);
-    const whip = (j: number) => j >= 0 && j < shots.length - 1 && !shots[j].gate && !shots[j].match && !shots[j].cut, near = Math.min(whip(i) ? s.len - t - 0.5 / FPS : 9, whip(i - 1) ? t + 0.5 / FPS : 9) * FPS; // frames to the change of place
-    gl.autoClear = false;
+gl.autoClear = false;
     if (k > 0) {
       over.material = veil;
       veil.uniforms.uK.value = k;
-      gl.render(overScene, cam);
-    }
-    if (near < SMEAR) {
-      hold(gl);
-      over.material = smear;
-      smear.uniforms.uW.value = 0.52 * soft(1.15 - near / SMEAR);
       gl.render(overScene, cam);
     }
     gl.autoClear = true;

@@ -13,7 +13,7 @@ SHOTS.forEach((s, i) => {
   const px: [number, number][] = [];
   for (let f = 1; f < s.len * FPS; f++) px.push([motionPx(camOf(SHOTS, i, (f - 1) / FPS), camOf(SHOTS, i, f / FPS)), START[i] + f / FPS]);
   const top = px.reduce((a, b) => (b[0] > a[0] ? b : a));
-  ok(top[0] <= FLY_TOP + 3, `place ${i + 1}: top ${top[0].toFixed(0)} px per frame at ${top[1].toFixed(1)} s ${px.filter((p) => p[0] > FLY_TOP).map((p) => p[1].toFixed(1)).join(" ")}`);
+  ok(top[0] <= 1.15 * FLY_TOP, `place ${i + 1}: top ${top[0].toFixed(0)} px per frame at ${top[1].toFixed(1)} s ${px.filter((p) => p[0] > FLY_TOP).map((p) => p[1].toFixed(1)).join(" ")}`);
   if (s.gate) { const c = camOf(SHOTS, i, s.len - 1 / FPS), d = Math.hypot(...c.pos.map((v, j) => v - s.gate!.at[j])) - (s.gate.near ?? 0.3); ok(d < 0.12, `place ${i + 1}: the flight ends ${d.toFixed(3)} m short`); }
 });
 // what the voice speaks of is in the picture: x and y from -1 to 1

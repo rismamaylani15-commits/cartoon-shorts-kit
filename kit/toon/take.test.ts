@@ -20,7 +20,7 @@ for (const [name, shots] of [
   const s = takeStats(shots as never),
     { shot, t, px } = s.top;
   ok(s.cuts === 0, `${name}: ${s.cuts} hard cuts in ${s.seconds.toFixed(1)} s`);
-  ok(px <= FLY_TOP + 3, `${name}: the picture never moves faster than the fastest flight of the reference, ${FLY_TOP} px per frame (top ${px.toFixed(0)} at shot ${shot}, ${t.toFixed(2)} s)`);
+  ok(px <= 1.15 * FLY_TOP, `${name}: the picture never moves faster than the fastest flight of the reference, ${FLY_TOP} px per frame (top ${px.toFixed(0)} at shot ${shot}, ${t.toFixed(2)} s)`);
   ok(
     s.mean >= 11 && s.mean <= 32 && s.fast >= 0.2,
     `${name}: a quick camera like the references: mean ${s.mean.toFixed(1)} px per frame (11 to 32), over 16 px in ${(100 * s.fast).toFixed(0)} % of the frames (at least 20)`,

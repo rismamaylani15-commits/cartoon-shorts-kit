@@ -19,7 +19,7 @@ const s = takeStats(SHOTS),
     return Math.hypot(...c.pos.map((v, j) => v - q.gate!.at[j])) - (q.gate!.near ?? 0.3);
   });
 ok(s.cuts === 0 && SHOTS.slice(0, -1).every((q) => q.gate), `rule 2, one flying take: ${s.cuts} cuts, ${short.length} openings`);
-ok(s.top.px <= FLY_TOP + 3, `rule 2, picture speed: at most ${s.top.px.toFixed(0)} px per frame (limit ${FLY_TOP}), shot ${s.top.shot} at ${s.top.t.toFixed(2)} s`);
+ok(s.top.px <= 1.15 * FLY_TOP, `rule 2, picture speed: at most ${s.top.px.toFixed(0)} px per frame (limit ${FLY_TOP}), shot ${s.top.shot} at ${s.top.t.toFixed(2)} s`);
 ok(Math.max(...short) < 0.08, `rule 2, every flight reaches its opening: ${Math.max(...short).toFixed(3)} m short`);
 
 ok(

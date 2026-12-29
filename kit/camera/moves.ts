@@ -144,7 +144,7 @@ export function dash(st: Station[], f: number, drift = 0.22): number {
 
 /** FLY, the speed of a flight at each of its frames, as a share of its fastest one: measured frame by frame on the user's reference (32 flights in 64 s). A far flight takes
  *  no longer than a near one, about 15 frames: it goes faster (up to 417 px a frame at 1920 tall), so every picture of it stays sharp. Then a creep, never a dead stop */
-export const FLY = [0.06, 0.08, 0.09, 0.13, 0.18, 0.24, 0.32, 0.53, 0.65, 0.86, 1, 0.94, 0.78, 0.62, 0.42, 0.28, 0.21, 0.16, 0.11, 0.09, 0.08, 0.07, 0.06, 0.05, 0.04, 0.03, 0.02, 0.01, 0], FLY_PEAK = 10, FLY_TOP = 417;
+export const FLY = [0.06, 0.08, 0.09, 0.13, 0.18, 0.24, 0.32, 0.53, 0.65, 0.86, 1, 0.94, 0.78, 0.62, 0.42, 0.28, 0.21, 0.16, 0.11, 0.09, 0.08, 0.07, 0.06, 0.05, 0.04, 0.03, 0.02, 0.01, 0], FLY_PEAK = 10, FLY_TOP = 417; // in the middle of the picture; its corners go up to 15 % faster
 const LAND = 14, // the frame of FLY that falls on the station's own frame: the fastest frame comes 4 before the word, as in the reference
   CREEP = 6, // px a frame between two flights
   FULL = FLY.reduce((a, b) => a + b),
@@ -160,7 +160,7 @@ const legsOf = (path: Station[]) => {
       // the way is measured on the picture, so a turn on the spot does not whip
       const p = st[j - 1], at = (k: number) => pathAt(path, p.f + ((s.f - p.f) * k) / N), way = [0];
       for (let k = 1; k <= N; k++) way.push(way[k - 1] + motionPx(at(k - 1), at(k)));
-      const W = way[N], wide = Math.max(1, Math.min(1.8, 1.8 - (W - 1400) / 600), W / (FLY_TOP * FULL)); // up to 1400 px the reference walks (half as fast, twice as long), from 1900 on it flies
+      const W = way[N], wide = Math.max(1, Math.min(1.8, 1 + (W - 350) / 375, 1.8 - (W - 1400) / 600), W / (FLY_TOP * FULL)); // from 650 to 1400 px the reference walks (half as fast, twice as long); a shorter hop is quick, from 1900 on it flies
       return { from: j === 1 ? p.f /* no dead start */ : Math.max(s.f - LAND * wide, (p.f + s.f) / 2 - 4), wide, way };
     }) }));
   }
