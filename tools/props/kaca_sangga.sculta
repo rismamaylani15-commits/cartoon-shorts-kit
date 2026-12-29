@@ -1,0 +1,6 @@
+# A brass stand with a clamp that holds a glass rod upright over a point: base at x -0.42, the clamp at the origin, 0.95 m above the foot (z 0)
+base = box(0.3, 0.24, 0.035, z0=0, at=(-0.42, 0, 0)) | bevel(all, 0.01, 1) | mat("iron", color=(0.32, 0.35, 0.43), metallic=1)
+rod = cyl(0.014, 1.06, segs=16, z0=0.03, at=(-0.42, 0, 0)) | mat("brass", color=(0.88, 0.66, 0.28), metallic=1)
+arm = cyl(0.012, 0.4, segs=14, axis=x, at=(-0.22, 0, 0.95)) | mat("brass", color=(0.88, 0.66, 0.28), metallic=1)
+grip = box(0.08, 0.09, 0.05, at=(0, 0, 0.95)) | cut(cyl(0.02, 1, segs=16, at=(0, 0, 0.9))) | mat("paint_red", color=(0.87, 0.22, 0.18), roughness=0.3)
+knob = sphere(0.028, segs=16, rings=10, at=[(-0.42, 0, 0.95), (-0.42, 0, 1.09)]) | mat("brass", color=(0.88, 0.66, 0.28), metallic=1)

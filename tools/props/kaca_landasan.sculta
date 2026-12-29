@@ -1,0 +1,4 @@
+# A low steel block to strike on, 0.62 x 0.34 m, 0.12 high, standing at z 0, a shallow bed of red felt on it
+block = box(0.62, 0.34, 0.1, z0=0) | bevel(all, 0.02, 2) | mat("steel", color=(0.62, 0.67, 0.75), metallic=1)
+felt = box(0.5, 0.24, 0.025, z0=0.095) | bevel(all, 0.01, 1) | mat("felt_cloth", color=(0.8, 0.2, 0.2))
+bolts = cyl(0.018, 0.02, segs=6, z0=0.1, at=[(-0.28, -0.13, 0), (0.28, -0.13, 0), (-0.28, 0.13, 0), (0.28, 0.13, 0)]) | mat("iron", color=(0.32, 0.35, 0.43), metallic=1)

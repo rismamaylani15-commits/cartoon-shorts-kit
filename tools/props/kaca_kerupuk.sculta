@@ -1,0 +1,4 @@
+# A plate with a pile of white crackers, 0.5 m wide, standing at z 0: "plate", "low" and the one on top ("top")
+plate = revolve([(0, 0), (0.14, 0), (0.25, 0.035), (0.245, 0.045), (0.14, 0.015), (0, 0.015)], segs=40) | mat("plate_paint", color=(0.28, 0.5, 0.82), roughness=0.2)
+low = [torus(0.075, 0.02, segs=20, rings=10) | rot(10*k, 14, 40*k) | move(0.075*cos(1.25*k), 0.075*sin(1.25*k), 0.05 + 0.012*k) for k in range(5)] | mat("kerupuk_cream", color=(0.99, 0.95, 0.84))
+low_in = [torus(0.03, 0.02, segs=16, rings=8) | rot(10*k, 14, 40*k) | move(0.075*cos(1.25*k), 0.075*sin(1.25*k), 0.05 + 0.012*k) for k in range(5)] | mat("kerupuk_cream", color=(0.99, 0.95, 0.84))

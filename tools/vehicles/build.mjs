@@ -25,6 +25,8 @@ const VEHICLES = [
   { name: "box_truck", type: "truck", params: { body: "rigid", trailer: "box" }, seed: 2, color: "#3f8f7c" },
   { name: "pickup", type: "pickup", params: { style: "fullSize", cab: "regular", bed: "long", painted: true }, seed: 7, color: "#3f8f7c" },
   { name: "car", type: "car", params: { style: "vintage" }, seed: 1, color: "#c8452e" },
+  { name: "sedan", type: "car", params: { style: "sedan" }, seed: 4, color: "#3a78b8" },
+  { name: "jetliner", type: "airplane", params: { style: "airliner" }, seed: 3, color: "#d8432e" },
   { name: "van", type: "car", params: { style: "van" }, seed: 3, color: "#e9dfc8" },
   { name: "bus", type: "car", params: { style: "bus" }, seed: 2, color: "#e0a32a" },
   { name: "diesel_loco", type: "train", params: { car: "locomotive", traction: "diesel" }, seed: 2, color: "#c8452e" },

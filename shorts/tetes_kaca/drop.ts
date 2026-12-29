@@ -46,7 +46,7 @@ const fist = (S: number) => {
   m.renderOrder = 6;
   return m;
 };
-const F = `varying vec2 q; uniform float uT, uHard, uCold, uPull, uRun, uPinch, uGlow; ${DROP_GLSL}
+const F = `varying vec2 q; uniform float uT, uHard, uCold, uPull, uRun, uPinch, uGlow, uFront; ${DROP_GLSL}
 float h1(float n){ return fract(sin(n * 91.7) * 4371.3); }
 float inside(vec2 p){ float r = dr(p.y), e = 0.01, s = (dr(p.y + e) - dr(p.y - e)) / (2.0 * e); float a = (r - abs(p.x)) / sqrt(1.0 + s * s); float b = 1.0 - abs(p.y), k = 0.16, h = max(k - abs(a - b), 0.0) / k; return min(a, b) - h * h * k * 0.25; }
 float band(float d, float w){ float f = fwidth(d) + 1e-5; return 1.0 - smoothstep(w - f, w + f, abs(d)); }
@@ -74,6 +74,8 @@ void main(){
     vec2 u = a + vec2(-0.30 * k0, 0.05 * (mod(float(i), 2.0) * 2.0 - 1.0) * step(0.01, k0)); vec2 e = a + vec2(-0.30 * (k0 + 0.25), 0.05 * (1.0 - mod(float(i), 2.0) * 2.0)); cr = min(cr, seg(p, u, mix(u, e, (k1 - k0) / 0.25)) / (1.0 - 0.7 * k0)); }
   col = mix(col, vec3(1.0), 1.0 - smoothstep(0.020, 0.026, cr)); ink = max(ink, 1.0 - smoothstep(0.009, 0.013, cr));
   col = mix(col, vec3(0.17, 0.09, 0.12), ink);
+  // shattered from the tail down to p.y = uFront
+  if (p.y > uFront) { vec2 w = p * 7.0; w += 0.6 * sin(w.yx * 1.7); vec2 z = abs(fract(w + 0.5 * floor(w.yx)) - 0.5); col = mix(mix(col, vec3(0.95, 0.99, 1.0), 0.6), vec3(0.1, 0.3, 0.42), 0.8 * (1.0 - smoothstep(0.04, 0.11, min(z.x, z.y)))); col = mix(vec3(1.0), col, smoothstep(0.0, 0.05, p.y - uFront)); }
   col += uGlow * vec3(1.0, 0.72, 0.25) * (0.25 + 0.25 * beat) * smoothstep(-0.2, 0.95, p.y);
   gl_FragColor = vec4(col, 1.0); }`;
 /** S = metres of half its length. It stands on its round end, the tail goes up; origin = the middle of the drop */
@@ -88,6 +90,7 @@ export const cutDrop = (S = 1.75) => {
       uRun: { value: 0 },
       uPinch: { value: 0 },
       uGlow: { value: 0 },
+      uFront: { value: 9 },
     },
     face = new THREE.Mesh(
       new THREE.PlaneGeometry(2 * S, 2 * S),

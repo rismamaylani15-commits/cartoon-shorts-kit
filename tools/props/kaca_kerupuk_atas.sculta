@@ -1,0 +1,4 @@
+# One big round cracker, 0.34 m wide, standing upright, its middle at the origin, front to -Y
+rim = torus(0.14, 0.028, segs=32, rings=12) | rot(90, 0, 0) | mat("kerupuk_cream", color=(0.99, 0.95, 0.84))
+curl = [torus(0.045, 0.024, segs=20, rings=10) | rot(90, 0, 0) | move(0.068*cos(1.257*k), 0, 0.068*sin(1.257*k)) for k in range(5)] | mat("kerupuk_cream", color=(1, 0.93, 0.78))
+heart = sphere(0.04, segs=16, rings=10) | scale(1, 0.5, 1) | mat("kerupuk_pink", color=(0.97, 0.72, 0.68))

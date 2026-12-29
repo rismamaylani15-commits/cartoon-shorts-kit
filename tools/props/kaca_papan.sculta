@@ -1,0 +1,5 @@
+# A sign on a post, 1.0 x 0.4 m, its middle at z 1.72, front to -Y: a blank cream board with a dark rim, on a foot
+board = box(1.0, 0.05, 0.4, at=(0, 0, 1.72)) | bevel(all, 0.015, 1) | mat("sign_cream", color=(0.99, 0.95, 0.82))
+rim = box(1.08, 0.04, 0.48, at=(0, 0.015, 1.72)) | bevel(all, 0.02, 1) | mat("paint_teal", color=(0.16, 0.55, 0.58), roughness=0.3)
+post = cyl(0.03, 1.52, segs=16, z0=0) | mat("iron", color=(0.32, 0.35, 0.43), metallic=1)
+foot = cyl(0.2, 0.04, segs=32, z0=0) | mat("iron", color=(0.32, 0.35, 0.43), metallic=1)

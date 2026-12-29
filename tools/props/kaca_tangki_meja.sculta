@@ -1,0 +1,4 @@
+# A square glass tank for water, 0.6 x 0.42 m, 0.52 high, on a dark foot; walls "glass"
+walls = box(0.6, 0.42, 0.5, z0=0.02) | cut(box(0.56, 0.38, 1, z0=0.04)) | mat("glass", color=(0.8, 0.95, 0.98), roughness=0.1)
+foot = box(0.66, 0.48, 0.03, z0=0) | mat("iron", color=(0.32, 0.35, 0.43), metallic=1)
+posts = box(0.025, 0.025, 0.5, z0=0.02, at=[(-0.295, -0.205, 0), (0.295, -0.205, 0), (-0.295, 0.205, 0), (0.295, 0.205, 0)]) | mat("iron", color=(0.32, 0.35, 0.43), metallic=1)

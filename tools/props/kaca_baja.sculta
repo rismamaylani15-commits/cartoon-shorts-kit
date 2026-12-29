@@ -1,0 +1,2 @@
+# A short steel beam (I), 0.62 m along X, 0.24 wide, 0.26 high, standing at z 0
+beam = box(0.62, 0.24, 0.045, z0=0) | add(box(0.62, 0.24, 0.045, z0=0.215)) | add(box(0.62, 0.05, 0.2, z0=0.03)) | bevel(all, 0.006, 1) | mat("steel", color=(0.62, 0.67, 0.75), metallic=1)

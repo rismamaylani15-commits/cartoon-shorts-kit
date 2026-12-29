@@ -1,0 +1,2 @@
+# A flat arrow, 1 m long, pointing to +X, its middle at the origin, 0.09 thick, front to -Y; one part "arrow"
+arrow = extrude2d([(-0.5, -0.11), (0.08, -0.11), (0.08, -0.27), (0.5, 0), (0.08, 0.27), (0.08, 0.11), (-0.5, 0.11)], -0.045, 0.045) | rot(90, 0, 0) | bevel(all, 0.012, 1) | mat("arrow_paint", color=(1, 1, 1), roughness=0.4)

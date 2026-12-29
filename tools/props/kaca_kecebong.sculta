@@ -1,0 +1,7 @@
+# A tadpole, 0.36 m long, its head to -X, the middle of the head at the origin; the tail along +X
+head = sphere(0.075, segs=30, rings=20) | scale(1.2, 0.95, 0.92) | mat("frog_green", color=(0.32, 0.46, 0.24))
+belly = sphere(0.066, segs=26, rings=16) | scale(1.1, 0.95, 0.7) | move(0, 0, -0.022) | mat("frog_belly", color=(0.78, 0.8, 0.5))
+tail = tube([(0.06, 0, 0), (0.13, 0, 0.012), (0.2, 0, -0.008), (0.28, 0, 0.01)], r=0.017) | mat("frog_green", color=(0.32, 0.46, 0.24))
+fin = extrude2d([(0.06, 0.012), (0.13, 0.06), (0.21, 0.05), (0.3, 0.01), (0.21, -0.045), (0.13, -0.05), (0.06, -0.012)], -0.004, 0.004) | rot(90, 0, 0) | mat("frog_fin", color=(0.5, 0.62, 0.34))
+eyes = sphere(0.026, segs=18, rings=12, at=[(-0.045, -0.06, 0.035), (-0.045, 0.06, 0.035)]) | mat("wood_white", color=(0.96, 0.95, 0.91))
+pupils = sphere(0.014, segs=14, rings=8, at=[(-0.052, -0.082, 0.037), (-0.052, 0.082, 0.037)]) | mat("dark", color=(0.12, 0.1, 0.14))

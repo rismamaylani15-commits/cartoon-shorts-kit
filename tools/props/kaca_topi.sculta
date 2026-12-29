@@ -1,0 +1,4 @@
+# A stowaway's hat with a turned-down brim, 0.56 m wide, its rim at z 0
+crown = revolve([(0, 0.2), (0.1, 0.21), (0.15, 0.17), (0.17, 0), (0, 0)], segs=36) | mat("hat_felt_cloth", color=(0.32, 0.28, 0.42))
+band = cyl(0.172, 0.05, segs=36, z0=0.005) | mat("paint_red", color=(0.87, 0.22, 0.18), roughness=0.3)
+brim = revolve([(0.15, 0.015), (0.24, 0.02), (0.29, -0.02), (0.285, -0.035), (0.235, 0), (0.15, -0.005)], segs=40) | mat("hat_felt_cloth", color=(0.32, 0.28, 0.42))

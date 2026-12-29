@@ -1,0 +1,5 @@
+# An easel for a big calendar block: two legs and one behind, a ledge at z 0.72, a board 0.8 x 0.94 m whose middle is at z 1.2, front to -Y
+board = box(0.8, 0.04, 0.94, at=(0, 0.03, 1.2)) | bevel(all, 0.015, 1) | mat("drawer_wood", color=(0.6, 0.36, 0.22))
+legs = tube([(-0.3, 0.05, 1.7), (-0.4, -0.05, 0)], r=0.028) | add(tube([(0.3, 0.05, 1.7), (0.4, -0.05, 0)], r=0.028)) | add(tube([(0, 0.07, 1.6), (0, 0.55, 0)], r=0.026)) | mat("wood_beam", color=(0.46, 0.29, 0.18))
+ledge = box(0.9, 0.14, 0.05, at=(0, -0.02, 0.71)) | mat("wood_beam", color=(0.46, 0.29, 0.18))
+nail = sphere(0.03, segs=14, rings=8, at=[(-0.22, -0.02, 1.62), (0.22, -0.02, 1.62)]) | mat("brass", color=(0.88, 0.66, 0.28), metallic=1)

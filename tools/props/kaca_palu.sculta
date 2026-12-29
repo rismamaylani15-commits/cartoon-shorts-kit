@@ -1,0 +1,5 @@
+# A hammer: held at the origin, its head 0.4 m above the hand, its faces to +X and -X
+head = cyl(0.06, 0.15, segs=30, axis=x, at=(0.01, 0, 0.4)) | bevel(all, 0.012, 2) | add(cyl(0.045, 0.1, segs=30, axis=x, at=(-0.09, 0, 0.4))) | mat("steel", color=(0.62, 0.67, 0.75), metallic=1)
+collar = cyl(0.03, 0.14, segs=20, at=(0, 0, 0.33)) | mat("iron", color=(0.32, 0.35, 0.43), metallic=1)
+shaft = cyl(0.021, 0.42, segs=18, at=(0, 0, 0.12)) | mat("wood_top", color=(0.86, 0.6, 0.36))
+grip = cyl(0.028, 0.2, segs=18, at=(0, 0, -0.01)) | bevel(all, 0.01, 2) | mat("paint_red", color=(0.87, 0.22, 0.18), roughness=0.3)

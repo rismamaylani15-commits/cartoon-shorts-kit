@@ -49,7 +49,7 @@ export const arsip = () => {
   const debu = abu(150, [9, 6, 8], { size: 0.009, color: "#ffe6b0", fall: 0.07, seed: 6, glow: 0.7 }); debu.position.set(0, 0, 4.2); g.add(debu);
   const A = put(benda("laci", 1, M), LA), B = put(benda("laci", 1, M), LB); A.add(etiket("11 MARET|1966")); g.add(A, B);
   /** a, b: how far the two drawers are open 0..1; lampu: the lamps of the hall */
-  g.userData.at = (t: number, q: { a?: number; b?: number; lampu?: number } = {}): Glow[] => { A.position.z = TARIK * (q.a ?? 0); B.position.z = TARIK * (q.b ?? 0); debu.at(t, 0.9); const k = q.lampu ?? 1; return k < 0.03 ? [] : [{ pos: [-2.6, 5.2, 3.2], color: "#ffc274", strength: 0.5 * k, reach: 7 }, { pos: [2.6, 5.2, 3.2], color: "#ffc274", strength: 0.5 * k, reach: 7 }]; };
+  g.userData.at = (t: number, q: { a?: number; b?: number; lampu?: number } = {}): Glow[] => { A.position.z = TARIK * (q.a ?? 0); B.position.z = TARIK * (q.b ?? 0); debu.at(t, 0.9); const k = q.lampu ?? 1; return k < 0.03 ? [] : [{ pos: [-2.6, 5.2, 3.2], color: "#ffc274", strength: 0.6 * k, reach: 7 }, { pos: [2.6, 5.2, 3.2], color: "#ffc274", strength: 0.4 * k, reach: 7 }]; };
   return g;
 };
 
@@ -75,7 +75,7 @@ export const kampung = () => {
   // the houses: windows with light behind, a lantern beside the door, its light
   const J = RUMAH.map((h) => { const e = put(new THREE.Group(), h.p, h.ry), kaca = toon({ color: "#ffc862", glow: 0.95, bare: true }), l = put(model("oil_lantern", { ...M, line: 0.8 }), [0.52, 1.5, 1.16]), q = halo("#ffb850", 1.7, 0.85); for (const x of [-0.75, 0.75]) { const m = mesh(new THREE.PlaneGeometry(0.5, 0.54), kaca, [x, 1.1, 0.915]); m.userData.noInk = true; m.castShadow = false; e.add(m); } q.position.set(0.52, 1.28, 1.24); e.add(benda("rumah", 1, M), l, q, contact(0, 0, 1.7, 0.02, 0.45, 0.8)); g.add(e); return { kaca, q }; });
   // two sandals before every door
-  RUMAH.forEach((_, i) => { for (const x of [-0.075, 0.075]) { const m = model("ngepet_sandal", { ...M, line: 0.8 }), p = DI_RUMAH(i, x + 0.03, 0.1, 1.27); m.scale.setScalar(0.95); m.position.set(...p); m.rotation.y = RUMAH[i].ry + PI + 3 * x; g.add(m); } });
+  RUMAH.forEach((_, i) => { for (const x of [-0.12, 0.12]) { const m = model("ngepet_sandal", { ...M, line: 0.8 }), p = DI_RUMAH(i, x + 0.03, 0.1, 1.27); m.scale.setScalar(1.6); m.position.set(...p); m.rotation.y = RUMAH[i].ry + PI + 3 * x; g.add(m); } });
   const lilin = lautLilin(-4.7, 4.7, -4.9, 2.1, 0.02, (x, z) => Math.hypot(x, z) < HALAMAN - 0.3 && !(Math.abs(x) < 1.5 && Math.abs(z + 2.6) < 0.45)); g.add(lilin); g.userData.lilin = lilin.banyak;
   /** nyala: how bright house i is; awan: clouds (by day); lilin: how many candles burn 0..1 (left out: none stand there) */
   g.userData.at = (t: number, q: { nyala?: (i: number) => number; awan?: boolean; lilin?: number } = {}): Glow[] => { awan.visible = !!q.awan; J.forEach(({ kaca, q: h }, i) => { const k = (q.nyala?.(i) ?? 0) * (0.94 + 0.06 * Math.sin(9 * t + 2 * i)); kaca.uniforms.uGlow.value = 0.95 * k; (kaca.uniforms.uColor.value as THREE.Vector3).copy(PADAM).lerp(TERANG, k); h.visible = k > 0.02; h.scale.setScalar(Math.max(0.01, 1.7 * k)); }); lilin.visible = q.lilin !== undefined; if (q.lilin !== undefined) lilin.at(t, q.lilin); return []; };

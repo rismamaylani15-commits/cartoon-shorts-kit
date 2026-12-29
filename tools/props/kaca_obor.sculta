@@ -1,0 +1,7 @@
+# A gas torch held at the origin: a red bottle under the hand, a brass neck, its flame leaves at (0.34, 0, 0.19) towards +X
+bottle_ = cyl(0.062, 0.26, segs=28, z0=-0.2) | bevel(all, 0.02, 2) | mat("paint_red", color=(0.87, 0.22, 0.18), roughness=0.3)
+band = cyl(0.064, 0.05, segs=28, z0=-0.1) | mat("wood_white", color=(0.96, 0.95, 0.91))
+neck = cyl(0.025, 0.09, segs=18, z0=0.05) | mat("brass", color=(0.88, 0.66, 0.28), metallic=1)
+pipe_ = tube([(0, 0, 0.12), (0.03, 0, 0.17), (0.1, 0, 0.19), (0.22, 0, 0.19)], r=0.014) | mat("brass", color=(0.88, 0.66, 0.28), metallic=1)
+nozzle = cyl(0.028, 0.12, segs=20, axis=x, at=(0.27, 0, 0.19)) | mat("iron", color=(0.32, 0.35, 0.43), metallic=1)
+valve = cyl(0.03, 0.02, segs=8, axis=y, at=(0, -0.04, 0.11)) | mat("paint_teal", color=(0.16, 0.55, 0.58), roughness=0.3)

@@ -16,14 +16,15 @@ export interface Caption {
   f1: number;
 }
 
-/** the captions of the references: Libre Franklin Black, white, thin black outline and a small hard shadow, one or two words, centred at 71 % of the height */
+/** the captions of the references: Libre Franklin Black, white, thin black outline and a small hard shadow, one or two words, centred at 71 % of the height (in a landscape picture near its foot) */
 export const ToonCaptions: React.FC<{ captions: Caption[] }> = ({ captions }) => {
   const { fps, width, height } = useVideoConfig(),
     f = (useCurrentFrame() * 30) / fps,
     c = captions.find((q) => f >= q.f0 && f < q.f1);
   if (!c) return null;
-  const s = width * 0.0705,
-    o = width * 0.0062;
+  const m = Math.min(width, height),
+    s = m * 0.0705,
+    o = m * 0.0062;
   const ring = Array.from(
     { length: 20 },
     (_, i) => `${(Math.cos((i / 20) * 6.2832) * o).toFixed(2)}px ${(Math.sin((i / 20) * 6.2832) * o).toFixed(2)}px 0 #000`,
@@ -34,7 +35,7 @@ export const ToonCaptions: React.FC<{ captions: Caption[] }> = ({ captions }) =>
         position: "absolute",
         left: 0,
         right: 0,
-        top: height * 0.716 - s * 0.95,
+        top: height * (width > height ? 0.9 : 0.716) - s * 0.95,
         textAlign: "center",
         fontFamily: "ToonCaption",
         fontWeight: 900,
@@ -42,7 +43,7 @@ export const ToonCaptions: React.FC<{ captions: Caption[] }> = ({ captions }) =>
         lineHeight: 1.15,
         color: "#fff",
         letterSpacing: "-0.01em",
-        textShadow: `${ring},${width * 0.007}px ${width * 0.0095}px 0 #000`,
+        textShadow: `${ring},${m * 0.007}px ${m * 0.0095}px 0 #000`,
       }}
     >
       {c.t}
