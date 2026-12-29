@@ -88,17 +88,38 @@ const built = (g: THREE.Object3D, [ax, az]: [number, number], r: number, top: nu
   });
   return (x: number, z: number) => map[Math.floor((z - az + r) / C) * n + Math.floor((x - ax + r) / C)] === 1;
 };
+/** a town without what stands in some rectangles (metres of the file): whole houses, sheds and fences; the roads stay */
+const razed = (g: THREE.Group, R: [number, number, number, number][]) => {
+  const out = g.clone(true), c = new THREE.Vector3(), v = new THREE.Vector3();
+  out.updateMatrixWorld(true);
+  out.traverse((o) => {
+    const me = o as THREE.Mesh;
+    if (!me.isMesh || /^(asphalt|dirt_road|flagstone|concrete|marking|kerb)_/.test(me.name)) return;
+    const P = me.geometry.attributes.position, keep: number[] = [];
+    for (let i = 0; i < P.count; i += 3) {
+      c.set(0, 0, 0);
+      for (let k = 0; k < 3; k++) c.add(v.fromBufferAttribute(P, i + k));
+      c.divideScalar(3).applyMatrix4(me.matrixWorld);
+      if (!R.some(([x0, z0, x1, z1]) => c.x > x0 && c.x < x1 && c.z > z0 && c.z < z1)) keep.push(i, i + 1, i + 2);
+    }
+    if (keep.length === P.count) return;
+    const geo = new THREE.BufferGeometry();
+    for (const [n, a] of Object.entries(me.geometry.attributes)) { const w = a.itemSize, src = a.array, A = new (src.constructor as Float32ArrayConstructor)(keep.length * w); keep.forEach((q, i) => { for (let k = 0; k < w; k++) A[i * w + k] = src[q * w + k]; }); geo.setAttribute(n, new THREE.BufferAttribute(A, w, a.normalized)); }
+    me.geometry = geo;
+  });
+  return out;
+};
 /** a town with its ground, closed to the horizon. size: 0.7 by default, so its doors suit the kit's people (1.45 m tall; vehicles 0.55, animals 0.7); every number it gives back is
  * already in that size. The open land is grass (grass: a preset of grass.ts, "lawn" by default) unless ground names a paint; hills: how high the land rises behind it (0 = flat); trees: false = none; clear: [x, z, radius] of places without trees, where
- * people act; bare(x, z): no blade grows there (a yard or a plot of your own).
+ * people act; raze: [x0, z0, x1, z1] of places without houses and fences (take whole houses: what lies half inside is cut); bare(x, z): no blade grows there (a yard or a plot of your own).
  * Needs loadPlants (toonFilm does it) */
-export const city = (name: string, o: { size?: number; ground?: string; grass?: GrassName; /** more or fewer blades (1), and how far they stand (30 m) */ thick?: number; reach?: number; flowers?: number; color?: string; hills?: number; trees?: boolean; /** the trees that stand there, near and far (oak and maple by default) */ kinds?: [PlantName[], PlantName[]]; clear?: [number, number, number][]; bare?: (x: number, z: number) => boolean; px?: number; line?: number } = {}) => {
+export const city = (name: string, o: { size?: number; ground?: string; grass?: GrassName; /** more or fewer blades (1), and how far they stand (30 m) */ thick?: number; reach?: number; flowers?: number; color?: string; hills?: number; trees?: boolean; /** the trees that stand there, near and far (oak and maple by default) */ kinds?: [PlantName[], PlantName[]]; clear?: [number, number, number][]; raze?: [number, number, number, number][]; bare?: (x: number, z: number) => boolean; px?: number; line?: number } = {}) => {
   const t = towns.get(name);
   if (!t) throw new Error(`loadCity(url, "${name}") has not run`);
   const { plan } = t, S = o.size ?? 0.7, g = new THREE.Group(), main = plan.streets[0];
-  const houses = t.g.clone(true), rise = hills({ flat: plan.far * 0.95, rise: 160, h: o.hills ?? 26, freq: 0.006 });
+  const base = o.raze ? razed(t.g, o.raze.map((q) => q.map((v) => v / S) as [number, number, number, number])) : t.g, houses = base.clone(true), rise = hills({ flat: plan.far * 0.95, rise: 160, h: o.hills ?? 26, freq: 0.006 });
   inkAll(houses, { px: o.px ?? 2.4, line: o.line ?? 1.3, angle: 30 });
-  const height = (x: number, z: number) => plan.ground - 0.02 + rise(x, z), size = plan.far * 4, c0 = o.clear?.[0], at: [number, number] = c0 ? [c0[0] / S, c0[1] / S] : [0, 0], r = o.reach ? o.reach / S : 30, roads = built(t.g, at, r, plan.ground + 0.35);
+  const height = (x: number, z: number) => plan.ground - 0.02 + rise(x, z), size = plan.far * 4, c0 = o.clear?.[0], at: [number, number] = c0 ? [c0[0] / S, c0[1] / S] : [0, 0], r = o.reach ? o.reach / S : 30, roads = built(base, at, r, plan.ground + 0.35);
   const ground = o.ground ? land({ paint: o.ground, color: o.color, size, height }) : lawn({ preset: o.grass, thick: o.thick, flowers: o.flowers, size, height, at, r, bare: (x, z) => roads(x, z) || !!o.bare?.(x * S, z * S) });
   const wood = plan.trees.filter((q) => !o.clear?.some((c) => Math.hypot(q[0] * S - c[0], q[1] * S - c[1]) < c[2])), near = wood.filter((q) => Math.hypot(q[0], q[1]) < 45), far = wood.filter((q) => !near.includes(q)), foot = (l: Plan["trees"]) => (i: number, r: () => number) => ({ p: [l[i][0], plan.ground, l[i][1]] as V3, h: l[i][2], k: 0.3 + 0.4 * r() });
   g.add(houses, ground);
@@ -123,7 +144,7 @@ export const city = (name: string, o: { size?: number; ground?: string; grass?: 
   };
   let all: ReturnType<typeof built> | undefined;
   return Object.assign(out, {
-    /** a road, a fence or a house (its roof counts) lies at x, z: plant nothing there. Within r of clear[0] */ taken: (x: number, z: number) => (all ??= built(t.g, at, r, 1e9))(x / S, z / S),
+    /** a road, a fence or a house (its roof counts) lies at x, z: plant nothing there. Within r of clear[0] */ taken: (x: number, z: number) => (all ??= built(base, at, r, 1e9))(x / S, z / S),
     street, width: m(main.width), sidewalk: m(main.sidewalk), walk: m(0.15), ground: m(plan.ground), near: m(plan.near),
     /** countryside: the kitchen gardens behind the houses, bare grass until a film plants them: x, z, rotation.y, width, depth */ yards: (plan.yards ?? []).map(([x, z, a, w, d]) => [m(x), m(z), a, m(w), m(d)] as const),
     /** x, z of every front door and the way it faces */ doors: plan.doors.map(([x, z, nx, nz]) => [m(x), m(z), nx, nz] as const),

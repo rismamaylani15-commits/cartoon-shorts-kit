@@ -149,17 +149,24 @@ const LAND = 14, // the frame of FLY that falls on the station's own frame: the 
   CREEP = 6, // px a frame between two flights
   FULL = FLY.reduce((a, b) => a + b),
   fly = (x: number) => { const k = Math.floor(x); return k < 0 || k >= FLY.length - 1 ? 0 : FLY[k] + (FLY[k + 1] - FLY[k]) * (x - k); };
+/** px between two pictures of a flight. While the camera travels, what fills the picture lies farther than the face it left: at least 9 m away */
+export const seenPx = (a: Omit<Cam, "roll">, b: Omit<Cam, "roll">, travels = false): number => {
+  if (!travels && Math.hypot(...a.pos.map((v, i) => v - b.pos[i])) < 0.2) return motionPx(a, b);
+  const deep = (c: Omit<Cam, "roll">) => { const d = c.target.map((v, i) => v - c.pos[i]), k = Math.max(1, 9 / Math.hypot(...d)); return { ...c, target: c.pos.map((v, i) => v + d[i] * k) as V3 }; };
+  return Math.min(motionPx(a, b), motionPx(deep(a), deep(b)));
+};
 type Leg = { from: number; wide: number; way: number[] };
 const LEGS = new WeakMap<Station[], { st: Station[]; legs: Leg[] }>();
 const legsOf = (path: Station[]) => {
   let L = LEGS.get(path);
   if (!L) {
-    const st = path.filter((s, i) => !s.via || i === path.length - 1), N = 24;
+    const st = path.filter((s, i) => !s.via || i === path.length - 1);
     LEGS.set(path, (L = { st, legs: st.map((s, j) => {
       if (!j) return { from: st[0].f - 1e6, wide: 1, way: [0] };
       // the way is measured on the picture, so a turn on the spot does not whip
-      const p = st[j - 1], at = (k: number) => pathAt(path, p.f + ((s.f - p.f) * k) / N), way = [0];
-      for (let k = 1; k <= N; k++) way.push(way[k - 1] + motionPx(at(k - 1), at(k)));
+      const p = st[j - 1], far = Math.hypot(...s.pos.map((v, i) => v - p.pos[i])) > 6, N = far ? 72 : 24, at = (k: number) => pathAt(path, p.f + ((s.f - p.f) * k) / N), way = [0];
+      // from one place of a world to another
+      for (let k = 1; k <= N; k++) way.push(way[k - 1] + (far ? seenPx(at(k - 1), at(k), true) : motionPx(at(k - 1), at(k))));
       const W = way[N], wide = Math.max(1, Math.min(1.8, 1 + (W - 350) / 375, 1.8 - (W - 1400) / 600), W / (FLY_TOP * FULL)); // from 650 to 1400 px the reference walks (half as fast, twice as long); a shorter hop is quick, from 1900 on it flies
       return { from: j === 1 ? p.f /* no dead start */ : Math.max(s.f - LAND * wide, (p.f + s.f) / 2 - 4), wide, way };
     }) }));

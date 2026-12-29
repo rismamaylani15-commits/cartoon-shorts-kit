@@ -5,7 +5,7 @@ export type Cue = { t: number; s: string; db: number; pan?: number; rate?: numbe
 /** a sound that lasts: from a to b, looped, with soft ends */
 export type Bed = { a: number; b: number; s: string; db: number; rate?: number; up?: number; down?: number };
 const every = (a: number, b: number, d: number, f: (t: number, i: number) => Cue) => Array.from({ length: Math.floor((b - a) / d + 1e-6) + 1 }, (_, i) => f(a + i * d, i));
-/** the whip to the next place: its rush is there when the place changes */
+/** the flight to the next place: its rush is there when the place changes */
 const into = (t: number, db = -9): Cue => ({ t: t - 0.23, s: "whoosh/soft", db });
 const lari = (a: number, b: number, d: number, db: number, s = "step/grass"): Cue[] => every(a, b, d, (t, i) => ({ t, s, db: db - (i % 2), rate: 0.95 + 0.08 * (i % 3), max: 0.3 }));
 /** T, START, END come from film.ts */
@@ -24,9 +24,9 @@ export const cuesOf = (T: Waktu, START: number[], END: number, KETUK: number[]):
     // ten, a hundred, thousands
     ...lari(15.0, 16.0, 0.16, -13), ...lari(16.4, 18.4, 0.09, -11), { t: T.botol, s: "PLASTIC", db: -13, rate: 1.4, max: 0.4 }, { t: T.ember, s: "PLASTIC", db: -9, max: 0.5 }, { t: T.galon, s: "PLASTIC", db: -8, rate: 0.7, max: 0.6 }, { t: 20.45, s: "ENGINE", db: -15, max: 0.5 }, { t: T.truk + 0.1, s: "impact/metal", db: -7, rate: 0.6, max: 0.8 }, into(S4),
     // he sleeps, they hold his hand
-    { t: T.kelas, s: "note/kalimba", db: -14, rate: 1.26 }, { t: T.tidur, s: "note/felt_piano", db: -13, rate: 0.8 }, { t: T.pegang, s: "CLOTH", db: -14, max: 0.4 }, { t: T.celup2, s: "SPLASH", db: -12, max: 0.5 }, { t: T.celup3, s: "SPLASH", db: -13, max: 0.4, rate: 1.1 }, into(S5),
+    { t: T.kelas, s: "note/kalimba", db: -14, rate: 1.26 }, into(T.balik), { t: T.tidur, s: "note/felt_piano", db: -13, rate: 0.8 }, { t: T.pegang, s: "CLOTH", db: -14, max: 0.4 }, { t: T.celup2, s: "SPLASH", db: -12, max: 0.5 }, { t: T.celup3, s: "SPLASH", db: -13, max: 0.4, rate: 1.1 }, into(S5),
     // the crowd at the gate; from T.hening on nothing sounds
-    ...every(27.8, 29.3, 0.22, (t, i): Cue => ({ t, s: "BAMBOO", db: -14 - (i % 3), rate: 0.85 + 0.1 * (i % 4), max: 0.3, pan: 0.3 * ((i % 3) - 1) })), into(S6, -14),
+    ...every(27.8, 29.3, 0.22, (t, i): Cue => ({ t, s: "BAMBOO", db: -14 - (i % 3), rate: 0.85 + 0.1 * (i % 4), max: 0.3, pan: 0.3 * ((i % 3) - 1) })),
     { t: T.tutup, s: "GATE", db: -6, max: 0.6 }, { t: T.tutup + 0.02, s: "knock/table", db: -9, max: 0.4 }, { t: T.papan, s: "knock/wood", db: -11, max: 0.4 }, ...lari(33.5, 34.7, 0.13, -14), into(S7),
     { t: T.tanya - 0.2, s: "note/kalimba", db: -14, rate: 0.75 }, { t: T.tanya + 0.2, s: "note/kalimba", db: -14, rate: 0.67 }, into(S8),
     // the hill
@@ -36,7 +36,7 @@ export const cuesOf = (T: Waktu, START: number[], END: number, KETUK: number[]):
     { t: T.cerita, s: "note/kalimba", db: -14, rate: 1.26 }, ...lari(50.0, 51.3, 0.42, -15), into(S11),
     { t: 53.95, s: "note/felt_piano", db: -15, rate: 0.9 }, { t: 55.45, s: "note/felt_piano", db: -15, rate: 1.2 }, into(S12),
     // the class
-    { t: 57.0, s: "BELL", db: -17, max: 1.2 }, { t: T.tidur2 + 0.1, s: "note/felt_piano", db: -13, rate: 0.8 }, { t: T.gelas, s: "SPLASH", db: -8, max: 0.6 }, into(S13),
+    { t: 57.0, s: "BELL", db: -17, max: 1.2 }, { t: T.tidur2 + 0.1, s: "note/felt_piano", db: -13, rate: 0.8 }, { t: T.gelas, s: "SPLASH", db: -8, max: 0.6 },
     { t: T.tatap, s: "DRIP", db: -13 }, { t: T.kiri, s: "note/kalimba", db: -13, rate: 0.9 }, { t: T.kanan, s: "note/kalimba", db: -13, rate: 1.2 }, { t: T.minum2, s: "GULP", db: -10, max: 0.5 }, { t: T.minum2 + 0.22, s: "GULP", db: -12, max: 0.5, rate: 0.95 }, { t: T.taruh, s: "GLASS", db: -12, max: 0.3 }, { t: T.taruh + 0.38, s: "SPLASH", db: -13, max: 0.4 },
   ];
   const nama = (s: string) => NAMA[s as keyof typeof NAMA] ?? s;
