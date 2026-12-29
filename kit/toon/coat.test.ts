@@ -3,7 +3,7 @@ import assert from "node:assert";
 import fs from "node:fs";
 import * as THREE from "three";
 import { COATS, metal, setCoat, toon } from "./look";
-import { coatOf } from "./models";
+import { coatOf, mat, shineOf } from "./models";
 import { hills, rock } from "./terrain";
 
 const index = JSON.parse(fs.readFileSync("public/mat/index.json", "utf8")) as Record<string, { coat?: boolean }>,
@@ -74,6 +74,15 @@ for (const [n, metallic, c] of [
   ["valve_green", 1, "metal"],
 ] as const)
   assert.equal(coatOf(n, metallic), c, n);
+
+// gold, silver and china shine; cloth of gold, silver paint and bare pottery do not
+for (const [n, s] of [["gold", "metal"], ["coin_silver", "metal"], ["gold_deep", "metal"], ["china", "china"], ["china_blue", "china"], ["ceramic_white", "china"], ["glaze", "china"], ["cloth_gold", undefined], ["rug_gold_cloth", undefined], ["paint_silver", undefined], ["pottery", undefined], ["brass", undefined], ["golden_wheat", undefined]] as const) assert.equal(shineOf(n), s, n);
+for (const m of [mat.gold(), mat.silver()]) assert(m.uniforms.uPolish.value === 1 && m.uniforms.uMetal.value === 1, "gold and silver are polished metal");
+assert.equal(mat.iron().uniforms.uPolish.value, 0, "iron stays dull");
+
+// the room of a king is modelled in Sculta, never taken from threejs-worldgen
+for (const n of ["jam_istana", "throne", "column", "chandelier"]) assert(fs.existsSync(`tools/props/${n}.sculta`), `${n} is a Sculta model`);
+assert(!/kit\/toon\/(city|metropolis)/.test(fs.readFileSync("shorts/jam_laut/sets.ts", "utf8")), "the king's hall of Jam Laut has no worldgen building in it");
 
 // the defaults: what is made in Sculta shows its coat plainly, rock wears stone
 assert(fs.readFileSync("kit/toon/models.ts", "utf8").includes("car ? 0.8 : 1.9"), "the Sculta models wear a plain coat");

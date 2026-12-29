@@ -330,7 +330,7 @@ export const ENV_GLSL = /* glsl */ `uniform sampler2D uEnv; uniform float uEnvK;
 vec3 envTo(vec3 d){ return vec3(d.x * uEnvR.x - d.z * uEnvR.y, d.y, d.x * uEnvR.y + d.z * uEnvR.x); }   // from the world into the picture
 vec3 envSoft(vec3 n){ n = envTo(n); return uEnvSH[0] * 0.282095 + 0.488603 * (uEnvSH[1] * n.y + uEnvSH[2] * n.z + uEnvSH[3] * n.x) + 1.092548 * (uEnvSH[4] * n.x * n.y + uEnvSH[5] * n.y * n.z + uEnvSH[7] * n.x * n.z) + uEnvSH[6] * 0.315392 * (3.0 * n.z * n.z - 1.0) + uEnvSH[8] * 0.546274 * (n.x * n.x - n.y * n.y); }
 /* the picture is stored squeezed: back to real light, a lamp or a window up to 4 times the white of the paint */ vec3 envLight(vec3 d, float blur){ d = envTo(d); vec3 q = min(pow(textureLod(uEnv, vec2(atan(d.z, d.x) / 6.2831853 + 0.5, asin(clamp(d.y, -1.0, 1.0)) / 3.1415927 + 0.5), blur).rgb, vec3(2.2)) / 1.25, vec3(0.8)); return q / (1.0 - q); }`;
-const FRAG = /* glsl */ `uniform float uCobble, uOld, uTile, uLeaf; uniform vec3 uBoard; uniform vec3 uColor; uniform sampler2D uMap; uniform float uCoatK, uCoatFar, uUseMap, uFlat, uMetal, uSpec, uFogK, uGlow, uOpacity; uniform vec3 uHi, uMidC, uLow, uTint, uDark, uUp; uniform vec2 uRep, uAoS; uniform float uUseDark, uAoK, uRelief; uniform sampler2D uAo, uNor, uVein; uniform vec2 uGlowS; uniform float uMask, uLamp, uSunS, uToy;
+const FRAG = /* glsl */ `uniform float uCobble, uOld, uTile, uLeaf; uniform vec3 uBoard; uniform vec3 uColor; uniform sampler2D uMap; uniform float uCoatK, uCoatFar, uUseMap, uFlat, uMetal, uSpec, uFogK, uGlow, uOpacity; uniform vec3 uHi, uMidC, uLow, uTint, uDark, uUp; uniform vec2 uRep, uAoS; uniform float uUseDark, uAoK, uRelief; uniform sampler2D uAo, uNor, uVein; uniform vec2 uGlowS; uniform float uMask, uLamp, uSunS, uToy, uPolish;
 varying vec2 vUv; varying vec3 vWp; varying vec3 vWn; varying vec3 vCol;
 #if COAT > 0
   varying vec3 vCp, vCn, vEven;
@@ -446,8 +446,8 @@ void main(){
   float nl = dot(N, Ld);
   vec3 c; float shiny = uMetal > 0.5 ? 0.8 : min(uSpec, 1.0); vec3 R = reflect(-V, N);
   if (uToy > 0.5) {   // real light on the paint: a hard warm sun, blue from the sky, brown thrown back by the ground (toy.ts)
-    float ao = uAoK > 0.0 ? mix(1.0, texture2D(uAo, gl_FragCoord.xy * uAoS).x, uAoK) : 1.0, metal = step(0.5, uMetal), rough = metal > 0.5 ? 0.34 : mix(0.62, 0.26, shiny);
-    vec3 al = pow(clamp(metal > 0.5 ? mix(uHi, uMidC, 0.5) * uTint * tx.rgb : uUseDark > 0.5 ? mix(base, uDark * tx.rgb * vCol, 0.18) : base, 0.0, 1.0), vec3(2.2)), key = pow(uLit, vec3(2.2)) * vec3(2.95, 2.45, 1.72), dim = pow(uCast * uLit, vec3(2.2)) * vec3(1.75, 2.7, 3.3);
+    float ao = uAoK > 0.0 ? mix(1.0, texture2D(uAo, gl_FragCoord.xy * uAoS).x, uAoK) : 1.0, metal = step(0.5, uMetal), rough = mix(metal > 0.5 ? 0.34 : mix(0.62, 0.26, shiny), 0.13, uPolish);
+    vec3 al = pow(clamp(metal > 0.5 ? mix(uHi, uMidC, 0.5 + 0.45 * uPolish) * uTint * tx.rgb : uUseDark > 0.5 ? mix(base, uDark * tx.rgb * vCol, 0.18) : base, 0.0, 1.0), vec3(2.2)), key = pow(uLit, vec3(2.2)) * vec3(2.95, 2.45, 1.72), dim = pow(uCast * uLit, vec3(2.2)) * vec3(1.75, 2.7, 3.3);
     float la = dot(al, vec3(0.3, 0.59, 0.11)); al = max(mix(vec3(la), al, 1.15), 0.0); al *= mix(vec3(1.0), vec3(0.8, 0.68, 0.52), (1.0 - metal) * smoothstep(0.12, 0.6, la) * (1.0 - smoothstep(0.25, 0.75, (max(al.r, max(al.g, al.b)) - min(al.r, min(al.g, al.b))) / max(max(al.r, max(al.g, al.b)), 1e-3))));   // whites and pale stone: cream
     { float wm = clamp((al.r - al.b) / max(al.r, 1e-3), 0.0, 1.0) * smoothstep(0.12, 0.5, al.r) * (1.0 - smoothstep(0.5, 0.75, al.g / max(al.r, 1e-3))); al = mix(al, mix(vec3(la), al, 0.8) * vec3(0.7, 0.78, 0.9), (1.0 - metal) * wm); }   // red and orange paint: brick, ochre and brown, never neon
     al *= mix(vec3(1.0), vec3(1.5, 0.84, 0.75), clamp((al.g - max(al.r, al.b)) / max(al.g, 1e-3) * 1.4, 0.0, 1.0));   // leaves and grass: olive, not neon
@@ -456,9 +456,16 @@ void main(){
       d = max(d, 0.45 * smoothstep(-0.6, 0.6, nl) * sh);   // leaves let the light through
     #endif
     vec3 soft = uEnvK > 0.0 ? mix(vec3(1.0), clamp(envSoft(N), 0.3, 1.7), 0.7 * uEnvK) : vec3(1.0), amb = mix(vec3(0.36, 0.25, 0.17), vec3(0.3, 0.35, 0.46), 0.5 + 0.5 * N.y) * dim * 0.88 * soft * mix(vec3(0.5, 0.36, 0.34), vec3(1.0), ao) * ao * mix(vec3(0.62, 0.64, 0.72), vec3(1.0), min(sh, smoothstep(-0.1, 0.35, nl)));
-    vec3 H = normalize(V + Ld); float nh = max(dot(N, H), 0.0), nv = max(dot(N, V), 0.02), a2 = pow(rough, 4.0), q = nh * nh * (a2 - 1.0) + 1.0, fr = pow(1.0 - max(nv, dot(Ng, V)), 5.0); /* the rim light of the thing itself: a seam that turns away would shine white */ vec3 F0 = mix(vec3(0.045), al, metal), F = F0 + (mix((1.0 - rough) * (1.0 - rough), 1.0, metal) - F0) * pow(1.0 - max(dot(H, V), 0.0), 5.0), spec = F * a2 / (3.1416 * q * q) * d / (4.0 * mix(nv, 1.0, rough) * mix(max(nl, 0.0), 1.0, rough) + 0.05) * 3.1416;
-    vec3 mir = uEnvK > 0.0 ? envLight(R, metal > 0.5 ? 1.8 : 2.6) * mix(vec3(1.0), pow(uLit, vec3(2.2)), 0.8) : mix(vec3(0.16, 0.1, 0.07), vec3(0.5, 0.72, 1.05), smoothstep(-0.25, 0.5, R.y)) * dim * 1.6;
-    c = al * (1.0 - 0.75 * metal) * (key * d * 0.62 + amb * 1.35) + min(spec * key * 0.5, vec3(1.6)) + mir * (F0 + (1.0 - F0) * fr * 0.35 * (1.0 - rough) * mix(0.25, 1.0, sh * smoothstep(-0.3, 0.3, nl))) * mix(0.55, 1.0, metal) * ao;
+    vec3 H = normalize(V + Ld); float nh = max(dot(N, H), 0.0), nv = max(dot(N, V), 0.02), a2 = pow(rough, 4.0), q = nh * nh * (a2 - 1.0) + 1.0, fr = pow(1.0 - max(nv, dot(Ng, V)), 5.0); /* the rim light of the thing itself: a seam that turns away would shine white */ vec3 F0 = mix(vec3(0.045 + 0.035 * uPolish), al, metal), F = F0 + (mix((1.0 - rough) * (1.0 - rough), 1.0, metal) - F0) * pow(1.0 - max(dot(H, V), 0.0), 5.0), spec = F * a2 / (3.1416 * q * q) * d / (4.0 * mix(nv, 1.0, rough) * mix(max(nl, 0.0), 1.0, rough) + 0.05) * 3.1416;
+    vec3 mir = uEnvK > 0.0 ? envLight(R, mix(metal > 0.5 ? 1.8 : 2.6, 0.7, uPolish)) * mix(vec3(1.0), pow(uLit, vec3(2.2)), 0.8) : mix(vec3(0.16, 0.1, 0.07), vec3(0.5, 0.72, 1.05), smoothstep(mix(-0.25, -0.06, uPolish), mix(0.5, 0.12, uPolish), R.y)) * dim * 1.6;
+    mir = mix(mir, vec3(dot(mir, vec3(0.3, 0.55, 0.15))), 0.7 * metal * uPolish);   // a blue sky does not turn gold green
+    c = al * (1.0 - 0.75 * metal) * (key * d * 0.62 + amb * 1.35) + min(spec * key * 0.5, vec3(1.6)) + mir * (F0 + (1.0 - F0) * fr * mix(0.35, 0.9, uPolish) * (1.0 - rough) * mix(0.25, 1.0, sh * smoothstep(-0.3, 0.3, nl))) * mix(0.55, 1.0, metal) * ao;
+    if (uPolish > 0.0) {   // polished: a clean bright patch where it mirrors the light, a pale one across from it, and metal is dark where it mirrors the ground
+      vec3 px = normalize(cross(Ld, vec3(0.0, 1.0, 0.001))), py = cross(px, Ld); vec2 q = abs(vec2(dot(R, px), dot(R, py))); float front = step(0.0, dot(R, Ld)), spot = front * smoothstep(0.3, 0.24, q.x) * smoothstep(0.36, 0.3, q.y), pale = smoothstep(0.86, 0.93, dot(R, normalize(vec3(-Ld.x * 1.6, 0.25, Ld.z))));
+      vec3 sd = normalize(cross(vec3(0.0, 1.0, 0.0), V)); sd *= dot(sd, Ld) < 0.0 ? -1.0 : 1.0; float sx = dot(Ng, sd), streak = (smoothstep(0.09, 0.05, abs(sx - 0.56)) + 0.6 * smoothstep(0.03, 0.012, abs(sx - 0.7))) * smoothstep(0.62, 0.35, abs(Ng.y)) * step(0.0, dot(Ng, V));   // and an upright streak on its walls, as painters put it
+      c = mix(c, c * mix(0.42, 1.15, smoothstep(-0.7, 0.2, R.y)), metal * uPolish);
+      c += uPolish * (0.9 * spot * mix(0.25, 1.0, sh) + 0.22 * pale + mix(0.5, 0.3, metal) * streak * mix(0.35, 1.0, sh)) * mix(vec3(1.0), 0.45 + al, metal) * (0.25 + 0.75 * pow(uLit, vec3(2.2)));
+    }
     c = mix(c, 1.0 - 0.45 * exp(-(c - 0.55) / 0.45), step(0.55, c)); c = pow(max(c, 0.0), vec3(0.4545));
   } else {
   if (uMetal > 0.5) {
@@ -527,6 +534,7 @@ export interface ToonOpts {
   /** boxes and planks: each face one even tone */ flat?: boolean;
   /** depth of the painted seams and grain (1 = real; 0 = flat paint). Default 1; needs the map's normal map (tex.ts paint) */ relief?: number;
   /** a round highlight (iron balls, pots) */ spec?: number;
+  /** 0-1: polished like gold, silver and glazed china: it mirrors the place sharply and has small hot lights (toy look) */ polish?: number;
   /** 0-1: ignores the light (embers, windows, signs) */ glow?: number;
   fog?: number;
   side?: THREE.Side;
@@ -557,6 +565,7 @@ const make = (o: ToonOpts, m?: { hi: string; mid: string; low: string; tint?: st
       uFlat: { value: o.flat ? 1 : 0 },
       uMetal: { value: m ? 1 : 0 },
       uSpec: { value: o.spec ?? 0 },
+      uPolish: { value: o.polish ?? 0 },
       uFogK: { value: o.fog ?? 1 },
       uGlow: { value: o.glow ?? 0 },
       uOpacity: { value: o.opacity ?? 1 },
@@ -585,9 +594,13 @@ const METALS = {
   steel: { hi: "#efe6de", mid: "#737a91", low: "#343a4e" }, // ship cannons
   iron: { hi: "#6f7686", mid: "#454b5b", low: "#1f222e" }, // coast guns, funnels, carriages
   brass: { hi: "#fff0ae", mid: "#dba62e", low: "#7a4d10" }, // tankards, name plates, spyglass
+  gold: { hi: "#fff3b4", mid: "#f0a51c", low: "#8a4a10" }, // crowns, thrones, cups
+  silver: { hi: "#ffffff", mid: "#c6cddb", low: "#565e74" }, // coins, bells, table ware
   bronze: { hi: "#eabd86", mid: "#a8683a", low: "#4e2c1a" }, // cannons, bells, statues
   hoop: { hi: "#7f7f94", mid: "#5d5e74", low: "#35354a" }, // barrel hoops, chest bands
 };
+/** a metal of any colour: its light and dark side follow from it */
+export const metalOf = (color: string, o: ToonOpts = {}) => { const c = new THREE.Color(color), h = (q: THREE.Color) => "#" + q.getHexString(); return make(o, { hi: h(c.clone().lerp(new THREE.Color("#ffffff"), 0.6)), mid: h(c), low: h(c.clone().multiplyScalar(0.3)) }); };
 export const metal = (kind: keyof typeof METALS, o: ToonOpts = {}) => make(o, METALS[kind]);
 
 /** the sun that casts the shadows (it only casts: the colours come from the look). Call fit() every frame with the point the shot looks at. */

@@ -7,7 +7,7 @@
 // "rock" → stone, "pillow" → cloth, "tractor_red" → paint, "window" → glass). roughness under 0.5 = a round highlight.
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { STYLE, metal, toon, type Coat } from "./look";
+import { STYLE, metal, metalOf, toon, type Coat } from "./look";
 import { inkAll } from "./ink";
 import { loadPaints, hasPaint, paint, rng, type Tex } from "./tex";
 
@@ -15,13 +15,16 @@ const memo = <T>(f: () => T) => {
   let v: T | undefined;
   return () => (v ??= f());
 };
+/** gold and silver: polished, the coat only a breath on them */
+const SHINE = { spec: 0.9, polish: 1, coat: "metal", coatK: 0.5, relief: 0.12 } as const;
 /** the materials of the sets, made once */
 export const mat = {
   steel: memo(() => metal("steel", { coat: "metal" })),
   iron: memo(() => metal("iron", { coat: "metal" })),
   brass: memo(() => metal("brass", { spec: 0.6, coat: "metal" })),
   hoop: memo(() => metal("hoop", { coat: "metal" })),
-  gold: memo(() => metal("brass", { spec: 0.9, coat: "metal" })),
+  gold: memo(() => metal("gold", SHINE)),
+  silver: memo(() => metal("silver", SHINE)),
   beam: memo(() => toon({ map: paint("beam").map, shade: "#b8a49c", flat: true })),
   dark: memo(() => toon({ color: "#2a1c20", glow: 0.6 })),
   ball: memo(() => toon({ color: "#3a3c4a", spec: 1 })),
@@ -34,6 +37,7 @@ const STOCK: Record<string, () => THREE.Material> = {
   brass: mat.brass,
   hoop: mat.hoop,
   gold: mat.gold,
+  silver: mat.silver,
   dark: mat.dark,
 };
 
@@ -196,8 +200,10 @@ const loadAll = async (url: (p: string) => string, dir: string, how: string, onl
               v.forEach((w, k) => w.fromBufferAttribute(P, i + k));
               even += Number(v[1].sub(v[0]).cross(v[2].sub(v[0])).normalize().dot(v[0].fromBufferAttribute(Q, i)) > 0.999);
             }
-            const m =
+            const color = "#" + src.color.getHexString(), shine = own ? undefined : shineOf(src.name), m =
               STOCK[src.name]?.() ??
+              (shine === "metal" ? metalOf(color, SHINE) : undefined) ??
+              (shine === "china" ? toon({ color, coat: "paint", coatK: 0.4, relief: 0.08, spec: 1, polish: 0.85 }) : undefined) ??
               toon({
                 map: own ? t!.map : undefined,
                 coat,
@@ -205,7 +211,7 @@ const loadAll = async (url: (p: string) => string, dir: string, how: string, onl
                 relief: own ? 1 : car ? 0.15 : 1.8, // pressed steel is smooth
          
                 repeat: coat === "wood" ? [1, 1] : undefined,
-                color: "#" + src.color.getHexString(),
+                color,
                 flat: even * 3 > P.count * 0.5,
                 spec: src.roughness < 0.5 ? 1.2 - 2 * src.roughness : 0,
               });
@@ -220,6 +226,9 @@ const loadAll = async (url: (p: string) => string, dir: string, how: string, onl
       }),
   );
 };
+/** what shines by its name: "metal" = gold, gilt and silver of any shade (coin_silver, gold_deep), "china" = china, porcelain and glazed ceramic. Not cloth of gold, nor silver paint; bare pottery stays dull */
+export const shineOf = (name: string): "metal" | "china" | undefined =>
+  /(^|_)(cloth|rug|hem|paint|leaf|pottery)(_|$)/.test(name) ? undefined : /(^|_)(gold|gilt|gilded|silver)(_|$)/.test(name) ? "metal" : /(^|_)(china|porcelain|ceramic|glazed?|enamel)(_|$)/.test(name) ? "china" : undefined;
 /** loads every model of public/props. toonFilm does it in init, after loadPaints */
 export const loadModels = (url: (p: string) => string) => loadAll(url, "props", "npm run props");
 /** loads vehicles and heavy machines of threejs-worldgen (tools/vehicles, public/vehicles); a film names the ones it uses, before film.init. Then model("tractor") */

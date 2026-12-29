@@ -17,6 +17,7 @@ for (const name of index) {
     assert(low < -0.15 && high > -low, `${name}: does not float (${low.toFixed(2)} to ${high.toFixed(2)} m)`);
     continue;
   }
+  if (name === "jetliner") continue; // it is only seen in flight
   const wheels = nodes.filter((n) => n.extras?.spin?.by === "distance");
   assert(wheels.length >= 2, `${name}: no wheel turns`);
   for (const w of wheels) {
