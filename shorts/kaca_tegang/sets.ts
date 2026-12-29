@@ -56,7 +56,7 @@ export const studio = () => {
   g.add(rata(model("kaca_studio", M)), putar, dudukan(), contact(TENGAH[0] + 0.55, -0.35, 2.3, 0.014, 0.3));
   const h = halo("#ffb050", 5.2, 0.35); h.position.set(TENGAH[0] + 0.8, TENGAH[1], -0.9); g.add(h);
   for (const [x, l] of [[-7, 0.25], [-1.2, 0.1], [5, -0.25]]) g.add(shaft([x - 0.9, 9.2, -1.5], [x + 0.9, 9.2, -1.5], [l, -1, 0.12], 9.4, { color: "#dcecff", strength: 0.13 }));
-  g.userData.u = m.userData.u; g.userData.kaca = m.userData.glass; g.userData.halo = h; g.userData.putar = putar;
+  g.userData.u = m.userData.u; g.userData.kaca = m.userData.glass; g.userData.halo = h; g.userData.putar = putar; g.userData.hand = m.userData.hand;
   g.userData.at = (): Glow[] => [{ pos: [-6, 6, 4], color: "#cfe2ff", strength: 0.35, reach: 9 }]; return g;
 };
 export const lorong = () => { const g = new THREE.Group(); g.add(model("kaca_lorong", M)); for (const s of [-1, 1]) g.add(grove(["monstera"], [{ p: [s * 3.7, 0.34, 0.5], h: 1.1, k: 0.5 }], 4 + s)); for (const x of [-2.6, 2.6]) { const h = halo("#ffe6a8", 1.1, 0.5); h.position.set(x, 2.8, 2); g.add(h); } g.userData.at = (): Glow[] => [{ pos: [0, 2.4, -2.4], color: "#ffd890", strength: 0.7, reach: 4 }]; return g; };
