@@ -1,0 +1,5 @@
+# A board on two legs, 1.9 m wide (X), 1.62 m high, for four sheets of 0.72 x 0.5 m (their middles at x -0.42 and 0.42, z 0.72 and 1.29), front to -Y
+board = box(1.8, 0.05, 1.22, at=(0, 0.03, 1.0)) | bevel(all, 0.012, 1) | mat("cabinet_paint", color=(0.2, 0.42, 0.4))
+rim = box(1.9, 0.08, 1.32, at=(0, 0.03, 1.0)) | cut(box(1.76, 1, 1.18, at=(0, 0, 1.0))) | mat("wood_dark", color=(0.42, 0.24, 0.15))
+legs = box(0.07, 0.07, 0.5, z0=0, at=[(-0.8, 0.04, 0), (0.8, 0.04, 0)]) | add(box(0.09, 0.62, 0.06, z0=0, at=[(-0.8, 0.04, 0), (0.8, 0.04, 0)])) | mat("wood_dark", color=(0.42, 0.24, 0.15))
+clips = box(0.12, 0.03, 0.045, at=[(-0.42, -0.02, 1.55), (0.42, -0.02, 1.55), (-0.42, -0.02, 0.98), (0.42, -0.02, 0.98)]) | bevel(all, 0.008, 1) | mat("brass", color=(0.86, 0.64, 0.26), roughness=0.35)

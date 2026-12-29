@@ -1,0 +1,13 @@
+# A small house, 2.5 m wide, 2 m deep, 3.1 m high, front to -Y (Y -1): cream walls, a red door with a big keyhole, two windows, a tiled gable roof along X
+foot = box(2.7, 2.2, 0.12, z0=0) | bevel(all, 0.02, 1) | mat("stone", color=(0.7, 0.66, 0.66))
+walls = box(2.4, 1.9, 1.75, z0=0.12) | cut(box(0.62, 0.3, 1.24, z0=0.12, at=(0, -0.95, 0))) | cut(box(0.52, 0.3, 0.56, at=[(-0.75, -0.95, 1.1), (0.75, -0.95, 1.1)])) | mat("wall_cream", color=(0.99, 0.9, 0.68))
+gable = extrude2d([(-0.95, 0), (0.95, 0), (0, 0.98)], -1.2, 1.2) | rot(90, 0, 90) | move(0, 0, 1.87) | mat("wall_cream", color=(0.99, 0.9, 0.68))
+door = box(0.6, 0.05, 1.22, z0=0.12, at=(0, -0.87, 0)) | mat("door_paint", color=(0.82, 0.24, 0.18))
+plate = cyl(0.085, 0.02, segs=30, axis=y, at=(0.14, -0.905, 0.72)) | mat("brass", color=(0.86, 0.64, 0.26), roughness=0.35)
+hole = cyl(0.028, 0.03, segs=18, axis=y, at=(0.14, -0.91, 0.745)) | add(box(0.026, 0.03, 0.08, at=(0.14, -0.91, 0.7))) | mat("dark", color=(0.1, 0.07, 0.09))
+trims = box(0.72, 0.06, 0.07, at=(0, -0.96, 1.4)) | add(box(0.06, 0.06, 1.24, z0=0.12, at=[(-0.33, -0.96, 0), (0.33, -0.96, 0)])) | add(box(0.64, 0.07, 0.06, at=[(-0.75, -0.96, 0.8), (0.75, -0.96, 0.8), (-0.75, -0.96, 1.4), (0.75, -0.96, 1.4)])) | add(box(0.05, 0.06, 0.6, at=[(-1.03, -0.96, 1.1), (-0.47, -0.96, 1.1), (0.47, -0.96, 1.1), (1.03, -0.96, 1.1), (-0.75, -0.94, 1.1), (0.75, -0.94, 1.1)])) | mat("wood_white", color=(0.98, 0.96, 0.9))
+panes = box(0.5, 0.02, 0.54, at=[(-0.75, -0.9, 1.1), (0.75, -0.9, 1.1)]) | mat("window_glass", color=(0.6, 0.82, 0.95), roughness=0.2)
+roof_a = box(2.9, 1.52, 0.08, at=(0, 0, 0)) | rot(45.8, 0, 0) | move(0, -0.54, 2.4) | mat("roof_tile", color=(0.83, 0.4, 0.25))
+roof_b = box(2.9, 1.52, 0.08, at=(0, 0, 0)) | rot(-45.8, 0, 0) | move(0, 0.54, 2.4) | mat("roof_tile", color=(0.83, 0.4, 0.25))
+ridge = cyl(0.075, 2.94, segs=16, axis=x, at=(0, 0, 2.95)) | mat("roof_tile_dark", color=(0.66, 0.29, 0.19))
+step = box(0.9, 0.4, 0.1, z0=0, at=(0, -1.25, 0)) | bevel(all, 0.02, 1) | mat("stone", color=(0.8, 0.76, 0.76))

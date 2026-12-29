@@ -1,0 +1,5 @@
+# A fountain pen, 0.3 m long, its nib at the origin, standing along +Z
+nib = cone(0.002, 0.013, 0.05, z0=0, segs=16) | mat("brass", color=(0.86, 0.64, 0.26), roughness=0.35)
+grip = cone(0.012, 0.018, 0.05, z0=0.045, segs=24) | mat("dark", color=(0.12, 0.09, 0.13))
+barrel = revolve([(0, 0.09), (0.019, 0.09), (0.022, 0.13), (0.021, 0.27), (0.012, 0.3), (0, 0.3)], segs=32) | mat("pen_enamel", color=(0.1, 0.2, 0.42))
+band = torus(0.0205, 0.004, segs=28, rings=10) | move(0, 0, 0.1) | mat("brass", color=(0.86, 0.64, 0.26), roughness=0.35)

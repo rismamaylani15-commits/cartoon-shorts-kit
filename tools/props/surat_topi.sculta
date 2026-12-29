@@ -1,0 +1,6 @@
+# An officer's cap, 0.36 m wide, its rim at z 0, front to -Y: olive, a red band, a dark peak, a plain gold star
+crown = revolve([(0, 0.17), (0.14, 0.165), (0.18, 0.14), (0.172, 0.12), (0.135, 0.085), (0, 0.085)], segs=48) | scale(1, 1.08, 1) | rot(-6, 0, 0) | mat("cap_cloth", color=(0.42, 0.46, 0.24))
+band = cyl(0.135, 0.075, segs=48, z0=0.012) | mat("cap_band_cloth", color=(0.62, 0.14, 0.14))
+peak = cyl(0.17, 0.014, segs=48) | cut(box(1, 1, 1, at=(0, 0.46, 0))) | scale(1, 1.15, 1) | rot(14, 0, 0) | move(0, -0.045, 0.018) | mat("dark", color=(0.12, 0.09, 0.12))
+cord = tube([(-0.135, -0.03, 0.03), (-0.08, -0.115, 0.028), (0, -0.142, 0.026), (0.08, -0.115, 0.028), (0.135, -0.03, 0.03)], r=0.008) | mat("brass", color=(0.86, 0.64, 0.26), roughness=0.35)
+star = cyl(0.03, 0.014, segs=5, axis=y, at=(0, -0.15, 0.105)) | mat("brass", color=(0.86, 0.64, 0.26), roughness=0.35)

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- `loadPaints` (`kit/toon/tex.ts`) reads the paints once, and towns wait for them (`loadCity`): a lane is no longer plain sand in one part of a render and painted earth in the next.
+- New short: `shorts/surat_hilang/` (the letter of 11 March 1966 that nobody can find). New Sculta models `surat_*`: a wall of archive drawers, a drawer, a palace with a portico, a tall room, a carved chair, an officer's cap, a radio, a board, a counter, a small house with a gift ribbon, a key, a pen.
 - Drawn characters: the hair of a head that turns no longer jumps when the character stands far from the origin; a head seen from behind is hair down to the neck, no empty face; `awake: true` in a script keeps half shut lids and smirks out of the small faces (for people with a moustache). Finished shorts change only when they are rendered again.
 - New short: `shorts/batu_petir/` (the sleeping boy whose stone was dipped into people's water). New Sculta models `petir_*`: an open pavilion, a table and a bench, a bamboo fence with a gate, a school bag, a water bottle of 19 litres, the hill of an illness.
 - New `kit/toon/wet.ts`: `wet(plane, y)` lays a film of water on a level road that mirrors the street (planar mirror), smeared on the asphalt, clear in the puddles, with rings where rain falls. First used in `shorts/dua_kata`.
