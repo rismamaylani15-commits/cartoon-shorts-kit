@@ -109,9 +109,10 @@ export const paint = (name: string): Tex => {
 };
 /** a paint with its own colours (not a coat) */
 export const hasPaint = (name: string) => paints.has(name) && !paints.get(name)!.coat;
-/** loads them all, each with its normal map in map.userData.nor. toonFilm does it in init */
-export const loadPaints = async (url: (p: string) => string) => {
-  if (paints.size) return;
+let loading: Promise<void> | undefined;
+/** loads them all, each with its normal map in map.userData.nor; toonFilm does it in init. Once, however many ask at the same time: towns and vehicles wait for it, or they would stay unpainted when they happen to load first */
+export const loadPaints = (url: (p: string) => string) => (loading ??= readPaints(url));
+const readPaints = async (url: (p: string) => string) => {
   const res = await fetch(url("mat/index.json"));
   if (!res.ok) throw new Error("public/mat is missing: npm run materials");
   const index = (await res.json()) as Record<string, { size: [number, number]; level: boolean; row?: number; coat?: boolean }>,

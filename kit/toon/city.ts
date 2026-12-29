@@ -13,7 +13,7 @@ import { inkAll } from "./ink";
 import { STYLE, toon, type ToonOpts, type V3 } from "./look";
 import { hills, land } from "./terrain";
 import { plants, type PlantName } from "./plants";
-import { hasPaint, paint, paintTex, tone } from "./tex";
+import { hasPaint, loadPaints, paint, paintTex, tone } from "./tex";
 
 interface Street { width: number; sidewalk: number; pts: [number, number][] }
 /** trees: x, z, height */
@@ -40,6 +40,7 @@ const NO_INK = /^(far_glass|crop|asphalt|dirt_road|flagstone|concrete|marking)_/
 
 export const loadCity = async (url: (p: string) => string, name: string) => {
   if (towns.has(name)) return;
+  await loadPaints(url);
   const res = await fetch(url("city/index.json"));
   if (!res.ok) throw new Error("public/city is missing: npm run city");
   const plan = ((await res.json()) as Record<string, Plan>)[name];
