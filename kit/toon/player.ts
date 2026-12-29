@@ -1,7 +1,7 @@
 // KIT · TOON PLAYER: plays a list of shots. A shot = a set, a light, a camera path, actors with key poses, and effects on their second.
 //   const film = toonFilm({ deck: pirateDeck, hold }, [shotA, shotB]);   export const { init, draw } = film;   // for <ToonFilm film={…} />
 // Each set is built once and shared by its shots; what a shot adds itself is only visible in that shot.
-// ONE FLYING TAKE is the default: there is no cut between two shots. The camera whips to the side; at its fastest frame the next place is there, and the whip runs out in it.
+// ONE FLYING TAKE is the default: there is no cut between two shots. The camera whips to the side; when the picture is one smear the next place is there, and the whip runs out in it.
 // Nothing ever opens on another place: no hole, no ring, no window (the user). `gate`, the old flight through an opening, stays only for the shorts finished before. `cut: true` = a hard cut.
 import { heavyInk } from "../drawn/head";
 import * as THREE from "three";
@@ -20,7 +20,7 @@ import { stageActors } from "../drawn/stage";
 import { perform, type Script } from "../drawn/perform";
 import type { DrawnStyle } from "../drawn/build";
 import type { Pose3 } from "../character/skeleton";
-import { dash, FLY, FLY_PEAK, FLY_TOP, swoop, flyInto, flyOut, kick, motionPx, pathAt, type Cam, type Station } from "../camera/moves";
+import { dash, swoop, flyInto, flyOut, kick, motionPx, pathAt, type Cam, type Station } from "../camera/moves";
 
 export const FPS = 30;
 export interface Actor {
@@ -87,18 +87,18 @@ export const ridden = (c: Cam, [yaw, lift, away, roll, pan, tilt]: Ride): Cam =>
     a = Math.atan2(d[0], d[2]) + yaw, e = Math.min(1.4, Math.asin(d[1] / far) + lift), u = [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)], r = near * Math.exp(away), pos = F.map((v, j) => v + u[j] * r) as V3, b = a + pan, g = e - tilt, w = [Math.sin(b) * Math.cos(g), Math.sin(g), Math.cos(b) * Math.cos(g)];
   return { ...c, pos, target: pos.map((v, j) => v - w[j] * far) as V3, roll: (c.roll ?? 0) + roll };
 };
-const PEAK = FLY_TOP, // px a frame at the change of place: the fastest flight of the reference
-  OUT = FLY_PEAK / FPS, IN = (FLY.length - 1 - FLY_PEAK) / FPS, // s of the whip before and after the change
+const WHIP = 0.5, SWING = 630, SMEAR = 5, // s before and after the change of place; px of the picture the camera turns in each half (126 px a frame at the change); frames on each side that are smeared
   PUSH = 0.06, // the camera goes this share nearer (or, every third time, farther) in a second while it rests
   SETTLE = 0.6, // s: the new shot comes to rest
   soft = (v: number) => {
     const u = Math.min(1, Math.max(0, v));
     return u * u * (3 - 2 * u);
   },
-  flight = (s?: Shot) => (!s || s.cut ? 0 : s.gate ? (s.gate.fly ?? 1.2) : s.match ? 0.6 : OUT),
-  melt = (s: Shot) => (s.gate ? 8 : 12) / FPS,
-  /** how much of the whip is behind it at frame x of FLY, in px of the picture */
-  swung = (x: number) => { let a = 0; for (let k = 0; k < FLY.length - 1; k++) { const u = Math.min(1, Math.max(0, x - k)); a += u * (FLY[k] + ((FLY[k + 1] - FLY[k]) * u) / 2); } return a * PEAK; };
+  flight = (s?: Shot) => (!s || s.cut ? 0 : s.gate ? (s.gate.fly ?? 1.2) : s.match ? 0.6 : WHIP),
+  melt = (s: Shot) => (s.gate ? 8 : 12) / FPS;
+/** the stations of one place inside a shot: a station with `whip` begins a new place, the camera does not fly to it. from/to = s of the change before and after, on = the side of each */
+const placeOf = (L: Station[], t: number) => { const W = L.map((q, k) => (q.whip ? k : -1)).filter((k) => k > 0), n = W.filter((k) => L[k].f / FPS <= t).length, a = W[n - 1], b = W[n];
+  return { cam: L.slice(a ?? 0, b ?? L.length), from: a === undefined ? -9 : L[a].f / FPS, to: b === undefined ? 1e9 : L[b].f / FPS, on: [L[a]?.whip ?? 0, L[b]?.whip ?? 0] }; };
 /** the whip from one place to the next: the camera turned on the spot by so many px of its picture */
 export const whipped = (c: Cam, px: number): Cam => {
   const a = px / (960 / Math.tan((c.fov * Math.PI) / 360)), x = c.target[0] - c.pos[0], z = c.target[2] - c.pos[2];
@@ -134,7 +134,8 @@ export const camOf = (shots: Shot[], i: number, t: number): Cam => {
   const s = shots[i],
     into = flight(shots[i - 1]),
     out = i < shots.length - 1 ? flight(s) : 0;
-  let c = pathAt(s.cam, s.swoop === false ? dash(s.cam, t * FPS) : swoop(s.cam, t * FPS, s.pace));
+  const here = placeOf(s.cam, t);
+  let c = pathAt(here.cam, s.swoop === false ? dash(here.cam, t * FPS) : swoop(here.cam, t * FPS, s.pace));
   if (s.ride) c = ridden(c, s.ride(t));
   else if (STYLE.toy && s.sway !== false) { // between two flights the camera goes on slowly, straight in or out, as measured on the reference; only the first and the last picture of the film are on the path
     const S = s.cam.filter((q) => !q.via).map((q) => q.f / FPS), j = S.filter((q) => q <= t).length, a = j ? S[j - 1] : 0, b = S[j] ?? 1e9, far = Math.hypot(...c.target.map((v, k) => v - c.pos[k])),
@@ -147,10 +148,12 @@ export const camOf = (shots: Shot[], i: number, t: number): Cam => {
   }
   c = closeUp(c, s, t);
   if (into && shots[i - 1].gate && t < SETTLE) c = flyOut(c, (t + into) / (into + SETTLE), s.enter);
-  else if (into && !shots[i - 1].gate && !shots[i - 1].match && t < IN) c = whipped(c, side(shots, i - 1) * (swung(FLY_PEAK + t * FPS) - swung(FLY.length)));
+  else if (into && !shots[i - 1].gate && !shots[i - 1].match && t < WHIP) c = whipped(c, -side(shots, i - 1) * SWING * (t < 0 ? 1 - (3 * t) / WHIP : (1 - t / WHIP) ** 3));
+  if (t < here.from + WHIP) c = whipped(c, -here.on[0] * SWING * (1 - (t - here.from) / WHIP) ** 3);
+  if (t > here.to - WHIP) c = whipped(c, here.on[1] * SWING * (1 - (here.to - t) / WHIP) ** 3);
   if (out && !s.match && t > s.len - out) {
     const u = (t - s.len + out) / out;
-    c = s.gate ? flyInto(c, s.gate, u) : whipped(c, side(shots, i) * swung(u * FLY_PEAK));
+    c = s.gate ? flyInto(c, s.gate, u) : whipped(c, side(shots, i) * SWING * u ** 3);
   }
   return c;
 };
@@ -226,11 +229,14 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
     veil = peek("void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }", false),
     over = new THREE.Mesh<THREE.PlaneGeometry, THREE.Material>(new THREE.PlaneGeometry(2, 2), veil),
     overScene = new THREE.Scene().add(over),
-    hold = (gl: THREE.WebGLRenderer) => { // the picture as it is now, for the veil
+    // the middle of a whip is one smear: two places are never seen through each other
+    smear = new THREE.ShaderMaterial({ uniforms: { tNext: { value: null }, uPx: { value: new THREE.Vector2() }, uW: { value: 0 } }, depthTest: false, depthWrite: false, vertexShader: "void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }",
+      fragmentShader: "uniform sampler2D tNext; uniform vec2 uPx; uniform float uW; void main(){ vec2 p = gl_FragCoord.xy * uPx; vec3 c = vec3(0.0); float n = 0.0; for (int i = -24; i <= 24; i++) { float x = float(i) / 24.0, w = exp(-2.2 * x * x); c += w * texture2D(tNext, p + vec2(0.5 * x * uW, 0.0)).rgb; n += w; } gl_FragColor = vec4(c / n, 1.0); }" }),
+    hold = (gl: THREE.WebGLRenderer) => { // the picture as it is now, for the veil and the smear
       const { width: w, height: h } = gl.domElement;
       if (!next || next.image.width !== w || next.image.height !== h) { next?.dispose(); next = new THREE.FramebufferTexture(w, h); }
       gl.copyFramebufferToTexture(next);
-      for (const m of [door, veil]) { m.uniforms.tNext.value = next; m.uniforms.uPx.value.set(1 / w, 1 / h); }
+      for (const m of [door, veil, smear]) { m.uniforms.tNext.value = next; m.uniforms.uPx.value.set(1 / w, 1 / h); }
     };
   over.frustumCulled = false;
   const init = async (_gl: THREE.WebGLRenderer, url: (p: string) => string) => {
@@ -305,7 +311,8 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
       t = f / FPS - starts[i],
       fly = i < shots.length - 1 ? flight(s) : 0,
       u = fly ? (t - s.len + fly) / fly : 0,
-      k = fly && (s.gate || s.match) ? soft(1 - (s.len - t) / melt(s)) : 0; // a whip changes place in one frame
+      k = fly && (s.gate || s.match) ? soft(1 - (s.len - t) / melt(s)) : 0, // a whip changes place in one frame
+      whip = (j: number) => j >= 0 && j < shots.length - 1 && !shots[j].gate && !shots[j].match && !shots[j].cut, here = placeOf(s.cam, t), near = Math.min(whip(i) ? s.len - t - 0.5 / FPS : 9, whip(i - 1) ? t + 0.5 / FPS : 9, here.to - t - 0.5 / FPS, t - here.from + 0.5 / FPS) * FPS; // frames to the change of place
     door.uniforms.uK.value = s.gate ? soft((u - (s.gate.from ?? 0.08)) / 0.25) : 0;
     if (door.uniforms.uK.value > 0 || k > 0) {
       const inside = door.uniforms.uK.value;
@@ -319,6 +326,12 @@ gl.autoClear = false;
     if (k > 0) {
       over.material = veil;
       veil.uniforms.uK.value = k;
+      gl.render(overScene, cam);
+    }
+    if (near < SMEAR && !U.uHoles.value) {
+      hold(gl);
+      over.material = smear;
+      smear.uniforms.uW.value = 0.52 * soft(1.15 - near / SMEAR);
       gl.render(overScene, cam);
     }
     gl.autoClear = true;

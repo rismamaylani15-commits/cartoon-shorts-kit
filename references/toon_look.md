@@ -178,7 +178,7 @@ actors: [acted(CAST.guard, { seed: 3, keys: [...] }, BITE, SIP)]                
 - No reference shows a whole bite or a whole sip; those two are staged in the reference's tempo.
 
 ## 6. Order of work for a new toon short
-1. Copy `shorts/batu_petir/` to `shorts/<name>/`: one world, the camera of the user's reference (`references/camera_and_cuts.md` §2). Write the shot list in `film.ts`: set, look, camera stations, actors (`words` for those who speak), effects. The camera flies to the next place; a whip, made by the player, only between two sets that cannot be one world.
+1. Copy `shorts/batu_petir/` to `shorts/<name>/`: one world, the camera of the user's reference (`references/camera_and_cuts.md` §2). Write the shot list in `film.ts`: set, look, camera stations, actors (`words` for those who speak), effects. The camera flies to the next place; a whip (`whip` on the station) into a room, out of it and into the night, and between two sets that cannot be one world.
    `toonFilm(sets, shots)` (`kit/toon/player.ts`) plays it: a shot is only data, and `look`, `fix` and `build` may change with the time.
 2. Build the sets in `sets.ts`, closed on every side. One still per set, beside a reference frame.
 3. Write the actors' keys on the word times of the voice. Then effects and camera kicks on the same seconds.

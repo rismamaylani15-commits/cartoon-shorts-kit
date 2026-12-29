@@ -11,3 +11,4 @@
 9. The last picture is the first: a fist in a glass, from above. *(checks.ts)*
 10. `UPLOAD.md` says: serious illness, or one that does not get better, belongs to a doctor; the people are invented; the sources differ on the number of the dead. *(checks.ts)*
 11. What a sentence names is in the picture while it is said: the stone, the sign TUTUP, the red column of the thermometer, the lone man, the pan beside (not before) the face.
+12. Into the storm, out of it, into the class, out of it and into the evening the camera does not fly: it whips to the side as in the older video (the user: "Untuk scene di dalam ruangan atau berganti ke malam hari pergantian scene seperti pada video lama"). *(checks.ts)*

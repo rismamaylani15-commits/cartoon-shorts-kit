@@ -13,6 +13,7 @@ export type Station = {
   creep?: number; // while resting here: fraction of the distance to the target covered per second (0.03-0.06 = a slow creep in)
   /** on a flight of more than 6 m to this station: how far away what fills the picture lies (7 m). Over an open field 15 to 25, or the flight looks slow */
   deep?: number;
+  whip?: 1 | -1; // kit/toon/player.ts: the camera does not fly here, it whips to the side (1 = left, -1 = right) and on this frame the place is another one: into a room, out of it, into the night
   via?: boolean; // only a bend of a long flight: swoop() and dash() do not slow down here
   look?: number; // m: what it looks at is farther than 12 m (a view from the air, a hill): a long flight then counts by what is seen, not by a point close to the lens
   orbit?: boolean; // fly round the target (yaw, pitch and distance interpolated) instead of in a straight line

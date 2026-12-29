@@ -21,13 +21,13 @@ Purpose: the measured lens, framing, camera-move and transition numbers of the t
 | Reveal pull-back | 1-3 in the first 6 s; scale ×0.55 to ×0.15 in 14-26 f, 10-20 f ease-out | two keys |
 | Zoom hit | 1-6 per video; +14-26 % in 2-5 f, within ±1 f of the contact | anchored to the word |
 | Shake | only on a physical impact, 1-3 per video, 3-14 f, one axis; **never for emotions** | impact effect |
-| Whip pan | 1-5 per video, 3-17 f, sharp, inside the place; never to change place | fast yaw |
+| Whip pan | 1-5 per video, 3-17 f, sharp, inside the place; to change place see §4 | fast yaw |
 | Reaction hold | 1-4 per video, 12-31 f of still camera while the character changes every ≤ 8 f | two equal keys |
 | Follow the object | 1-3 per video, object in the central third | aim at the object |
 
 **Toon look, the flight (the user's reference, "He Sawed the Bottom Off His Own Boat", 64 s; it must be the same; px per frame at 1920 tall):** 25 flights a minute. A flight takes about
 15 frames however far it goes: from 1900 px on it flies (fastest frame 250 to 417 px), up to 1400 px it walks (45 to 75 px, twice as long). It speeds up over 10 frames and slows down over 14, always
-the same curve (`FLY` in `kit/camera/moves.ts`), and its fastest frame comes 4 before the new phrase. Every picture of it is sharp. Between two flights the camera never stands still: about 4 px, straight
+the same curve (`FLY` in `kit/camera/moves.ts`), and its fastest frame comes 4 before the new phrase. Every picture of a flight is sharp. Between two flights the camera never stands still: about 4 px, straight
 in or out by about 6 % a second, no swaying, no roll. Mean 29. `swoop` does all of it by itself in the player: put a station on the word, every 1.5 to 2.8 s, on a face or a thing that is large in the picture;
 `via` = a bend that is passed without slowing down. A film that asks `pathAt` for its camera itself wraps the frame in `swoop(stations, f)`. `swoop: false` on a shot = the older dash and drift: 24 frames,
 `travel` for a longer flight; only the shorts made for it keep it. `takeStats` gives `moves`, `move`, `rest`, `mean`, `fast` and `top`; `tools/camera_ref/flow.py` measures a finished video and says PASS when it moves like the reference.
@@ -38,7 +38,7 @@ in or out by about 6 % a second, no swaying, no roll. Mean 29. `swoop` does all 
 - `lapang(d, station)` (`deep: d` on the landing station) = how far away what fills the picture during the flight is: 7 m by itself, 15 to 25 over an open field (or it looks slow), 9 to 11 past trees and walls.
 - What the sentence names stays large in the picture until the flight starts; no flight over bare lawn for longer than it takes.
 - Leave a flight 0.9 s: the last station before it at least 0.7 s earlier, the next one at least 0.7 s later. A long flight (20 m) takes about 24 frames.
-The whip between two sets below is for a story that cannot be one world.
+**Not a flight but the whip of §4** (the user): into a room, out of a room, into the night or the evening and out of it. A flight there goes through walls, or the sky changes colour in the picture. In one world: `whip: 1 | -1` on the station it lands on, no `via` before it, the light changes on that frame (`KIBAS` in `shorts/batu_petir/film.ts`). Also between two sets that cannot be one world.
 
 Rhythm: median shot 2.5-3.4 s (minimum 0.5 s); 10-18 transitions per minute; 17-30 framing changes per minute; first transition at 0.8-3.1 s.
 
@@ -51,14 +51,13 @@ Rhythm: median shot 2.5-3.4 s (minimum 0.5 s); 10-18 transitions per minute; 17-
 - A sound hit on f0.
 
 ## 4. Transitions: ONE FLYING TAKE is the default
-The whole video is one take. In the toon look the camera whips to the side and the next place is there. **No hole, ring, window or other opening ever shows the next place** (the user), and there is no hard cut.
+The whole video is one take. In the toon look the camera flies through one world (§2), and into a room, out of it and into the night it whips to the side and the next place is there. **No hole, ring, window or other opening ever shows the next place** (the user), and there is no hard cut.
 
 | Part of the whip | Number |
 |---|---|
-| Off | the last 0.33 s of the shot: the camera turns on the spot along the first half of `FLY` |
-| Change | at the fastest frame, 417 px, in one frame; no picture is blurred |
-| Out | the first 0.6 s of the next shot, the same way round, along the second half of `FLY` |
-| Speed | never more than `FLY_TOP`, 417 px per frame at 1920 px tall (`npm run test:take`), the fastest flight of the reference |
+| Off | the last 0.5 s before the change: the camera turns on the spot, slowly at first (cubic) |
+| Change | at the fastest frame, 126 px, inside the smear: 5 frames on each side are blurred sideways, so two places are never seen through each other |
+| Out | the first 0.5 s after it, the same way round, slowing down |
 | Sound | one whoosh per whip, 0.4 s before the change |
 
 Rules: the whip starts on the last word of the clause, never while somebody speaks between quotation marks, the people of the next place are already moving, and a new time of day comes with the whip or by `mixLook` while the camera rests.
