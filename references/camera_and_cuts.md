@@ -31,7 +31,12 @@ the same curve (`FLY` in `kit/camera/moves.ts`), and its fastest frame comes 4 b
 in or out by about 6 % a second, no swaying, no roll. Mean 29. `swoop` does all of it by itself in the player: put a station on the word, every 1.5 to 2.8 s, on a face or a thing that is large in the picture;
 `via` = a bend that is passed without slowing down. A film that asks `pathAt` for its camera itself wraps the frame in `swoop(stations, f)`. `swoop: false` on a shot = the older dash and drift: 24 frames,
 `travel` for a longer flight; only the shorts made for it keep it. `takeStats` gives `moves`, `move`, `rest`, `mean`, `fast` and `top`; `tools/camera_ref/flow.py` measures a finished video.
-**One place for the whole film is best**: in the reference the camera really flies from the beach to the ship and back, over 180 degrees of the same world, and never changes place.
+**ONE WORLD is the default for a new short** (the user): in the reference the camera really flies from the beach to the ship and back, over 180 degrees of the same world, and never changes place. Copy `shorts/batu_petir/`:
+- `sets.ts` builds one world; every spot has an origin (`PETIR`, `BUKIT`, …), 12 to 25 m from the next, and the lens always looks at −Z, so a flight is a slide over the village. `PANGGUNG` (where people act) and `TERBANG` (the ways of the camera) stay free of trees; `city(name, { raze })` takes away houses in the way.
+- `film.ts` has ONE shot. Its parts keep their own metres (`O[i]`) and their own people and things from second to second (`ADA[i]`). People of another day at the same spot are exchanged while the lens is somewhere else: put a line of the story elsewhere in between (the empty seat at school). `lewat()` = a `via` point round a post or over heads.
+- `checks.ts` proves it: nobody comes or goes in the picture, 0.42 m from every head, at most 1.15 x 417 px a frame.
+- Leave a flight 0.9 s: the last station before it at least 0.7 s earlier, the next one at least 0.7 s later. A long flight (20 m) takes about 24 frames.
+The whip between two sets below is for a story that cannot be one world.
 
 Rhythm: median shot 2.5-3.4 s (minimum 0.5 s); 10-18 transitions per minute; 17-30 framing changes per minute; first transition at 0.8-3.1 s.
 
@@ -49,7 +54,7 @@ The whole video is one take. In the toon look the camera whips to the side and t
 | Part of the whip | Number |
 |---|---|
 | Off | the last 0.33 s of the shot: the camera turns on the spot along the first half of `FLY` |
-| Change | at the fastest frame, 368 px, in one frame; 1 frame on each side is smeared to hide it, all others are sharp |
+| Change | at the fastest frame, 417 px, in one frame; no picture is blurred |
 | Out | the first 0.6 s of the next shot, the same way round, along the second half of `FLY` |
 | Speed | never more than `FLY_TOP`, 417 px per frame at 1920 px tall (`npm run test:take`), the fastest flight of the reference |
 | Sound | one whoosh per whip, 0.4 s before the change |

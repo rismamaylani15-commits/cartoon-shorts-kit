@@ -169,7 +169,8 @@ Between stops, decide with the references and keep going.
 
 ### Step 6. Camera → `references/camera_and_cuts.md`
 - **ONE FLYING TAKE is the default.** The whole short is one take: the camera travels from face to face inside a place and goes on to the next place without a hard cut.
-  - Toon look, change of place: nothing to write, `toonFilm` **whips** the camera to the side for 0.33 s at the end of a shot and lets it run out for 0.6 s in the next one, smeared only for 1 frame on each side of the change
+  - Toon look, a new short: **one world** (`references/camera_and_cuts.md`, copy `shorts/batu_petir/`): the camera really flies from spot to spot.
+  - Toon look, change of set (only when one world cannot be): nothing to write, `toonFilm` **whips** the camera to the side for 0.33 s at the end of a shot and lets it run out for 0.6 s in the next one, every picture sharp
     (`whip: 1` = to the left, `-1` = to the right, by turns when left out). Never give a new short a `gate` (the old flight through an opening): it stays only for the shorts finished with it. `cut: true` is a hard cut.
     Put the whoosh 0.4 s before the change of place. `npm run test:take` measures it: 0 cuts, 0 holes, the camera as quick as the references (11 to 32 px per frame on average, over 16 px in at least 20 % of the
     frames), never faster than 417 px per frame.
