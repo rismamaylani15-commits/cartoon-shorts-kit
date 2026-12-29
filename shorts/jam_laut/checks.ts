@@ -1,7 +1,7 @@
 // The take in numbers: no cut, no picture faster than 130 px per frame, every flight ends at its opening, the length of the voice, nobody pops in or out.
 //   npx esbuild shorts/jam_laut/checks.ts --bundle --platform=node --outfile=out/jam_laut/checks.cjs --log-level=error && node out/jam_laut/checks.cjs
 import { Matrix4, PerspectiveCamera, Vector3 } from "three";
-import { motionPx } from "../../kit/camera/moves";
+import { FLY_TOP, motionPx } from "../../kit/camera/moves";
 import { FPS, camOf, poseOf, takeStats } from "../../kit/toon/player";
 import { END, FRAMES, SHOTS, START, HB, ISLE, KING, W0, W2, W4, W6 } from "./film";
 import { HOME } from "./sets";
@@ -17,7 +17,7 @@ SHOTS.forEach((s, i) => {
   const px: [number, number][] = [];
   for (let f = 1; f < s.len * FPS; f++) px.push([motionPx(deep(i, camOf(SHOTS, i, (f - 1) / FPS)), camOf(SHOTS, i, f / FPS)), START[i] + f / FPS]);
   const top = px.reduce((a, b) => (b[0] > a[0] ? b : a));
-  ok(top[0] <= 130, `place ${i + 1}: top ${top[0].toFixed(0)} px per frame at ${top[1].toFixed(1)} s ${px.filter((p) => p[0] > 130).map((p) => p[1].toFixed(1)).join(" ")}`);
+  ok(top[0] <= FLY_TOP + 3, `place ${i + 1}: top ${top[0].toFixed(0)} px per frame at ${top[1].toFixed(1)} s ${px.filter((p) => p[0] > FLY_TOP).map((p) => p[1].toFixed(1)).join(" ")}`);
   if (s.gate) { const c = camOf(SHOTS, i, s.len - 1 / FPS), d = Math.hypot(...c.pos.map((v, j) => v - s.gate!.at[j])) - (s.gate.near ?? 0.3); ok(d < 0.12, `place ${i + 1}: the flight ends ${d.toFixed(3)} m short`); }
 });
 // what the voice speaks of is in the picture: x and y from -1 to 1

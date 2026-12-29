@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import * as THREE from "three";
 import type { Look, V3 } from "../../kit/toon/look";
 import { camOf, FPS, poseOf } from "../../kit/toon/player";
-import { motionPx } from "../../kit/camera/moves";
+import { FLY_TOP, motionPx } from "../../kit/camera/moves";
 import { coverGeometry, rect } from "../../kit/toon/roof";
 import { DRAWN_DIM } from "../../kit/drawn/build";
 import { END, FRAMES, SHOTS, START, T } from "./film";
@@ -35,7 +35,7 @@ SHOTS.forEach((s, i) => {
       const y = 0.5 - on2.y / 2, R = 0.27 / d / (2 * Math.tan((c.fov * Math.PI) / 360)); if (on2.z < 1 && R > 0.022 && Math.abs(on2.x / 2) < Math.min(0.42, 0.028 * w.w.length) + 1.4 * R && Math.min(y + R, 0.722) - Math.max(y - R, 0.675) > 0.012) { under[n] += 1 / FPS; when[n] = START[i] + t; } });
     const h = c.pos[1] - floor(c.pos[0], c.pos[2]); if (h < low[0]) low = [h, START[i] + t];
   }
-  ok(top[0] <= 130, `place ${i + 1}: top ${top[0].toFixed(0)} px per frame at ${top[1].toFixed(1)} s`);
+  ok(top[0] <= FLY_TOP + 3, `place ${i + 1}: top ${top[0].toFixed(0)} px per frame at ${top[1].toFixed(1)} s`);
   // (into the eye of the king the camera flies on purpose)
   ok(near[0] > 0.42 || (s.set === "keraton" && /near: 0\.\d+, fly/.test(src.film) && near[1] > START[i] + s.len - 0.4 && i === 11), `place ${i + 1}: ${near[0].toFixed(2)} m from the nearest head (actor ${near[2]}) at ${near[1].toFixed(1)} s`);
   ok(Math.max(0, ...under) < 0.25, `place ${i + 1}: a head is under the captions for ${Math.max(0, ...under).toFixed(2)} s (actor ${under.indexOf(Math.max(...under))}, ${when[under.indexOf(Math.max(...under))]?.toFixed(1)} s)`);

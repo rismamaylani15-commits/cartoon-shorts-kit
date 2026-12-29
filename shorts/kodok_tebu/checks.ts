@@ -1,7 +1,7 @@
 // The take in numbers: no cut, no picture faster than 130 px per frame, every flight ends at its opening, the camera never goes into the ground or through a head, the last picture is the first, what is seen comes on its word.
 //   npx esbuild shorts/kodok_tebu/checks.ts --bundle --platform=node --outfile=out/kodok_tebu/checks.cjs --log-level=error && node out/kodok_tebu/checks.cjs
 import { camOf, FPS, poseOf } from "../../kit/toon/player";
-import { motionPx } from "../../kit/camera/moves";
+import { FLY_TOP, motionPx } from "../../kit/camera/moves";
 import { END, FRAMES, SHOTS, START, T } from "./film";
 import { plain } from "./sets";
 import WORDS from "./words_id.json";
@@ -18,7 +18,7 @@ SHOTS.forEach((s, i) => {
     for (const a of s.actors) { const q = poseOf(a, t, c.pos), [r, l] = q.lean ?? [0, 0], up = [Math.sin(r), Math.cos(r) * Math.cos(l), Math.cos(r) * Math.sin(l)], d = Math.hypot(...c.pos.map((v, j) => v - q.hips[j] / 2 - 0.78 * up[j])); if (d < near[0]) near = [d, START[i] + t]; }
     const h = c.pos[1] - (s.set === "barat" ? plain(c.pos[0], c.pos[2]) : s.set === "tanah" ? -2.8 : 0); if (h < low[0]) low = [h, START[i] + t];
   }
-  ok(top[0] <= 130, `place ${i + 1}: top ${top[0].toFixed(0)} px per frame at ${top[1].toFixed(1)} s`);
+  ok(top[0] <= FLY_TOP + 3, `place ${i + 1}: top ${top[0].toFixed(0)} px per frame at ${top[1].toFixed(1)} s`);
   ok(near[0] > 0.42, `place ${i + 1}: ${near[0].toFixed(2)} m from the nearest head at ${near[1].toFixed(1)} s`);
   ok(low[0] > 0.2, `place ${i + 1}: ${low[0].toFixed(2)} m above the ground at ${low[1].toFixed(1)} s`);
   if (s.gate) { const c = camOf(SHOTS, i, s.len - 1 / FPS), at = s.gate.at, d = Math.hypot(...c.pos.map((v, j) => v - at[j])) - (s.gate.near ?? 0.3); ok(d < 0.12, `place ${i + 1}: the flight ends ${d.toFixed(3)} m short`); }

@@ -1,5 +1,5 @@
 // KIT · TOY LOOK: the world as a film of painted models, the default of toonFilm. Real light on the same sets: one hard warm sun with dark shadows, blue light from the sky, light thrown back by the ground;
-// no ink on the world (the people keep theirs), modelled clouds and smoke, a teal sea that reflects and takes shadows, and a picture that smears when the camera flies fast. Measured on a reference: references/toon_look.md.
+// no ink on the world (the people keep theirs), modelled clouds and smoke, a teal sea that reflects and takes shadows. Measured on a reference: references/toon_look.md.
 import * as THREE from "three";
 import { D_, LOOK_GLSL, skin, STYLE, U, VERT, toon } from "./look";
 import { rng } from "./tex";
@@ -83,25 +83,18 @@ void main(){
   m.onBeforeRender = (gl, _s, cam) => { const D = D_.target, c = cam as THREE.PerspectiveCamera; mat.uniforms.uUnder.value = D?.depthTexture && gl.getRenderTarget() !== D ? D.depthTexture : nothing; gl.getDrawingBufferSize(sz); uK.set(1 / sz.x, 1 / sz.y, c.near, c.far); mat.uniformsNeedUpdate = true; }; m.receiveShadow = true; m.userData.noInk = true; m.renderOrder = -8; return m;
 };
 
-// ---------- the finished picture: the smear of a fast camera, a soft glow, contrast, darker corners ----------
+// ---------- the finished picture: sharp at any speed of the camera, a soft glow, contrast, darker corners ----------
 export const CARD_LAYER = 4;
 const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), one = new THREE.Scene().add(quad), VS = "varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }"; quad.frustumCulled = false;
 const small = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VS, uniforms: { t: { value: null }, d: { value: new THREE.Vector2() }, k: { value: 0 } }, fragmentShader: "varying vec2 v; uniform sampler2D t; uniform vec2 d; uniform float k; void main(){ vec3 s = vec3(0.0); float w = 0.0; for (int i = -7; i <= 7; i++) { float g = exp(-float(i*i) / 18.0); vec3 c = texture2D(t, v + float(i) * d).rgb; if (k > 0.5) c *= smoothstep(0.8, 1.0, dot(c, vec3(0.3, 0.59, 0.11))); s += g * c; w += g; } gl_FragColor = vec4(s / w, 1.0); }" });
-const last = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VS, uniforms: { t: { value: null }, b: { value: null }, z: { value: null }, uBack: { value: new THREE.Matrix4() }, uRide: { value: new THREE.Matrix4() }, uWld: { value: new THREE.Matrix4() }, uMid: { value: new THREE.Vector4() }, uOn: { value: 0 } }, fragmentShader: `varying vec2 v; uniform sampler2D t, b, z; uniform mat4 uBack, uRide, uWld; uniform vec4 uMid; uniform float uOn;
-  vec2 smear(vec2 u){ vec4 n = vec4(vec3(u, texture2D(z, u).x) * 2.0 - 1.0, 1.0), q = uBack * n; if (uMid.w > 0.0) { vec4 w = uWld * n; vec3 p = w.xyz / w.w - uMid.xyz; if (p.y > -0.02 && length(p) < uMid.w) q = uRide * n; } vec2 d = u - (q.xy / q.w * 0.5 + 0.5); float l = length(d); return d * min(1.0, 0.16 / max(l, 1e-5)) * 0.38 * smoothstep(0.004, 0.016, l); }
-  void main(){ vec3 c = texture2D(t, v).rgb; if (uOn > 0.5) { vec2 d = smear(v); if (length(d) > 0.0012) { float j = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); vec3 s = vec3(0.0); for (int i = 0; i < 20; i++) s += texture2D(t, clamp(v + d * ((float(i) + j) / 20.0 - 0.5), 0.001, 0.999)).rgb; c = s / 20.0; } }
+const last = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VS, uniforms: { t: { value: null }, b: { value: null } }, fragmentShader: `varying vec2 v; uniform sampler2D t, b;
+  void main(){ vec3 c = texture2D(t, v).rgb;
     c += 0.3 * texture2D(b, v).rgb * (1.0 - c); float l = dot(c, vec3(0.3, 0.59, 0.11)); c = max(mix(vec3(l), c, 1.1), 0.0); vec3 x = clamp(c, 0.0, 1.0); c = mix(c, x * x * (3.0 - 2.0 * x), 0.32); vec2 q = (v - 0.5) * vec2(0.82, 1.0); c *= 1.0 - 0.2 * smoothstep(0.34, 0.7, length(q)); gl_FragColor = vec4(c, 1.0); }` });
-let shot: THREE.FramebufferTexture | null = null, B: THREE.WebGLRenderTarget[] = []; const sz = new THREE.Vector2(), M = new THREE.Matrix4();
-/** before = the camera as it stood a frame earlier (null = no smear). ride = what the camera flies along with: where it is, how far it went since that frame, how large it is; it stays sharp and only the world rushes by */
-export const finish = (gl: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.PerspectiveCamera, before: THREE.PerspectiveCamera | null, ride?: { mid: number[]; move: number[]; r: number }) => {
+let shot: THREE.FramebufferTexture | null = null, B: THREE.WebGLRenderTarget[] = []; const sz = new THREE.Vector2();
+export const finish = (gl: THREE.WebGLRenderer) => {
   gl.getDrawingBufferSize(sz); if (!shot || shot.image.width !== sz.x || shot.image.height !== sz.y) { shot?.dispose(); shot = new THREE.FramebufferTexture(sz.x, sz.y); shot.minFilter = shot.magFilter = THREE.LinearFilter; B.forEach((q) => q.dispose()); B = [0, 1].map(() => new THREE.WebGLRenderTarget(sz.x >> 2, sz.y >> 2, { depthBuffer: false })); }
   gl.copyFramebufferToTexture(shot);
-  const auto = gl.autoClear, D = D_.target; last.uniforms.uOn.value = before && D ? 1 : 0;
-  if (before && D) { // the people into the same depth as the world: they smear with it
-    const mask = cam.layers.mask, bg = scene.background, sh = gl.shadowMap.autoUpdate; cam.layers.set(CARD_LAYER); scene.background = null; gl.shadowMap.autoUpdate = false; gl.autoClear = false; gl.setRenderTarget(D); gl.render(scene, cam); cam.layers.mask = mask; scene.background = bg; gl.shadowMap.autoUpdate = sh;
-    last.uniforms.z.value = D.depthTexture; M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).invert(); last.uniforms.uBack.value.multiplyMatrices(before.projectionMatrix, before.matrixWorldInverse).multiply(M);
-    last.uniforms.uMid.value.set(ride?.mid[0] ?? 0, ride?.mid[1] ?? 0, ride?.mid[2] ?? 0, ride?.r ?? 0); if (ride) { last.uniforms.uWld.value.copy(M); last.uniforms.uRide.value.multiplyMatrices(before.projectionMatrix, before.matrixWorldInverse).multiply(new THREE.Matrix4().makeTranslation(-ride.move[0], -ride.move[1], -ride.move[2])).multiply(M); }
-  }
+  const auto = gl.autoClear;
   const pass = (t: THREE.Texture, to: THREE.WebGLRenderTarget, x: number, y: number, k: number) => { quad.material = small; small.uniforms.t.value = t; small.uniforms.d.value.set(x, y); small.uniforms.k.value = k; gl.setRenderTarget(to); gl.render(one, flat); }, w = sz.x >> 2, h = sz.y >> 2;
   gl.autoClear = true; pass(shot, B[0], 1.5 / w, 0, 1); pass(B[0].texture, B[1], 0, 1.5 / h, 0); gl.setRenderTarget(null); last.uniforms.t.value = shot; last.uniforms.b.value = B[1].texture; quad.material = last; gl.render(one, flat); gl.autoClear = auto;
 };

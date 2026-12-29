@@ -1,5 +1,6 @@
 // Tetes kaca · checks of the owner's rules (RULES.md): npx esbuild shorts/tetes_kaca/checks.ts --bundle --platform=node --outfile=out/checks_tk.cjs --log-level=error && node out/checks_tk.cjs
 import { camOf, FPS, takeStats } from "../../kit/toon/player";
+import { FLY_TOP } from "../../kit/camera/moves";
 import { CAPTIONS, SHOTS, SOUND, film } from "./film";
 import words from "./voice/words_id.json";
 
@@ -18,7 +19,7 @@ const s = takeStats(SHOTS),
     return Math.hypot(...c.pos.map((v, j) => v - q.gate!.at[j])) - (q.gate!.near ?? 0.3);
   });
 ok(s.cuts === 0 && SHOTS.slice(0, -1).every((q) => q.gate), `rule 2, one flying take: ${s.cuts} cuts, ${short.length} openings`);
-ok(s.top.px <= 130, `rule 2, picture speed: at most ${s.top.px.toFixed(0)} px per frame (limit 130), shot ${s.top.shot} at ${s.top.t.toFixed(2)} s`);
+ok(s.top.px <= FLY_TOP + 3, `rule 2, picture speed: at most ${s.top.px.toFixed(0)} px per frame (limit ${FLY_TOP}), shot ${s.top.shot} at ${s.top.t.toFixed(2)} s`);
 ok(Math.max(...short) < 0.08, `rule 2, every flight reaches its opening: ${Math.max(...short).toFixed(3)} m short`);
 
 ok(

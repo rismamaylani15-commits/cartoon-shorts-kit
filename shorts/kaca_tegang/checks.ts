@@ -1,10 +1,10 @@
-// Kaca Tegang · CHECKS. The take in numbers: no cut, no picture faster than 150 px (the fastest whip of the boat reference: 144) per frame, no hole that opens on the next place, the camera never through a head or into the ground, what is seen comes on its word, hands hold
+// Kaca Tegang · CHECKS. The take in numbers: no cut, no picture faster than the fastest flight of the reference (FLY_TOP, 417 px per frame), no hole that opens on the next place, the camera never through a head or into the ground, what is seen comes on its word, hands hold
 // what they hold; and the rules of RULES.md.
 //   npx esbuild shorts/kaca_tegang/checks.ts --bundle --platform=node --outfile=out/kaca_tegang/checks.cjs --log-level=error && node out/kaca_tegang/checks.cjs
 import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { camOf, FPS, poseOf, takeStats } from "../../kit/toon/player";
-import { motionPx } from "../../kit/camera/moves";
+import { FLY_TOP, motionPx } from "../../kit/camera/moves";
 import { cuesOf, JOLTS, shakesOf } from "./cues";
 import { END, FRAMES, HEIGHT, WIDTH, KURANG, SHOTS, START, T } from "./film";
 import WORDS from "./words_id.json";
@@ -23,7 +23,7 @@ SHOTS.forEach((s, i) => {
     const t = f / FPS, c = camOf(SHOTS, i, t), p = motionPx(camOf(SHOTS, i, t - 1 / FPS), c); if (p > top[0]) top = [p, START[i] + t]; if (c.pos[1] < low[0]) low = [c.pos[1], START[i] + t];
     s.actors.forEach((a, n) => { const q = onScreen(c, headOf(poseOf(a, t, c.pos))); if (q.d < near[0]) near = [q.d, START[i] + t]; const w = WORDS.find((o) => START[i] + t >= o.a && START[i] + t < o.b), R = q.tall / 2; if (w && q.front && R > 0.04 && Math.abs(q.x) < 0.008 * w.w.length + 0.7 * R && Math.min(q.y + R, 0.935) - Math.max(q.y - R, 0.865) > 0.03) { under[n] += 1 / FPS; when[n] = START[i] + t; } });
   }
-  ok(top[0] <= 150, `place ${i + 1}: top ${top[0].toFixed(0)} px per frame at ${top[1].toFixed(1)} s`); ok(near[0] > 0.42, `place ${i + 1}: ${near[0].toFixed(2)} m from the nearest head at ${near[1].toFixed(1)} s`); ok(low[0] > 0.3, `place ${i + 1}: ${low[0].toFixed(2)} m above the ground`);
+  ok(top[0] <= FLY_TOP + 3, `place ${i + 1}: top ${top[0].toFixed(0)} px per frame at ${top[1].toFixed(1)} s`); ok(near[0] > 0.42, `place ${i + 1}: ${near[0].toFixed(2)} m from the nearest head at ${near[1].toFixed(1)} s`); ok(low[0] > 0.3, `place ${i + 1}: ${low[0].toFixed(2)} m above the ground`);
   const u = Math.max(0, ...under); ok(u < 0.3, `place ${i + 1}: a head is under the captions for ${u.toFixed(2)} s (actor ${under.indexOf(u)}, ${when[under.indexOf(u)]?.toFixed(1)} s)`);
 });
 // the loop: the last picture is the first: the same camera, the same drop on its block, the hammer raised

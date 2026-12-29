@@ -142,21 +142,39 @@ export function dash(st: Station[], f: number, drift = 0.22): number {
   return st[a].f + h * (drift * u + (1 - drift) * smooth((u - 1 + n) / n));
 }
 
-/** SWOOP, the speed of a move measured frame by frame on the pirate reference (31 moves): it leaps off within 8 frames to about 50 px a frame, then runs out over 25 more
- *  and never quite stops. Gives the frame to ask pathAt for, like dash(); at the station's own frame about 0.85 of the way is done. */
-const SWOOP = [0.05, 0.12, 0.25, 0.45, 0.65, 0.84, 0.97, 1, 0.94, 0.83, 0.7, 0.59, 0.51, 0.45, 0.41, 0.4, 0.38, 0.36, 0.34, 0.31, 0.3, 0.27, 0.25, 0.22, 0.2, 0.18, 0.16, 0.15, 0.14, 0.14, 0.13, 0.12, 0.12, 0.12, 0.12],
-  LEAD = 17;
-/** pace = how fast a measured camera went at each frame: the way is then covered when that camera moved, still most of it by the station's own frame */
+/** FLY, the speed of a flight at each of its frames, as a share of its fastest one: measured frame by frame on the user's reference (32 flights in 64 s). A far flight takes
+ *  no longer than a near one, about 15 frames: it goes faster (up to 417 px a frame at 1920 tall), so every picture of it stays sharp. Then a creep, never a dead stop */
+export const FLY = [0.06, 0.08, 0.09, 0.13, 0.18, 0.24, 0.32, 0.53, 0.65, 0.86, 1, 0.94, 0.78, 0.62, 0.42, 0.28, 0.21, 0.16, 0.11, 0.09, 0.08, 0.07, 0.06, 0.05, 0.04, 0.03, 0.02, 0.01, 0], FLY_PEAK = 10, FLY_TOP = 417;
+const LAND = 14, // the frame of FLY that falls on the station's own frame: the fastest frame comes 4 before the word, as in the reference
+  CREEP = 6, // px a frame between two flights
+  FULL = FLY.reduce((a, b) => a + b),
+  fly = (x: number) => { const k = Math.floor(x); return k < 0 || k >= FLY.length - 1 ? 0 : FLY[k] + (FLY[k + 1] - FLY[k]) * (x - k); };
+type Leg = { from: number; wide: number; way: number[] };
+const LEGS = new WeakMap<Station[], { st: Station[]; legs: Leg[] }>();
+const legsOf = (path: Station[]) => {
+  let L = LEGS.get(path);
+  if (!L) {
+    const st = path.filter((s, i) => !s.via || i === path.length - 1), N = 24;
+    LEGS.set(path, (L = { st, legs: st.map((s, j) => {
+      if (!j) return { from: st[0].f - 1e6, wide: 1, way: [0] };
+      // the way is measured on the picture, so a turn on the spot does not whip
+      const p = st[j - 1], at = (k: number) => pathAt(path, p.f + ((s.f - p.f) * k) / N), way = [0];
+      for (let k = 1; k <= N; k++) way.push(way[k - 1] + motionPx(at(k - 1), at(k)));
+      const W = way[N], wide = Math.max(1, Math.min(1.8, 1.8 - (W - 1400) / 600), W / (FLY_TOP * FULL)); // up to 1400 px the reference walks (half as fast, twice as long), from 1900 on it flies
+      return { from: j === 1 ? p.f /* no dead start */ : Math.max(s.f - LAND * wide, (p.f + s.f) / 2 - 4), wide, way };
+    }) }));
+  }
+  return L;
+};
+/** SWOOP: gives the frame to ask pathAt for, like dash(): the camera flies to each station with FLY and lands on its frame.
+ *  pace = how fast a measured camera went at each frame: the way is then covered when that camera moved, still most of it by the station's own frame */
 export function swoop(path: Station[], f: number, pace?: (f: number) => number): number {
-  const st = path.filter((s, i) => !s.via || i === path.length - 1), n = st.length, from = (j: number) => (j <= 0 ? st[0].f - 1e6 : j === 1 ? st[0].f /* no dead start */ : j >= n ? st[n - 1].f + LEAD /* the last move runs out as long as the others */ : Math.max(st[j].f - LEAD, (st[j - 1].f + st[j].f) / 2 - 4));
+  const { st, legs } = legsOf(path), n = st.length, end = st[n - 1].f + FLY.length - 1 - LAND; // the last flight runs out as long as the others
   let j = n - 1;
-  while (j > 0 && f < from(j)) j--;
+  while (j > 0 && f < legs[j].from) j--;
   if (j === 0) return st[0].f;
-  const a = from(j), b = Math.max(from(j + 1), st[j].f), len = b - a;
-  // the way is measured on the picture, so a turn on the spot does not whip; a long way gets a wider leap
-  const N = 24, way = [0], at = (k: number) => pathAt(path, st[j - 1].f + ((st[j].f - st[j - 1].f) * k) / N);
-  for (let k = 1; k <= N; k++) way.push(way[k - 1] + motionPx(at(k - 1), at(k)));
-  const wide = Math.min(2.6, Math.max(1, way[N] / 900)), shape = (x: number) => (x >= SWOOP.length - 1 ? SWOOP[SWOOP.length - 1] : SWOOP[Math.floor(x)] + (SWOOP[Math.floor(x) + 1] - SWOOP[Math.floor(x)]) * (x % 1)), speed = pace ? (x: number) => Math.sqrt(shape(x / wide)) * pace(a + x) ** (1 / wide) : (x: number) => shape(x / wide);
+  const { from: a, wide, way } = legs[j], N = way.length - 1, len = Math.max(j < n - 1 ? legs[j + 1].from : end, st[j].f) - a, v0 = way[N] / (FULL * wide), creep = Math.min(CREEP, (0.4 * way[N]) / len) / Math.max(v0, 1e-9),
+    shape = (x: number) => fly((a + x - st[j].f) / wide + LAND), speed = pace ? (x: number) => Math.sqrt(shape(x) + 0.02) * pace(a + x) : (x: number) => shape(x) + creep;
   let all = 0, done = 0;
   for (let x = 0; x < len; x += 0.5) { const v = speed(x) * Math.min(0.5, len - x); all += v; done += v * Math.min(1, Math.max(0, (f - a - x) / Math.min(0.5, len - x))); }
   const w = (way[N] * done) / all;

@@ -2,7 +2,7 @@
 //   npx esbuild shorts/air_mancur/checks.ts --bundle --platform=node --outfile=out/air_mancur/checks.cjs --log-level=error && node out/air_mancur/checks.cjs
 import * as THREE from "three";
 import { camOf, FPS, poseOf } from "../../kit/toon/player";
-import { motionPx } from "../../kit/camera/moves";
+import { FLY_TOP, motionPx } from "../../kit/camera/moves";
 import { END, FRAMES, SHOTS, START, T } from "./film";
 import { field, ground } from "./sets";
 import WORDS from "./words_id.json";
@@ -23,7 +23,7 @@ SHOTS.forEach((s, i) => {
       const y = 0.5 - on2.y / 2, R = 0.27 / d / (2 * Math.tan((c.fov * Math.PI) / 360)); if (on2.z < 1 && R > 0.022 && Math.abs(on2.x / 2) < Math.min(0.42, 0.028 * w.w.length) + 1.4 * R && Math.min(y + R, 0.722) - Math.max(y - R, 0.675) > 0.012) under[s.actors.indexOf(a)] += 1 / FPS; }
     const h = c.pos[1] - (s.set === "taman" ? ground(c.pos[0], c.pos[2]) : s.set === "kanal" ? field(c.pos[0], c.pos[2]) : s.set === "dalam" ? -99 : 0); if (h < low[0]) low = [h, START[i] + t];
   }
-  ok(top[0] <= 130, `place ${i + 1}: top ${top[0].toFixed(0)} px per frame at ${top[1].toFixed(1)} s`);
+  ok(top[0] <= FLY_TOP + 3, `place ${i + 1}: top ${top[0].toFixed(0)} px per frame at ${top[1].toFixed(1)} s`);
   ok(near[0] > 0.42, `place ${i + 1}: ${near[0].toFixed(2)} m from the nearest head at ${near[1].toFixed(1)} s`);
   ok(Math.max(0, ...under) < 0.25, `place ${i + 1}: a head is under the captions for ${Math.max(0, ...under).toFixed(2)} s`);
   ok(low[0] > 0.2, `place ${i + 1}: ${low[0].toFixed(2)} m above the ground at ${low[1].toFixed(1)} s`);

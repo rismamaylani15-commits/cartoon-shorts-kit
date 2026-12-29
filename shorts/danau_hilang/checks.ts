@@ -1,7 +1,7 @@
 // The take in numbers: no cut, no picture faster than 130 px per frame, every flight ends at its opening, the camera never goes under the ground or through a head, the last picture is the first, what is seen comes on its word.
 //   npx esbuild shorts/danau_hilang/checks.ts --bundle --platform=node --outfile=out/danau/checks.cjs --log-level=error && node out/danau/checks.cjs
 import { camOf, FPS, poseOf } from "../../kit/toon/player";
-import { motionPx } from "../../kit/camera/moves";
+import { FLY_TOP, motionPx } from "../../kit/camera/moves";
 import { CAST, CAST3, C3, CORK, END, FRAMES, SHOTS, START, T, lake1, lake3 } from "./film";
 import { ground } from "./sets";
 import { lakeH } from "./water";
@@ -18,7 +18,7 @@ SHOTS.forEach((s, i) => {
     // the middle of a head: 1.55 D over the hips, 0.5 m per D
     for (const a of s.actors) { const q = poseOf(a, t, c.pos), d = Math.hypot(c.pos[0] - q.hips[0] / 2, c.pos[1] - q.hips[1] / 2 - 0.78, c.pos[2] - q.hips[2] / 2); if (d < near[0]) near = [d, START[i] + t]; }
   }
-  ok(top[0] <= 130, `place ${i + 1}: top ${top[0].toFixed(0)} px per frame at ${top[1].toFixed(1)} s`);
+  ok(top[0] <= FLY_TOP + 3, `place ${i + 1}: top ${top[0].toFixed(0)} px per frame at ${top[1].toFixed(1)} s`);
   ok(near[0] > 0.42, `place ${i + 1}: ${near[0].toFixed(2)} m from the nearest head at ${near[1].toFixed(1)} s`);
   if (s.gate) { const c = camOf(SHOTS, i, s.len - 1 / FPS), d = Math.hypot(...c.pos.map((v, j) => v - s.gate!.at[j])) - (s.gate.near ?? 0.3); ok(d < 0.12, `place ${i + 1}: the flight ends ${d.toFixed(3)} m short`); }
 });

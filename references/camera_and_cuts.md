@@ -25,10 +25,13 @@ Purpose: the measured lens, framing, camera-move and transition numbers of the t
 | Reaction hold | 1-4 per video, 12-31 f of still camera while the character changes every ≤ 8 f | two equal keys |
 | Follow the object | 1-3 per video, object in the central third | aim at the object |
 
-**Toon look, swoop (measured on the pirate reference, px per frame at 1920 tall):** 22 to 26 moves per minute; a move takes 0.6 to 1.2 s (median 0.8) and 440 to 2000 px, and one in four
-is a long flight of 1.2 to 3 s; after a move the camera rests about 1 s (0.6 to 1.9) with a creep of 1 to 4 px. Mean 11 to 26, single peaks up to 144. So: ONE clear move per phrase, a station
-every 2 to 2.8 s, a face or a thing large in the picture, and it lands on the word. More and shorter moves (39 per minute of 0.5 s) read as twitching. `swoop` in `kit/camera/moves.ts` does it (on by
-itself in the player): the camera leaps off in 8 frames and runs out for 25 or more, never standing still (see `shorts/sapi_bermata`); a long way gets a wider leap by itself; `via` = a bend that is passed without slowing down. A film that asks `pathAt` for its camera itself wraps the frame in `swoop(stations, f)`. `swoop: false` on a shot = the older dash and drift: 24 frames, `travel` for a longer flight; only the shorts made for it keep it. `takeStats` gives `moves`, `move`, `rest`, `mean`, `fast` and `top`.
+**Toon look, the flight (the user's reference, "He Sawed the Bottom Off His Own Boat", 64 s; it must be the same; px per frame at 1920 tall):** 30 flights a minute. A flight takes about
+15 frames however far it goes: from 1900 px on it flies (fastest frame 250 to 417 px), up to 1400 px it walks (45 to 75 px, twice as long). It speeds up over 10 frames and slows down over 14, always
+the same curve (`FLY` in `kit/camera/moves.ts`), and its fastest frame comes 4 before the new phrase. Every picture of it is sharp. Between two flights the camera never stands still: about 4 px, straight
+in or out by about 6 % a second, no swaying, no roll. Mean 29. `swoop` does all of it by itself in the player: put a station on the word, every 1.5 to 2.8 s, on a face or a thing that is large in the picture;
+`via` = a bend that is passed without slowing down. A film that asks `pathAt` for its camera itself wraps the frame in `swoop(stations, f)`. `swoop: false` on a shot = the older dash and drift: 24 frames,
+`travel` for a longer flight; only the shorts made for it keep it. `takeStats` gives `moves`, `move`, `rest`, `mean`, `fast` and `top`; `tools/camera_ref/flow.py` measures a finished video.
+**One place for the whole film is best**: in the reference the camera really flies from the beach to the ship and back, over 180 degrees of the same world, and never changes place.
 
 Rhythm: median shot 2.5-3.4 s (minimum 0.5 s); 10-18 transitions per minute; 17-30 framing changes per minute; first transition at 0.8-3.1 s.
 
@@ -45,10 +48,10 @@ The whole video is one take. In the toon look the camera whips to the side and t
 
 | Part of the whip | Number |
 |---|---|
-| Off | the last 0.5 s of the shot: the camera turns on the spot, faster and faster (angle grows with the third power of time) |
-| Change | at 100 to 144 px per frame; the picture is one smear for 5 frames on each side, the two places melt inside it in 3 |
-| Out | the first 0.5 s of the next shot, the same way round, until it stands on its first station |
-| Speed | never more than 150 px per frame at 1920 px tall (`npm run test:take`; the fastest whip of the boat reference has 144, 0.7 s long) |
+| Off | the last 0.33 s of the shot: the camera turns on the spot along the first half of `FLY` |
+| Change | at the fastest frame, 368 px, in one frame; 1 frame on each side is smeared to hide it, all others are sharp |
+| Out | the first 0.6 s of the next shot, the same way round, along the second half of `FLY` |
+| Speed | never more than `FLY_TOP`, 417 px per frame at 1920 px tall (`npm run test:take`), the fastest flight of the reference |
 | Sound | one whoosh per whip, 0.4 s before the change |
 
 Rules: the whip starts on the last word of the clause, never while somebody speaks between quotation marks, the people of the next place are already moving, and a new time of day comes with the whip or by `mixLook` while the camera rests.
@@ -58,7 +61,7 @@ Code: nothing to write (`whip: 1 | -1` chooses the side). `gate`, `flyInto` and 
 
 **Calm between, shaken only by jolts**: no swaying and hardly any roll (under 1 degree in 9 of 10 pictures). A shake belongs to something one can see being hit, falling or breaking, starts on its frame, lasts 0.2 to 0.5 s and has a thump and a rattle (`jolts`, `rattle` in `kit/toon/quake.ts`).
 
-**Riding along** (toon look): when the hero is carried off (a barrel on a river, a fall, a train), give the shot `carry: (t) => [x, y, z]`: how far the thing has gone at that second. It is added to every station, so the stations stay simple views of the thing. Let the ride slow down before the thing hits something, or the camera goes in with it. The 150 px limit counts only what the camera does besides the ride (`shorts/tong_niagara`, `checks.ts`).
+**Riding along** (toon look): when the hero is carried off (a barrel on a river, a fall, a train), give the shot `carry: (t) => [x, y, z]`: how far the thing has gone at that second. It is added to every station, so the stations stay simple views of the thing. Let the ride slow down before the thing hits something, or the camera goes in with it. The speed limit counts only what the camera does besides the ride (`shorts/tong_niagara`, `checks.ts`).
 
 **Same picture, other place** (`match: true`): the next shot begins on the view this one ends on. Put the last station of the shot in twice, 0.4 s apart: the camera has to stand still while one picture melts into the other.
 
