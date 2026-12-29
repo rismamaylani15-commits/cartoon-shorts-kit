@@ -62,6 +62,39 @@ export const coatOf = (name: string, metallic = 0): Coat | undefined => {
   return k && !k[1] ? undefined : metallic > 0.5 && k?.[1] !== "glass" ? "metal" : k ? k[1] : "paint";
 };
 
+/** the separate pieces of a mesh without index: corners that share a place belong together */
+const piecesOf = (P: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) => {
+  const n = P.count,
+    at = new Map<string, number>(),
+    up = Array.from({ length: n }, (_, i) => i),
+    root = (i: number): number => (up[i] === i ? i : (up[i] = root(up[i])));
+  for (let i = 0; i < n; i++) {
+    const k = `${Math.round(P.getX(i) * 5000)},${Math.round(P.getY(i) * 5000)},${Math.round(P.getZ(i) * 5000)}`,
+      j = at.get(k);
+    if (j === undefined) at.set(k, i);
+    else up[root(i)] = root(j);
+    if (i % 3) up[root(i)] = root(i - 1);
+  }
+  const pieces = new Map<number, number[]>();
+  for (let i = 0; i < n; i++) {
+    const r = root(i);
+    if (!pieces.has(r)) pieces.set(r, []);
+    pieces.get(r)!.push(i);
+  }
+  return pieces;
+};
+/** glazed tiles set by hand: every one a little domed and a little askew, so each catches the light in its own way */
+const setTiles = (g: THREE.BufferGeometry) => {
+  const P = g.attributes.position, Q = g.attributes.normal, r = rng(7), p = new THREE.Vector3(), n = new THREE.Vector3(), c = new THREE.Vector3(), h = new THREE.Vector3();
+  for (const ids of piecesOf(P).values()) {
+    const box = new THREE.Box3(), tilt = new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.07);
+    ids.forEach((i) => box.expandByPoint(p.fromBufferAttribute(P, i)));
+    box.getCenter(c); box.getSize(h).multiplyScalar(0.5).max(p.setScalar(1e-4));
+    if (Math.max(h.x, h.y, h.z) > 0.45) continue; // a wall or a ledge, no tile
+    for (const i of ids) { p.fromBufferAttribute(P, i).sub(c).divide(h); n.fromBufferAttribute(Q, i); p.addScaledVector(n, -p.dot(n)); n.addScaledVector(p, 0.09).add(tilt).normalize(); Q.setXYZ(i, n.x, n.y, n.z); }
+  }
+};
+
 /** UVs in repeats of a paint. Boards: each separate piece has the grain along its longest side, its own stretch of the paint and its own row, so no two
  * look alike and the seams of the paint fall between the pieces. Level paints (brick, wicker): one upright pattern over the whole model. */
 const layPaint = (g: THREE.BufferGeometry, t: Tex, seed: number, ship = false) => {
@@ -88,23 +121,7 @@ const layPaint = (g: THREE.BufferGeometry, t: Tex, seed: number, ship = false) =
     g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
     return;
   }
-  // the separate pieces: corners that share a place belong together
-  const at = new Map<string, number>(),
-    up = Array.from({ length: n }, (_, i) => i),
-    root = (i: number): number => (up[i] === i ? i : (up[i] = root(up[i])));
-  for (let i = 0; i < n; i++) {
-    const k = `${Math.round(P.getX(i) * 5000)},${Math.round(P.getY(i) * 5000)},${Math.round(P.getZ(i) * 5000)}`,
-      j = at.get(k);
-    if (j === undefined) at.set(k, i);
-    else up[root(i)] = root(j);
-    if (i % 3) up[root(i)] = root(i - 1);
-  }
-  const pieces = new Map<number, number[]>();
-  for (let i = 0; i < n; i++) {
-    const r = root(i);
-    if (!pieces.has(r)) pieces.set(r, []);
-    pieces.get(r)!.push(i);
-  }
+  const pieces = piecesOf(P);
   const r = rng(seed),
     row = t.row ?? t.size[1];
   for (const ids of pieces.values()) {
@@ -203,7 +220,7 @@ const loadAll = async (url: (p: string) => string, dir: string, how: string, onl
             const color = "#" + src.color.getHexString(), shine = own ? undefined : shineOf(src.name), m =
               STOCK[src.name]?.() ??
               (shine === "metal" ? metalOf(color, SHINE) : undefined) ??
-              (shine === "china" ? toon({ color, coat: "paint", coatK: 0.4, relief: 0.08, spec: 1, polish: 0.85 }) : undefined) ??
+              (shine === "china" ? toon({ color, coat: "paint", coatK: 0.4, relief: 0.08, spec: 1, polish: /tile/.test(src.name) ? 0.7 : 0.85 /* a whole wall of it would shine white */ }) : undefined) ??
               toon({
                 map: own ? t!.map : undefined,
                 coat,
@@ -217,6 +234,7 @@ const loadAll = async (url: (p: string) => string, dir: string, how: string, onl
               });
             made.set(src, m);
           }
+          if (!own && /(^|_)tiles?(_|$)/.test(src.name) && shineOf(src.name)) setTiles(geo);
           me.material = made.get(src)!;
           me.userData.paint = src.name;
           me.userData.noInk = src.name === "dark"; // bolts and gaps are black already
@@ -226,9 +244,9 @@ const loadAll = async (url: (p: string) => string, dir: string, how: string, onl
       }),
   );
 };
-/** what shines by its name: "metal" = gold, gilt and silver of any shade (coin_silver, gold_deep), "china" = china, porcelain and glazed ceramic. Not cloth of gold, nor silver paint; bare pottery stays dull */
+/** what shines by its name: "metal" = gold, gilt and silver of any shade (coin_silver, gold_deep), "china" = china, porcelain, glazed ceramic and the tiles of a wall or floor (tile_teal). Not cloth of gold, nor silver paint; bare pottery and the tiles of a roof (tile_roof, tile_dark) stay dull */
 export const shineOf = (name: string): "metal" | "china" | undefined =>
-  /(^|_)(cloth|rug|hem|paint|leaf|pottery)(_|$)/.test(name) ? undefined : /(^|_)(gold|gilt|gilded|silver)(_|$)/.test(name) ? "metal" : /(^|_)(china|porcelain|ceramic|glazed?|enamel)(_|$)/.test(name) ? "china" : undefined;
+  /(^|_)(cloth|rug|hem|paint|leaf|pottery|roof)(_|$)|^tile_dark$/.test(name) ? undefined : /(^|_)(gold|gilt|gilded|silver)(_|$)/.test(name) ? "metal" : /(^|_)(china|porcelain|ceramic|glazed?|enamel|tiles?)(_|$)/.test(name) ? "china" : undefined;
 /** loads every model of public/props. toonFilm does it in init, after loadPaints */
 export const loadModels = (url: (p: string) => string) => loadAll(url, "props", "npm run props");
 /** loads vehicles and heavy machines of threejs-worldgen (tools/vehicles, public/vehicles); a film names the ones it uses, before film.init. Then model("tractor") */

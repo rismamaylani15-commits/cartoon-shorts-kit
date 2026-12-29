@@ -76,7 +76,7 @@ for (const [n, metallic, c] of [
   assert.equal(coatOf(n, metallic), c, n);
 
 // gold, silver and china shine; cloth of gold, silver paint and bare pottery do not
-for (const [n, s] of [["gold", "metal"], ["coin_silver", "metal"], ["gold_deep", "metal"], ["china", "china"], ["china_blue", "china"], ["ceramic_white", "china"], ["glaze", "china"], ["cloth_gold", undefined], ["rug_gold_cloth", undefined], ["paint_silver", undefined], ["pottery", undefined], ["brass", undefined], ["golden_wheat", undefined]] as const) assert.equal(shineOf(n), s, n);
+for (const [n, s] of [["gold", "metal"], ["coin_silver", "metal"], ["gold_deep", "metal"], ["china", "china"], ["china_blue", "china"], ["ceramic_white", "china"], ["glaze", "china"], ["cloth_gold", undefined], ["rug_gold_cloth", undefined], ["paint_silver", undefined], ["pottery", undefined], ["brass", undefined], ["golden_wheat", undefined], ["tile_teal", "china"], ["tile_navy", "china"], ["tile_roof", undefined], ["roof_tile", undefined], ["tile_dark", undefined]] as const) assert.equal(shineOf(n), s, n);
 for (const m of [mat.gold(), mat.silver()]) assert(m.uniforms.uPolish.value === 1 && m.uniforms.uMetal.value === 1, "gold and silver are polished metal");
 assert.equal(mat.iron().uniforms.uPolish.value, 0, "iron stays dull");
 

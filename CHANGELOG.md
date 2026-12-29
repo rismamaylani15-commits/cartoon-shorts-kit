@@ -2,6 +2,7 @@
 
 ## Unreleased
 - **Gold, silver and china shine by themselves**: a Sculta material named `gold`, `silver`, `coin_silver`, `china`, `ceramic_white` or `glaze` (`shineOf`, `kit/toon/models.ts`) is polished. It mirrors the place sharply, with a clean bright patch, an upright streak on its walls and, in metal, a dark side where it mirrors the ground (`polish`, `kit/toon/look.ts`). Silver was no metal before, china was rough and gold was lemon yellow by day. A film that is rendered again gets it too.
+- **The tiles of bathrooms are glazed ceramic**: a Sculta material `tile_<colour>` shines, and every tile is a little domed and a little askew (`setTiles`, `kit/toon/models.ts`), so the light breaks on the wall. Roof tiles stay dull. The shower cabin of `kaca_mandi` is tiled on its side and over its door too.
 - The room of a king is always Sculta, never threejs-worldgen (`references/toon_look.md`).
 - **A modern big city is drawn by instancing** (`metropolis` in `kit/toon/metropolis.ts`, now the default for one): 14 buildings of threejs-worldgen (`npm run city metropolis`), each kept once and drawn thousands of times, with streets, parks, trees and moving traffic. Example: `examples/big_city/`. Villages and towns stay `city(name)`; finished shorts do not change.
 - `loadPaints` (`kit/toon/tex.ts`) reads the paints once, and towns wait for them (`loadCity`): a lane is no longer plain sand in one part of a render and painted earth in the next.
