@@ -17,7 +17,7 @@ import { hasPaint, loadPaints, paint, paintTex, tone } from "./tex";
 
 interface Street { width: number; sidewalk: number; pts: [number, number][] }
 /** trees: x, z, height */
-interface Plan { trees: [number, number, number][]; near: number; far: number; ground: number; streets: Street[]; doors: [number, number, number, number][]; fields?: { crop: string; pts: [number, number][] }[]; bushes?: [number, number, number][]; yards?: [number, number, number, number, number][] }
+interface Plan { /** "metropolis" only: single buildings, metres */ blocks?: { w: number; d: number; h: number; style: "tower" | "block" | "house"; material: string }[]; trees: [number, number, number][]; near: number; far: number; ground: number; streets: Street[]; doors: [number, number, number, number][]; fields?: { crop: string; pts: [number, number][] }[]; bushes?: [number, number, number][]; yards?: [number, number, number, number, number][] }
 const towns = new Map<string, { g: THREE.Group; plan: Plan }>();
 /** how each named part is painted; a name of public/mat = that paint */
 const LOOKS: Record<string, ToonOpts> = {
@@ -65,6 +65,9 @@ export const loadCity = async (url: (p: string) => string, name: string) => {
   });
   towns.set(name, { g, plan });
 };
+
+/** what a town file holds, painted (metropolis.ts makes its city from it) */
+export const townParts = (name: string) => { const t = towns.get(name); if (!t) throw new Error(`loadCity(url, "${name}") has not run`); return t; };
 
 /** where a town already covers the ground (roads, paving, steps, walls): no blade grows there */
 const built = (g: THREE.Object3D, [ax, az]: [number, number], r: number, top: number) => {

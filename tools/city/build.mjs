@@ -21,6 +21,8 @@ const TOWNS = {
   village: { size: "village", seed: 2, near: 90, far: 260 },
   town: { size: "town", seed: 1, near: 90, far: 330 },
   city: { size: "city", seed: 1, near: 80, far: 380 },
+  /** not a town: fourteen of the city's buildings, each on its own with its front on z = 0, in two versions (full and plain), for the instanced city of kit/toon/metropolis.ts */
+  metropolis: { size: "city", seed: 1, near: 0, far: 1e9, roofs: true, blocks: true },
   // an old European town (1650): narrow plastered houses wall to wall, steep tiled roofs, no shops, towers or parks. A backdrop: plain windows everywhere
   oldtown: { size: "town", seed: 3, near: 46, far: 135, roofs: true, options: {
     sizes: { town: { maxFloors: 3, mainStreet: 0, districts: { downtown: 0, farmland: 1, industrial: 0, park: 0 }, landmarks: { church: 2, townHall: 0, waterTower: 0 } } }, buildings: { houseFloors: 3, sideGap: 0, floorHeight: { house: 2.7 }, houseWidth: [7.5, 10], houseDepth: [9, 13], chimneys: 0.9 }, districts: { styles: { residential: { blockSize: 62, lotArea: 190, lotWidth: 8.5, setback: 0.4, coverage: 0.97, floors: [2, 3] } } },
@@ -129,9 +131,11 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
   if (T.cut) plan.buildings = plan.buildings.filter((b) => !T.cut.some(([x, z, r]) => { const c = at(...b.center); return Math.hypot(c[0] - x, c[1] - z) < r; }));
 
   const sets = new Map();
+  /** the building being made, when each goes to the file on its own */
+  let own = null;
   /** a flat piece: corners in order, seen from its front; c = colour, uv in metres */
   const face = (mat, far, P, c, uv) => {
-    const mx = P.reduce((s, p) => s + p[0], 0) / P.length, mz = P.reduce((s, p) => s + p[2], 0) / P.length, k = `${far ? "far_" : ""}${mat}|${Math.floor(mx / TILE)},${Math.floor(mz / TILE)}`;
+    const mx = P.reduce((s, p) => s + p[0], 0) / P.length, mz = P.reduce((s, p) => s + p[2], 0) / P.length, k = `${far ? "far_" : ""}${mat}|${own ?? `${Math.floor(mx / TILE)},${Math.floor(mz / TILE)}`}`;
     if (!sets.has(k)) sets.set(k, { p: [], c: [], uv: [] });
     const s = sets.get(k);
     for (let i = 1; i + 1 < P.length; i++) for (const j of [0, i, i + 1]) { s.p.push(...P[j]); s.c.push(...c.map((x) => Math.round(255 * Math.min(1, x)))); s.uv.push(...(uv?.[j] ?? [0, 0])); }
@@ -178,12 +182,19 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
 
   let shown = 0; const stairs = [];
   const doors = [];
-  for (const b of plan.buildings) {
+  // every style, material and height once, the tall ones first
+  const kit = [];
+  if (T.blocks) for (const [style, n] of [["tower", 6], ["block", 6], ["house", 2]]) {
+    const L = plan.buildings.filter((b) => b.style === style && b.use !== "church" && b.parts.length < 4 && (b.parts[0].rect ? 2 * Math.max(b.parts[0].rect.halfLength, b.parts[0].rect.halfWidth) : 0) < 48).map((b) => ({ b, h: Math.max(...b.parts.map((q) => q.tiers.at(-1).top)) })).sort((x, y) => y.h - x.h);
+    for (let i = 0; i < n; i++) { const want = Math.round((i / n) ** 2 * (L.length - 1)), left = L.slice(want).filter(({ b }) => !kit.includes(b)), used = kit.map((b) => b.material); kit.push((left.slice(0, 12).find(({ b }) => used.filter((m) => m === b.material).length < 4) ?? left[0]).b); }
+  }
+  for (const [b, solo] of T.blocks ? kit.flatMap((b, i) => [[b, `${i}n`], [b, `${i}f`]]) : plan.buildings.map((b) => [b])) {
+    if (solo) own = solo;
     const [bx, bz] = at(...b.center), d = Math.hypot(bx, bz);
     if (d > T.far) continue;
     if (T.band) { const P = b.parts.flatMap((q) => q.tiers[0].polygon.map((v) => at(...v))); if (P.some((v) => Math.abs(v[1]) > T.band || Math.hypot(...v) < T.free)) continue; }
     shown++;
-    const far = d > T.near, r = b.seed, [mat, tones0] = WALLS[b.material], tones = T.java ? ["#ffffff", "#ffe2bc", "#d8b89c", "#b9a294", "#a68f86", "#f4d6a8", "#9c8f92"] : T.old && mat === "wall" ? ["#f4e3bd", "#efe9dc", "#f2d596", "#e9bd8f", "#e3a184", "#d9d0ac", "#c6d2bb", "#f0dcc6", "#dfe2dc", "#d8a06c"] : tones0, wall = hex(pick(tones, rand(r, 1))), flat = b.parts[0].roof === "flat", roof = hex(pick(T.rural && b.roofMaterial === "thatch" && !flat ? ["#c9a660", "#b8a07a", "#d0b67e", "#a8957a"] : T.java ? ["#c8603c", "#a45a48", "#8a5348", "#b9765a", "#7d5650", "#c98a62", "#96604a"] : ROOFS[b.parts[0].roof === "sawtooth" ? "metal" : flat ? "concrete" : b.roofMaterial], rand(r, 2)));
+    const far = solo ? solo.endsWith("f") : d > T.near, r = b.seed, [mat, tones0] = WALLS[b.material], tones = T.java ? ["#ffffff", "#ffe2bc", "#d8b89c", "#b9a294", "#a68f86", "#f4d6a8", "#9c8f92"] : T.old && mat === "wall" ? ["#f4e3bd", "#efe9dc", "#f2d596", "#e9bd8f", "#e3a184", "#d9d0ac", "#c6d2bb", "#f0dcc6", "#dfe2dc", "#d8a06c"] : tones0, wall = hex(pick(tones, rand(r, 1))), flat = b.parts[0].roof === "flat", roof = hex(pick(T.rural && b.roofMaterial === "thatch" && !flat ? ["#c9a660", "#b8a07a", "#d0b67e", "#a8957a"] : T.java ? ["#c8603c", "#a45a48", "#8a5348", "#b9765a", "#7d5650", "#c98a62", "#96604a"] : ROOFS[b.parts[0].roof === "sawtooth" ? "metal" : flat ? "concrete" : b.roofMaterial], rand(r, 2)));
     const m = C.buildingGeometry(b, [0, 0], { wall: WHITE, roof: WHITE, overhang: o.architectures[plan.architecture].overhang, parapet: b.style === "house" ? 0 : 0.9 });
     const E = b.entrance, [ex, ez] = at(E.x, E.z), [nx, nz] = turn(E.nx, E.nz), door = b.style === "tower" || b.shops ? 1.9 : 1.05, trim = hex(b.material === "glass" ? "#44586c" : pick(["#fbf4e4", "#fbf4e4", "#5a4032", "#e8dcc4"], rand(r, 3))), glass = hex(pick(["#41607a", "#4b6d84", "#38536e"], rand(r, 4)));
     // the houses of a painted model: thick cream frames of six panes, dark blue glass, a stone over and under every window, shutters, a box of flowers here and there, stones up the corners, a little roof over the door
@@ -290,6 +301,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
     }
   }
 
+  if (T.blocks) own = "rest";
   // roads, and their markings laid 3 cm over them
   const R = C.roadGeometry(G, plan.profiles, [0, 0], () => 0, { kerbHeight: o.roadLook.kerbHeight, offset: RISE, deckThickness: 1.2, pierSpacing: 24 }), road = R.attributes.road;
   const near = (P) => Math.hypot(P[0][0], P[0][2]) < T.far + 20 && P.every((q) => Math.abs(q[2]) < (T.band ?? Infinity));
@@ -436,8 +448,12 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
   });
 
   const g = new THREE.Group(), mats = new Map();
+  /** a building's own axes: +Z out of its front door, the middle of its front at the origin */
+  const frames = kit.map((b) => { const [nx, nz] = turn(b.entrance.nx, b.entrance.nz), to = ([x, z]) => [x * nz - z * nx, x * nx + z * nz], P = b.parts.flatMap((q) => q.tiers.flatMap((t) => t.polygon.map((v) => to(at(...v))))), X = P.map((q) => q[0]), Z = P.map((q) => q[1]), x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z); return { to: (x, z) => { const q = to([x, z]); return [q[0] - (x0 + x1) / 2, q[1] - z1]; }, w: x1 - x0, d: z1 - z0, h: Math.max(...b.parts.map((q) => q.tiers.at(-1).top)), style: b.style, material: b.material }; });
   let tris = 0;
   for (const [k, s] of sets) {
+    if (k.endsWith("|rest")) continue;
+    if (T.blocks) { const F = frames[parseInt(k.split("|")[1])]; for (let i = 0; i < s.p.length; i += 3) [s.p[i], s.p[i + 2]] = F.to(s.p[i], s.p[i + 2]); }
     const [mat, tile] = k.split("|"), q = new THREE.BufferGeometry(), plain = !/^(far_)?(brick|cabin_wall|asphalt|flagstone|dirt_road|concrete|thatch|tiles)$/.test(mat); tris += s.p.length / 9;
     q.setAttribute("position", new THREE.Float32BufferAttribute(s.p.map((x) => Math.round(x * 1000) / 1000), 3)); q.setAttribute("color", new THREE.BufferAttribute(new Uint8Array(s.c), 3, true));
     if (!plain) q.setAttribute("uv", new THREE.Float32BufferAttribute(s.uv, 2));
@@ -447,7 +463,8 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
   fs.mkdirSync(OUT, { recursive: true });
   const glb = Buffer.from(await new GLTFExporter().parseAsync(g, { binary: true })), file = path.join(OUT, "index.json"), index = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
   fs.writeFileSync(path.join(OUT, name + ".glb"), glb);
-  index[name] = { near: T.near, far: T.far, ground: -RISE, streets: lines, doors, trees, ...((T.crops || T.terrace) && { houses: shown }), ...(T.crops && { fields, bushes, yards }), ...(T.stilts && { green: T.green }), ...(sq && { square: sq.k.polygon.map((q) => at(...q).map((v) => +v.toFixed(2))) }) };
+  if (T.blocks) index[name] = { blocks: frames.map(({ to, ...f }) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, typeof v === "number" ? +v.toFixed(2) : v]))) };
+  else index[name] = { near: T.near, far: T.far, ground: -RISE, streets: lines, doors, trees, ...((T.crops || T.terrace) && { houses: shown }), ...(T.crops && { fields, bushes, yards }), ...(T.stilts && { green: T.green }), ...(sq && { square: sq.k.polygon.map((q) => at(...q).map((v) => +v.toFixed(2))) }) };
   fs.writeFileSync(file, JSON.stringify(index) + "\n");
   console.log(`${name}: ${shown} buildings, ${lines.length} streets (main ${lines[0].width} m wide), ${trees.length} trees, ${JSON.stringify(count)}, ${sets.size} meshes, ${Math.round(tris / 1000)}k triangles, ${(glb.length / 1e6).toFixed(1)} MB, materials ${[...mats.keys()].join(" ")}`);
 }

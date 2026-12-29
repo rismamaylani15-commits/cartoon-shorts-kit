@@ -84,6 +84,7 @@ Between stops, decide with the references and keep going.
 | `kit/toon/terrain.ts`, `kit/toon/animals.ts` | **defaults of the toon look**: ground and rock (FastNoiseLite shape, painted skin); painted animals (`npm run animals`), only when asked for |
 | `kit/toon/real_animals.ts` | **default animals of the toon look**: procedural-animals with real fur, wet nose and real eyes (`loadReal`, `realAnimal`; `npm run animals:real`, `npm run test:animals:real`) |
 | `kit/toon/city.ts`, `tools/city/` | villages, towns and cities from threejs-worldgen (Apache-2.0; `npm run city` writes `public/city/*.glb`, `npm run test:city`): `loadCity`, `city(name)`, `t.street()` |
+| `kit/toon/metropolis.ts` | **the default for a modern big city**: thousands of worldgen buildings by instancing, with traffic, trees and parks: `metropolis({ path, size })`, `m.live(t)` |
 | `kit/toon/grass.ts` | lawns, meadows and tufts of real blades in the wind: the grass of threejs-worldgen in the toon shader, with small flowers in groups as in the reference (`npm run test:grass`): `lawn`, `meadow`, `grass`, `blooms`, `flowers` |
 | `tools/vehicles/` | vehicles, ships and heavy machines from threejs-worldgen (Apache-2.0; `npm run vehicles` writes `public/vehicles/*.glb`, `npm run test:vehicles`); `loadVehicles`, `drive` in `kit/toon/models.ts` |
 | `kit/noise.ts` | FastNoiseLite helpers (`noise`, `tileable`, `wobble`, `roughen`, `paintPixels`): textures, terrain, living motion; deterministic (`npm run test:noise`) |
@@ -97,6 +98,7 @@ Between stops, decide with the references and keep going.
 | `examples/cannonballs/` | **toon look**: four places in one take of 18 s (deck by day, hold, beach battery and furnace, deck at dusk) to copy |
 | `examples/cell_and_field/` | **toon look**: a prison cell from day to night and a hilltop from day to sunset, one take of 10 s, to copy |
 | `examples/town/` | **toon look**: one take of 12 s through the default living world: a village with a cow, a horse and a tractor, in through a front door, a town street with traffic and a dog |
+| `examples/big_city/` | **toon look**: a flight of 8 s out of an avenue and up over a city of 3,700 buildings |
 | `examples/acting/` | **toon look**: one take of 16 s with the small acts of the references: money stuffed into a shirt, noodles, talking, a doughnut, coffee |
 | `examples/pirate_ship/` | PBR look: a complete 10 s shot to copy: set, lights, cast, acting, camera, checks |
 | `checkers/` | `camera_check.ts`, `contacts.ts` (no render needed); `flaw_scan.py`, `hit_scan.py`, `cam_dump.cjs`, `world_holes.py` (on renders); `holes.mjs` = `npm run holes`: draws a film small with every hole in magenta and counts them |

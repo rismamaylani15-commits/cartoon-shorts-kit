@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **A modern big city is drawn by instancing** (`metropolis` in `kit/toon/metropolis.ts`, now the default for one): 14 buildings of threejs-worldgen (`npm run city metropolis`), each kept once and drawn thousands of times, with streets, parks, trees and moving traffic. Example: `examples/big_city/`. Villages and towns stay `city(name)`; finished shorts do not change.
 - `loadPaints` (`kit/toon/tex.ts`) reads the paints once, and towns wait for them (`loadCity`): a lane is no longer plain sand in one part of a render and painted earth in the next.
 - New short: `shorts/surat_hilang/` (the letter of 11 March 1966 that nobody can find). New Sculta models `surat_*`: a wall of archive drawers, a drawer, a palace with a portico, a tall room, a carved chair, an officer's cap, a radio, a board, a counter, a small house with a gift ribbon, a key, a pen.
 - Drawn characters: the hair of a head that turns no longer jumps when the character stands far from the origin; a head seen from behind is hair down to the neck, no empty face; `awake: true` in a script keeps half shut lids and smirks out of the small faces (for people with a moustache). Finished shorts change only when they are rendered again.
