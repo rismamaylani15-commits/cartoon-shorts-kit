@@ -489,6 +489,36 @@
   ],
   "bump": 0.6
  },
+ "andesite": {
+  "size": [
+   4,
+   4
+  ],
+  "level": false,
+  "coat": true,
+  "ramp": [
+   "#4e4a4e",
+   "#aaa5a4",
+   "#ccc7c2",
+   "#efeae2"
+  ],
+  "bump": 0.42
+ },
+ "marble": {
+  "size": [
+   2.4,
+   2.4
+  ],
+  "level": false,
+  "coat": true,
+  "ramp": [
+   "#7f7c88",
+   "#d3cfce",
+   "#ece9e5",
+   "#ffffff"
+  ],
+  "bump": 0.05
+ },
  "burlap": {
   "size": [
    0.42,

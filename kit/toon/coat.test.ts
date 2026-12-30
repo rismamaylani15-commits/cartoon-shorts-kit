@@ -46,7 +46,7 @@ const ONLY: Record<string, string> = {
   concrete: "concrete cement block painted_floor",
   asphalt: "asphalt",
   dirt_road: "dirt_road",
-  stone: "castle stone flagstone cliff coal granite ballast",
+  stone: "andesite marble castle stone flagstone cliff coal granite ballast",
   wood: "wood deck hull_red hull_dark cabin_wall cabin_floor beam crate mast staves bark palm_bark old_wood",
   sculta: "metal cloth paint glass leaf water smoke flame blade", // whatever else is made in Sculta
   by_name_only: "burlap train_paint train_steel roof_tiles", // asked for in one film: sandbags, and the train and station of shorts/batu_rel
@@ -59,6 +59,8 @@ for (const [n, metallic, c] of [
   ["pole_iron", 0, "metal"],
   ["wood", 1, "metal"],
   ["rock_dark", 0, "stone"],
+  ["andesite_stone", 0, "andesite"],
+  ["marble_white", 0, "marble"],
   ["pavement", 0, "cement"],
   ["house_wall", 0, "wall"],
   ["pillow", 0, "cloth"],

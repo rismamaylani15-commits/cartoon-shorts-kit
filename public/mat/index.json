@@ -249,6 +249,22 @@
   "level": false,
   "coat": true
  },
+ "andesite": {
+  "size": [
+   4,
+   4
+  ],
+  "level": false,
+  "coat": true
+ },
+ "marble": {
+  "size": [
+   2.4,
+   2.4
+  ],
+  "level": false,
+  "coat": true
+ },
  "burlap": {
   "size": [
    0.42,

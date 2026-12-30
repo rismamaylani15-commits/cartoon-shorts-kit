@@ -501,7 +501,7 @@ void main(){
 
 /** The coats: tsl-textures paints in near-white (tools/materials) that take the colour of what they cover. They cover ground, sand, walls, concrete, roads,
  * stone and wood, and every thing made in Sculta: its metal, its cloth, and a thin "paint" on all the rest (models.ts coatOf). In the toy look every plain toon() thing wears the thin "paint" by itself and leaves have veins. Water, smoke, flames and blades of grass have their own shaders and take their paint with skin(). */
-export const COATS = ["wood", "earth", "stone", "cement", "wall", "burlap", "metal", "cloth", "paint", "glass", "leaf", "water", "smoke", "flame", "blade"] as const;
+export const COATS = ["wood", "earth", "stone", "andesite", "marble", "cement", "wall", "burlap", "metal", "cloth", "paint", "glass", "leaf", "water", "smoke", "flame", "blade"] as const;
 export type Coat = (typeof COATS)[number];
 type CoatU = { map: { value: THREE.Texture | null }; nor: { value: THREE.Texture | null }; rep: { value: THREE.Vector2 }; board: { value: THREE.Vector3 } };
 const coats = Object.fromEntries(
@@ -521,7 +521,7 @@ export interface ToonOpts {
   color?: string;
   map?: THREE.Texture;
   repeat?: [number, number];
-  /** wood, earth (soil, sand), stone, cement (concrete), wall (plaster) or burlap (sandbags), when it has no map: its tsl-textures coat, laid in metres without UVs, the grain along the
+  /** wood, earth (soil, sand), stone, andesite (the fitted blocks of a temple), marble, cement (concrete), wall (plaster) or burlap (sandbags), when it has no map: its tsl-textures coat, laid in metres without UVs, the grain along the
    * thing's own Y. With `repeat` it lies by the UVs. Left out = plain colour. Light (glow over 0.6) and see-through things have none but "glass", "water" and "flame" */ coat?: Coat;
   /** how plainly the coat shows (1 = as painted, 1.5 = default; the Sculta models wear theirs at 1.9) */ coatK?: number;
   /** how much of the coat is left 40 m away (1 = all): a wide open ground wants about 0.1, or one sees its tile come back again and again */ coatFar?: number;

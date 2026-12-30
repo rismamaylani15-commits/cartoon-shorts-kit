@@ -49,7 +49,9 @@ const KINDS: [string, Coat?][] = [
   ["glass|lampglass|pane|window|lens|mirror|crystal|ruby|sapphire|emerald|light|lamp|beacon|siren", "glass"],
   ["iron|steel|brass|gold|gilt|silver|copper|tin|metal|chain|blade|bead|bright|forge|hoop|lead|rust|nail|wire", "metal"], // before wood: a pole_iron is no wood
   ["wood|wooden|easel|pole|spar|stick|rail|hull|stripe|plank|board|cork|handle|bamboo|log|wicker|rattan|carved", "wood"],
-  ["stone|rock|boulder|cliff|granite|marble|slab", "stone"],
+  ["andesite", "andesite"], // the wall of a temple, block on block
+  ["marble", "marble"],
+  ["stone|rock|boulder|cliff|granite|slab", "stone"],
   ["earth|dirt|soil|clay|ash|mud|sand|gravel", "earth"],
   ["concrete|cement|pavement|sidewalk|kerb|roof|tile|slate|shingle|crock|column|pillar", "cement"],
   ["burlap|sandbag|jute|sack", "burlap"],
@@ -201,7 +203,7 @@ const loadAll = async (url: (p: string) => string, dir: string, how: string, onl
             timber = STYLE.toy && dir === "vehicles" && WOODEN.test(n) && src.metalness < 0.5 && Math.max(src.color.r, src.color.g, src.color.b) > 0.08 && !(src.color.r > 0.75 && src.color.b < 0.3), // built of wood: planks one can see (not its gilding and its iron)
             car = dir === "vehicles" && !timber, // vehicles wear a thin coat over their own colours: paint, metal, cloth
             own = !car && hasPaint(src.name) && !STOCK[src.name],
-            coat = own || STOCK[src.name] ? undefined : timber ? "wood" : STYLE.toy && /^(column|pillar)/.test(n) ? "cement" /* cut and smoothed, not laid of field stones */ : coatOf(src.name, src.metalness),
+            coat = own || STOCK[src.name] ? undefined : timber ? "wood" : /^(dwarapala|duel_batu)$/.test(n) ? "stone" /* one block, not a wall of them */ : STYLE.toy && /^(column|pillar)/.test(n) ? "marble" /* cut and smoothed, not laid of field stones */ : coatOf(src.name, src.metalness),
             t = own ? paint(src.name) : coat === "wood" ? paint(coat) : null; // wood lies along each piece; the other coats need no UVs
           me.geometry = geo;
           if (t) layPaint(geo, t, seed++, timber);
@@ -221,6 +223,7 @@ const loadAll = async (url: (p: string) => string, dir: string, how: string, onl
               STOCK[src.name]?.() ??
               (shine === "metal" ? metalOf(color, SHINE) : undefined) ??
               (shine === "china" ? toon({ color, coat: "paint", coatK: 0.4, relief: 0.08, spec: 1, polish: /tile/.test(src.name) ? 0.7 : 0.85 /* a whole wall of it would shine white */ }) : undefined) ??
+              (coat === "marble" ? toon({ color, coat, coatK: 1.15, relief: 0.15, spec: 0.8, polish: 0.45 }) : undefined) ??
               toon({
                 map: own ? t!.map : undefined,
                 coat,

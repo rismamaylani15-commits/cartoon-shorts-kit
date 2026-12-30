@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Temples and royal rooms have stones of their own**: two new coats, `andesite` (fitted blocks with pores, rain streaks and lichen: every Sculta material named `andesite`) and `marble` (veined and polished: every material named `marble`, and the models `column*` and `pillar*`). Before, both wore the coat of a field stone and looked cracked. The guardian statues stay one block of `stone`.
 - **Stone and cliff repainted** (`hewn`, `strata` in `tools/materials/tsl.page.js`): `stone` is broken rock with flat faces and chips, `cliff` lies in beds broken into blocks. Before, both looked like dried mud. Finished videos keep the old ones; a short rendered again gets the new.
 - **Into a room, out of it and into the night the camera whips** as in the older shorts, smear included, instead of flying: `whip: 1 | -1` on a station (`kit/camera/moves.ts`). The whip between two sets is the older one again too. `shorts/batu_petir/` has six.
 - **The camera of the reference is the default everywhere**: every guide now starts a new short from `shorts/batu_petir/`, and `tools/camera_ref/flow.py` says PASS or FAIL for a finished video. `deep` on a station = how far away the scenery of that flight is.
