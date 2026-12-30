@@ -1,0 +1,4 @@
+# A plank on a post to count the days on, 0.95 m wide, 1.5 m high, front to -Y (the marks go at y -0.05, x -0.36 to 0.36, z 1.18)
+post = box(0.11, 0.1, 1.45, z0=0, at=(0, 0.06, 0)) | mat("wood_dark", color=(0.36, 0.23, 0.15))
+plank = box(0.95, 0.06, 0.5, at=(0, -0.01, 1.18)) | bevel(all, 0.018, 1) | mat("plank_dark", color=(0.42, 0.29, 0.22))
+snow = box(0.94, 0.1, 0.07, at=(0, 0, 1.46)) | bevel(all, 0.03, 2) | mat("ice_snow", color=(0.97, 0.98, 1))

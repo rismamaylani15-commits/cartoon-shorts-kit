@@ -53,18 +53,18 @@ const HEAD = `varying vec4 vW; varying vec2 vUv; varying vec3 vWp, vN; uniform f
     return mix(c, uFoam * mix(vec3(0.76, 0.90, 0.94), vec3(1.0), shade) * mix(vec3(1.0), uLit, 0.9), w * k); }`;
 /** no water inside the barrel: x, z, radius of the round piece that is left out (radius < 0 = none) */
 export const DRY = { value: new THREE.Vector3(0, 0, -1) };
-const mat = (body: string, o: { back?: boolean } = {}) => {
+export const mat = (body: string, o: { back?: boolean } = {}) => {
   const m = new THREE.ShaderMaterial({ side: o.back === false ? THREE.FrontSide : THREE.DoubleSide, uniforms: { uT: { value: 0 }, uDry: DRY, uFoam: { value: rgb("#fbfefd") }, uGreen: { value: rgb("#46b8a0") }, uDeep: { value: rgb("#1c7f86") } }, vertexShader: VERT, fragmentShader: `uniform vec3 uDry; ${HEAD}\nvoid main(){ if (distance(vWp.xz, uDry.xy) < uDry.z) discard; ${body} }` });
   Object.assign(m.uniforms, U); return m;
 };
-const grid = (rows: V3[][], w: (i: number, j: number) => [number, number, number, number], uv: (i: number, j: number) => [number, number]) => {
+export const grid = (rows: V3[][], w: (i: number, j: number) => [number, number, number, number], uv: (i: number, j: number) => [number, number]) => {
   const p: number[] = [], a: number[] = [], u: number[] = [], ix: number[] = [], n = rows[0].length;
   rows.forEach((r, i) => r.forEach((q, j) => { p.push(...q); a.push(...w(i, j)); u.push(...uv(i, j)); }));
   for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < n - 1; j++) { const k = i * n + j; ix.push(k, k + n, k + 1, k + 1, k + n, k + n + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("aW", new THREE.Float32BufferAttribute(a, 4)); g.setAttribute("uv", new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); g.computeVertexNormals(); return g;
 };
-const body = (g: THREE.BufferGeometry, m: THREE.ShaderMaterial) => { const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.userData.noInk = me.userData.noAO = true; me.renderOrder = -3; return Object.assign(me, { at: (t: number) => { m.uniforms.uT.value = t; } }); };
-const line = (a: number, b: number, d: number) => Array.from({ length: Math.round((b - a) / d) + 1 }, (_, i) => a + i * d);
+export const body = (g: THREE.BufferGeometry, m: THREE.ShaderMaterial) => { const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.userData.noInk = me.userData.noAO = true; me.renderOrder = -3; return Object.assign(me, { at: (t: number) => { m.uniforms.uT.value = t; } }); };
+export const line = (a: number, b: number, d: number) => Array.from({ length: Math.round((b - a) / d) + 1 }, (_, i) => a + i * d);
 
 /** the river from the horizon to the brink and down the falls: one skin. aW = [flow (s), foam, waves (m), how far down 0..1] */
 export const riverAndFalls = () => {

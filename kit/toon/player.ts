@@ -40,6 +40,7 @@ export interface Shot<S extends string = string> {
   /** and covers the way between its stations when the measured camera moved: its speed at frame f of the shot */ pace?: (f: number) => number;
   /** who speaks when (seconds of the shot; who = place in `actors`): the camera pushes in on that face before the first word and stays to the last. Left out: read from the `words` of the actors; [] = nobody */ talks?: { who: number; a: number; b: number }[];
   /** the camera of the second reference (glide.ts): a very wide lens, a pace that never lets go, and streaks */ glide?: boolean;
+  /** with glide: when the people (and things on CAST_LAYER) travel along with the camera, so that only the world behind them is streaked */ along?: (s: number) => boolean;
   /** false = the camera rests between its moves (toy look only: otherwise it goes on slowly) */ sway?: boolean;
   /** the camera rides along with something that moves: how far (m) that has gone at this second is added to every station */
   carry?: (t: number) => V3;
@@ -312,7 +313,7 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
     renderToon(gl, w.scene, cam);
     if (w.lamps && !U.uHoles.value) bloom(gl, w.scene, cam);
     if (s.glide && !view && !U.uHoles.value) { const i = shots.indexOf(s), P = placeOf(s.cam, t); if (Math.min(t - P.from + 0.5 / FPS, P.to - t - 0.5 / FPS) * FPS > SMEAR - 0.01) { /* where the smear of the whip ends (`near` in draw) */ const h = t - 1 / 60 < Math.max(P.from, 0) ? -1 : 1, near = camOf(shots, i, t - h / 60), now = camOf(shots, i, t); // just after a change: the way it goes on
-      streak(gl, w.scene, cam, w.actors.group, h > 0 ? near : { ...now, pos: now.pos.map((v, k) => 2 * v - near.pos[k]) as V3, target: now.target.map((v, k) => 2 * v - near.target[k]) as V3 }); } }
+      streak(gl, w.scene, cam, w.actors.group, h > 0 ? near : { ...now, pos: now.pos.map((v, k) => 2 * v - near.pos[k]) as V3, target: now.target.map((v, k) => 2 * v - near.target[k]) as V3 }, s.along?.(t)); } }
     if (STYLE.toy && !U.uHoles.value) finish(gl);
   };
   const draw = (gl: THREE.WebGLRenderer, f: number) => {

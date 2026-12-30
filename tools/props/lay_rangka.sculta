@@ -1,0 +1,7 @@
+# The frame that carries the first cable, 3.2 m high: two leaning legs each side, a beam along X at 3.0 m, a wheel under its middle (the cable passes along Y at z 2.9)
+legs = tube([(-0.9500, -0.7500, 0.0000), (-0.6200, 0.0000, 3.1000)], r=0.075) | add(tube([(-0.9500, 0.7500, 0.0000), (-0.6200, 0.0000, 3.1000)], r=0.075) | add(tube([(0.9500, -0.7500, 0.0000), (0.6200, 0.0000, 3.1000)], r=0.075) | add(tube([(0.9500, 0.7500, 0.0000), (0.6200, 0.0000, 3.1000)], r=0.075)))) | mat("wood_beam", color=(0.62, 0.42, 0.25))
+beam = box(1.75, 0.2, 0.2, at=(0, 0, 3.12)) | bevel(all, 0.02, 1) | mat("wood_beam", color=(0.62, 0.42, 0.25))
+ties = box(0.08, 1.05, 0.12, at=[(-0.86, 0, 0.75), (0.86, 0, 0.75)]) | mat("wood_dark", color=(0.36, 0.23, 0.15))
+ropes = torus(0.12, 0.03, segs=24, rings=8) | rot(0, 90, 0) | move(-0.62, 0, 3.12) | add(torus(0.12, 0.03, segs=24, rings=8) | rot(0, 90, 0) | move(0.62, 0, 3.12)) | mat("rope", color=(0.86, 0.68, 0.42))
+wheel = cyl(0.13, 0.07, segs=30, axis=x, at=(0, 0, 2.9)) | add(box(0.1, 0.05, 0.3, at=(0, 0, 3.0))) | mat("iron", color=(0.34, 0.36, 0.43), metallic=1)
+snow = box(1.7, 0.18, 0.06, at=(0, 0, 3.24)) | bevel(all, 0.025, 2) | mat("ice_snow", color=(0.97, 0.98, 1))

@@ -24,16 +24,16 @@ export const CAST_LAYER = 9;
 const half = (): THREE.WebGLRenderTarget => new THREE.WebGLRenderTarget(2, 2, { depthTexture: new THREE.DepthTexture(2, 2, THREE.UnsignedIntType), minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
 let shot: THREE.FramebufferTexture | undefined, cast: THREE.WebGLRenderTarget | undefined;
 const size = new THREE.Vector2(), was = new THREE.Color(), empty = new THREE.Color(0), old = new THREE.PerspectiveCamera(), solid = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, colorWrite: false }),
-  smear = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VERT, uniforms: { t: { value: null }, uD: { value: null }, uC: { value: null }, uCD: { value: null }, uInv: { value: new THREE.Matrix4() }, uOld: { value: new THREE.Matrix4() } },
-    fragmentShader: /* glsl */ `varying vec2 vUv; uniform sampler2D t, uD, uC, uCD; uniform mat4 uInv, uOld;
+  smear = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VERT, uniforms: { t: { value: null }, uD: { value: null }, uC: { value: null }, uCD: { value: null }, uInv: { value: new THREE.Matrix4() }, uOld: { value: new THREE.Matrix4() }, uRide: { value: 0 } },
+    fragmentShader: /* glsl */ `varying vec2 vUv; uniform sampler2D t, uD, uC, uCD; uniform mat4 uInv, uOld; uniform float uRide;
 float who(vec2 p){ return texture2D(uC, p).a * step(texture2D(uCD, p).x, texture2D(uD, p).x + 1e-5); }
 void main(){ float me = who(vUv), z = me > 0.5 ? texture2D(uCD, vUv).x : texture2D(uD, vUv).x; vec4 w = uInv * vec4(vec3(vUv, z) * 2.0 - 1.0, 1.0), q = uOld * vec4(w.xyz / w.w, 1.0);
-  vec2 v = q.w > 0.05 ? vUv - (q.xy / q.w * 0.5 + 0.5) : vec2(0.0); float l = length(v); v *= min(1.0, 0.11 / max(l, 1e-5)); vec3 c = vec3(0.0); float n = 0.0;
+  vec2 v = q.w > 0.05 ? vUv - (q.xy / q.w * 0.5 + 0.5) : vec2(0.0); v *= 1.0 - uRide * step(0.5, me); float l = length(v); v *= min(1.0, 0.11 / max(l, 1e-5)); vec3 c = vec3(0.0); float n = 0.0;
   if (l < 0.0012) { gl_FragColor = vec4(texture2D(t, vUv).rgb, 1.0); return; }
   for (int i = -8; i <= 8; i++) { vec2 p = vUv + v * float(i) / 16.0; float k = i == 0 ? 1.0 : max(0.0, 1.0 - 1.6 * abs(who(p) - me)); c += k * texture2D(t, p).rgb; n += k; }   // a face does not bleed into what runs past behind it
   gl_FragColor = vec4(c / n, 1.0); }` });
 /** what the camera ran past since `before` (its place 1/60 s ago: a shutter half open at 30 pictures a second) is drawn out along its way */
-export const streak = (gl: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.PerspectiveCamera, people: THREE.Object3D, before: Cam) => {
+export const streak = (gl: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.PerspectiveCamera, people: THREE.Object3D, before: Cam, /** the people, and what is on CAST_LAYER, travel with the camera: they stay sharp */ ride = false) => {
   const D = D_.target; if (!D?.depthTexture) return;
   gl.getDrawingBufferSize(size); if (!shot || shot.image.width !== size.x || shot.image.height !== size.y) { shot?.dispose(); shot = new THREE.FramebufferTexture(size.x, size.y); shot.minFilter = shot.magFilter = THREE.LinearFilter; }
   gl.copyFramebufferToTexture(shot); if (!cast) { cast = half(); cast.texture.minFilter = cast.texture.magFilter = THREE.LinearFilter; } if (cast.width !== D.width || cast.height !== D.height) cast.setSize(D.width, D.height);
@@ -44,6 +44,6 @@ export const streak = (gl: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.P
   gl.clearDepth(); scene.overrideMaterial = solid; gl.render(scene, cam); scene.overrideMaterial = null;
   cam.layers.mask = mask; scene.background = bg; gl.shadowMap.autoUpdate = sh; gl.setClearColor(was, a); gl.setRenderTarget(null);
   old.copy(cam, false); old.fov = before.fov; old.position.set(...before.pos); old.up.set(0, 1, 0); old.lookAt(...before.target); old.rotateZ((-(before.roll ?? 0) * Math.PI) / 180); old.updateProjectionMatrix(); old.updateMatrixWorld();
-  const u = smear.uniforms; u.t.value = shot; u.uD.value = D.depthTexture; u.uC.value = cast.texture; u.uCD.value = cast.depthTexture; u.uInv.value.copy(cam.matrixWorld).multiply(cam.projectionMatrixInverse); u.uOld.value.copy(old.projectionMatrix).multiply(old.matrixWorldInverse);
+  const u = smear.uniforms; u.uRide.value = +ride; u.t.value = shot; u.uD.value = D.depthTexture; u.uC.value = cast.texture; u.uCD.value = cast.depthTexture; u.uInv.value.copy(cam.matrixWorld).multiply(cam.projectionMatrixInverse); u.uOld.value.copy(old.projectionMatrix).multiply(old.matrixWorldInverse);
   quad.material = smear; gl.render(one, flat); gl.autoClear = auto;
 };

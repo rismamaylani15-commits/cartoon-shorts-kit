@@ -1,0 +1,6 @@
+# A pair of trousers held up by its waistband, 0.6 m wide, 0.92 m high, the middle of the band on the origin, front to -Y; the band is a tunnel, open at both ends
+legs = extrude2d([(-0.2900, -0.0300), (0.2900, -0.0300), (0.3600, -0.8800), (0.0700, -0.8800), (0.0000, -0.3400), (-0.0700, -0.8800), (-0.3600, -0.8800)], -0.05, 0.05) | bevel(all, 0.03, 2) | rot(90, 0, 0) | mat("trouser_cloth", color=(0.28, 0.4, 0.62))
+band = box(0.6, 0.085, 0.1) | bevel(all, 0.02, 2) | cut(box(0.7, 0.05, 0.06)) | cut(box(0.44, 0.1, 0.052, at=(0, -0.05, 0))) | mat("trouser_band_cloth", color=(0.36, 0.5, 0.74))
+hem = box(0.29, 0.11, 0.05, at=[(-0.215, 0, -0.85), (0.215, 0, -0.85)]) | bevel(all, 0.015, 1) | mat("trouser_band_cloth", color=(0.36, 0.5, 0.74))
+knees = box(0.15, 0.012, 0.16, at=(-0.17, -0.055, -0.55)) | rot(0, 6, 0) | mat("patch_cloth", color=(0.98, 0.78, 0.24))
+buttons = sphere(0.018, segs=14, rings=8, at=[(0, -0.055, -0.1), (0, -0.055, -0.17)]) | mat("brass", color=(0.86, 0.64, 0.26))

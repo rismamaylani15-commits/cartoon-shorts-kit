@@ -1,0 +1,3 @@
+# A knot, 0.16 m along Y for a line of radius 0.03: three turns and two loose ends, its middle on the origin
+turns = torus(0.045, 0.022, segs=24, rings=10, at=[(0, 0, 0)]) | rot(90, 0, 0) | move(0, -0.045, 0) | add(torus(0.052, 0.024, segs=24, rings=10) | rot(84, 0, 8) | move(0, 0, 0)) | add(torus(0.045, 0.022, segs=24, rings=10) | rot(96, 0, -8) | move(0, 0.045, 0)) | mat("rope", color=(0.86, 0.68, 0.42))
+ends = tube([(0, 0.05, 0.05), (0.03, 0.09, 0.1), (0.07, 0.1, 0.11)], r=0.014) | add(tube([(0, -0.05, 0.05), (-0.04, -0.09, 0.09), (-0.08, -0.09, 0.08)], r=0.014)) | mat("rope", color=(0.86, 0.68, 0.42))

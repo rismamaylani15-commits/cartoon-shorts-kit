@@ -1,0 +1,5 @@
+# A reel of kite string, 0.34 m along X, its middle on the origin: a spool full of twine, two handles
+spool = cyl(0.075, 0.018, segs=32, axis=x, at=[(-0.09, 0, 0), (0.09, 0, 0)]) | mat("wood_beam", color=(0.62, 0.42, 0.25))
+twine = cyl(0.058, 0.16, segs=32, axis=x) | mat("twine_rope", color=(0.98, 0.93, 0.78))
+rings = union([torus(0.0585, 0.0042, segs=30, rings=8) | rot(0, 90, 0) | move(-0.07 + 0.0156 * i, 0, 0) for i in range(10)]) | mat("twine_rope", color=(0.98, 0.93, 0.78))
+handles = cyl(0.017, 0.36, segs=16, axis=x) | mat("wood_dark", color=(0.36, 0.23, 0.15))

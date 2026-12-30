@@ -1,0 +1,2 @@
+# One mark of chalk, 0.028 x 0.3 m, its middle on the origin
+mark = box(0.03, 0.01, 0.3) | bevel(all, 0.004, 1) | mat("chalk_paper", color=(0.98, 0.97, 0.92))
