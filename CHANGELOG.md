@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **A second camera, `glide: true` on a shot** (`kit/toon/glide.ts`), as in the user's reference "Why his wall failed so hard", measured with the new `tools/camera_ref/glide.py` (mean 13.9 px a frame, median 8.8, 97 % under 53, about 35 moves a minute): a lens of 82 degrees close to the people (85 on whoever speaks), a pace that never lets go with soft swells instead of flights, streaks on what runs past while the person followed stays sharp, and a curtain of leaves over every change of place or hour (`whip` on the station, or two shots). Without the flag nothing changes. `shorts/batu_petir/` has it.
 - **Temples and royal rooms have stones of their own**: two new coats, `andesite` (fitted blocks with pores, rain streaks and lichen: every Sculta material named `andesite`) and `marble` (veined and polished: every material named `marble`, and the models `column*` and `pillar*`). Before, both wore the coat of a field stone and looked cracked. The guardian statues stay one block of `stone`.
 - **Stone and cliff repainted** (`hewn`, `strata` in `tools/materials/tsl.page.js`): `stone` is broken rock with flat faces and chips, `cliff` lies in beds broken into blocks. Before, both looked like dried mud. Finished videos keep the old ones; a short rendered again gets the new.
 - **Into a room, out of it and into the night the camera whips** as in the older shorts, smear included, instead of flying: `whip: 1 | -1` on a station (`kit/camera/moves.ts`). The whip between two sets is the older one again too. `shorts/batu_petir/` has six.

@@ -150,8 +150,10 @@ export function dash(st: Station[], f: number, drift = 0.22): number {
 export const FLY = [0.06, 0.08, 0.09, 0.13, 0.18, 0.24, 0.32, 0.53, 0.65, 0.86, 1, 0.94, 0.78, 0.62, 0.42, 0.28, 0.21, 0.16, 0.11, 0.09, 0.08, 0.07, 0.06, 0.05, 0.04, 0.03, 0.02, 0.01, 0], FLY_PEAK = 10, FLY_TOP = 417; // in the middle of the picture; its corners go up to 15 % faster
 const LAND = 14, // the frame of FLY that falls on the station's own frame: the fastest frame comes 4 before the word, as in the reference
   CREEP = 6, // px a frame between two flights
+  /** the swell of the gliding camera (kit/toon/glide.ts), the mean of its moves of 50 to 100 px over the pace it always keeps */ GLIDE = [0.1, 0.12, 0.14, 0.2, 0.27, 0.3, 0.34, 0.5, 0.67, 0.86, 1, 0.93, 0.8, 0.62, 0.45, 0.41, 0.37, 0.33, 0.3, 0.26, 0.22, 0.16, 0.1, 0.09, 0.08, 0.07, 0.06, 0.03, 0],
+  GFULL = GLIDE.reduce((a, b) => a + b), ON = 0.45, // the share of the way that is covered between the swells
   FULL = FLY.reduce((a, b) => a + b),
-  fly = (x: number) => { const k = Math.floor(x); return k < 0 || k >= FLY.length - 1 ? 0 : FLY[k] + (FLY[k + 1] - FLY[k]) * (x - k); };
+  fly = (x: number, C = FLY) => { const k = Math.floor(x); return k < 0 || k >= C.length - 1 ? 0 : C[k] + (C[k + 1] - C[k]) * (x - k); };
 /** px between two pictures of a flight. While the camera travels, what fills the picture lies farther than the face it left: at least `far` m away */
 export const seenPx = (a: Omit<Cam, "roll">, b: Omit<Cam, "roll">, travels = false, far = 7): number => {
   if (!travels && Math.hypot(...a.pos.map((v, i) => v - b.pos[i])) < 0.2) return motionPx(a, b);
@@ -159,18 +161,18 @@ export const seenPx = (a: Omit<Cam, "roll">, b: Omit<Cam, "roll">, travels = fal
   return Math.min(motionPx(a, b), motionPx(deep(a), deep(b)));
 };
 type Leg = { from: number; wide: number; way: number[] };
-const LEGS = new WeakMap<Station[], { st: Station[]; legs: Leg[] }>();
-const legsOf = (path: Station[]) => {
-  let L = LEGS.get(path);
+const LEGS = [0, 1].map(() => new WeakMap<Station[], { st: Station[]; legs: Leg[] }>());
+const legsOf = (path: Station[], glide: boolean) => {
+  const M = LEGS[+glide]; let L = M.get(path);
   if (!L) {
     const st = path.filter((s, i) => !s.via || i === path.length - 1);
-    LEGS.set(path, (L = { st, legs: st.map((s, j) => {
+    M.set(path, (L = { st, legs: st.map((s, j) => {
       if (!j) return { from: st[0].f - 1e6, wide: 1, way: [0] };
       // the way is measured on the picture, so a turn on the spot does not whip
       const p = st[j - 1], far = Math.hypot(...s.pos.map((v, i) => v - p.pos[i])) > 6, N = far ? 72 : 24, at = (k: number) => pathAt(path, p.f + ((s.f - p.f) * k) / N), way = [0];
       // from one place of a world to another
       for (let k = 1; k <= N; k++) way.push(way[k - 1] + (far ? seenPx(at(k - 1), at(k), true, s.deep) : motionPx(at(k - 1), at(k))));
-      const W = way[N], wide = Math.max(s.deep ? 0.75 : 1 /* the shortest flights of the reference: 11 frames */, Math.min(1.8, 1 + (W - 350) / 375, 1.8 - (W - 1400) / 600), W / (FLY_TOP * FULL)); // from 650 to 1400 px the reference walks (half as fast, twice as long); a shorter hop is quick, from 1900 on it flies
+      const W = way[N], wide = glide ? Math.min(1.7, Math.max(0.8, ((1 - ON) * W) / GFULL / Math.min(240, 18 + 0.055 * W))) : Math.max(s.deep ? 0.75 : 1 /* the shortest flights of the reference: 11 frames */, Math.min(1.8, 1 + (W - 350) / 375, 1.8 - (W - 1400) / 600), W / (FLY_TOP * FULL)); // from 650 to 1400 px the reference walks (half as fast, twice as long); a shorter hop is quick, from 1900 on it flies
       return { from: j === 1 ? p.f /* no dead start */ : Math.max(s.f - LAND * wide, (p.f + s.f) / 2 - 4), wide, way };
     }) }));
   }
@@ -178,13 +180,13 @@ const legsOf = (path: Station[]) => {
 };
 /** SWOOP: gives the frame to ask pathAt for, like dash(): the camera flies to each station with FLY and lands on its frame.
  *  pace = how fast a measured camera went at each frame: the way is then covered when that camera moved, still most of it by the station's own frame */
-export function swoop(path: Station[], f: number, pace?: (f: number) => number): number {
-  const { st, legs } = legsOf(path), n = st.length, end = st[n - 1].f + FLY.length - 1 - LAND; // the last flight runs out as long as the others
+export function swoop(path: Station[], f: number, pace?: (f: number) => number, /** the gliding camera: slower swells on a pace that never lets go */ glide = false): number {
+  const { st, legs } = legsOf(path, glide), n = st.length, end = st[n - 1].f + FLY.length - 1 - LAND; // the last flight runs out as long as the others
   let j = n - 1;
   while (j > 0 && f < legs[j].from) j--;
   if (j === 0) return st[0].f;
-  const { from: a, wide, way } = legs[j], N = way.length - 1, len = Math.max(j < n - 1 ? legs[j + 1].from : end, st[j].f) - a, v0 = way[N] / (FULL * wide), creep = Math.min(CREEP, (0.4 * way[N]) / len) / Math.max(v0, 1e-9),
-    shape = (x: number) => fly((a + x - st[j].f) / wide + LAND), speed = pace ? (x: number) => Math.sqrt(shape(x) + 0.02) * pace(a + x) : (x: number) => shape(x) + creep;
+  const { from: a, wide, way } = legs[j], N = way.length - 1, len = Math.max(j < n - 1 ? legs[j + 1].from : end, st[j].f) - a, v0 = way[N] / (FULL * wide), creep = glide ? ((ON / (1 - ON)) * GFULL * wide) / len : Math.min(CREEP, (0.4 * way[N]) / len) / Math.max(v0, 1e-9),
+    shape = (x: number) => fly((a + x - st[j].f) / wide + LAND, glide ? GLIDE : FLY), speed = pace ? (x: number) => Math.sqrt(shape(x) + 0.02) * pace(a + x) : (x: number) => shape(x) + creep;
   let all = 0, done = 0;
   for (let x = 0; x < len; x += 0.5) { const v = speed(x) * Math.min(0.5, len - x); all += v; done += v * Math.min(1, Math.max(0, (f - a - x) / Math.min(0.5, len - x))); }
   const w = (way[N] * done) / all;

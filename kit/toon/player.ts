@@ -3,6 +3,7 @@
 // Each set is built once and shared by its shots; what a shot adds itself is only visible in that shot.
 // ONE FLYING TAKE is the default: there is no cut between two shots. The camera whips to the side; when the picture is one smear the next place is there, and the whip runs out in it.
 // Nothing ever opens on another place: no hole, no ring, no window (the user). `gate`, the old flight through an opening, stays only for the shorts finished before. `cut: true` = a hard cut.
+import { CURTAIN, SPEAKS, curtain, streak, swayOf, wideOf } from "./glide";
 import { heavyInk } from "../drawn/head";
 import * as THREE from "three";
 import { finish } from "./toy";
@@ -38,6 +39,7 @@ export interface Shot<S extends string = string> {
   /** the camera rides a measured track: where it is off its path at second t of the shot (ridden) */ ride?: (t: number) => Ride;
   /** and covers the way between its stations when the measured camera moved: its speed at frame f of the shot */ pace?: (f: number) => number;
   /** who speaks when (seconds of the shot; who = place in `actors`): the camera pushes in on that face before the first word and stays to the last. Left out: read from the `words` of the actors; [] = nobody */ talks?: { who: number; a: number; b: number }[];
+  /** the camera of the second reference (glide.ts): a very wide lens, a pace that never lets go, streaks, and a curtain of leaves where a station has `whip` and between two shots */ glide?: boolean;
   /** false = the camera rests between its moves (toy look only: otherwise it goes on slowly) */ sway?: boolean;
   /** the camera rides along with something that moves: how far (m) that has gone at this second is added to every station */
   carry?: (t: number) => V3;
@@ -100,6 +102,8 @@ const WHIP = 0.5, SWING = 630, SMEAR = 5, // s before and after the change of pl
 const placeOf = (L: Station[], t: number) => { const W = L.map((q, k) => (q.whip ? k : -1)).filter((k) => k > 0), n = W.filter((k) => L[k].f / FPS <= t).length, a = W[n - 1], b = W[n];
   return { cam: L.slice(a ?? 0, b ?? L.length), from: a === undefined ? -9 : L[a].f / FPS, to: b === undefined ? 1e9 : L[b].f / FPS, on: [L[a]?.whip ?? 0, L[b]?.whip ?? 0] }; };
 /** the whip from one place to the next: the camera turned on the spot by so many px of its picture */
+const TURN = 170, // glide: px that the camera turns behind the leaves on each side of the change
+  swing = (s: Shot) => (s.glide ? TURN : SWING);
 export const whipped = (c: Cam, px: number): Cam => {
   const a = px / (960 / Math.tan((c.fov * Math.PI) / 360)), x = c.target[0] - c.pos[0], z = c.target[2] - c.pos[2];
   return { ...c, target: [c.pos[0] + x * Math.cos(a) + z * Math.sin(a), c.target[1], c.pos[2] + z * Math.cos(a) - x * Math.sin(a)] };
@@ -122,9 +126,9 @@ const FACE = 0.27, closeUp = (c: Cam, s: Shot, t: number): Cam => {
     const k = soft((t - a + 0.3) / 0.65) * (b > s.len - 0.9 ? 1 : 1 - soft((t - b - 0.15) / 0.6)); // so near the end the whip takes over
     if (!k) continue;
     const q = poseOf(s.actors[who], (a + b) / 2, c.pos), [r, l] = q.lean ?? [0, 0], up = [Math.sin(r), Math.cos(r) * Math.cos(l), Math.cos(r) * Math.sin(l)], h = q.hips.map((v, j) => v / 2 + 0.78 * up[j]), d = c.pos.map((v, j) => v - h[j]), far = Math.hypot(...d),
-      tan = Math.tan((c.fov * Math.PI) / 360), want = Math.min(far, (0.27 / (FACE * tan)) * (1 - 0.05 * soft((t - a) / Math.max(0.5, b - a)))), flat = [d[0], 0.25 * d[1], d[2]], n = Math.hypot(...flat) || 1, pos = h.map((v, j) => v + (flat[j] / n) * want) as V3, aim = [h[0], h[1] - 0.2 * tan * want, h[2]];
+      lens = s.glide ? SPEAKS : c.fov, tan = Math.tan((lens * Math.PI) / 360), want = Math.min(far, (0.27 / (FACE * tan)) * (1 - 0.05 * soft((t - a) / Math.max(0.5, b - a)))), flat = [d[0], 0.25 * d[1], d[2]], n = Math.hypot(...flat) || 1, pos = h.map((v, j) => v + (flat[j] / n) * want) as V3, aim = [h[0], h[1] - 0.2 * tan * want, h[2]];
     const e = c.target.map((v, j) => v - c.pos[j]), f = Math.hypot(...e), p = c.pos.map((v, j) => v + (pos[j] - v) * k) as V3, g = aim.map((v, j) => (v - pos[j]) / want), m = e.map((v, j) => v / f + (g[j] - v / f) * k), z = Math.hypot(...m), long = f + (want - f) * k;
-    c = { ...c, pos: p, target: p.map((v, j) => v + (m[j] / z) * long) as V3, roll: (c.roll ?? 0) * (1 - k) };
+    c = { ...c, fov: c.fov + (lens - c.fov) * k, pos: p, target: p.map((v, j) => v + (m[j] / z) * long) as V3, roll: (c.roll ?? 0) * (1 - k) };
   }
   return c;
 };
@@ -135,8 +139,10 @@ export const camOf = (shots: Shot[], i: number, t: number): Cam => {
     into = flight(shots[i - 1]),
     out = i < shots.length - 1 ? flight(s) : 0;
   const here = placeOf(s.cam, t);
-  let c = pathAt(here.cam, s.swoop === false ? dash(here.cam, t * FPS) : swoop(here.cam, t * FPS, s.pace));
+  let c = pathAt(here.cam, s.swoop === false ? dash(here.cam, t * FPS) : swoop(here.cam, t * FPS, s.pace, s.glide));
+  if (s.glide) c = wideOf(c);
   if (s.ride) c = ridden(c, s.ride(t));
+  else if (s.glide) { if (s.sway !== false) c = ridden(c, swayOf(t, 1.3 * (into ? 1 : soft(t / 1.2)) * (out ? 1 : soft((s.len - t) / 1.2)))); }
   else if (STYLE.toy && s.sway !== false) { // between two flights the camera goes on slowly, straight in or out, as measured on the reference; only the first and the last picture of the film are on the path
     const S = s.cam.filter((q) => !q.via).map((q) => q.f / FPS), j = S.filter((q) => q <= t).length, a = j ? S[j - 1] : 0, b = S[j] ?? 1e9, far = Math.hypot(...c.target.map((v, k) => v - c.pos[k])),
       go = (PUSH * (t - a) * (1 - soft((t - b + 0.6) / 0.6)) * ((i + j) % 3 ? 1 : -1) * (into ? 1 : soft(t / 0.8)) * (out ? 1 : soft((s.len - t) / 1.1)) * Math.min(3.5, far)) / far;
@@ -148,12 +154,12 @@ export const camOf = (shots: Shot[], i: number, t: number): Cam => {
   }
   c = closeUp(c, s, t);
   if (into && shots[i - 1].gate && t < SETTLE) c = flyOut(c, (t + into) / (into + SETTLE), s.enter);
-  else if (into && !shots[i - 1].gate && !shots[i - 1].match && t < WHIP) c = whipped(c, -side(shots, i - 1) * SWING * (t < 0 ? 1 - (3 * t) / WHIP : (1 - t / WHIP) ** 3));
-  if (t < here.from + WHIP) c = whipped(c, -here.on[0] * SWING * (1 - (t - here.from) / WHIP) ** 3);
-  if (t > here.to - WHIP) c = whipped(c, here.on[1] * SWING * (1 - (here.to - t) / WHIP) ** 3);
+  else if (into && !shots[i - 1].gate && !shots[i - 1].match && t < WHIP) c = whipped(c, -side(shots, i - 1) * swing(s) * (t < 0 ? 1 - (3 * t) / WHIP : (1 - t / WHIP) ** 3));
+  if (t < here.from + WHIP) c = whipped(c, -here.on[0] * swing(s) * (1 - (t - here.from) / WHIP) ** 3);
+  if (t > here.to - WHIP) c = whipped(c, here.on[1] * swing(s) * (1 - (here.to - t) / WHIP) ** 3);
   if (out && !s.match && t > s.len - out) {
     const u = (t - s.len + out) / out;
-    c = s.gate ? flyInto(c, s.gate, u) : whipped(c, side(shots, i) * SWING * u ** 3);
+    c = s.gate ? flyInto(c, s.gate, u) : whipped(c, side(shots, i) * swing(s) * u ** 3);
   }
   return c;
 };
@@ -302,6 +308,8 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
     );
     renderToon(gl, w.scene, cam);
     if (w.lamps && !U.uHoles.value) bloom(gl, w.scene, cam);
+    if (s.glide && !view && !U.uHoles.value) { const i = shots.indexOf(s), P = placeOf(s.cam, t), h = t - 1 / 60 < Math.max(P.from, 0) ? -1 : 1, near = camOf(shots, i, t - h / 60), now = camOf(shots, i, t); // just after a change: the way it goes on
+      streak(gl, w.scene, cam, w.actors.group, h > 0 ? near : { ...now, pos: now.pos.map((v, k) => 2 * v - near.pos[k]) as V3, target: now.target.map((v, k) => 2 * v - near.target[k]) as V3 }); }
     if (STYLE.toy && !U.uHoles.value) finish(gl);
   };
   const draw = (gl: THREE.WebGLRenderer, f: number) => {
@@ -328,7 +336,10 @@ gl.autoClear = false;
       veil.uniforms.uK.value = k;
       gl.render(overScene, cam);
     }
-    if (near < SMEAR && !U.uHoles.value) {
+    if (s.glide) {
+      const C = ([[t - here.from, here.on[0]], [t - here.to, here.on[1]], ...(whip(i) ? [[t - s.len, side(shots, i)]] : []), ...(whip(i - 1) ? [[t, side(shots, i - 1)]] : [])] as [number, number][]).find(([d]) => Math.abs(d) < CURTAIN);
+      if (C && !U.uHoles.value) curtain(gl, C[0], C[1], i + here.from);
+    } else if (near < SMEAR && !U.uHoles.value) {
       hold(gl);
       over.material = smear;
       smear.uniforms.uW.value = 0.52 * soft(1.15 - near / SMEAR);
