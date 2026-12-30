@@ -61,6 +61,7 @@ Purpose: every row came from a real failure; read it when setting up a project a
 | Rounds on the same piece | changes nobody asked for | what is approved is not touched; at most 2 rounds and only for a serious fault |
 | The end does not close the loop | the last shot was planned without looking at f0 | last row of the sheet = same subject, centre, size and speed as f0 |
 | A wheel or a small part jumps from frame to frame, only in the render | something is remembered between frames (`x0 ??= x`, a matrix of the frame before); each browser tab draws other frames | everything comes from the second alone; draw the same frames forwards and backwards and compare: they must be equal |
+| Every shadow on the ground vanishes at once, just before the camera flies off | one world: `focus` (and the look) jump to the next place before the camera has left | jump in the middle of the flight; check that the camera is moving at that second (`MULAI` in `shorts/layangan/checks.ts`) |
 | A caption lies over the face of a small, far figure | the head is at 0.70 of the height, where the captions are | lower the camera or its target until the head is above 0.66 |
 | Fixing what no longer failed | outdated review list | confirm the fault is still there before touching it |
 | Effort spent on reading | whole guides, logs or images | grep sections, `tail` logs, look at ~800 px sheets and full-res crops |

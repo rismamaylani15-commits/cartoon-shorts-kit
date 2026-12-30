@@ -30,7 +30,7 @@ const PI = Math.PI, clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a,
 export const START = [0, 2.45, 7.75, 13.25, 17.8, 20.2, 27.35, 33.3, 38.85, 49.85, 52.55, 58.1, 60.88], END = 68.2,
   T = { jurang: 2.54, jeram: 6.28, rancangan: 8.6, lempar: 11.35, tali: 12.04, lomba: 14.42, uang: 17.24, tawa: 17.9, mendarat: 23.58, tes: 25.0, es: 27.04, penuh: 28.22, perahu: 29.28, delapan: 30.32, tambal: 34.66, coba: 36.18, sampai: 37.78, benang: 39.2, s1: 46.1, s2: 47.45, s3: 49.0, celana: 50.3, peniti: 51.8, keranjang: 53.82, naik: 54.72, tengah: 57.0, napas: 58.26, tiba: 59.58, dibuka: 62.8, antre: 63.98, tukang: 64.79, layangan: 66.74 };
 /** ONE WORLD. The film is one shot of one world. Part i stands at O[i] (m) and is written in its own metres; its people and things are there from ADA[i][0] to ADA[i][1]: they come and go while the lens is somewhere else */
-const NOLL: V3 = [0, 0, 0], ZF = -105.3, O: V3[] = [NOLL, NOLL, [12, 0, 0], [26, 0, 0], [40, 0, 0], [-6, 0, ZF], [2, 0, ZF], [-16, 0, 0], [-6, 0, ZF], [74, 0, 0], [XK, 0, 0], [XK, 0, -106], [XK, 0, 0]],
+export const NOLL: V3 = [0, 0, 0], ZF = -105.3, O: V3[] = [NOLL, NOLL, [12, 0, 0], [26, 0, 0], [40, 0, 0], [-6, 0, ZF], [2, 0, ZF], [-16, 0, 0], [-6, 0, ZF], [74, 0, 0], [XK, 0, 0], [XK, 0, -106], [XK, 0, 0]],
   ADA: [number, number][] = [[-9, 6.2], [-9, 7.7], [5.6, 20.2], [5.6, 20.2], [5.6, 20.2], [20.2, 27.35], [27.35, 34.9], [27.35, 38.6], [34.6, 49.85], [49.85, 55.2], [49.85, 60.88], [49.85, 60.88], [60.88, 99]];
 export const ada = (i: number, s: number) => s >= ADA[i][0] && s < ADA[i][1];
 const at = (i: number) => (t: number, pos: V3, target: V3, fov: number, roll = 0) => ({ ...st(t, add(pos, O[i]), add(target, O[i]), fov), roll }), /** a point on the way, in metres of the world: the camera flies through it */ lewat = (t: number, pos: V3, target: V3, fov = 56) => ({ ...st(t, pos, target, fov), roll: 0, via: true }), /** a flight over open land: what fills the picture is d metres away */ lapang = <T extends object>(d: number, q: T) => ({ ...q, deep: d }), /** no flight to here: the camera whips to the side (into the night, into a room and out of it) */ kibas = <T extends object>(sisi: 1 | -1, q: T) => ({ ...q, whip: sisi }), keys = (_i: number, k: Key[]): Key[] => k, hop = (_i: number, ...L: [number, number?][]) => L.map(([t, h]) => ({ t, h: h ?? 0.14 }));
@@ -206,7 +206,7 @@ const jembatan = shot(12, PANAS, (s) => (s < 63.3 ? [0, 0, -20] : [0, 1, 5]), (s
 // ---------- the take ----------
 export const BAGIAN = [hook, jurang, insinyur, lomba, tawa, malam, terjebak, tambal, pohon, celana, keranjang, tiba, jembatan],
   /** the parts the camera whips to: midnight, the grey morning after, the trousers, the summer */ KIBAS = [5, 6, 9, 12],
-  /** from when the light and the shadows are those of a part */ MULAI = BAGIAN.map((b) => (b.i === 0 ? -9 : START[b.i] - (KIBAS.includes(b.i) ? 0 : 0.15))),
+  /** from when the light and the shadows are those of a part */ MULAI = BAGIAN.map((b) => (b.i === 0 ? -9 : ({ 3: 13.55, 7: 33.45, 10: 52.8 } as Record<number, number>)[b.i] /* in the middle of the flight: earlier, the shadows vanish before the camera has left */ ?? START[b.i] - (KIBAS.includes(b.i) ? 0 : 0.15))),
   kini = (s: number) => { let n = 0; while (n < BAGIAN.length - 1 && s >= MULAI[n + 1]) n++; return n; };
 /** seconds at which the camera whips into another scene */
 export const PINDAH = KIBAS.map((i) => START[i]);

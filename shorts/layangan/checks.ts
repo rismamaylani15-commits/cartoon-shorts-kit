@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { camOf, FPS, poseOf, takeStats, talksOf } from "../../kit/toon/player";
 import { FLY_TOP, seenPx } from "../../kit/camera/moves";
 import { cuesOf, JOLTS, shakesOf } from "./cues";
-import { ada, AKHIR, BAGIAN, END, FRAMES, KURANG, LANGIT, PINDAH, SHOTS, START, T } from "./film";
+import { ada, AKHIR, BAGIAN, END, FRAMES, KIBAS, KURANG, LANGIT, MULAI, O, PINDAH, SHOTS, START, T } from "./film";
 import { AIR, XK, seberang, tanah, tepi } from "./sets";
 import WORDS from "./words_id.json";
 let bad = 0;
@@ -40,6 +40,10 @@ const TALKS = talksOf(F); ok(TALKS.length === 1, `the camera zooms in on everybo
 for (const q of TALKS) { const t = (q.a + q.b) / 2, c = cam(t), p = onScreen(c, headOf(poseOf(F.actors[q.who], t, c.pos))); ok(p.tall > 0.24 && Math.abs(p.x) < 0.14 && p.y > 0.3 && p.y < 0.52, `${q.a.toFixed(1)} s: the face of the speaker fills ${(100 * p.tall).toFixed(0)} % of the height`); }
 { KURANG.length = 0; let n0 = 0; for (const b of BAGIAN) { const mine = F.actors.slice(n0, (n0 += b.actors.length)); for (let f = 0; f < END * FPS; f += 3) { const t = f / FPS; if (!ada(b.i, t) || !mine.length) continue; const c = cam(t).pos; mine.forEach((x) => poseOf(x, t, c)); } } const w = KURANG.reduce((a, b) => (b[1] > a[1] ? b : a), [0, 0]); ok(w[1] < 5, `a hand stays ${w[1].toFixed(1)} cm away from what it holds at most (${w[0].toFixed(1)} s)`); }
 { const q = shakesOf(cuesOf(T, START, END).CUES); ok(q.length === JOLTS.length, `the camera shakes only on the ${JOLTS.length} jolts of the story (${q.map((x) => x.t.toFixed(1)).join(" ")} s)`); }
+/** how far (m) a point lies outside the square that throws shadows, as fit() in look.ts lays it: across the sun, r to each side */
+const diLuar = (tengah: number[], p: number[], sun: number[], r: number) => { const d = new THREE.Vector3(...sun).normalize(), ex = new THREE.Vector3(0, 1, 0).cross(d).normalize(), ey = d.clone().cross(ex), q = new THREE.Vector3(...p).sub(new THREE.Vector3(...tengah)); return Math.max(Math.abs(q.dot(ex)), Math.abs(q.dot(ey))) - r; };
+// the light and the shadows change place while the camera flies (or whips), never before it has left: at 13.1 and 52.4 s every shadow on the ground vanished in a standing picture
+MULAI.forEach((t, i) => { const lompat = (q: number) => BAGIAN[q].focus(t).map((v, k) => v + O[q][k]); if (t > 0) console.log(`     part ${i}: the old place lies ${diLuar(lompat(i), lompat(i - 1), BAGIAN[i].look(t).sun, BAGIAN[i].r(t)).toFixed(1)} m outside the new shadows`); if (t <= 0 || diLuar(lompat(i), lompat(i - 1), BAGIAN[i].look(t).sun, BAGIAN[i].r(t)) < 0 || KIBAS.includes(i)) return; const a = cam(t - 1 / 60).pos, b = cam(t + 1 / 60).pos, v = 30 * Math.hypot(...a.map((x, k) => x - b[k])); ok(v > 4, `part ${i}: the shadows change place at ${t.toFixed(2)} s, the camera flies at ${v.toFixed(1)} m/s`); });
 { const q = takeStats(SHOTS); ok(q.leaps > 12 && q.leaps < 60, `${q.leaps.toFixed(0)} leaps a minute, mean ${q.mean.toFixed(1)} px`); }
 // rules
 ok(/city\("countryside"/.test(src.sets) && /spruce/.test(src.sets) && /lay_menara/.test(src.sets), "hamlet from worldgen, trees from ProcThreeTree, bridge, kite and basket from Sculta");
