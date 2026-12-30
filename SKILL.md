@@ -26,7 +26,7 @@ If something fails, show the failing line and the number; never invent a fix you
 procedural-animals (real fur and eyes: `realAnimal`), every village, town and city, grass, vehicles, ships and heavy machines from threejs-worldgen (with the paint and metal coat), natural shape and movement come from FastNoiseLite; the world is lit like a painted model without ink on it (`look: "toy"`, on by itself), the people keep their ink; the light is an HDRI of a real place, named by every look and loaded by `toonFilm`, everything that glows is a lamp and the shadows fall away from it (`references/toon_look.md`, "DEFAULTS").
 
 **The camera is ONE FLYING TAKE by default, in both looks**: no hard cut. In the toon look the whole short is built as **one world** and the camera
-really flies from place to place, exactly as in the user's reference (step 6); **into a room, out of a room and into (or out of) the night the camera does not fly: it whips to the side, as in the older shorts** (the user): the middle of the whip is one smear, and there the next place begins. **A scene change never opens a hole, a ring or a window on another place** (the user). Between its moves the camera is calm; it shakes only when something in the picture
+glides from place to place, exactly as in the user's reference (step 6: `glide: true` on every shot, the default); **into a room, out of a room and into (or out of) the night the camera does not fly: it whips to the side, as in the older shorts** (the user): the middle of the whip is one smear, and there the next place begins. **A scene change never opens a hole, a ring or a window on another place** (the user). Between its moves the camera is calm; it shakes only when something in the picture
 is shaken, and it pushes in on the face of the one who speaks (step 6).
 
 **In both: no world may be cut off.** The set closes on every side the camera can see (`references/toon_look.md`, section 3), and in the toon look
@@ -169,20 +169,19 @@ Between stops, decide with the references and keep going.
 
 ### Step 6. Camera → `references/camera_and_cuts.md`
 - **ONE FLYING TAKE is the default.** The whole short is one take: the camera travels from face to face inside a place and goes on to the next place without a hard cut.
-  - Toon look, a new short: **one world** (`references/camera_and_cuts.md`, copy `shorts/batu_petir/`): the camera really flies from spot to spot.
+  - Toon look, a new short: **one world** (`references/camera_and_cuts.md`, copy `shorts/batu_petir/`), and `glide: true` on every shot: the camera glides from spot to spot.
   - Toon look, **into a room, out of a room and into (or out of) the night the camera does not fly: it whips to the side, as in the older shorts** (the user): `whip: 1 | -1` on the station it lands on (`kibas()` in `shorts/batu_petir/film.ts`), the light and the people change on that frame. Between two sets that cannot be one world there is nothing to write: `toonFilm` whips by itself. 0.5 s before the change, 0.5 s after it, 5 frames on each side one smear
     (`whip: 1` = to the left, `-1` = to the right, by turns when left out). Never give a new short a `gate` (the old flight through an opening): it stays only for the shorts finished with it. `cut: true` is a hard cut.
-    Put the whoosh 0.4 s before the change of place. `npm run test:take` measures it: 0 cuts, 0 holes, the camera as quick as the references (11 to 32 px per frame on average, over 16 px in at least 20 % of the
+    Put the whoosh 0.4 s before the change of place, and nowhere else: a fast move inside one scene has no wind (the user). `npm run test:take` measures it: 0 cuts, 0 holes, the camera as quick as the references (11 to 32 px per frame on average, over 16 px in at least 20 % of the
     frames), never faster than 417 px per frame.
   - Toon look, **the one who speaks**: on by itself. An actor with `words` in its script has a line, and the camera pushes in until the head fills 27 % of the height, clear of the
     captions, and goes back after the last word. Nothing may cover that face while it speaks. So give `words` only to the people who say something, not to a listener. `talks: [{ who, a, b }]` on a shot sets it by hand (`TALKS` in `shorts/kapal_raja/film.ts`), `talks: []` = nobody.
   - Toon look, **shakes only on jolts**: `shakes: jolts(cues, [seconds])` of `toonFilm` (`kit/toon/quake.ts`) shakes at the moments when something in the picture is hit, falls or breaks (`JOLTS` in `shorts/kapal_raja/cues.ts`), and
     `rattle()` gives each its sound. No shake for a word, a bell or a cross face. No swaying in between.
-  - Toon look, rhythm: **the camera moves exactly as in the user's reference** ("He Sawed the Bottom Off His Own Boat"), measured frame by frame: 25 flights a minute, each about 15 frames however far, up to
-    417 px a frame, every picture of a flight sharp, the fastest frame 4 before the new phrase; between them a slow push straight in or out, never a stop, no swaying. Put a station on the word, every 1.5 to 2.8 s, on a face or
-    a thing that is large in the picture; the player does the rest (`swoop`). A flight over open land gets `deep` on its landing station (how far away what fills the picture is, 15 to 25 m), or it looks slow. After the preview
-    `python tools/camera_ref/flow.py <video.mp4>` must say PASS: it measures the finished picture against the reference. `via: true` on a
-    station bends a flight without a stop; `swoop: false` on a shot = the older dash and drift.
+  - Toon look, rhythm: **the camera moves exactly as in the user's reference** ("Why his wall failed so hard"), measured frame by frame: `glide: true` on every shot of a new short (the default). A lens of 82 degrees close to the
+    people, 85 on whoever speaks; the camera never rests (half of the time over 9 px a frame) and swells about 35 times a minute to 30 to 100 px; what runs past is streaked, whom it follows stays sharp. Put a station on the word, every
+    1.5 to 2.8 s, on a face or a thing that is large in the picture, wide shots from 3 to 5 m; the player does the rest. After the preview `python tools/camera_ref/glide.py <video.mp4> <seconds of the whips>` must say PASS: it measures the
+    finished picture against the reference. `via: true` on a station bends a move without a stop. Without `glide` a shot has the older camera (sharp flights up to 417 px, `tools/camera_ref/flow.py`): only the shorts finished with it.
   - PBR look: put every station in one list and use `pathAt()`; `flyInto()` and `flyOut()` (`kit/camera/moves.ts`) make the flights.
 - The camera is also a pure function of the frame (`shipCam` in `layout.ts`). On a moving object, define it in that object's local space.
 - A cut only when the story needs a jolt, and never more than 2 in a short. Moving in almost every frame. PBR look: slow pushes towards a face; toon look: one quick move per phrase with a rest after it.

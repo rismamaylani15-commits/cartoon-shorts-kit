@@ -9,7 +9,7 @@ Purpose: the ONLY planning document of a video, one row per script sentence; it 
 | Anchor word | the word of `words_<lang>.json` where the beat lands |
 | What is seen | who does what with which object; if the voice names an action, it is seen whole on its word (±1 f); hook visible within ≤ 1.3 s |
 | Images (1-3) and scale | three scales per beat (medium/full, object macro, huge view); another scale before f40; never 6 s the same |
-| Camera | `fov` (74-113, base 87.7), height, one station per word that matters, every 1.5 to 2.8 s; which place of the one world it flies to |
+| Camera | `fov` (toon look: 82 by itself, 85 on the speaker), height, one station per word that matters, every 1.5 to 2.8 s; which place of the one world it flies to |
 | Place and hero object | 4-6 places per video; one with the object that tells the joke (2-4 × the character) |
 | Transition and reason | ONE FLYING TAKE: the word on which the camera flies to the next place of the one world (`references/camera_and_cuts.md` §2; a whip, §4, into a room, out of it, into the night, and between two sets that cannot be one world); inside a place it travels, and it pushes in on whoever speaks. A hard cut or a cross-fade only with a reason; lands on the word that opens the clause (−2 to +8 f) |
 | Pose and face | per word, from those the character kit already has (`kit/character/`); anything missing → "New" column |

@@ -6,6 +6,7 @@ import { SHOTS as cannonballs } from "../../examples/cannonballs/film";
 import { SHOTS as acting } from "../../examples/acting/film";
 import { SHOTS as cellAndField } from "../../examples/cell_and_field/film";
 import { SHOTS as town } from "../../examples/town/film";
+import { SHOTS as petir } from "../../shorts/batu_petir/film";
 let fails = 0;
 const ok = (c: boolean, m: string) => {
   console.log(`${c ? "PASS" : "FAIL"}  ${m}`);
@@ -29,6 +30,7 @@ for (const [name, shots] of [
   ok(holes === 0 && joins.every(([p, q]) => p > 75 && q > 75), `${name}: no place opens in a hole of another; the camera whips over (${joins.map(([p, q]) => `${p.toFixed(0)}/${q.toFixed(0)}`).join(" ")} px before and after)`);
 }
 { // the defaults the user asked for
+  ok(petir.every((s) => s.glide), "the short that new ones are copied from has the gliding camera on every shot");
   const talk = (acting as never as Parameters<typeof talksOf>[0][]).map(talksOf).flat(); ok(STYLE.toy && talk.length > 0, `a new short has the painted model look, and the camera pushes in on whoever speaks (${talk.length} line in acting)`);
 }
 console.log(`RESULT: ${fails ? "FAIL" : "PASS"} (${fails} failed)`);
