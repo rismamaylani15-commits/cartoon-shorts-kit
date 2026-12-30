@@ -306,7 +306,7 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
     );
     renderToon(gl, w.scene, cam);
     if (w.lamps && !U.uHoles.value) bloom(gl, w.scene, cam);
-    if (s.glide && !view && !U.uHoles.value) { const i = shots.indexOf(s), P = placeOf(s.cam, t); if (Math.min(P.from ? t - P.from : 9, P.to - t) * FPS > SMEAR - 0.01) { /* the whip has its own smear, up to that frame */ const h = t - 1 / 60 < Math.max(P.from, 0) ? -1 : 1, near = camOf(shots, i, t - h / 60), now = camOf(shots, i, t); // just after a change: the way it goes on
+    if (s.glide && !view && !U.uHoles.value) { const i = shots.indexOf(s), P = placeOf(s.cam, t); if (Math.min(t - P.from + 0.5 / FPS, P.to - t - 0.5 / FPS) * FPS > SMEAR - 0.01) { /* where the smear of the whip ends (`near` in draw) */ const h = t - 1 / 60 < Math.max(P.from, 0) ? -1 : 1, near = camOf(shots, i, t - h / 60), now = camOf(shots, i, t); // just after a change: the way it goes on
       streak(gl, w.scene, cam, w.actors.group, h > 0 ? near : { ...now, pos: now.pos.map((v, k) => 2 * v - near.pos[k]) as V3, target: now.target.map((v, k) => 2 * v - near.target[k]) as V3 }); } }
     if (STYLE.toy && !U.uHoles.value) finish(gl);
   };
