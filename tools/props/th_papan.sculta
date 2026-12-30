@@ -1,0 +1,3 @@
+# A plank of the bridge, 0.46 m wide (X), 1.7 m long (Y), 0.07 thick, its middle at the origin, with the rope that held it
+plank = box(0.45, 1.7, 0.07) | mat("wood_mid", color=(0.62, 0.42, 0.26))
+ropes = box(0.05, 0.09, 0.09, at=[(-0.12, -0.72, 0), (0.12, -0.72, 0), (-0.12, 0.72, 0), (0.12, 0.72, 0)]) | mat("rope", color=(0.86, 0.72, 0.46))

@@ -1,0 +1,2 @@
+# A beam, 2.0 m along X, 0.13 thick, its middle at the origin
+beam = box(2.0, 0.13, 0.13) | mat("wood_mid", color=(0.52, 0.33, 0.22))

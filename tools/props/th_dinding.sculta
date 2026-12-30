@@ -1,0 +1,3 @@
+# A panel of a wall, 1.0 m along X, 1.3 m tall, its middle at the origin: plaited bamboo in a frame
+weave = box(0.98, 0.03, 1.28) | mat("woven_wood", color=(0.86, 0.68, 0.4))
+frame = box(0.06, 0.06, 1.3, at=[(-0.47, 0, 0), (0.47, 0, 0)]) | add(box(1.0, 0.06, 0.06, at=[(0, 0, -0.62), (0, 0, 0), (0, 0, 0.62)])) | mat("wood_mid", color=(0.58, 0.38, 0.24))

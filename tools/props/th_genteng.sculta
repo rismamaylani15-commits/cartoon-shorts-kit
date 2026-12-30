@@ -1,0 +1,5 @@
+# A piece of a roof, 1.0 m along X, 0.9 m along Y, its middle at the origin, the outside up: three rows of clay tiles on two laths
+def row(j) = cyl(0.095, 0.36, segs=12, axis=y, at=[(-0.4 + 0.2 * i, -0.3 + 0.3 * j, 0.012 * 1) for i in range(5)])
+tiles = row(0) | add(row(1)) | add(row(2)) | cut(box(1.4, 1.4, 0.2, z0=-0.23)) | mat("clay_tiles", color=(0.78, 0.36, 0.24))
+sheet = box(1.0, 0.92, 0.03, at=(0, 0, -0.02)) | mat("clay_dark", color=(0.56, 0.25, 0.19))
+laths = box(1.02, 0.05, 0.05, at=[(0, -0.3, -0.055), (0, 0.3, -0.055)]) | mat("wood_mid", color=(0.6, 0.4, 0.25))

@@ -1,0 +1,3 @@
+# A post of the railing, 1.2 m tall, its middle at the origin
+post = cyl(0.062, 1.2, segs=14, z0=-0.6) | add(sphere(0.066, segs=14, rings=8, at=(0, 0, 0.6))) | mat("bamboo_dark_wood", color=(0.7, 0.5, 0.26))
+rope = torus(0.066, 0.015, segs=18, rings=8, at=[(0, 0, 0.38), (0, 0, 0.41), (0, 0, 0.44)]) | mat("rope", color=(0.9, 0.78, 0.54))
