@@ -13,6 +13,9 @@ for f in range(a, b):
     if i < len(runs) and f >= runs[i]["a"]:
         if F is None: F = [rd("-i", f"{tmp}/{i}{k}.mkv") for k in "fw"]
         k, t = (np.frombuffer(q.stdout.read(n), np.uint8).astype(np.uint16) for q in F); t = np.where(t > k, t - k, 0)
-        p = np.minimum(255, k + (np.frombuffer(p, np.uint8) * t + 127) // 255).astype(np.uint8).tobytes()
+        q = np.minimum(255, k + (np.frombuffer(p, np.uint8) * t + 127) // 255).astype(np.uint16)
+        u = min(1, (runs[i]["b"] - f) / (0.3 * fps))  # what is left of the effects fades out, it is not cut off
+        if u < 1: q = q * u + np.frombuffer(p, np.uint8) * (1 - u) + 0.5
+        p = q.astype(np.uint8).tobytes()
     enc.stdin.write(p)
 enc.stdin.close(); sys.exit(enc.wait())
