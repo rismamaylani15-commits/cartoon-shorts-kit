@@ -195,3 +195,6 @@ actors: [acted(CAST.guard, { seed: 3, keys: [...] }, BITE, SIP)]                
 | A texture is stretched or banded | the toon shader ignores the texture's own `repeat` | set the UVs on the geometry (`rep()`) |
 | A character is cut by the frame edge | narrow lens in a small room | `fov` 60 to 70 and the camera at an angle to the wall |
 | A hole in the hull looks like a flower | regular shards | uneven angles and lengths (`breach`) |
+
+## Fights: attack effects
+Slashes, fire, water, thunder and shock waves of a fight come from **rollshade** (`npm run vfx`, see `tools/vfx/bake.mjs`), laid over the rendered film by its own camera and clock. Keep `look: { core: 0, hot: 0.05, limit: 0.9 }`, or the blows burn white over the faces, and let the clock of the effects run on at a third of its speed in slow motion. In the film itself keep the kit's own flashes small: two bright effects on one blow hide the people. 46 moves, 11 elements: `tools/vfx/node_modules/rollshade/README.md`.

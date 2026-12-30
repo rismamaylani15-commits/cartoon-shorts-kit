@@ -259,6 +259,12 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
     worlds.set(n, w);
     return w;
   };
+  /** the camera of a frame as it is drawn: with the kicks of the blows and the hand-held breath */
+  const lensOf = (s: Shot<S>, t: number, view?: { pos: V3; target: V3; fov: number }): Cam => {
+    const T = starts[shots.indexOf(s)] + t, from = starts[shots.indexOf(s)], heard = (o.shakes ?? []).map((h) => ({ f: (h.t - from) * FPS, px: h.px })), own = (s.hits ?? []).map((h) => ({ f: h.t * FPS, px: h.px })).filter((h) => !heard.some((q) => Math.abs(q.f - h.f) < 4 && q.px >= h.px)), kicks = [...own, ...heard.filter((h) => !own.some((q) => Math.abs(q.f - h.f) < 4))],
+      c = view ? { ...view, roll: 0 } : kick(camOf(shots, shots.indexOf(s), t), t * FPS, kicks);
+    return { ...c, pos: [c.pos[0] + 0.008 * Math.sin(T * 1.7), c.pos[1] + 0.006 * Math.sin(T * 2.3 + 1), c.pos[2]] };
+  };
   /** one shot at one second; `view` looks from somewhere else (to check the set all round) */
   const drawShot = (gl: THREE.WebGLRenderer, s: Shot<S>, t: number, view?: { pos: V3; target: V3; fov: number }) => {
     const w = world(gl, s.set),
@@ -285,11 +291,10 @@ export const toonFilm = <S extends string>(sets: Record<S, () => THREE.Group>, s
       glows = w.lamps ? lampsOf(w.scene, named, focus, T) : named;
     setLook(o.hdri === false ? { ...s.look(t), hdri: undefined } : s.look(t), { t: T, glows });
     inkHour();
-    const from = starts[shots.indexOf(s)], heard = (o.shakes ?? []).map((h) => ({ f: (h.t - from) * FPS, px: h.px })), own = (s.hits ?? []).map((h) => ({ f: h.t * FPS, px: h.px })).filter((h) => !heard.some((q) => Math.abs(q.f - h.f) < 4 && q.px >= h.px)), kicks = [...own, ...heard.filter((h) => !own.some((q) => Math.abs(q.f - h.f) < 4))],
-      c = view ? { ...view, roll: 0 } : kick(camOf(shots, shots.indexOf(s), t), f, kicks);
+    const c = lensOf(s, t, view);
     cam.fov = c.fov;
     cam.aspect = gl.domElement.width / gl.domElement.height;
-    cam.position.set(c.pos[0] + 0.008 * Math.sin(T * 1.7), c.pos[1] + 0.006 * Math.sin(T * 2.3 + 1), c.pos[2]); // a hand-held breath
+    cam.position.set(...c.pos);
     cam.up.set(0, 1, 0);
     cam.lookAt(...c.target);
     cam.rotateZ((-(c.roll ?? 0) * Math.PI) / 180);
@@ -345,5 +350,5 @@ gl.autoClear = false;
   /** captions of one shot: [words, from, to] in seconds of the shot */
   const say = (shot: number, words: [string, number, number][]): Caption[] =>
     words.map(([t, a, b]) => ({ t, f0: Math.round((starts[shot] + a) * FPS), f1: Math.round((starts[shot] + b) * FPS) }));
-  return { init, draw, drawShot, say, starts, frames, joins: shots.slice(0, -1).map(flight) };
+  return { init, draw, drawShot, lensOf, say, starts, frames, joins: shots.slice(0, -1).map(flight) };
 };

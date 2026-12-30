@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "rollshade needs three 0.186, the kit has its own three: so they live here. npm run vfx installs them by itself",
+  "dependencies": { "rollshade": "0.6.0", "three": "0.186.1" }
+}
