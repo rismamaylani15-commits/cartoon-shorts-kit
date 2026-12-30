@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Stone and cliff repainted** (`hewn`, `strata` in `tools/materials/tsl.page.js`): `stone` is broken rock with flat faces and chips, `cliff` lies in beds broken into blocks. Before, both looked like dried mud. Finished videos keep the old ones; a short rendered again gets the new.
 - **Into a room, out of it and into the night the camera whips** as in the older shorts, smear included, instead of flying: `whip: 1 | -1` on a station (`kit/camera/moves.ts`). The whip between two sets is the older one again too. `shorts/batu_petir/` has six.
 - **The camera of the reference is the default everywhere**: every guide now starts a new short from `shorts/batu_petir/`, and `tools/camera_ref/flow.py` says PASS or FAIL for a finished video. `deep` on a station = how far away the scenery of that flight is.
 - **One world** is the default for a new short: `shorts/batu_petir/` is now one shot through one village (pavilion, field, gate, hill, lane, an open school), with real flights instead of whips and no blur left in the player. Kit: `city(name, { raze })` removes houses and fences in the way; a flight of more than 6 m is measured on what lies 7 m away (`seenPx`), so it is as fast as in the reference. New Sculta model `petir_sekolah`.
