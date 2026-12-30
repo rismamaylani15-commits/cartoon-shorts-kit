@@ -1,5 +1,5 @@
 """Does the camera of a video glide like the user's second reference ("Why his wall failed so hard", kit/toon/glide.ts)? Points tracked from picture to picture, px per frame at 1920 tall and 30 pictures a second.
-    python tools/camera_ref/glide.py video.mp4   ->  how fast the picture moves (without the curtains of leaves), its moves a minute, and PASS or FAIL.
+    python tools/camera_ref/glide.py video.mp4   ->  how fast the picture moves (without the curtains of leaves or the whips), its moves a minute, and PASS or FAIL.
 Needs opencv-python-headless and numpy."""
 import sys, numpy as np
 from multiprocessing import Pool
@@ -14,6 +14,6 @@ if __name__ == "__main__":
     for f in fast: leaf[max(0, f - 6):f + 7] = True
     s = np.where(leaf, 0, smooth(m)) > 14; edge = np.flatnonzero(np.diff(np.r_[0, s.astype(int), 0])); moves = sum(b - a >= 5 for a, b in zip(edge[::2], edge[1::2])); v = m[~leaf]
     got = {"mean": v.mean(), **{k: np.percentile(v, q) for k, q in (("median", 50), ("p75", 75), ("p90", 90), ("p97", 97))}, "moves a minute": moves * 1800 / len(v)}
-    print(", ".join(f"{k} {x:.1f}" for k, x in got.items()), f"; leaves in {leaf.mean():.0%} of the frames")
+    print(", ".join(f"{k} {x:.1f}" for k, x in got.items()), f"; leaves or whips in {leaf.mean():.0%} of the frames")
     off = [f"{k} {got[k]:.1f}, wanted {a} to {b}" for k, (a, b) in REF.items() if not a <= got[k] <= b]
     print("RESULT: FAIL, does not glide like the reference: " + "; ".join(off) if off else "RESULT: PASS, glides like the reference"); sys.exit(bool(off))

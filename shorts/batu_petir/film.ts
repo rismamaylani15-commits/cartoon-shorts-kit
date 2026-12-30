@@ -256,8 +256,8 @@ export const BAGIAN = [hook, badai, sembuh, ramai, kosong, kecil, desak, tutup, 
   /** the parts the camera whips to: another time of the day, or a room */ KIBAS = [1, 2, 14, 4, 10, 12],
   /** from when the light, the shadows and the sky are those of a part: the fastest moment of the flight to it */ MULAI = BAGIAN.map((b) => (b.i === 0 ? -9 : (b.i === 14 ? START[4] : b.i === 4 ? EMPAT : START[b.i]) - (KIBAS.includes(b.i) ? 0 : [9, 11].includes(b.i) ? 0.07 : 0.15))),
   kini = (s: number) => { let n = 0; while (n < BAGIAN.length - 1 && s >= MULAI[n + 1]) n++; return n; };
-/** seconds at which the camera flies to another place */
-export const PINDAH = [...[1, 2, 3, 4].map((i) => START[i]), EMPAT, ...[5, 7, 8, 9, 10, 11, 12].map((i) => START[i])];
+/** seconds at which the camera whips into another scene */
+export const PINDAH = [START[1], START[2], START[4], EMPAT, START[10], START[12]];
 const cahaya = (s: number): Look => { const n = kini(s), b = BAGIAN[n], a = KIBAS.includes(b.i) ? -9 : MULAI[n], z = KIBAS.includes(BAGIAN[n + 1]?.i) ? 999 : MULAI[n + 1] ?? 999; return s - a < 0.14 && n ? mixLook(BAGIAN[n - 1].look(s), b.look(s), 0.5 + 0.5 * sm(0, 0.14, s - a)) : z - s < 0.14 ? mixLook(b.look(s), BAGIAN[n + 1].look(s), 0.5 * sm(-0.14, 0, s - z)) : b.look(s); };
 /** the first actor of part i in the one list of actors */
 const ORANG = (i: number) => BAGIAN.slice(0, BAGIAN.findIndex((b) => b.i === i)).reduce((n, b) => n + b.actors.length, 0);

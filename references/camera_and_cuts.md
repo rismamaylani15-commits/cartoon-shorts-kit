@@ -38,7 +38,7 @@ in or out by about 6 % a second, no swaying, no roll. Mean 29. `swoop` does all 
 - `lapang(d, station)` (`deep: d` on the landing station) = how far away what fills the picture during the flight is: 7 m by itself, 15 to 25 over an open field (or it looks slow), 9 to 11 past trees and walls.
 - What the sentence names stays large in the picture until the flight starts; no flight over bare lawn for longer than it takes.
 - Leave a flight 0.9 s: the last station before it at least 0.7 s earlier, the next one at least 0.7 s later. A long flight (20 m) takes about 24 frames.
-**The gliding camera** (`glide: true` on the shot, `kit/toon/glide.ts`; the user's reference "Why his wall failed so hard"): the same stations, but the lens is 82 degrees (it opens to 85 while the camera pushes in on whoever speaks) and comes nearer by itself, the camera never rests (half of the time over 9 px a frame) and swells to 30 to 100 px instead of flying at 417, what runs past is streaked, and a station with `whip` lies behind a curtain of leaves (0.25 s before to 0.25 s after). Give wide shots a station nearer than usual (3 to 5 m), or the people get small. `python tools/camera_ref/glide.py <video.mp4>` must say PASS (not `flow.py`, which is the other reference).
+**The gliding camera** (`glide: true` on the shot, `kit/toon/glide.ts`; the user's reference "Why his wall failed so hard"): the same stations, but the lens is 82 degrees (it opens to 85 while the camera pushes in on whoever speaks) and comes nearer by itself, the camera never rests (half of the time over 9 px a frame) and swells to 30 to 100 px instead of flying at 417, and what runs past is streaked. A station with `whip` is the whip of §4. Give wide shots a station nearer than usual (3 to 5 m), or the people get small. `python tools/camera_ref/glide.py <video.mp4>` must say PASS (not `flow.py`, which is the other reference).
 **Not a flight but the whip of §4** (the user): into a room, out of a room, into the night or the evening and out of it. A flight there goes through walls, or the sky changes colour in the picture. In one world: `whip: 1 | -1` on the station it lands on, no `via` before it, the light changes on that frame (`KIBAS` in `shorts/batu_petir/film.ts`). Also between two sets that cannot be one world.
 
 Rhythm: median shot 2.5-3.4 s (minimum 0.5 s); 10-18 transitions per minute; 17-30 framing changes per minute; first transition at 0.8-3.1 s.
@@ -59,7 +59,7 @@ The whole video is one take. In the toon look the camera flies through one world
 | Off | the last 0.5 s before the change: the camera turns on the spot, slowly at first (cubic) |
 | Change | at the fastest frame, 126 px, inside the smear: 5 frames on each side are blurred sideways, so two places are never seen through each other |
 | Out | the first 0.5 s after it, the same way round, slowing down |
-| Sound | one whoosh per whip, 0.4 s before the change |
+| Sound | one whoosh per whip, 0.4 s before the change; none under a fast flight inside one scene (the user) |
 
 Rules: the whip starts on the last word of the clause, never while somebody speaks between quotation marks, the people of the next place are already moving, and a new time of day comes with the whip or by `mixLook` while the camera rests.
 Code: nothing to write (`whip: 1 | -1` chooses the side). `gate`, `flyInto` and `flyOut` are the older flight through an opening: only for the shorts finished with it and for the PBR look.
