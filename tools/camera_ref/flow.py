@@ -1,6 +1,7 @@
 """How the camera of a finished video moves, frame by frame: points tracked from picture to picture (captions left out), px per frame at 1920 tall.
     python tools/camera_ref/flow.py video.mp4 [frames]   ->  the flights (how fast, how long, how far), the drift between them, and a line of the speed.
 The last line is PASS when it moves like the user's reference (REF), the default of every toon short.
+A film with whips (a room, the night) reads slower than it is, since nothing can be tracked in a smear: six of them took the mean of shorts/batu_petir from 28 to 20.
 Needs opencv-python-headless and numpy. kit/camera/moves.ts FLY was measured with it."""
 import sys, cv2, numpy as np
 from multiprocessing import Pool
