@@ -17,10 +17,10 @@ b({ w: T.petir, move: "nova", el: "thunder", from: badan("B", T.petir), to: bada
 b({ w: T.jatuhSawah, move: "smash", el: "water", from: badan("M", T.jatuhSawah, 0.8), to: kaki("M", T.jatuhSawah), scale: 0.8 });
 b({ w: T.turunB, move: "pound", el: "fire", from: badan("B", T.turunB, 0.8), to: kaki("B", T.turunB), scale: 0.8 });
 b({ w: T.patah, move: "cross", el: "thunder", from: badan("B", T.patah), to: badan("M", T.patah), scale: 0.8 });
-b({ w: T.retak, move: "pound", el: "earth", from: badan("B", T.retak), to: kaki("M", T.retak), scale: 0.9 });
+b({ w: T.retak, move: "pound", el: "thunder", from: badan("B", T.retak), to: kaki("M", T.retak), scale: 0.9 });
 b({ w: T.pagar, move: "wave", el: "wind", from: badan("M", T.pagar), to: kaki("B", T.pagar), scale: 0.9 });
 b({ w: T.guruh2, move: "nova", el: "thunder", from: badan("B", T.guruh2), to: badan("B", T.guruh2), scale: 0.75 });
-b({ w: T.topeng, move: "nova", el: "light", from: badan("M", T.topeng), to: badan("B", T.topeng, 0.75), scale: 1 }); b({ w: T.topeng, move: "uppercut", el: "wind", from: badan("M", T.topeng), to: badan("B", T.topeng, 0.75), scale: 0.9, seed: 4 });
+b({ w: T.topeng, move: "nova", el: "wind", from: badan("M", T.topeng), to: badan("B", T.topeng, 0.75), scale: 0.55 }); b({ w: T.topeng, move: "uppercut", el: "wind", from: badan("M", T.topeng), to: badan("B", T.topeng, 0.75), scale: 0.6, seed: 4 });
 b({ w: T.pasang, move: "nova", el: "dark", from: badan("M", T.pasang, 0.75), to: badan("M", T.pasang, 0.75), scale: 0.45 });
 TERIAK.forEach((q, i) => { if (!besar.some((j) => Math.abs(j.w - q.w) < 0.8)) b({ w: q.w + 0.1, move: "nova", el: q.siapa === "M" ? "wind" : "fire", from: badan(q.siapa, q.w), to: badan(q.siapa, q.w), scale: 0.6, seed: 5 + i }); });
 // every other blow leaves its trace, unless a great one is there already or the next line begins

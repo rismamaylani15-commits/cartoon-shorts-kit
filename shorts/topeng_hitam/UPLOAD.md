@@ -1,6 +1,6 @@
 # Unggah
 
-**Judul:** Dia Mengejar Pembakar Kampungnya. Lalu Topengnya Pecah.
+**Judul:** Dia Mengejar Pembakar Kampungnya. Lalu Topengnya Terlepas.
 
 **Deskripsi:** Tujuh kampung sudah jadi abu. Di jembatan kampung kedelapan, seorang adik menghadang si Topeng Hitam. Sepuluh tahun lalu kakaknya mengejar topeng itu dan tidak pernah pulang. Satu pertarungan, satu kali terbang kamera, tanpa potongan.
 
