@@ -1,5 +1,5 @@
 // Anjing Steak · ONE WORLD: a quay on a river in old Paris, about 1900. Metres, y up; the street lies at 0, the water at AIR. The river runs along X, the near bank is z > 0, the far bank z < -SEBERANG.
-// From left to right along the wall: the newspaper column (-5.2), the slope into the water (0), the post with the day (2.55), the butcher (7.9), the bushes (12), the machine (15.2); behind them the stand of the hero (8.4, 8.2).
+// From left to right along the wall: the newspaper column (-5.2), the slope into the water (0), the post with the day (2.3), the butcher (7.9), the bushes (12), the machine (15.2); behind them the stand of the hero (8.4, 8.2).
 // Houses on both banks: threejs-worldgen; trees and bushes: ProcThreeTree; walls, slope, bridges, lamps and things: Sculta.
 import * as THREE from "three";
 import { city } from "../../kit/toon/city";
@@ -16,7 +16,7 @@ import { PI, PX, benda, clamp, mix } from "./things";
 
 const LAUT = { far: "#a9d3dc", mid: "#4aa3a4", near: "#1f7a86", stroke: "#e6f4ef", dark: "#2a7f8a" };
 export const SIANG: Look = { ...DAY, sun: [-0.5, 0.7, 0.55], shade: "#8f80a0", cast: "#cfa192", sea: LAUT, fogD: [70, 480] };
-export const AIR = -0.75, SEBERANG = 26, KOLOM: V3 = [-5.2, 0, 2.1], TIANG: V3 = [2.55, 0, 1.35], LAPAK: V3 = [7.9, 0, 1.75], MESIN: V3 = [15.2, 0, 2.6], TOMBOL: V3 = [MESIN[0] - 1.5, 0.33, MESIN[2] + 0.5], PODIUM: V3 = [8.4, 0, 8.2];
+export const AIR = -0.75, SEBERANG = 26, KOLOM: V3 = [-5.2, 0, 2.1], TIANG: V3 = [2.3, 0, 3.0], LAPAK: V3 = [7.9, 0, 1.75], MESIN: V3 = [15.2, 0, 2.6], TOMBOL: V3 = [MESIN[0] - 1.5, 0.33, MESIN[2] + 0.5], PODIUM: V3 = [8.4, 0, 8.2];
 /** the slope: the height of its stones */
 export const lereng = (z: number) => (z > 1.6 ? 0 : -0.25 * (1.6 - z));
 /** the height of the ground (or of the river bed) */
@@ -54,10 +54,10 @@ export const dunia = () => {
   POHON.forEach(([x, , z]) => { const m = mesh(new THREE.CircleGeometry(0.62, 40).rotateX(-PI / 2), toon({ color: "#a8784e", shade: "#6e4a3c", coat: "earth", coatK: 0.5 }), [x, 0.012, z]); m.castShadow = false; m.userData.noInk = true; g.add(m, contact(x, z, 0.8, 0.016)); });
   // the bushes, and grass at their feet and along the wall of the road
   g.add(plants(["hazel", "hawthorn"], SEMAK.length, 8, (i) => ({ p: [SEMAK[i][0], -0.04, SEMAK_Z + 0.08 * (i % 2)] as V3, h: SEMAK[i][1], k: 0.45 }), { dark: "#3f7a34", light: "#9cc84a" })); SEMAK.forEach(([x]) => g.add(contact(x, SEMAK_Z, 0.62, 0.012)));
-  const PETAK: [number, number, number, number][] = [[10.9, 13.7, 1.95, 2.7], [10.1, 13.2, 3.8, 4.8], [-40, -8.5, 5.9, 6.7], [18.5, 48, 5.9, 6.7], [-9.8, -7.6, 1.2, 2.4]];
+  const PETAK: [number, number, number, number][] = [[10.9, 13.7, 1.95, 2.7], [10.1, 12.1, 3.8, 4.8], [-40, -8.5, 5.9, 6.7], [18.5, 48, 5.9, 6.7], [-9.8, -7.6, 1.2, 2.4]];
   for (const [a, b, c, d] of PETAK) { const m = mesh(new THREE.PlaneGeometry(b - a, d - c).rotateX(-PI / 2), toon({ color: "#7f9a4a", shade: "#4c6a3c", coat: "earth", coatK: 0.4 }), [(a + b) / 2, 0.014, (c + d) / 2]); m.castShadow = false; m.userData.noInk = true; g.add(m); }
   const luas = PETAK.map(([a, b, c, d]) => (b - a) * (d - c)), semua = luas.reduce((a, b) => a + b, 0); g.add(grass(9000, 14, (_i, q) => { let u = q() * semua, n = 0; while (n < luas.length - 1 && u > luas[n]) u -= luas[n++]; const [a, b, c, d] = PETAK[n]; return { p: [mix(a, b, q()), 0, mix(c, d, q())] as V3, h: 0.1 + 0.16 * q() }; }, "lawn"));
-  const PAGAR: V3[] = [[-9.2, 0, 1.8], [-8.3, 0, 1.75], [11.6, 0, 4.15], [12.6, 0, 3.95], [10.7, 0, 4.45]]; g.add(plants(["hazel"], PAGAR.length, 9, (i) => ({ p: PAGAR[i], h: 0.95, k: 0.5 }), { dark: "#3f7a34", light: "#9cc84a" })); PAGAR.forEach(([x, , z]) => g.add(contact(x, z, 0.6, 0.012)));
+  const PAGAR: V3[] = [[-9.2, 0, 1.8], [-8.3, 0, 1.75], [11.6, 0, 4.15], [10.7, 0, 4.45]]; g.add(plants(["hazel"], PAGAR.length, 9, (i) => ({ p: PAGAR[i], h: 0.95, k: 0.5 }), { dark: "#3f7a34", light: "#9cc84a" })); PAGAR.forEach(([x, , z]) => g.add(contact(x, z, 0.6, 0.012)));
   // things of the street
   for (const [x, z, a] of [[-7.7, 1.0, 0], [6.1, 1.0, 0], [18.0, 1.0, 0], [-12, 1.0, 0], [28, 1.0, 0], [-1.5, 10.8, 0], [15.5, 10.8, 0]] as const) g.add(put(benda("lampu"), [x, 0, z], a), contact(x, z, 0.32, 0.012));
   g.add(put(benda("kolom"), KOLOM), contact(KOLOM[0], KOLOM[2], 0.95, 0.012), put(benda("koran"), [KOLOM[0], 1.32, KOLOM[2] + 0.575]));
