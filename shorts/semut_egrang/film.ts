@@ -212,7 +212,7 @@ void TAKSI; void REMAH;
 // ---------- the take ----------
 export const BAGIAN = [hook, jalan, halah, tempel, pulang, argo, banding, depan7, coba],
   /** no part has another hour or another place: the camera never whips */ KIBAS: number[] = [],
-  /** from when the shadows are those of a part: in the middle of the flight, or they vanish before the camera has left */ MULAI = BAGIAN.map((b) => (b.i === 0 ? -9 : START[b.i] + 0.2)),
+  /** from when the shadows are those of a part: in the middle of the flight, or they vanish before the camera has left */ MULAI = BAGIAN.map((b) => (b.i === 0 ? -9 : START[b.i] + (b.i === 4 ? 0.5 : 0.2))),
   kini = (s: number) => { let n = 0; while (n < BAGIAN.length - 1 && s >= MULAI[n + 1]) n++; return n; };
 /** seconds at which the camera whips into another scene */
 export const PINDAH: number[] = KIBAS.map((i) => START[i]);
