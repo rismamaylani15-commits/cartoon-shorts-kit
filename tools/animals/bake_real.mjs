@@ -8,11 +8,13 @@ import toad from "./toad.mjs";
 
 const LION = { variant: "tawny", sex: "male", age: "adult", seed: 3 };
 /** clip: idle, a gear, stalk, or something it does on the spot (STILL) */
-const STILL = ["rear", "eat", "sleep", "attack", "flap"];
+const STILL = ["rear", "eat", "sleep", "attack", "flap", "sit", "greet"];
 const RECIPES = {
   cow: { species: "cow", opts: { seed: 3, quality: "high" }, clips: { idle: "idle", walk: "walk", run: "canter" } },
   cow_far: { species: "cow", opts: { seed: 3, quality: "crowd" }, clips: { idle: "idle" } }, // light, for a herd that fills a hill
   dog: { species: "dog", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "canter" } },
+  // a big, long-haired, dark water dog with hanging ears; greet: it wags all over; lunge: one push with the head, out of watch and back into it
+  newfoundland: { species: "dog", opts: { variant: "shepherd", sex: "male", age: "adult", seed: 3, quality: "medium", overrides: { colour: "black", earType: "drop", furK: 1.75, ruff: 1, headW: 1.2, muzzle: 0.9, muzzleDepth: 1.12, stop: 0.75, flews: 0.7, boneK: 1.35, pawK: 1.2, neckK: 1.15, tuck: 0.2, tailBrush: 1.3 } }, clips: { idle: "idle", walk: "walk", run: "canter", sit: "sit", greet: "greet", eat: "eat", lunge: { how: "attack", look: [1.2, 0.6, 0], once: 30 }, watch: { how: "idle", look: [1.6, 0.8, 0] }, left: { how: "idle", look: [0.4, 0.8, -1.4] }, right: { how: "idle", look: [0.4, 0.8, 1.4] } } },
   cat: { species: "cat", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "bound" } },
   horse: { species: "horse", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "canter" } },
   horse_far: { species: "horse", opts: { seed: 3, quality: "crowd" }, clips: { idle: "idle", walk: "walk", run: "canter" } }, // light, for long teams
@@ -52,7 +54,7 @@ for (const name of process.argv.length > 2 ? process.argv.slice(2) : Object.keys
     if (how === "stalk") a.play("attack");
     /** a stalking lion stays in the crouch of its attack and never charges */
     const live = () => { if (how === "stalk") for (const q of find(a).oneshots) if (q.name === "attack") q.tPhase = q.t - 1; a.update((r.slow ?? 1) / FPS); };
-    for (let i = 0; i < ((how === "sleep" ? 300 : 90) / (r.slow ?? 1)); i++) live(); // up to speed first
+    for (let i = 0; i < ((how === "sleep" || how === "sit" ? 300 : 90) / (r.slow ?? 1)); i++) live(); // up to speed first
     const x0 = a.position.x, y0 = r.swims ? a.position.y : 0, z0 = a.position.z, all = new Float32Array(n * take);
     for (let f = 0; f < take; f++) { if (once && f === K) a.play(how); all.set(D, f * n); live(); }
     const goes = (a.position.x - x0) / take;

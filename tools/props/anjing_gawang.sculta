@@ -1,0 +1,6 @@
+# Two poles with small flags and a rail for the turning sign, 2.9 m wide (X), 2.75 m high; the sign hangs on the axis z 2.3
+poles = cyl(0.045, 2.75, segs=18, z0=0, at=[(-1.4, 0, 0), (1.4, 0, 0)]) | mat("wood_beam", color=(0.62, 0.42, 0.25))
+balls = sphere(0.08, segs=20, rings=14, at=[(-1.4, 0, 2.78), (1.4, 0, 2.78)]) | mat("gold", color=(0.95, 0.72, 0.25), metallic=1, roughness=0.3)
+rail = tube([(-1.4, 0, 2.62), (1.4, 0, 2.62)], r=0.02) | mat("wood_beam", color=(0.62, 0.42, 0.25))
+flags = [extrude2d([(x - 0.12, 2.6), (x + 0.12, 2.6), (x, 2.44)], -0.006, 0.006) | rot(90, 0, 0) for x in [-1.2, 1.2]] | mat("patch_cloth", color=(0.98, 0.78, 0.24))
+feet = cyl(0.17, 0.12, segs=24, z0=0, at=[(-1.4, 0, 0), (1.4, 0, 0)]) | mat("block", color=(0.8, 0.74, 0.64))

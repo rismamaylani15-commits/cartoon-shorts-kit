@@ -1,0 +1,3 @@
+# The big push bell of the machine: a red dome 0.28 m wide on the origin, it is pressed down
+dome = sphere(0.135, segs=30, rings=20) | scale(1, 1, 0.62) | cut(box(1, 1, 1, z0=-1)) | mat("red_paint", color=(0.82, 0.2, 0.17))
+rim = cyl(0.155, 0.03, segs=32, z0=-0.03) | mat("gold", color=(0.95, 0.72, 0.25), metallic=1, roughness=0.3)

@@ -60,7 +60,7 @@ const bay = noise({ seed: 12, freq: 0.012, octaves: 3 }), bump = noise({ seed: 4
 /** the height of the ground */
 export const tanah = (x: number, z: number) => { const d = x - garis(z), land = -0.05 + (x < -140 ? (26 + 40 * (0.5 + 0.5 * bukit(x, z))) * sm(-140, -420, x) : 0), sand = -0.05 + 0.035 * bump(x, z) * sm(3.2, 6, Math.abs(x)) * (x > TALUD ? 1 : 0); return x < TALUD ? land : d < -8 ? sand : d < 0 ? mix(sand, LAUT, sm(-8, 0, d)) : Math.max(-6, LAUT - 0.12 * d); };
 /** the town of worldgen without the houses that would stand in the water or on the sand: a whole house goes, never half of one. ok(x, z) in its own metres */
-const potong = (g: THREE.Object3D, ok: (x: number, z: number) => boolean, S: number) => {
+export const potong = (g: THREE.Object3D, ok: (x: number, z: number) => boolean, S: number) => {
   const CELL = 0.8, tinggi = new Set<string>(), key = (x: number, z: number) => Math.round(x / CELL) + "," + Math.round(z / CELL), T: { m: THREE.Mesh; p: THREE.BufferAttribute }[] = [];
   g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) T.push({ m, p: m.geometry.attributes.position as THREE.BufferAttribute }); });
   const mid = (p: THREE.BufferAttribute, i: number) => [(p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3, (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3];

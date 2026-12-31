@@ -37,6 +37,7 @@ export interface DrawnStyle {
   skin?: string;
   /** bare face: eyes and mouth further apart for a big head … */ faceScale?: number;
   /** ink of the limbs when they are not black (bare or sleeved arms) */ sleeve?: string;
+  /** against a grown-up (1): 0.72 = a child. He is drawn smaller round his hips, so a film lowers them by (1 - size) of their height */ size?: number;
 }
 export interface DrawnEnv {
   cam: V3;

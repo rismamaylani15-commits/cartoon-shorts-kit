@@ -1,0 +1,8 @@
+# A round advertising column of old Paris, 3.3 m high, radius 0.55
+base = cyl(0.66, 0.18, segs=48, z0=0) | add(cyl(0.6, 0.2, segs=48, z0=0.16)) | bevel(all, 0.02, 1) | mat("block", color=(0.8, 0.74, 0.64))
+drum = cyl(0.55, 1.95, segs=48, z0=0.34) | mat("iron_green_paint", color=(0.13, 0.36, 0.3))
+rings = torus(0.555, 0.03, segs=48, rings=10, at=[(0, 0, 0.4), (0, 0, 2.27)]) | mat("gold", color=(0.95, 0.72, 0.25), metallic=1, roughness=0.3)
+crown = revolve([(0, 2.26), (0.64, 2.26), (0.7, 2.34), (0.7, 2.42), (0.6, 2.46), (0.52, 2.6), (0.36, 2.82), (0.16, 2.96), (0.07, 3.04), (0.05, 3.2), (0, 3.3)], segs=48) | smooth(40) | mat("iron_green_paint", color=(0.13, 0.36, 0.3))
+scallops = sphere(0.075, segs=14, rings=10, at=[(0.68 * cos(i * pi / 10), 0.68 * sin(i * pi / 10), 2.31) for i in range(20)]) | mat("gold", color=(0.95, 0.72, 0.25), metallic=1, roughness=0.3)
+bills = [box(0.42, 0.02, 0.62, at=(0, -0.553, 1.0)) | rot(0, 0, a) for a in [70, 118, 180, 235, 290]] | mat("paper", color=(0.99, 0.95, 0.82))
+bills2 = [box(0.42, 0.02, 0.62, at=(0, -0.553, 1.72)) | rot(0, 0, a) for a in [62, 125, 190, 240, 298]] | mat("paper_red", color=(0.88, 0.46, 0.32))

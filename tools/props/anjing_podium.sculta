@@ -1,0 +1,5 @@
+# The stand of a hero, a round block of two steps, 0.5 m high, 1.9 m wide, with a garland
+steps = cyl(0.95, 0.22, segs=56, z0=0) | add(cyl(0.72, 0.28, segs=56, z0=0.22)) | bevel(all, 0.02, 1) | mat("cream_paint", color=(0.99, 0.92, 0.76))
+carpet = cyl(0.68, 0.02, segs=56, z0=0.495) | mat("rug_red", color=(0.8, 0.17, 0.17))
+band = torus(0.725, 0.022, segs=56, rings=10, at=(0, 0, 0.47)) | add(torus(0.955, 0.022, segs=56, rings=10, at=(0, 0, 0.2))) | mat("gold", color=(0.95, 0.72, 0.25), metallic=1, roughness=0.3)
+garland = [tube([(0.74 * cos(a), 0.74 * sin(a), 0.44), (0.77 * cos(a + 0.26), 0.77 * sin(a + 0.26), 0.34), (0.74 * cos(a + 0.52), 0.74 * sin(a + 0.52), 0.44)], r=0.03) for a in [i * pi / 6 for i in range(12)]] | mat("leaf_green", color=(0.3, 0.55, 0.27))
