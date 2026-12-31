@@ -30,7 +30,7 @@ export const puff = (seed: number) => {
   for (let i = 0; i <= NX; i++) for (let j = 0; j <= NA; j++) {
     // from outside, towards the long axis of the cloud
     const t = Math.PI * (i / NX), a = (2 * Math.PI * j) / NA, cx = -0.38 * Math.cos(t), dx = -Math.cos(t), dy = Math.sin(t) * Math.cos(a), dz = Math.sin(t) * Math.sin(a), y0 = 0.045; let s = 0.3;
-    for (let q = 0; q < 24; q++) { const d = dist(cx + dx * s, y0 + dy * s, dz * s, K); if (d < 0.0006) break; s -= d * 0.9; if (s < 0.002) { s = 0.002; break; } }
+    for (let q = 0; q < 32; q++) { const d = dist(cx + dx * s, y0 + dy * s, dz * s, K); if (d < 0.00001) break; /* a coarser stop leaves steps that show as knitted lines on a cloud 60 m wide */ s -= d * 0.9; if (s < 0.002) { s = 0.002; break; } }
     const x = cx + dx * s, y = y0 + dy * s, z = dz * s, q = K * 2.2, o = dist(x, y, z, q), n = new THREE.Vector3(dist(x + e, y, z, q) - o, dist(x, y + e, z, q) - o, dist(x, y, z + e, q) - o).normalize();
     P.push(x, y, z); N.push(n.x, n.y, n.z); if (i < NX && j < NA) { const c = i * (NA + 1) + j, d = c + NA + 1; I.push(c, c + 1, d, c + 1, d + 1, d); }
   }
@@ -57,6 +57,7 @@ export const toySea = (y = 0) => {
 ${LOOK_GLSL}
 ${TOY_SKY}
 ${WAVE}
+float sunShade(){ return receiveShadow ? getShadow(directionalShadowMap[0], directionalLightShadows[0].shadowMapSize, directionalLightShadows[0].shadowIntensity, directionalLightShadows[0].shadowBias, directionalLightShadows[0].shadowRadius, vDirectionalShadowCoord[0]) : 1.0; } // the sun alone: a lamp near the water threw long shadows that ended in a straight line
 float curve(vec2 q, float s, float seed){ vec3 n = nd(q * vec2(0.16, 0.5) + seed), m = nd(q * vec2(0.31, 0.42) + seed * 3.0 + uTime * 0.05); float f = n.x + 0.32 * nd(q * vec2(0.5, 1.1) - seed).x; float d = abs(fract(f * 3.0) - 0.5) / max(length(vec2(fwidth(f * 3.0))), 1e-4); return (1.0 - smoothstep(0.55 * s, 1.5 * s, d)) * smoothstep(0.56, 0.74, m.x) * smoothstep(0.5, 0.64, nd(q * vec2(0.42, 1.2) + seed * 5.0).x); }
 void main(){
   vec3 E = vWp - cameraPosition; float d = length(E); vec3 V = -E / d; vec2 g = vec2(0.0), q = vWp.xz; float amp = 0.3, fr = 0.24, big = 0.0;
@@ -67,7 +68,7 @@ void main(){
   vec3 N = normalize(vec3(-g.x, 1.0, -g.y)); float nv = max(dot(N, V), 0.02), F = 0.02 + 0.98 * pow(1.0 - nv, 5.0); F *= mix(0.34, 0.2, smoothstep(10.0, 160.0, d));
   float e = clamp(V.y, 0.0, 1.0); vec3 near = pow(uSeaNear, vec3(2.2)) * vec3(1.2, 1.55, 0.95), mid = pow(uSeaMid, vec3(2.2)) * vec3(1.05, 1.12, 0.6); vec3 c = mix(mid, near, smoothstep(0.05, 0.75, e + big * 0.35)); c *= 0.86 + 0.5 * big + 0.35 * max(0.0, dot(N.xz, normalize(uSun.xz))); c *= 0.86 + 0.5 * net * (1.0 - smoothstep(20.0, 110.0, d));
   c += vec3(0.0, 0.1, 0.09) * pow(uLit, vec3(2.2)) * smoothstep(0.12, 0.42, big + 0.3 * dot(g, -normalize(E.xz)));
-  float sh = getShadowMask(); c *= mix(vec3(0.16, 0.3, 0.5), vec3(1.0), sh);
+  float sh = sunShade(); c *= mix(vec3(0.16, 0.3, 0.5), vec3(1.0), sh);
   vec3 R = reflect(-V, N); R.y = abs(R.y); c = mix(c, toySky(clamp(0.22 + 0.8 * R.y, 0.0, 1.0)), F); float s = pow(max(dot(R, uSun), 0.0), 350.0) * 5.0 + 0.22 * pow(max(dot(R, uSun), 0.0), 28.0); c += pow(uLit, vec3(2.2)) * vec3(1.0, 0.86, 0.62) * s * sh;
   float lod = max(0.0, log2(max(d, 1.0) / 7.0)), l0 = floor(lod), lf = fract(lod), st = 0.0; vec2 p = q + 0.7 * g + vec2(uTime * 0.3, uTime * 0.11); for (int i = 0; i < 2; i++) { float k = pow(2.0, l0 + float(i)); st += curve(p / k, 1.0, 7.0 * (l0 + float(i))) * (i == 0 ? 1.0 - lf : lf); } st *= 1.0 - step(0.5, fwidth(l0)); /* where the size of the strokes changes, neighbours differ: that drew a dashed line across the sea */ st *= 1.0 - smoothstep(3.6, 5.2, lod);
   c = mix(c, mix(pow(uSeaStroke, vec3(2.2)), vec3(1.0, 0.88, 0.7), 0.6) * 1.05 * mix(vec3(0.4, 0.55, 0.8), vec3(1.0), sh), min(st, 1.0) * 0.62);

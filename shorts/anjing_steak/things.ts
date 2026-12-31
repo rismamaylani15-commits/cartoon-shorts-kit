@@ -27,6 +27,8 @@ export const anjing = () => {
   return Object.assign(g, {
     hewan: a, medali, speed: a.speed,
     at: (q: Anjing) => { g.position.set(...q.p); g.rotation.set(q.roll ?? 0, q.yaw - PI / 2, q.pitch ?? 0); uGemuk.value = q.gemuk ?? 0; a.at(q.clip, q.f, { pupil: 1.15, ...q.mood }); if (medali.visible) { medali.matrix.multiplyMatrices(a.bone("chest"), letak); medali.matrixWorldNeedsUpdate = true; } g.updateMatrixWorld(true); },
+    /** where the medal hangs, in the world (after at) */
+    dada: (): V3 => a.localToWorld(v.set(...DADA).applyMatrix4(a.bone("chest"))).toArray() as V3,
     /** between its teeth, in the world (after at) */
     mulut: (): V3 => a.localToWorld(v.copy(MULUT).applyMatrix4(a.bone("head"))).toArray() as V3,
   });
