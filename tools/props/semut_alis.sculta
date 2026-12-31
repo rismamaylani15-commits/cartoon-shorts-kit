@@ -1,0 +1,2 @@
+# An eyebrow of the ant, 0.12 m along X, its middle on the origin
+brow = tube([(-0.055, 0, -0.006), (0, -0.008, 0.008), (0.055, 0, -0.006)], r=0.013) | add(sphere(0.013, segs=12, rings=8, at=[(-0.055, 0, -0.006), (0.055, 0, -0.006)])) | mat("ant_dark", color=(0.36, 0.15, 0.12), roughness=0.35)

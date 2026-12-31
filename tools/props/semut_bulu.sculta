@@ -1,0 +1,3 @@
+# A bristle as it is plucked: 0.42 m, its root on the origin
+hair = tube([(0, 0, 0), (0.004, 0, 0.14), (0, 0, 0.42)], r=0.0155) | mat("bristle_wood", color=(0.93, 0.72, 0.4))
+root = sphere(0.022, segs=16, rings=12, at=(0, 0, 0.0)) | mat("pink_cloth", color=(0.97, 0.62, 0.62))

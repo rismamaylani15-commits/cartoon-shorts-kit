@@ -1,0 +1,5 @@
+# The brush of the glue, 0.34 m, its tip on the origin
+stick = cyl(0.011, 0.24, segs=14, z0=0.09) | mat("wood_beam", color=(0.62, 0.42, 0.25))
+band = cyl(0.016, 0.03, segs=16, z0=0.07) | mat("brass", color=(0.86, 0.64, 0.26))
+hair = tube([(0, 0, 0.0), (0, 0, 0.075)], r=0.014) | mat("bristle_dark_wood", color=(0.55, 0.34, 0.17))
+drop = sphere(0.024, segs=16, rings=12, at=(0, 0, 0)) | mat("glue_glass", color=(0.99, 0.96, 0.8), roughness=0.1)

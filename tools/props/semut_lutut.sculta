@@ -1,0 +1,2 @@
+# A knee or a foot, a ball on the origin
+ball = sphere(0.032, segs=18, rings=14) | mat("ant_body", color=(0.8, 0.33, 0.14), roughness=0.35)

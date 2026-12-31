@@ -1,0 +1,3 @@
+# A little flag for every metre, 0.42 m high
+stick = cyl(0.012, 0.42, segs=12, z0=0) | mat("wood_beam", color=(0.62, 0.42, 0.25))
+flag = extrude2d([(0, 0.41), (0.2, 0.34), (0, 0.27)], -0.006, 0.006) | rot(90, 0, 0) | mat("patch_orange_cloth", color=(0.95, 0.52, 0.16))

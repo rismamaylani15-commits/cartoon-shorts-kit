@@ -1,0 +1,8 @@
+# The head of the ant, its neck on the origin, face to -Y: a round head, big white eyes, two bent feelers, two small jaws and a smile
+skull = sphere(0.19, segs=34, rings=24) | scale(1.08, 0.92, 0.95) | move(0, -0.17, 0.05) | mat("ant_body", color=(0.8, 0.33, 0.14), roughness=0.35)
+eyes = sphere(0.092, segs=28, rings=20) | scale(0.95, 0.55, 1.18) | move(0.083, -0.3, 0.1) | mirror(x) | mat("eye_white", color=(1, 0.99, 0.95), roughness=0.2)
+_feel = tube([(0.07, -0.24, 0.21), (0.13, -0.27, 0.36), (0.17, -0.33, 0.43), (0.21, -0.46, 0.42), (0.23, -0.54, 0.38)], r=0.014) | add(sphere(0.024, segs=14, rings=10, at=(0.23, -0.545, 0.378)))
+feelers = _feel | mirror(x) | smooth(60) | mat("ant_dark", color=(0.36, 0.15, 0.12), roughness=0.35)
+smile = tube([(-0.075, -0.317, -0.02), (-0.045, -0.335, -0.043), (0, -0.341, -0.052), (0.045, -0.335, -0.043), (0.075, -0.317, -0.02)], r=0.009) | mat("ant_dark", color=(0.36, 0.15, 0.12), roughness=0.35)
+_jaw = tube([(0.055, -0.27, -0.09), (0.07, -0.335, -0.115), (0.018, -0.365, -0.12)], r=0.017)
+jaws = _jaw | mirror(x) | smooth(60) | mat("ant_dark", color=(0.36, 0.15, 0.12), roughness=0.35)

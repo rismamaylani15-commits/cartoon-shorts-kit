@@ -1,0 +1,2 @@
+# An eyelid: the upper half of a shell round the eye, its hinge on the origin, front to -Y; turned down it closes the eye
+lid = sphere(0.099, segs=28, rings=20) | cut(box(0.4, 0.4, 0.2, at=(0, 0, -0.1))) | mat("ant_body", color=(0.8, 0.33, 0.14), roughness=0.35)

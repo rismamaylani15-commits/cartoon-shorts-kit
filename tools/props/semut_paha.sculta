@@ -1,0 +1,2 @@
+# The upper leg, from the origin up to 1 m (the film stretches it)
+leg = cyl(0.024, 1.0, segs=16, z0=0) | mat("ant_dark", color=(0.36, 0.15, 0.12), roughness=0.35)

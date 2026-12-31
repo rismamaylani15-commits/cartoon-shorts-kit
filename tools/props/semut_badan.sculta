@@ -1,0 +1,6 @@
+# The body of the desert ant without head and legs, its middle (where the legs sit) on the origin, head to -Y: chest, waist, a big shiny rear that it carries high
+chest = sphere(0.13, segs=28, rings=20) | scale(0.86, 1.45, 0.9) | mat("ant_body", color=(0.8, 0.33, 0.14), roughness=0.35)
+hump = sphere(0.085, segs=24, rings=16) | scale(0.9, 1.1, 0.8) | move(0, -0.12, 0.05) | mat("ant_body", color=(0.8, 0.33, 0.14), roughness=0.35)
+waist = sphere(0.05, segs=18, rings=14, at=[(0, 0.2, 0.0), (0, 0.27, 0.035)]) | mat("ant_dark", color=(0.36, 0.15, 0.12), roughness=0.35)
+rear = sphere(0.19, segs=34, rings=24) | scale(0.92, 1.18, 0.9) | rot(-24, 0, 0) | move(0, 0.47, 0.11) | mat("ant_gaster", color=(0.25, 0.14, 0.17), roughness=0.25)
+bands = union([torus(r, 0.008, segs=40, rings=8) | rot(90, 0, 0) | scale(0.92, 1, 0.9) | move(0, y, 0) | rot(-24, 0, 0) | move(0, 0.47, 0.11) for r, y in [(0.178, -0.075), (0.186, 0.03), (0.15, 0.135)]]) | mat("ant_body", color=(0.8, 0.33, 0.14), roughness=0.35)

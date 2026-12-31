@@ -1,0 +1,6 @@
+# A stilt for a man: a pole 1.75 m high, its foot on the origin, the step at 0.62 m, to -Y
+pole = tube([(0, 0, 0), (0.004, 0, 0.8), (0, 0, 1.75)], r=0.026) | mat("bristle_wood", color=(0.93, 0.72, 0.4))
+rings = torus(0.027, 0.006, segs=22, rings=8, at=[(0.002, 0, 0.3), (0.004, 0, 0.9), (0.002, 0, 1.3)]) | mat("bristle_dark_wood", color=(0.55, 0.34, 0.17))
+step = box(0.14, 0.2, 0.06, at=(0, -0.1, 0.59)) | bevel(all, 0.014, 1) | mat("wood_beam", color=(0.62, 0.42, 0.25))
+tie = torus(0.036, 0.013, segs=22, rings=8, at=[(0, 0, 0.57), (0, 0, 0.62)]) | mat("rope", color=(0.86, 0.68, 0.42))
+shoe = cyl(0.04, 0.06, segs=20, z0=0) | mat("dark", color=(0.16, 0.1, 0.12))

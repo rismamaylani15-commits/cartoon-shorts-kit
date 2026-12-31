@@ -1,0 +1,4 @@
+# A stilt for an ant: a stiff pig's bristle, its foot on the origin, 0.42 m high, a blob of glue at its top
+hair = tube([(0, 0, 0), (0.004, 0, 0.14), (0, 0, 0.42)], r=0.0155) | add(sphere(0.021, segs=16, rings=12, at=(0, 0, 0.012))) | mat("bristle_wood", color=(0.93, 0.72, 0.4))
+rings = torus(0.0165, 0.0035, segs=20, rings=8, at=[(0.003, 0, 0.1), (0.003, 0, 0.2), (0, 0, 0.3)]) | mat("bristle_dark_wood", color=(0.55, 0.34, 0.17))
+glue = sphere(0.034, segs=20, rings=14, at=(0, 0, 0.42)) | mat("glue_glass", color=(0.99, 0.96, 0.8), roughness=0.1)

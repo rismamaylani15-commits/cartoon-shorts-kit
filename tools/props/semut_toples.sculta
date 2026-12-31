@@ -1,0 +1,3 @@
+# A tin with room for bristles, 0.17 m high
+tin = cyl(0.09, 0.17, segs=36, z0=0) | cut(cyl(0.08, 0.2, segs=36, z0=0.02)) | mat("china_green", color=(0.35, 0.62, 0.42), roughness=0.25)
+rim = torus(0.087, 0.009, segs=36, rings=10, at=(0, 0, 0.17)) | mat("paper", color=(0.99, 0.95, 0.82))

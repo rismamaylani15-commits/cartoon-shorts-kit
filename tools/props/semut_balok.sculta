@@ -1,0 +1,3 @@
+# A block of wood the ant rests on while it gets its stilts, 0.26 m high
+block = box(0.24, 0.24, 0.26, z0=0) | bevel(all, 0.02, 2) | mat("wood_beam", color=(0.62, 0.42, 0.25))
+felt = box(0.2, 0.2, 0.02, at=(0, 0, 0.265)) | bevel(all, 0.008, 1) | mat("paper_red", color=(0.88, 0.2, 0.17))
