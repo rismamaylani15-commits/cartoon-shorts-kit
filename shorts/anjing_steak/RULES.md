@@ -7,3 +7,4 @@
 6. Every thing the voice names is seen on its word (± 0.15 s).
 7. The voice names nobody and no city. What is invented is listed in `UPLOAD.md`; the dog is not said to have been punished.
 8. Nobody comes or goes while the lens sees him. The last picture is the first one: the splash.
+- The dog reads as a dog: broad head, short lighter muzzle, black nose, big eyes, long brown hair (procedural-animals, `newfoundland`). When it gets fat only the belly and the flanks grow, never the head (`PERUT` in `things.ts`).

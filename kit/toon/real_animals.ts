@@ -50,8 +50,9 @@ const write = (d: Float32Array, o: number) => {
 /** pupil = how wide, 0..1 of what is natural; over 1 = more of the iris than that, 2 = all of it
  *  tail = rad, drawn to its left (+) or right; look = [across, up] of its eyes, rad; pupil 0..1; eye = its size against nature */
 export interface Mood { tail?: number; look?: [number, number]; pupil?: number; lid?: number; eye?: number; /** on its way from another clip: [clip, frame, how far it still is, 1..0] */ from?: [string, number, number] }
-/** size: metres for one of its metres; shells: layers of hair (fewer = faster); paint: GLSL `vec4 paint(vec3 p)` in sRGB, p = [forward, up, right] at rest: dyes the coat, never the tail */
-export const realAnimal = (name: string, o: { size?: number; shells?: number; paint?: string; uniforms?: Record<string, THREE.IUniform>; tint?: [number, number, number] } = {}) => {
+/** size: metres for one of its metres; shells: layers of hair (fewer = faster); paint: GLSL `vec4 paint(vec3 p)` in sRGB, p = [forward, up, right] at rest: dyes the coat, never the tail;
+ *  shape: GLSL `vec3 shape(vec3 p)`, same p: moves the skin at rest, before the bones (a belly that grows, with a uniform of `uniforms`) */
+export const realAnimal = (name: string, o: { size?: number; shells?: number; paint?: string; shape?: string; uniforms?: Record<string, THREE.IUniform>; tint?: [number, number, number] } = {}) => {
   const k = herd.get(name);
   if (!k) throw new Error(herd.size ? `no animal "${name}" in public/animals/real, it has: ${[...herd.keys()].join(", ")}` : "loadReal() has not run");
   const a = new (Animal as unknown as new (...x: unknown[]) => object)(k.species, k.data, { quality: k.kind.quality }), R = (a as { render: any }).render, D: Float32Array = R.dqs.data, bones: { name: string }[] = R.skeleton.defs;
@@ -71,10 +72,17 @@ export const realAnimal = (name: string, o: { size?: number; shells?: number; pa
       R.uniforms.uShells.value = n; R.shells.geometry.instanceCount = Math.ceil(n - 1e-3); R.uniforms.uFinFade.value = Math.min(1, Math.max(0, tall * 4 - 0.8)); if (m === R.fins) R.fins.geometry.instanceCount = tall > 0.2 ? k.data.nV : 0;
     };
   }
+  const own = Object.entries(o.uniforms ?? {}).map(([n, u]) => (typeof u.value === "number" ? `uniform float ${n};\n` : "")).join(""), SHAPE = `${own}${o.shape}\nvec3 shaped(vec3 r) { vec3 p = shape(vec3(r.z, r.y, -r.x)); return vec3(-p.z, p.y, p.x); }\n`;
+  if (o.shape) for (const m of new Set([R.base.customDepthMaterial, R.base.customDistanceMaterial].filter(Boolean)) as Set<THREE.Material>) { // its shadow grows with it
+    const skin = m.onBeforeCompile, key = m.customProgramCacheKey();
+    m.onBeforeCompile = (sh, gl) => { skin(sh, gl); Object.assign(sh.uniforms, o.uniforms); sh.vertexShader = sh.vertexShader.replace("void main() {", SHAPE + "void main() {").replace("#include <begin_vertex>", "#include <begin_vertex>\n  transformed = shaped(transformed);"); };
+    m.customProgramCacheKey = () => key + o.shape;
+  }
   const extra = { ...o.uniforms, uTint: { value: new THREE.Vector3(...(o.tint ?? [1, 1, 1])) }, uTailB: { value: new THREE.Vector2(tails[0] ?? -9, tails.at(-1) ?? -9) } };
   for (const m of [R.materials.base, R.materials.shells, R.materials.fins] as THREE.ShaderMaterial[]) {
     const put = (s: string, at: string, to: string) => { if (!s.includes(at)) throw new Error(`procedural-animals changed: no "${at}"`); return s.replace(at, to); }, fin = m === R.materials.fins, [I, S] = fin ? ["iSkinIndex", "iSkinWeight"] : ["skinIndex", "skinWeight"];
     Object.assign(m.uniforms, extra);
+    if (o.shape) m.vertexShader = put(put(m.vertexShader, "void main() {", SHAPE + "void main() {"), fin ? "vec3 sP = iPos" : "vec3 sP = position", fin ? "vec3 sP = shaped(iPos)" : "vec3 sP = shaped(position)");
     m.vertexShader = put(put(m.vertexShader, "void main() {", "uniform vec2 uTailB; varying float vTail;\nvoid main() {"), "  vRestC = ", `  vTail = dot(${S}, step(uTailB.x - 0.5, ${I}) * step(${I}, vec4(uTailB.y + 0.5)));\n  vRestC = `);
     m.fragmentShader = put(put(m.fragmentShader, "void main() {", `uniform vec3 uTint; varying float vTail;\n${o.paint ?? "vec4 paint(vec3 p){ return vec4(0.0); }"}\nvoid main() {`), "alb = mix(alb, uMarkColor, mark);", "alb = mix(alb, uMarkColor, mark) * (mat < 0.5 ? uTint : vec3(1.0));\n  if (!(vTail > 0.5 && abs(vRest.x) < 0.09)) { vec4 pt = paint(vec3(vRest.z, vRest.y, -vRest.x)); alb = mix(alb, pow(pt.rgb, vec3(2.2)), pt.a); }");
     m.fragmentShader = put(m.fragmentShader, "if (bristle) alb =", "if (bristle && paint(vec3(vRest.z, vRest.y, -vRest.x)).a < 0.5) alb =");
