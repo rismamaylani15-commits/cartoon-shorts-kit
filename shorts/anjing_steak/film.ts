@@ -269,12 +269,14 @@ export const BAGIAN = [hook, koran, lagi2, setiap, jagal, intai, mesin, panggung
   /** one place, one hour: the camera never whips */ KIBAS: number[] = [],
   /** from when the shadows are those of a part: in the middle of the flight, or they vanish before the camera has left */ MULAI = BAGIAN.map((b) => (b.i === 0 ? -9 : START[b.i] + (b.i === 7 ? 0.5 : 0.2))),
   kini = (s: number) => { let n = 0; while (n < BAGIAN.length - 1 && s >= MULAI[n + 1]) n++; return n; };
+/** the flight from the stage to the last place shows both: one shadow area over the two, or the tree's shade before the stage goes out in one frame */
+const dua = (s: number) => s >= MULAI[8] && s < 65.35;
 /** seconds at which the camera whips into another scene */
 export const PINDAH: number[] = KIBAS.map((i) => START[i]);
 /** the first actor of part i in the one list of actors */
 const ORANG = (i: number) => BAGIAN.slice(0, i).reduce((n, b) => n + b.actors.length, 0);
 const take1: Shot<"dunia"> = {
-  len: END, set: "dunia", glide: true, look: (s) => BAGIAN[kini(s)].look(s), focus: (s) => BAGIAN[kini(s)].focus(s), r: (s) => BAGIAN[kini(s)].r(s), cam: BAGIAN.flatMap((b) => b.cam), actors: BAGIAN.flatMap((b) => b.actors), talks: [{ who: ORANG(4), a: T.pasti, b: 31.72 }],
+  len: END, set: "dunia", glide: true, look: (s) => BAGIAN[kini(s)].look(s), focus: (s) => (dua(s) ? [(PXX + 3.6) / 2, 0.5, (PZ + 1.2) / 2] : BAGIAN[kini(s)].focus(s)), r: (s) => (dua(s) ? 9 : BAGIAN[kini(s)].r(s)), cam: BAGIAN.flatMap((b) => b.cam), actors: BAGIAN.flatMap((b) => b.actors), talks: [{ who: ORANG(4), a: T.pasti, b: 31.72 }],
   build: (g, set) => {
     let dari = 0; const L = BAGIAN.map((b) => { const own = new THREE.Group(), n = dari; dari += b.actors.length; g.add(own); return { b, own, n, play: b.build(own, set) }; });
     return (s, Q, cam) => { const glows: Glow[] = []; for (const { b, own, n, play } of L) { own.visible = ada(b.i, s); if (own.visible) glows.push(...((play(s, Q.slice(n, n + b.actors.length), cam) || []) as Glow[])); } return glows; };
