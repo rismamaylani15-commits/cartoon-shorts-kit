@@ -101,7 +101,7 @@ export const ledakDebu = (n: number, seed: number, R = 2.4, hidup = 2.4) => {
 };
 /** a wall of sand before the lens: it stands between cam and where it looks, k 0..1 */
 export const tirai = (cam: V3, arah: V3) => {
-  const g = new THREE.Group(), d = new THREE.Vector3(...arah).sub(new THREE.Vector3(...cam)).normalize(), x = new THREE.Vector3(0, 1, 0).cross(d).normalize(), y = d.clone().cross(x), r = rng(8), P = Array.from({ length: 13 }, (_, i) => { const m = puff({ seed: 1 + (i % 4), ...PASIR }), a = (i % 3) - 1 + 0.3 * (r() - 0.5), b = Math.floor(i / 3) - 2 + 0.3 * (r() - 0.5); g.add(m); return { m, a, b, k: 2.3 + 0.5 * r(), j: 1.75 + 0.06 * i }; });
+  const g = new THREE.Group(), d = new THREE.Vector3(...arah).sub(new THREE.Vector3(...cam)).normalize(), x = new THREE.Vector3(0, 1, 0).cross(d).normalize(), y = d.clone().cross(x), r = rng(8), P = Array.from({ length: 16 }, (_, i) => { const m = puff({ seed: 1 + (i % 4), ...PASIR }), a = (i % 3) - 1 + 0.3 * (r() - 0.5), b = (i < 13 ? Math.floor(i / 3) - 2 : -3) + 0.3 * (r() - 0.5); (m.material as THREE.Material).depthTest = false; /* the ground would cut its foot off in a straight line */ g.add(m); return { m, a, b, k: 2.3 + 0.5 * r(), j: 1.75 + 0.06 * i }; });
   return Object.assign(g, { at: (k: number, geser = 0) => P.forEach(({ m, a, b, k: s, j }) => { alfa(m, sm(0, 0.1, k)); m.position.set(...cam).addScaledVector(d, j).addScaledVector(x, 0.62 * a * (1 + geser) + 0.5 * geser * Math.sign(a)).addScaledVector(y, 0.72 * b - 3.4 * (1 - k) * (0.8 + 0.06 * (b + 3))); const q = s * mix(0.95, 1, k); m.scale.set(q, q, 1); m.renderOrder = 9; }) });
 };
 /** a sandstorm that blows along +X past the tree: streaks of sand in the air, clouds that roll over the ground behind */

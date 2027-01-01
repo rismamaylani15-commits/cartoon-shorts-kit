@@ -10,6 +10,6 @@
 | 34.5–45.5 | only the tip; like a straw; it drinks alone | the tree small on top, the root under it; water climbs in gulps; three thirsty people | up, far back, down the root, up to its blushing face |
 | 45.6–50.1 | heat, storm, hungry camel | sunglasses; flying sand and a tumbleweed in the face; a duel of looks, the camel gives up | WHIP; close, round it |
 | 50.2–55.9 | a truck: krak; it still stands | the red tanker passes, the limb breaks off, the tree straightens | over its shoulder, to its face |
-| 56–66.2 | another truck, drunk they say; left empty, right empty; straight on | the driver nods behind the glass; emptiness on both sides; from high up the tracks; straight, straight, straight | to the cab, left, right, high, three pushes |
+| 56–66.2 | another truck, drunk they say; left empty, right empty; straight on | the driver nods behind the glass; emptiness on both sides; from high up the tracks; straight, straight, straight | to the cab, left and right past its nose, high over the tree, three pushes |
 | 66.2–69.4 | brak; to the museum | it falls; the trunk asleep on a stand behind a rope | holds; WHIP; slow push |
 | 69.4–76.6 | a tree of metal; now the truck gets dented | steel tree with a smirk; the yellow truck folds up on it; sand fills the picture | WHIP; round it, to the road, back to the first picture |
