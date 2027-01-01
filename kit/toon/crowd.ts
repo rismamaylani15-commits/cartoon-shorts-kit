@@ -10,20 +10,20 @@ import { M_PER_D } from "../drawn/stage";
 import { DAY, LOOK_GLSL, U, setLook, type V3 } from "./look";
 import { rng } from "./tex";
 
-const CELL = [200, 280] as const, W = 2.4, H = W * (CELL[1] / CELL[0]), LOW = -0.1; // a cell in px and in D; its lower edge
+const SIZE = [200, 280] as const, W = 2.4, H = W * (SIZE[1] / SIZE[0]), LOW = -0.1; // a cell in px and in D; its lower edge
 const up = (l: V3, r: V3): Partial<Key> => ({ handL: l, handR: r, elbowL: [-1, 0.2, 0], elbowR: [1, 0.2, 0], face: { eyes: "arc", mouth: "laugh" } as never }),
   POSES: Partial<Key>[] = [up([-0.72, 2.1, 0.2], [0.62, 1.75, 0.3]), up([-0.55, 1.7, 0.3], [0.74, 2.15, 0.2]), { handL: [-0.5, 0.5, 0.15], handR: [0.5, 0.5, 0.15], face: { eyes: "O", mouth: "o" } as never }];
 const sheet = { map: { value: null as THREE.Texture | null }, rows: { value: 1 } };
 
-/** paints the people: one row each, three poses from the front and three from behind */
-export const bakeCrowd = (gl: THREE.WebGLRenderer, styles: DrawnStyle[]) => {
-  const rt = new THREE.WebGLRenderTarget(CELL[0] * 6, CELL[1] * styles.length, { samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4 }), cam = new THREE.OrthographicCamera(-W / 2, W / 2, LOW + H, LOW, 1, 80), scene = new THREE.Scene(), old = { c: gl.getClearColor(new THREE.Color()), a: gl.getClearAlpha(), auto: gl.autoClear };
+/** paints the people: one row each, three poses from the front and three from behind. poses: two wild ones that take turns and one that waits (they cheer by default; a film of its own mood gives its own); k: a finer picture, for a crowd that comes nearer */
+export const bakeCrowd = (gl: THREE.WebGLRenderer, styles: DrawnStyle[], { poses = POSES, k = 1 }: { poses?: Partial<Key>[]; k?: number } = {}) => {
+  const CELL = [SIZE[0] * k, SIZE[1] * k] as const, rt = new THREE.WebGLRenderTarget(CELL[0] * 6, CELL[1] * styles.length, { samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4 }), cam = new THREE.OrthographicCamera(-W / 2, W / 2, LOW + H, LOW, 1, 80), scene = new THREE.Scene(), old = { c: gl.getClearColor(new THREE.Color()), a: gl.getClearAlpha(), auto: gl.autoClear };
   cam.position.set(0, 0, 40);
   setLook({ ...DAY, fogD: [1e5, 1e6] });
   gl.setRenderTarget(rt); gl.setClearColor("#2b1a20", 0); gl.clear(); gl.autoClear = false;
   styles.forEach((style, row) => {
     for (let c = 0; c < 6; c++) {
-      const pose = perform({ seed: row + 1, idle: 0, keys: [{ t: 0, at: [0, 0], turn: (c < 3 ? 0 : Math.PI) + 0.12 * ((row % 3) - 1), ...POSES[c % 3] } as Key] }, 1), g = buildDrawn(pose, style, { cam: [0, 1.4, 40], k: 110 });
+      const pose = perform({ seed: row + 1, idle: 0, keys: [{ t: 0, at: [0, 0], turn: (c < 3 ? 0 : Math.PI) + 0.12 * ((row % 3) - 1), ...poses[c % 3] } as Key] }, 1), g = buildDrawn(pose, style, { cam: [0, 1.4, 40], k: 110 * k });
       scene.add(g);
       rt.viewport.set(c * CELL[0], row * CELL[1], ...CELL); rt.scissor.copy(rt.viewport); rt.scissorTest = true;
       gl.setRenderTarget(rt); gl.render(scene, cam);

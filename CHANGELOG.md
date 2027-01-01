@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- `bakeCrowd(gl, styles, { poses, k })`: the painted crowd can have its own poses (two wild ones and one who waits) and a finer picture (`shorts/wabah_menari`).
 - **Far clouds lost their knitted lines for good**: in the toy look a cloud took the grain of the `paint` coat, which turned into a knitted pattern from afar. `toyCloud` is `bare` now.
 - **Desert pieces**: a camel (`realAnimal("camel")`, baked from procedural-animals), a flat-topped `acacia` (ProcThreeTree, `plants(["acacia"])`), and two box trucks from worldgen (`cargo_truck`, `yellow_truck`). Example: `shorts/pohon_tenere/`, which also shows a truck that folds up, and a cut through the ground with a root 30 m deep.
 - **Sea: only the sun throws a shadow on it** (`toySea` in `kit/toon/toy.ts`). It also took the shadows of the two lamps, long dark shapes that ended in a straight line. **Clouds without knitted lines**: the hull is drawn in to 0.00001 of its width, a coarser stop left steps.

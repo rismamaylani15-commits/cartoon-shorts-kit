@@ -1,0 +1,5 @@
+# A fat black pot, its foot on the origin, 0.62 m high, radius 0.46, open
+body = sphere(0.46, segs=40, rings=28) | scale(1, 1, 0.82) | move(0, 0, 0.35) | cut(box(1.2, 1.2, 0.4, at=(0, 0, 0.8))) | cut(sphere(0.41, segs=36, rings=24) | scale(1, 1, 0.82) | move(0, 0, 0.38)) | mat("iron", color=(0.24, 0.25, 0.31), metallic=1)
+lip = torus(0.395, 0.035, segs=40, rings=12, at=(0, 0, 0.6)) | mat("iron", color=(0.24, 0.25, 0.31), metallic=1)
+ears = torus(0.09, 0.024, segs=20, rings=8) | rot(90, 0, 0) | move(0.5, 0, 0.46) | mirror(x) | mat("iron", color=(0.24, 0.25, 0.31), metallic=1)
+soup = cyl(0.39, 0.02, segs=36, z0=0.5) | mat("paint", color=(0.55, 0.24, 0.52))

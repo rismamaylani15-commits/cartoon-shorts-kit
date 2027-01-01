@@ -1,0 +1,3 @@
+# A drumstick, 0.34 m up from the hand on the origin
+s = cyl(0.013, 0.34, segs=10, z0=-0.05) | mat("plank", color=(0.8, 0.58, 0.36))
+b = sphere(0.034, segs=16, rings=12, at=(0, 0, 0.3)) | mat("cream_paint", color=(0.99, 0.93, 0.78))

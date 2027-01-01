@@ -1,0 +1,5 @@
+# A wheel, radius 0.5 m, its axle along X, its middle on the origin
+rim = torus(0.45, 0.05, segs=40, rings=12) | rot(0, 90, 0) | mat("wood_beam", color=(0.45, 0.27, 0.17))
+tyre = torus(0.49, 0.02, segs=40, rings=8) | rot(0, 90, 0) | mat("iron", color=(0.34, 0.36, 0.43), metallic=1)
+spokes = [cyl(0.028, 0.44, segs=10, z0=0) | rot(a, 0, 0) for a in range(0, 360, 45)] | mat("plank", color=(0.8, 0.58, 0.36))
+hub = cyl(0.1, 0.2, segs=20, z0=-0.1) | rot(0, 90, 0) | mat("wood_beam", color=(0.45, 0.27, 0.17))

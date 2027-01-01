@@ -1,0 +1,4 @@
+# A ring of stones with logs, radius 0.5 m, 0.3 m high, for a pot
+ring = [sphere(0.15, segs=14, rings=10) | scale(1.1, 0.85, 0.9) | move(0, -0.48, 0.1) | rot(0, 0, a) for a in range(0, 360, 36)] | mat("stone", color=(0.72, 0.64, 0.55))
+logs = [cyl(0.05, 0.7, segs=12, z0=-0.35) | rot(90, 0, 0) | rot(0, 0, a) | move(0, 0, 0.09) for a in [0, 60, 120]] | mat("bark_wood", color=(0.42, 0.28, 0.19))
+legs = [cyl(0.03, 0.44, segs=10, z0=0) | move(0, -0.33, 0) | rot(0, 0, a) for a in [60, 180, 300]] | mat("iron", color=(0.24, 0.25, 0.31), metallic=1)

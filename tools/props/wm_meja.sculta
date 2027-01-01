@@ -1,0 +1,12 @@
+# The table of the council, 2.3 m wide, top at 0.74 m: a green cloth, papers, an inkwell with a feather, a candle
+top = box(2.3, 0.9, 0.06, at=(0, 0, 0.71)) | bevel(all, 0.015, 1) | mat("cloth", color=(0.2, 0.47, 0.36))
+skirt = box(2.24, 0.84, 0.42, at=(0, 0, 0.5)) | bevel(all, 0.02, 1) | mat("cloth", color=(0.2, 0.47, 0.36))
+trim = box(2.28, 0.88, 0.05, at=(0, 0, 0.3)) | mat("gold", color=(0.95, 0.72, 0.25), metallic=1, roughness=0.3)
+legs = [box(0.1, 0.1, 0.32, at=((-1.0), (-0.3), 0.16)), box(0.1, 0.1, 0.32, at=((-1.0), 0.3, 0.16)), box(0.1, 0.1, 0.32, at=(1.0, (-0.3), 0.16)), box(0.1, 0.1, 0.32, at=(1.0, 0.3, 0.16))] | mat("wood_dark", color=(0.42, 0.27, 0.17))
+pa = box(0.34, 0.24, 0.012, at=(-0.55, -0.1, 0.746)) | rot(0, 0, 4) | mat("cream_paint", color=(0.99, 0.93, 0.78))
+pb = box(0.34, 0.24, 0.012, at=(0.25, 0.05, 0.746)) | rot(0, 0, -6) | mat("cream_paint", color=(0.99, 0.93, 0.78))
+pc = box(0.3, 0.22, 0.05, at=(0.8, 0.0, 0.765)) | mat("leather", color=(0.46, 0.28, 0.18))
+ink = cyl(0.045, 0.07, segs=16, z0=0.74) | move(-0.18, 0.12, 0) | mat("dark", color=(0.09, 0.06, 0.08), roughness=0.12)
+pen = tube([(-0.18, 0.12, 0.78), (-0.12, 0.14, 0.9), (-0.02, 0.16, 1.02)], r=0.012) | mat("ice_snow", color=(0.97, 0.95, 0.92))
+can = cyl(0.03, 0.2, segs=14, z0=0.75) | move(-0.95, 0.2, 0) | mat("cream_paint", color=(0.99, 0.93, 0.78))
+dish = cyl(0.08, 0.02, segs=18, z0=0.74) | move(-0.95, 0.2, 0) | mat("gold", color=(0.95, 0.72, 0.25), metallic=1, roughness=0.3)

@@ -1,0 +1,4 @@
+# The lid of the pot, radius 0.41, its rim on the origin
+lid = sphere(0.42, segs=40, rings=20) | scale(1, 1, 0.42) | cut(box(1, 1, 0.4, at=(0, 0, -0.2))) | mat("iron", color=(0.24, 0.25, 0.31), metallic=1)
+rim = torus(0.4, 0.026, segs=40, rings=10) | mat("iron", color=(0.24, 0.25, 0.31), metallic=1)
+knob = sphere(0.07, segs=20, rings=14, at=(0, 0, 0.22)) | mat("gold", color=(0.95, 0.72, 0.25), metallic=1, roughness=0.3)
