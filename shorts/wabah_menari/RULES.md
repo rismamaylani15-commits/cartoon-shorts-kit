@@ -8,3 +8,4 @@
 7. The voice says "dugaan terkuatnya" for the cause, and names no town, no year, no saint. What is invented is listed in `UPLOAD.md`.
 8. Every thing the voice names is seen on its word (± 0.15 s).
 9. The last picture is the first one: a pair of feet that dance, the same camera.
+10. The lens flies through nobody (0.45 m or more from every body): at 10.8 s it went through the baker.
