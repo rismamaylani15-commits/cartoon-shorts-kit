@@ -3,7 +3,7 @@
 2. The gliding camera is the default: 82° lens, 85° on whoever speaks.
 3. Town: threejs-worldgen (`royaltown`). Council house, stage, pot, tub, cart, chapel, shoes, signs: Sculta. Horse: procedural-animals. Trees and shrubs: ProcThreeTree. Ground: Material Maker. No `Math.random`.
 4. Nobody who dances is glad, except the hired dancer. Nobody dances before his foot has tapped.
-5. Thirty after a week, four hundred after the stage, an empty square at the end. The crowd walks in from the houses and walks home; nobody pops in or out.
+5. The crowd keeps clear of the lens (`jalan.json`, written by `jalan.ts`). Thirty after a week, four hundred after the stage, an empty square at the end. The crowd walks in from the houses and walks home; nobody pops in or out.
 6. The dead are not shown and not joked about: a pair of empty shoes beside a candle. The voice says "kabarnya".
 7. The voice says "dugaan terkuatnya" for the cause, and names no town, no year, no saint. What is invented is listed in `UPLOAD.md`.
 8. Every thing the voice names is seen on its word (± 0.15 s).
