@@ -1,0 +1,5 @@
+# The splintered foot of a broken trunk, 0.42 m high, radius 0.3
+core = cone(0.33, 0.26, 0.24, segs=22, z0=-0.05) | mat("bark_wood", color=(0.6, 0.38, 0.24))
+teeth = [cone(0.075, 0.004, 0.16 + 0.12 * ((i * 7) % 5) / 5, segs=6, z0=0.16) | move(0.18 * cos(i * pi / 5.5), 0.18 * sin(i * pi / 5.5), 0) for i in range(11)] | mat("wood_beam", color=(0.9, 0.68, 0.42))
+face = cyl(0.23, 0.03, segs=22, z0=0.17) | mat("wood_beam", color=(0.92, 0.72, 0.46))
+roots = [tube([(0.2 * cos(a), 0.2 * sin(a), 0.05), (0.42 * cos(a), 0.42 * sin(a), 0.0), (0.6 * cos(a), 0.6 * sin(a), -0.06)], r=0.05) for a in [0.4, 1.9, 3.3, 4.8]] | mat("bark_wood", color=(0.6, 0.38, 0.24))

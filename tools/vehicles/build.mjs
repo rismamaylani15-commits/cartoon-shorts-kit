@@ -23,6 +23,9 @@ const VEHICLES = [
   { name: "machine_truck", type: "truck", params: { trailer: "flatbed", load: "machinery" }, seed: 6, color: "#e0a32a" },
   { name: "pipe_truck", type: "truck", params: { trailer: "flatbed", load: "pipes" }, seed: 8, color: "#3f7fa8" },
   { name: "box_truck", type: "truck", params: { body: "rigid", trailer: "box" }, seed: 2, color: "#3f8f7c" },
+  /** the lorries of a desert road: no sleeper, a short box */
+  { name: "cargo_truck", type: "truck", params: { body: "rigid", trailer: "box", sleeper: false }, seed: 2, color: "#2f8f8a" },
+  { name: "yellow_truck", type: "truck", params: { body: "rigid", trailer: "box", sleeper: false }, seed: 6, color: "#e0a32a" },
   { name: "pickup", type: "pickup", params: { style: "fullSize", cab: "regular", bed: "long", painted: true }, seed: 7, color: "#3f8f7c" },
   { name: "car", type: "car", params: { style: "vintage" }, seed: 1, color: "#c8452e" },
   { name: "sedan", type: "car", params: { style: "sedan" }, seed: 4, color: "#3a78b8" },

@@ -1,0 +1,5 @@
+# A tripod with a pulley over a shaft, 2 m high
+legs = [tube([(1.0 * cos(a), 1.0 * sin(a), 0), (0.06 * cos(a), 0.06 * sin(a), 2.0)], r=0.045) for a in [pi / 2, pi / 2 + 2 * pi / 3, pi / 2 + 4 * pi / 3]] | mat("wood_dark", color=(0.42, 0.27, 0.17))
+knot = torus(0.09, 0.03, segs=18, rings=10, at=[(0, 0, 1.92), (0, 0, 1.86)]) | mat("rope", color=(0.86, 0.68, 0.42))
+wheel = cyl(0.14, 0.06, segs=28, z0=-0.03) | rot(90, 0, 0) | move(0, 0, 1.62) | mat("wood_beam", color=(0.7, 0.47, 0.28))
+hook = tube([(0, 0, 1.9), (0, 0, 1.62)], r=0.015) | mat("iron", color=(0.34, 0.36, 0.43), metallic=1)

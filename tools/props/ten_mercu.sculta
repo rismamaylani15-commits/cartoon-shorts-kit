@@ -1,0 +1,9 @@
+# The lamp house of a lighthouse, 0.95 m high, radius 0.4: gallery, glass, lamp, red roof
+deck = cyl(0.42, 0.07, segs=32, z0=0) | bevel(all, 0.015, 1) | mat("cream_paint", color=(0.99, 0.93, 0.78))
+base = cyl(0.26, 0.16, segs=32, z0=0.05) | mat("red_paint", color=(0.84, 0.22, 0.17))
+rail = [torus(0.38, 0.014, segs=32, rings=8, at=(0, 0, 0.24))] | mat("iron", color=(0.34, 0.36, 0.43), metallic=1)
+posts = [cyl(0.012, 0.2, segs=8, z0=0.05) | move(0.38 * cos(i * pi / 5), 0.38 * sin(i * pi / 5), 0) for i in range(10)] | mat("iron", color=(0.34, 0.36, 0.43), metallic=1)
+lamp = sphere(0.13, segs=20, rings=14, at=(0, 0, 0.4)) | mat("lamp_paper", color=(1, 0.93, 0.62))
+bars = [cyl(0.014, 0.4, segs=8, z0=0.2) | move(0.23 * cos(i * pi / 3), 0.23 * sin(i * pi / 3), 0) for i in range(6)] | mat("iron", color=(0.34, 0.36, 0.43), metallic=1)
+roof = revolve([(0, 0.58), (0.31, 0.58), (0.3, 0.63), (0.14, 0.78), (0.05, 0.84), (0, 0.85)], segs=32) | mat("red_paint", color=(0.84, 0.22, 0.17))
+knob = sphere(0.045, segs=12, rings=10, at=(0, 0, 0.89)) | mat("gold", color=(0.95, 0.72, 0.25), metallic=1, roughness=0.3)

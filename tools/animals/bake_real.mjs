@@ -5,6 +5,7 @@ import fs from "node:fs";
 import { createAnimal, writeBake } from "procedural-animals";
 import "../../kit/toon/pigeon.mjs";
 import toad from "./toad.mjs";
+import camel from "./camel.mjs";
 
 const LION = { variant: "tawny", sex: "male", age: "adult", seed: 3 };
 /** clip: idle, a gear, stalk, or something it does on the spot (STILL) */
@@ -30,6 +31,8 @@ const RECIPES = {
   // eat: it roots in the ground; watch: it keeps its snout to the lens [ahead, up, to its right] m
   sow: { species: "pig", opts: { variant: "landrace", sex: "female", age: "adult", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "trot", eat: "eat", watch: { how: "idle", look: [1.6, 0.75, 0] }, left: { how: "idle", look: [0.5, 0.75, -1.4] }, right: { how: "idle", look: [0.5, 0.75, 1.4] } } },
   pig_far: { species: "pig", opts: { variant: "landrace", sex: "female", age: "adult", seed: 3, quality: "crowd" }, clips: { idle: "idle", walk: "walk", run: "trot" } }, // light, for the drove
+  // a dromedary; reach: it holds its nose to something ahead of it, high up
+  camel: { species: "deer", from: camel, opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", eat: "eat", watch: { how: "idle", look: [1.6, 1.2, 0] }, left: { how: "idle", look: [0.5, 1.2, -1.4] }, right: { how: "idle", look: [0.5, 1.2, 1.4] }, reach: { how: "idle", look: [1.5, 2.3, 0] } } },
   toad: { species: "frog", from: toad, opts: { variant: "bullfrog-pale", sex: "female", age: "adult", seed: 3, quality: "medium", overrides: { plump: 1.32, headWidth: 1.16 } }, clips: { idle: "idle", hop: "hop" } },
   pig: { species: "pig", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk" } },
   rat: { species: "rat", opts: { variant: "wild", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "gallop" } },

@@ -7,7 +7,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { rgb, toon, type V3 } from "./look";
 import { paint, rng } from "./tex";
 
-type Kind = "palm" | "fig" | "mango" | "banana" | "oak" | "maple" | "hawthorn" | "apple" | "hazel" | "spruce" | "sugarcane" | "gum" | "potato" | "beringin" | "bibit" | "rice";
+type Kind = "palm" | "fig" | "mango" | "banana" | "oak" | "maple" | "hawthorn" | "apple" | "hazel" | "spruce" | "sugarcane" | "gum" | "potato" | "beringin" | "bibit" | "rice" | "acacia";
 /** the light copies (_far, about 1000 triangles) fill hills and hedges */
 export type PlantName = Kind | `${Kind}_far` | "fern" | "monstera" | "bamboo";
 type Plant = { wood?: THREE.BufferGeometry; leaves: THREE.BufferGeometry; /** in their own colours (the crops) */ flowers?: THREE.BufferGeometry; h: number; woodM: THREE.Material; leafM: THREE.Material; flowerM: THREE.Material };

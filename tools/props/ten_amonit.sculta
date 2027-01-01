@@ -1,0 +1,2 @@
+# A fossil: a spiral shell 0.7 m across, lying in a wall, front to -Y
+s = tube([(0.3 * (1 - i / 34) * cos(i * 0.52), -0.02, 0.3 * (1 - i / 34) * sin(i * 0.52)) for i in range(25)], r=0.036) | mat("bone_paint", color=(0.98, 0.94, 0.84))

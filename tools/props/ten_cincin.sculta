@@ -1,0 +1,2 @@
+# A ring of rough stones round the mouth of the well, radius 0.85
+s = [box(0.4, 0.26, 0.24, at=(0, 0, 0.08)) | bevel(all, 0.05, 2) | rot(4 * (i % 3), 5 * (i % 2), 0) | move(0, -0.86, 0) | rot(0, 0, 32.73 * i) for i in range(11)] | mat("stone", color=(0.72, 0.64, 0.55))

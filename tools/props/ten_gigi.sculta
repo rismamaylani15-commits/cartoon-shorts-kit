@@ -1,0 +1,2 @@
+# A thing that flies off a broken car: a wheel cap, radius 0.16
+cap = revolve([(0, 0.05), (0.06, 0.05), (0.12, 0.02), (0.16, 0.0), (0.16, -0.015), (0, -0.015)], segs=30) | mat("steel", color=(0.74, 0.79, 0.86), metallic=1, roughness=0.28)

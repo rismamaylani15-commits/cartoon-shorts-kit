@@ -1,0 +1,4 @@
+# Big black sunglasses, 0.66 m wide, front to -Y, the bridge at the origin
+l = [sphere(0.155, segs=28, rings=16) | scale(1, 0.23, 0.75) | move(x, 0, -0.01) for x in [-0.175, 0.175]] | mat("dark", color=(0.09, 0.06, 0.08), roughness=0.12)
+bar = box(0.66, 0.04, 0.045, at=(0, 0, 0.085)) | bevel(all, 0.012, 1) | mat("dark", color=(0.09, 0.06, 0.08), roughness=0.12)
+shine = [box(0.03, 0.01, 0.11, at=(x, -0.036, 0.0)) | rot(0, 0, 0) for x in [-0.22, 0.13]] | mat("paper", color=(0.95, 0.97, 1))

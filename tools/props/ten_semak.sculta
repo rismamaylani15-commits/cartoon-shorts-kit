@@ -1,0 +1,3 @@
+# A tumbleweed, radius 0.3: loops of dry twigs
+t = [torus(0.27 + 0.02 * (i % 3), 0.011, segs=26, rings=6) | rot(37 * i, 61 * i, 23 * i) for i in range(11)] | mat("straw", color=(0.82, 0.6, 0.34))
+u = [torus(0.17 + 0.02 * (i % 2), 0.009, segs=20, rings=6) | rot(53 * i + 20, 31 * i, 71 * i) for i in range(6)] | mat("straw", color=(0.7, 0.48, 0.26))

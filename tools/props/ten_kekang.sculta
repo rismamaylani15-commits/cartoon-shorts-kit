@@ -1,0 +1,3 @@
+# A halter for the camel's nose and a lead ring, radius fits a muzzle 0.075 wide; nose to -Y
+band = torus(0.056, 0.007, segs=24, rings=8) | rot(90, 0, 0) | mat("cloth", color=(0.78, 0.22, 0.2))
+ring = torus(0.018, 0.005, segs=14, rings=8, at=(0, 0, -0.06)) | rot(0, 0, 0) | mat("gold", color=(0.95, 0.72, 0.25), metallic=1, roughness=0.3)

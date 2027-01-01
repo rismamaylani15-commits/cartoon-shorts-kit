@@ -24,6 +24,8 @@ const PLANTS = [
   { name: "gum", species: "River Red Gum", seed: 4, height: 9, lod: 0.06, far: 0.004, grow: [1.5, 2.8] },
   { name: "beringin", species: "Indian Banyan", seed: 3412, height: 14, lod: 0.06, far: 0.0012, grow: [1.4, 4.2] },
   { name: "bamboo", species: "Giant Bamboo", seed: 5, height: 11, lod: 0.03, grow: [2.2, 1] },
+  // the flat crown of the desert acacia, on a thin crooked stem
+  { name: "acacia", species: "Flat-top Acacia", seed: 33, height: 3.6, lod: 0.2, grow: [1.25, 1], opts: { radius: 0.36, bend: 2.3, start: 0.5, branches: 8, spread: 0.6 } },
   // a young banyan as it is planted: one thin stem, a few big leaves (opts = the settings of the species that differ)
   { name: "bibit", species: "Fiddle-leaf Fig", seed: 3, height: 1, lod: 0.2, far: 0.004, grow: [1.5, 6], opts: { radius: 0.011, flare: 0.1, branches: 10, forks: 0, start: 0.2, spread: 0.18, lift: 0.9, leafSize: 0.24, density: 1.4 } },
 ].flatMap(({ far, grow = [1, 1], ...p }) => [{ ...p, grow: grow[0] }, ...(far ? [{ ...p, name: p.name + "_far", lod: far, grow: grow[1] }] : [])])

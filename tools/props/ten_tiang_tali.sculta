@@ -1,0 +1,4 @@
+# A brass post for a rope, 0.95 m
+foot = cyl(0.16, 0.05, segs=24, z0=0) | bevel(all, 0.01, 1) | mat("gold", color=(0.95, 0.72, 0.25), metallic=1, roughness=0.3)
+rod = cyl(0.025, 0.85, segs=14, z0=0.03) | mat("gold", color=(0.95, 0.72, 0.25), metallic=1, roughness=0.3)
+ball = sphere(0.05, segs=16, rings=12, at=(0, 0, 0.92)) | mat("gold", color=(0.95, 0.72, 0.25), metallic=1, roughness=0.3)
