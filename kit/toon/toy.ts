@@ -37,7 +37,7 @@ export const puff = (seed: number) => {
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array((P.length / 3) * 2), 2)); g.setIndex(I); lumps.set(seed, g); return g;
 };
 let puffPaint: THREE.ShaderMaterial | null = null;
-export const toyCloud = (w: number, seed: number) => { const m = new THREE.Mesh(puff(seed), (puffPaint ??= toon({ color: "#f7f9ff", fog: 0.1, glow: 0.52, side: THREE.DoubleSide }))); m.scale.set(w, w, w); m.userData = { noInk: true, noAO: true }; return m; };
+export const toyCloud = (w: number, seed: number) => { const m = new THREE.Mesh(puff(seed), (puffPaint ??= toon({ color: "#f7f9ff", fog: 0.1, glow: 0.52, bare: true /* without it a far cloud gets the grain of paint, which shows as knitted lines */, side: THREE.DoubleSide }))); m.scale.set(w, w, w); m.userData = { noInk: true, noAO: true }; return m; };
 
 /** the waves: rows that roll along uDirW, each crest a little late here and there. x = height over the calm sea (0-1 of uWave), yz = its slope for a wave 1 m high */
 const WAVE = /* glsl */ `uniform float uWave; const vec2 uDirW = vec2(0.32, 0.947);

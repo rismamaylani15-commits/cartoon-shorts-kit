@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **Far clouds lost their knitted lines for good**: in the toy look a cloud took the grain of the `paint` coat, which turned into a knitted pattern from afar. `toyCloud` is `bare` now.
+- **Desert pieces**: a camel (`realAnimal("camel")`, baked from procedural-animals), a flat-topped `acacia` (ProcThreeTree, `plants(["acacia"])`), and two box trucks from worldgen (`cargo_truck`, `yellow_truck`). Example: `shorts/pohon_tenere/`, which also shows a truck that folds up, and a cut through the ground with a root 30 m deep.
 - **Sea: only the sun throws a shadow on it** (`toySea` in `kit/toon/toy.ts`). It also took the shadows of the two lamps, long dark shapes that ended in a straight line. **Clouds without knitted lines**: the hull is drawn in to 0.00001 of its width, a coarser stop left steps.
 - **`along` on a gliding shot**: when somebody rides along with the camera (a basket on a cable, a kite), the people and everything on `CAST_LAYER` stay sharp and only the world streaks past (`kit/toon/glide.ts`). Example: `shorts/layangan/`.
 - **Attack effects from rollshade over a finished video**: `npm run vfx -- shorts/<name>/jurus.ts video.mp4 out.mp4 [from] [to]` (`tools/vfx/`, MIT, own three 0.186 apart from the kit's). The film gives its clock and its camera (`film.lensOf`), the list says which move lands on which second of the story; the effects lie in front of the people. Example: `shorts/duel_candi/jurus.ts`.
