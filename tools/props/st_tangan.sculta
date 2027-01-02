@@ -1,0 +1,6 @@
+# A hand of the mouse, the wrist on the origin, three fingers to +Z, the thumb to +X
+palm = sphere(0.032, segs=28, rings=18) | scale(1.0, 0.7, 1.0) | move(0, 0, 0.025) | mat("fur_cream", color=(0.98, 0.9, 0.76), roughness=0.6)
+f1 = sphere(0.0125, segs=22, rings=18) | scale(1, 1, 2.80) | move(0, 0, 0.065) | mat("fur_cream", color=(0.98, 0.9, 0.76), roughness=0.6)
+f2 = sphere(0.0125, segs=22, rings=18) | scale(1, 1, 2.68) | rot(0, 24, 0) | move(0.02, 0, 0.058) | mat("fur_cream", color=(0.98, 0.9, 0.76), roughness=0.6)
+f3 = sphere(0.0125, segs=22, rings=18) | scale(1, 1, 2.68) | rot(0, -24, 0) | move(-0.02, 0, 0.058) | mat("fur_cream", color=(0.98, 0.9, 0.76), roughness=0.6)
+th = sphere(0.012, segs=22, rings=18) | scale(1, 1, 2.46) | rot(0, 72, 0) | move(0.036, -0.006, 0.018) | mat("fur_cream", color=(0.98, 0.9, 0.76), roughness=0.6)

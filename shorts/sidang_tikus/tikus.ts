@@ -1,0 +1,55 @@
+// Sidang Tikus · THE MOUSE: a mouse of this kit in the manner of the old cinema cartoons (own design: slate fur, cream cheeks, a red scarf, three hairs on top). Parts: Sculta (st_*); arms, legs, tail, eyes, brows and mouth move here.
+// One unit tall, the feet on the ground, the face to +Z; `at(pose)` is a pure function of the pose.
+import * as THREE from "three";
+import { toon, type V3 } from "../../kit/toon/look";
+import { model } from "../../kit/toon/models";
+
+export type Mulut = "senyum" | "tawa" | "o" | "datar" | "cemas" | "seringai";
+export interface PoseTikus {
+  /** hips above the ground */ hip?: number; /** the body: [to its side, forward, turn] rad */ badan?: V3; /** the head: [turn, up, tilt] rad */ kepala?: V3; /** 1 = round, over 1 long, under 1 flat */ pegas?: number;
+  tanganR?: V3; tanganL?: V3; /** which way the fingers point, rad round Z from up */ jariR?: number; jariL?: number; kakiR?: V3; kakiL?: V3;
+  /** where the eyes look, -1..1 */ mata?: [number, number]; /** 0 open, 1 shut */ kelopak?: number; /** [height, angle: + is worried, - is cross] */ alis?: [number, number]; mulut?: Mulut; /** how far the mouth is open, 0..1 */ buka?: number; /** the ears: + is laid back, rad */ kuping?: number; /** swing of the tail */ ekor?: number;
+}
+const HALUS = { coat: "paint", coatK: 0.22, relief: 0.05 } as const, BULU = { color: "#66708f", shade: "#434a6a", ...HALUS }, PX = { px: 2, line: 1 };
+/** the parts wear smooth plush, not the stone and sacking their names would get */
+const WARNA: Record<string, Parameters<typeof toon>[0]> = { fur_slate: BULU, fur_cream: { color: "#f3d6a8", shade: "#b98a6c", ...HALUS }, ear_pink: { color: "#cf6a6c", shade: "#93485a", ...HALUS }, scarf_red: { color: "#d2301f", shade: "#8a1c28", ...HALUS }, dark: { color: "#231822", bare: true, spec: 1 } }, KAIN = new Map<string, THREE.Material>();
+const bag = (n: string) => { const g = model("st_" + n, PX); g.traverse((o) => { const m = o as THREE.Mesh, k = m.userData.paint as string; if (m.isMesh && WARNA[k]) { if (!KAIN.has(k)) KAIN.set(k, toon(WARNA[k])); m.material = KAIN.get(k)!; } }); return g; }, ball = (r: number, o: Parameters<typeof toon>[0], s: V3 = [1, 1, 1]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 36, 26), toon(o)); m.scale.set(...s); m.castShadow = true; return m; };
+/** a limb: a bent tube through three points, built once and bent in place */
+const pipa = (r0: number, r1: number, o: Parameters<typeof toon>[0], n = 18, k = 12) => {
+  const g = new THREE.CylinderGeometry(1, 1, 1, k, n, true), m = new THREE.Mesh(g, toon(o)), P = g.attributes.position as THREE.BufferAttribute, N = g.attributes.normal as THREE.BufferAttribute, v = new THREE.Vector3(), t = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(); m.castShadow = true; m.frustumCulled = false;
+  return Object.assign(m, { lewat: (L: V3[]) => { const c = new THREE.CatmullRomCurve3(L.map((q) => new THREE.Vector3(...q)), false, "centripetal"); for (let i = 0; i <= n; i++) { const u = i / n, r = r0 + (r1 - r0) * u; c.getPoint(u, v); c.getTangent(u, t); a.set(0, 0, 1).cross(t); if (a.lengthSq() < 1e-4) a.set(1, 0, 0); a.normalize(); b.crossVectors(t, a); for (let j = 0; j <= k; j++) { const w = (j / k) * Math.PI * 2, x = Math.cos(w), y = Math.sin(w), q = i * (k + 1) + j; N.setXYZ(q, a.x * x + b.x * y, a.y * x + b.y * y, a.z * x + b.z * y); P.setXYZ(q, v.x + r * N.getX(q), v.y + r * N.getY(q), v.z + r * N.getZ(q)); } } P.needsUpdate = N.needsUpdate = true; } });
+};
+/** the front of the muzzle at x, y of the head */
+const moncong = (x: number, y: number) => 0.18 + Math.sqrt(Math.max(0.0004, 0.01 * (1 - (x / 0.115) ** 2 - ((y + 0.07) / 0.1) ** 2)));
+/** a patch that lies on the muzzle: an oval cut by a line above, half width w, heights up and down, its middle at y */
+const tempel = (o: Parameters<typeof toon>[0], lift: number) => {
+  const R = 10, K = 40, g = new THREE.BufferGeometry(), p = new Float32Array((R * K + 1) * 3), I: number[] = []; for (let k = 0; k < K; k++) { const n = (k + 1) % K; I.push(0, 1 + k, 1 + n); for (let r = 1; r < R; r++) { const a = 1 + (r - 1) * K, b = 1 + r * K; I.push(a + k, b + k, b + n, a + k, b + n, a + n); } }
+  g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.setIndex(I); const m = new THREE.Mesh(g, toon({ relief: 0, side: THREE.DoubleSide, ...o })); m.frustumCulled = false;
+  return Object.assign(m, { bentuk: (w: number, up: number, down: number, y: number, bend = 0) => { const set = (i: number, x: number, h: number) => { const Y = y + h + bend * (x / 0.06) ** 2; p[i * 3] = x; p[i * 3 + 1] = Y; p[i * 3 + 2] = moncong(x, Y) + lift; }; set(0, 0, 0); for (let r = 1; r <= R; r++) for (let k = 0; k < K; k++) { const a = (k / K) * Math.PI * 2, q = r / R, s = Math.sin(a); set(1 + (r - 1) * K + k, q * w * Math.cos(a), q * s * (s > 0 ? up : down)); } g.attributes.position.needsUpdate = true; g.computeVertexNormals(); } });
+};
+export const tikus = () => {
+  const g = new THREE.Group(), badan = new THREE.Group(), kepala = new THREE.Group(), kR = bag("kuping"), kL = bag("kuping"), tR = bag("tangan"), tL = bag("tangan"), fR = bag("kaki"), fL = bag("kaki");
+  badan.add(bag("badan"), kepala); kepala.add(bag("kepala"), kR, kL); kR.position.set(0.15, 0.1, -0.03); kL.position.set(-0.15, 0.1, -0.03);
+  const mata = [1, -1].map((s) => { const e = new THREE.Group(), putih = ball(0.07, { color: "#fffdf6", shade: "#c3c6de", bare: true }, [0.86, 1.28, 0.62]), pupil = ball(0.036, { color: "#1c1420", bare: true, spec: 0.6 }, [0.85, 1.25, 0.45]), kilat = ball(0.0115, { color: "#ffffff", glow: 1, bare: true }, [1, 1, 0.5]), lid = new THREE.Mesh(new THREE.SphereGeometry(0.0735, 36, 20, 0, Math.PI * 2, 0, Math.PI / 2), toon({ ...BULU, side: THREE.DoubleSide, bare: true })); lid.scale.set(0.88, 1.27, 0.66); const L = new THREE.Group(); L.add(lid); pupil.castShadow = kilat.castShadow = false; e.add(putih, pupil, kilat, L); e.position.set(0.064 * s, 0.062, 0.158); e.rotation.y = 0.2 * s; kepala.add(e); return { pupil, kilat, L, s }; });
+  const alis = [1, -1].map((s) => { const m = pipa(0.0115, 0.008, { color: "#3a3450", bare: true }, 10, 8); kepala.add(m); return { m, s }; });
+  const gelap = tempel({ color: "#5a1a2a", bare: true }, 0.0025), lidah = tempel({ color: "#ec6a72", bare: true }, 0.004), gigi = tempel({ color: "#fffdf4", bare: true, glow: 0.3 }, 0.0055), garis = pipa(0.0075, 0.0075, { color: "#3c1c28", bare: true }, 20, 8); kepala.add(gelap, lidah, gigi, garis); [gelap, lidah, gigi].forEach((m) => (m.castShadow = false));
+  const kumis = [0, 1, 2, 3, 4, 5].map((i) => { const m = pipa(0.0028, 0.0012, { color: "#4a4660", bare: true }, 8, 6), s = i < 3 ? 1 : -1, k = (i % 3) - 1; m.lewat([[0.085 * s, -0.06 + 0.02 * k, 0.235], [0.19 * s, -0.05 + 0.05 * k, 0.235], [0.3 * s, -0.07 + 0.085 * k, 0.19]]); kepala.add(m); return m; });
+  const lR = pipa(0.021, 0.018, BULU), lL = pipa(0.021, 0.018, BULU), pR = pipa(0.032, 0.021, BULU), pL = pipa(0.032, 0.021, BULU), ekor = pipa(0.019, 0.006, { color: "#f0a29c", shade: "#b46a72" }, 36, 10);
+  g.add(badan, lR, lL, pR, pL, ekor, tR, tL, fR, fL); void kumis;
+  const v = new THREE.Vector3(), dunia = (p: V3): V3 => { badan.updateMatrix(); v.set(...p).applyMatrix4(badan.matrix); return [v.x, v.y, v.z]; };
+  const at = (q: PoseTikus = {}) => {
+    const hip = q.hip ?? 0.16, k = q.pegas ?? 1, [bx, bz, by] = q.badan ?? [0, 0, 0], [yaw, pit, til] = q.kepala ?? [0, 0, 0];
+    badan.position.set(0, hip, 0); badan.rotation.set(bz, by, -bx, "YXZ"); badan.scale.set(1 / Math.sqrt(k), k, 1 / Math.sqrt(k));
+    kepala.position.set(0, 0.49, 0.02); kepala.rotation.set(-pit, yaw, -til, "YXZ"); kepala.scale.set(Math.sqrt(k), 1 / k, Math.sqrt(k)); // the head keeps its size
+    for (const [e, s] of [[kR, 1], [kL, -1]] as const) e.rotation.set(-0.12 - (q.kuping ?? 0), 0.28 * s, -0.62 * s - 0.4 * s * (q.kuping ?? 0), "YXZ");
+    const [lx, ly] = q.mata ?? [0, 0]; for (const e of mata) { const a = 0.55 * lx - 0.16 * e.s, b = 0.5 * ly, x = 0.06 * Math.sin(a) * Math.cos(b), y = 0.088 * Math.sin(b), z = 0.0434 * Math.cos(a) * Math.cos(b); e.pupil.position.set(x * 0.72, y * 0.72, z * 0.86); e.kilat.position.set(x * 0.72 + 0.012, y * 0.72 + 0.02, z * 0.86 + 0.0155); e.L.rotation.x = -0.72 + 1.95 * (q.kelopak ?? 0) + 0.0; }
+    const [ah, aa] = q.alis ?? [0, 0]; for (const { m, s } of alis) { const y = 0.158 + 0.022 * ah, z = (x: number, Y: number) => 0.024 + Math.sqrt(Math.max(0.001, 0.0384 * (1 - (x / 0.216) ** 2 - (Y / 0.2) ** 2))); const P = (x: number, w: number): V3 => { const Y = Math.min(0.184, y + 0.03 * aa * -w + 0.007 * (1 - w * w)); return [x * s, Y, z(x, Y)]; }; m.lewat([P(0.03, -1), P(0.07, 0), P(0.11, 1)]); }
+    const mu = q.mulut ?? "senyum", o = q.buka ?? (mu === "tawa" ? 0.8 : mu === "o" ? 0.6 : 0), terbuka = mu === "tawa" || mu === "o" || mu === "seringai" || o > 0.02; gelap.visible = terbuka; garis.visible = mu !== "o" && mu !== "seringai"; lidah.visible = terbuka && mu !== "o" && mu !== "seringai"; gigi.visible = mu === "tawa" || mu === "seringai" || (mu === "senyum" && o > 0.1);
+    const Y = -0.082; if (mu === "o") gelap.bentuk(0.012 + 0.018 * o, 0.012 + 0.02 * o, 0.014 + 0.026 * o, Y - 0.018); else if (mu === "seringai") { gelap.bentuk(0.068, 0.02, 0.02, Y - 0.012, 0.01); gigi.bentuk(0.063, 0.0155, 0.0155, Y - 0.012, 0.01); } else if (terbuka) { gelap.bentuk(0.066, 0.004, 0.012 + 0.052 * o, Y - 0.006, 0.014); lidah.bentuk(0.036, 0.004, 0.014 * o + 0.004, Y - 0.006 - 0.038 * o, 0.004); gigi.bentuk(0.02, 0.003, 0.018, Y - 0.006); }
+    const lk = mu === "cemas" ? -0.018 : mu === "datar" ? 0 : 0.026, lw = mu === "datar" ? 0.045 : 0.078, lb = mu === "cemas" ? Y - 0.004 : Y - 0.008; if (garis.visible) garis.lewat([-1, -0.6, -0.2, 0.2, 0.6, 1].map((u): V3 => { const x = u * lw, y = lb + lk * u * u + (mu === "cemas" ? 0.005 * Math.sin(u * 9) : 0); return [x, y, moncong(x, y) + 0.004]; }));
+    for (const [s, h, j, arm, hand] of [[1, q.tanganR, q.jariR, lR, tR], [-1, q.tanganL, q.jariL, lL, tL]] as const) { const a = dunia([0.078 * s, 0.255, 0.01]), e: V3 = h ?? [0.19 * s, 0.24, 0.07], d = Math.hypot(e[0] - a[0], e[1] - a[1], e[2] - a[2]), slack = Math.sqrt(Math.max(0, 0.3 ** 2 - d * d)) * 0.5, mid: V3 = [(a[0] + e[0]) / 2 + slack * 0.75 * s, (a[1] + e[1]) / 2 - slack * 0.55, (a[2] + e[2]) / 2 - slack * 0.3]; arm.lewat([a, mid, e]); hand.position.set(...e); hand.scale.set(s, 1, 1); hand.rotation.set(0, 0, (j ?? 2.5) * -s * 1); }
+    for (const [s, f, leg, foot] of [[1, q.kakiR, pR, fR], [-1, q.kakiL, pL, fL]] as const) { const a = dunia([0.066 * s, 0.05, 0.0]), e: V3 = f ?? [0.085 * s, 0, 0.02], n: V3 = [e[0], e[1] + 0.045, e[2]], mid: V3 = [(a[0] + n[0]) / 2 + 0.012 * s, (a[1] + n[1]) / 2, (a[2] + n[2]) / 2 + 0.03]; leg.lewat([a, mid, n]); foot.position.set(...e); foot.rotation.y = 0.28 * s; }
+    const w = q.ekor ?? 0, t0 = dunia([0, 0.05, -0.11]); ekor.lewat([t0, [0.06 + 0.1 * w, 0.06, -0.26], [0.24 + 0.16 * w, 0.07, -0.33], [0.37 + 0.14 * w, 0.2, -0.3], [0.36 + 0.2 * w, 0.36, -0.28], [0.44 + 0.24 * w, 0.44, -0.27]]);
+  };
+  at(); return Object.assign(g, { at });
+};

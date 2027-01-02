@@ -1,0 +1,3 @@
+# The ear of the mouse, its foot on the origin, a round cup 0.34 wide up +Z, its hollow to -Y
+ear = sphere(0.17, segs=52, rings=32) | scale(1.0, 0.24, 1.0) | move(0, 0.02, 0.15) | mat("fur_slate", color=(0.5, 0.54, 0.66), roughness=0.6)
+hollow = sphere(0.13, segs=44, rings=28) | scale(1.0, 0.2, 1.0) | move(0, -0.006, 0.15) | mat("ear_pink", color=(0.97, 0.62, 0.62), roughness=0.6)

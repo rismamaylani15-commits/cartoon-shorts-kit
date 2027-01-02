@@ -1,0 +1,3 @@
+# A foot of the mouse, the ankle over the origin, the sole at z = 0, the toes to -Y
+sole = sphere(0.05, segs=36, rings=22) | scale(0.86, 1.6, 0.56) | move(0, -0.04, 0.026) | mat("fur_cream", color=(0.98, 0.9, 0.76), roughness=0.6)
+toes = sphere(0.022, segs=22, rings=14, at=[(-0.027, -0.108, 0.02), (0, -0.118, 0.022), (0.027, -0.108, 0.02)]) | mat("fur_cream", color=(0.98, 0.9, 0.76), roughness=0.6)
