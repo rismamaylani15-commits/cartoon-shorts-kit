@@ -1,4 +1,4 @@
-// Sidang Tikus · THE MOUSE: a mouse of this kit in the manner of the old cinema cartoons (own design: slate fur, cream cheeks, a red scarf, three hairs on top). Parts: Sculta (st_*); arms, legs, tail, eyes, brows and mouth move here.
+// Sidang Tikus · THE MOUSE: a mouse of this kit in the manner of the old cinema cartoons (own design: brown fur, cream cheeks, a red scarf, three hairs on top). Parts: Sculta (st_*); arms, legs, tail, eyes, brows and mouth move here.
 // One unit tall, the feet on the ground, the face to +Z; `at(pose)` is a pure function of the pose.
 import * as THREE from "three";
 import { toon, type V3 } from "../../kit/toon/look";
@@ -10,7 +10,7 @@ export interface PoseTikus {
   tanganR?: V3; tanganL?: V3; /** which way the fingers point, rad round Z from up */ jariR?: number; jariL?: number; kakiR?: V3; kakiL?: V3;
   /** where the eyes look, -1..1 */ mata?: [number, number]; /** 0 open, 1 shut */ kelopak?: number; /** [height, angle: + is worried, - is cross] */ alis?: [number, number]; mulut?: Mulut; /** how far the mouth is open, 0..1 */ buka?: number; /** the ears: + is laid back, rad */ kuping?: number; /** swing of the tail */ ekor?: number;
 }
-const HALUS = { coat: "paint", coatK: 0.22, relief: 0.05 } as const, BULU = { color: "#66708f", shade: "#434a6a", ...HALUS }, PX = { px: 2, line: 1 };
+const HALUS = { coat: "paint", coatK: 0.22, relief: 0.05 } as const, BULU = { color: "#9c5f34", shade: "#6b3a26", ...HALUS }, PX = { px: 2, line: 1 };
 /** the parts wear smooth plush, not the stone and sacking their names would get */
 const WARNA: Record<string, Parameters<typeof toon>[0]> = { fur_slate: BULU, fur_cream: { color: "#f3d6a8", shade: "#b98a6c", ...HALUS }, ear_pink: { color: "#cf6a6c", shade: "#93485a", ...HALUS }, scarf_red: { color: "#d2301f", shade: "#8a1c28", ...HALUS }, dark: { color: "#231822", bare: true, spec: 1 } }, KAIN = new Map<string, THREE.Material>();
 const bag = (n: string) => { const g = model("st_" + n, PX); g.traverse((o) => { const m = o as THREE.Mesh, k = m.userData.paint as string; if (m.isMesh && WARNA[k]) { if (!KAIN.has(k)) KAIN.set(k, toon(WARNA[k])); m.material = KAIN.get(k)!; } }); return g; }, ball = (r: number, o: Parameters<typeof toon>[0], s: V3 = [1, 1, 1]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 36, 26), toon(o)); m.scale.set(...s); m.castShadow = true; return m; };
@@ -31,9 +31,9 @@ export const tikus = () => {
   const g = new THREE.Group(), badan = new THREE.Group(), kepala = new THREE.Group(), kR = bag("kuping"), kL = bag("kuping"), tR = bag("tangan"), tL = bag("tangan"), fR = bag("kaki"), fL = bag("kaki");
   badan.add(bag("badan"), kepala); kepala.add(bag("kepala"), kR, kL); kR.position.set(0.15, 0.1, -0.03); kL.position.set(-0.15, 0.1, -0.03);
   const mata = [1, -1].map((s) => { const e = new THREE.Group(), putih = ball(0.07, { color: "#fffdf6", shade: "#c3c6de", bare: true }, [0.86, 1.28, 0.62]), pupil = ball(0.036, { color: "#1c1420", bare: true, spec: 0.6 }, [0.85, 1.25, 0.45]), kilat = ball(0.0115, { color: "#ffffff", glow: 1, bare: true }, [1, 1, 0.5]), lid = new THREE.Mesh(new THREE.SphereGeometry(0.0735, 36, 20, 0, Math.PI * 2, 0, Math.PI / 2), toon({ ...BULU, side: THREE.DoubleSide, bare: true })); lid.scale.set(0.88, 1.27, 0.66); const L = new THREE.Group(); L.add(lid); pupil.castShadow = kilat.castShadow = false; e.add(putih, pupil, kilat, L); e.position.set(0.064 * s, 0.062, 0.158); e.rotation.y = 0.2 * s; kepala.add(e); return { pupil, kilat, L, s }; });
-  const alis = [1, -1].map((s) => { const m = pipa(0.0115, 0.008, { color: "#3a3450", bare: true }, 10, 8); kepala.add(m); return { m, s }; });
+  const alis = [1, -1].map((s) => { const m = pipa(0.0115, 0.008, { color: "#3b2018", bare: true }, 10, 8); kepala.add(m); return { m, s }; });
   const gelap = tempel({ color: "#5a1a2a", bare: true }, 0.0025), lidah = tempel({ color: "#ec6a72", bare: true }, 0.004), gigi = tempel({ color: "#fffdf4", bare: true, glow: 0.3 }, 0.0055), garis = pipa(0.0075, 0.0075, { color: "#3c1c28", bare: true }, 20, 8); kepala.add(gelap, lidah, gigi, garis); [gelap, lidah, gigi].forEach((m) => (m.castShadow = false));
-  const kumis = [0, 1, 2, 3, 4, 5].map((i) => { const m = pipa(0.0028, 0.0012, { color: "#4a4660", bare: true }, 8, 6), s = i < 3 ? 1 : -1, k = (i % 3) - 1; m.lewat([[0.085 * s, -0.06 + 0.02 * k, 0.235], [0.19 * s, -0.05 + 0.05 * k, 0.235], [0.3 * s, -0.07 + 0.085 * k, 0.19]]); kepala.add(m); return m; });
+  const kumis = [0, 1, 2, 3, 4, 5].map((i) => { const m = pipa(0.0028, 0.0012, { color: "#4a2f26", bare: true }, 8, 6), s = i < 3 ? 1 : -1, k = (i % 3) - 1; m.lewat([[0.085 * s, -0.06 + 0.02 * k, 0.235], [0.19 * s, -0.05 + 0.05 * k, 0.235], [0.3 * s, -0.07 + 0.085 * k, 0.19]]); kepala.add(m); return m; });
   const lR = pipa(0.021, 0.018, BULU), lL = pipa(0.021, 0.018, BULU), pR = pipa(0.032, 0.021, BULU), pL = pipa(0.032, 0.021, BULU), ekor = pipa(0.019, 0.006, { color: "#f0a29c", shade: "#b46a72" }, 36, 10);
   g.add(badan, lR, lL, pR, pL, ekor, tR, tL, fR, fL); void kumis;
   const v = new THREE.Vector3(), dunia = (p: V3): V3 => { badan.updateMatrix(); v.set(...p).applyMatrix4(badan.matrix); return [v.x, v.y, v.z]; };

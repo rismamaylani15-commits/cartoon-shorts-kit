@@ -1,0 +1,8 @@
+# A wood shed, 2.6 m wide, 1.8 m deep, a flat roof of planks at 2.05 m with an edge of tiles, a door; front to -Y
+body = box(2.4, 1.6, 2.0, at=(0, 0, 1.0)) | mat("plaster_wall", color=(0.97, 0.88, 0.68))
+beam = [box(0.14, 0.14, 2.0, at=(x, -0.78, 1.0)) | bevel(all, 0.015, 1) for x in [-1.14, 1.14]] | mat("wood_beam", color=(0.45, 0.27, 0.17))
+roof = box(2.8, 2.0, 0.12, at=(0, 0, 2.06)) | bevel(all, 0.02, 1) | mat("roof_tile", color=(0.72, 0.3, 0.22))
+door = box(0.8, 0.08, 1.5, at=(-0.35, -0.8, 0.75)) | bevel(all, 0.02, 1) | mat("wood_dark", color=(0.42, 0.27, 0.17))
+frame = box(0.96, 0.06, 1.6, at=(-0.35, -0.79, 0.8)) | mat("wood_beam", color=(0.45, 0.27, 0.17))
+win = box(0.5, 0.06, 0.5, at=(0.65, -0.8, 1.25)) | mat("lamp_paper", color=(1, 0.82, 0.42))
+wf = box(0.6, 0.05, 0.6, at=(0.65, -0.795, 1.25)) | mat("wood_beam", color=(0.45, 0.27, 0.17))

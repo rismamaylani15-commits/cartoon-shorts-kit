@@ -1,0 +1,4 @@
+# A hay fork, 1.7 m, its middle on the origin, tines up
+pole = cyl(0.022, 1.3, segs=12, z0=-0.85) | mat("plank", color=(0.8, 0.58, 0.36))
+yoke = tube([(-0.13, 0, 0.58), (-0.09, 0, 0.48), (0, 0, 0.44), (0.09, 0, 0.48), (0.13, 0, 0.58)], r=0.016) | mat("steel", color=(0.52, 0.57, 0.66), metallic=1, roughness=0.35)
+tine = [tube([(x, 0, 0.52), (x, 0, 0.84)], r=0.012) for x in [-0.13, 0, 0.13]] | mat("steel", color=(0.52, 0.57, 0.66), metallic=1, roughness=0.35)

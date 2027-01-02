@@ -1,0 +1,5 @@
+# The home of mice: a mound of earth with a round door and a little window, 1.5 m wide, 0.95 m high, front to -Y
+m0 = sphere(0.78, segs=48, rings=30) | scale(1, 0.85, 1.15) | cut(box(3, 3, 2, at=(0, 0, -1))) | cut(cyl(0.3, 1.0, segs=32, z0=0) | rot(90, 0, 0) | move(-0.12, -0.15, 0.3)) | mat("soil", color=(0.62, 0.44, 0.28))
+in0 = cyl(0.31, 0.06, segs=32, z0=0) | rot(90, 0, 0) | move(-0.12, -0.2, 0.3) | mat("dark_paper", color=(0.12, 0.07, 0.07))
+fr = torus(0.31, 0.045, segs=36, rings=10) | rot(90, 0, 0) | cut(box(2, 1, 0.5, at=(0, 0, -0.55))) | move(-0.12, -0.63, 0.3) | mat("wood_dark", color=(0.42, 0.27, 0.17))
+bd = box(0.72, 0.05, 0.24, at=(0.05, -0.56, 0.8)) | rot(-22, 0, 0) | bevel(all, 0.012, 1) | move(0, -0.05, 0.1) | mat("plank", color=(0.8, 0.58, 0.36))

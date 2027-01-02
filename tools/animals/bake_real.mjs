@@ -35,6 +35,9 @@ const RECIPES = {
   camel: { species: "deer", from: camel, opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", eat: "eat", watch: { how: "idle", look: [1.6, 1.2, 0] }, left: { how: "idle", look: [0.5, 1.2, -1.4] }, right: { how: "idle", look: [0.5, 1.2, 1.4] }, reach: { how: "idle", look: [1.5, 2.3, 0] } } },
   toad: { species: "frog", from: toad, opts: { variant: "bullfrog-pale", sex: "female", age: "adult", seed: 3, quality: "medium", overrides: { plump: 1.32, headWidth: 1.16 } }, clips: { idle: "idle", hop: "hop" } },
   pig: { species: "pig", opts: { seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk" } },
+  // two more cats with a coat of their own; sit: upright, the tail round its paws; stalk: the crouched creep before the pounce
+  cat_ginger: { species: "cat", opts: { variant: "ginger", seed: 5, quality: "medium" }, clips: { idle: "idle", walk: "walk", sit: "sit", stalk: "stalk" } },
+  cat_tuxedo: { species: "cat", opts: { variant: "tuxedo", seed: 4, quality: "medium" }, clips: { idle: "idle", walk: "walk", sit: "sit" } },
   rat: { species: "rat", opts: { variant: "wild", seed: 3, quality: "medium" }, clips: { idle: "idle", walk: "walk", run: "gallop" } },
   lion: { species: "lion", opts: { ...LION, quality: "high" }, clips: { idle: "idle", walk: "walk", run: "gallop", stalk: "stalk" } },
 };
